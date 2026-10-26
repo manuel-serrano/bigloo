@@ -3,7 +3,7 @@
 ;*    -------------------------------------------------------------    */
 ;*    Author      :  Manuel Serrano                                    */
 ;*    Creation    :  Mon Mar 20 19:17:18 1995                          */
-;*    Last change :  Thu Oct 22 16:40:08 2026 (serrano)                */
+;*    Last change :  Sat Oct 24 16:23:14 2026 (serrano)                */
 ;*    -------------------------------------------------------------    */
 ;*    6.7. Strings (page 25, r4)                                       */
 ;*    -------------------------------------------------------------    */
@@ -1806,13 +1806,13 @@
 ;*---------------------------------------------------------------------*/
 ;*    string-natural-compare3 ...                                      */
 ;*---------------------------------------------------------------------*/
-(define (string-natural-compare3 a::bstring b::bstring #!optional (start1::long 0) (start2::long 0))
+(define (string-natural-compare3::int a::bstring b::bstring #!optional (start1::long 0) (start2::long 0))
    (strnatcmp a b #f start1 start2))
 
 ;*---------------------------------------------------------------------*/
 ;*    string-natural-compare3-ci ...                                   */
 ;*---------------------------------------------------------------------*/
-(define (string-natural-compare3-ci a::bstring b::bstring #!optional (start1::long 0) (start2::long 0))
+(define (string-natural-compare3-ci::int a::bstring b::bstring #!optional (start1::long 0) (start2::long 0))
    (strnatcmp a b #t start1 start2))
 
 ;*---------------------------------------------------------------------*/
