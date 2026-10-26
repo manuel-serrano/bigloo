@@ -309,7 +309,7 @@
 	      (format "((~a (*)(obj_t, ...))" (type-name rettype))
 	      (format "((~a (*)(~(, )))"
 		 (type-name rettype)
-		 (map type-name args))))
+		 (map typename args))))
        (display* "((" (type-name rettype) " (*)())"))
    (display* "PROCEDURE_" strength "ENTRY(")
    (gen-reg (car args))
