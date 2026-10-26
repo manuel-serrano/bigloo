@@ -300,15 +300,16 @@
 	   "obj_t"))
       (else
        "obj_t")))
-       
+
 (define (gen-Xfuncall strength rettype args eoa?);
+   (define g (gensym))
    (if *stdc*
        (display
 	  (if eoa?
 	      (format "((~a (*)(obj_t, ...))" (type-name rettype))
 	      (format "((~a (*)(~(, )))"
-		 (typename rettype)
-		 (map typename args))))
+		 (type-name rettype)
+		 (map type-name args))))
        (display* "((" (type-name rettype) " (*)())"))
    (display* "PROCEDURE_" strength "ENTRY(")
    (gen-reg (car args))
