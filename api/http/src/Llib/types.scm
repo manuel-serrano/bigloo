@@ -1,10 +1,10 @@
 ;*=====================================================================*/
-;*    serrano/prgm/project/hop/hop/http/types.scm                      */
+;*    .../prgm/project/bigloo/5.0.x/api/http/src/Llib/types.scm        */
 ;*    -------------------------------------------------------------    */
 ;*    Author      :  Manuel Serrano                                    */
 ;*    Creation    :  Tue May 14 09:04:28 2024                          */
-;*    Last change :  Wed May 15 12:04:57 2024 (serrano)                */
-;*    Copyright   :  2024 Manuel Serrano                               */
+;*    Last change :  Mon Nov  2 11:54:26 2026 (serrano)                */
+;*    Copyright   :  2024-26 Manuel Serrano                            */
 ;*    -------------------------------------------------------------    */
 ;*    HTTP public types                                                */
 ;*=====================================================================*/
@@ -60,7 +60,7 @@
 	      (connection-timeout read-only))
 	   
 	   (abstract-class %http-response-server::%http-response
-	      (server (default #f))
+	      (server::bstring (default "localhost"))
  	      (start-line::bstring (default "HTTP/1.1 200 Ok")))
 	   
 	   (class http-response-string::%http-response-server
@@ -81,12 +81,5 @@
 	   (class http-response-error::%http-response
 	      (err::obj read-only))
 
-	   (class &io-parse-method-error::&io-parse-error)
-	   
-	   (generic http-response::symbol ::%http-response ::obj ::socket)))
-
-;*---------------------------------------------------------------------*/
-;*    http-response ...                                                */
-;*---------------------------------------------------------------------*/
-(define-generic (http-response::symbol r::%http-response request socket))
+	   (class &io-parse-method-error::&io-parse-error)))
 

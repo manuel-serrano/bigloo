@@ -1,10 +1,10 @@
 ;*=====================================================================*/
-;*    serrano/prgm/project/hop/hop/http/pool_scheduler.scm             */
+;*    .../bigloo/5.0.x/api/http/src/Llib/scheduler_pool.scm            */
 ;*    -------------------------------------------------------------    */
 ;*    Author      :  Manuel Serrano                                    */
 ;*    Creation    :  Tue Feb 26 07:03:15 2008                          */
-;*    Last change :  Wed May 15 08:49:12 2024 (serrano)                */
-;*    Copyright   :  2008-24 Manuel Serrano                            */
+;*    Last change :  Mon Nov  2 13:03:51 2026 (serrano)                */
+;*    Copyright   :  2008-26 Manuel Serrano                            */
 ;*    -------------------------------------------------------------    */
 ;*    Pool scheduler                                                   */
 ;*    -------------------------------------------------------------    */
@@ -42,24 +42,19 @@
 ;*---------------------------------------------------------------------*/
 (define-method (scheduler-init! scd::pool-scheduler)
    (with-access::pool-scheduler scd (size free nfree)
-      (set! free (map! (lambda (x) (make-pool-thread scd)) (make-list size)))
-      (set! nfree size)
-      scd))
-
-;*---------------------------------------------------------------------*/
-;*    scheduler-stat ::pool-scheduler ...                              */
-;*---------------------------------------------------------------------*/
-(define-method (scheduler-stat scd::pool-scheduler)
-   (with-access::pool-scheduler scd (size naccept mutex)
-      (synchronize mutex
-	 (format " (~a/~a)" (-fx size naccept) size))))
+      (let ((sz (if (<=fx size 0) 4 size)))
+         (set! free (map! (lambda (i)
+                             (make-pool-thread scd (=fx i sz)))
+                       (iota sz 1)))
+         (set! nfree sz)
+         scd)))
 
 ;*---------------------------------------------------------------------*/
 ;*    scheduler-load ::pool-scheduler ...                              */
 ;*---------------------------------------------------------------------*/
 (define-method (scheduler-load scd::pool-scheduler)
    (with-access::pool-scheduler scd (naccept size mutex)
-      (/fx (*fx 100 (-fx size naccept)) size)))
+      (/fx (*fx 100 (-fx size naccept)) (if (<=fx size 0) 4 size))))
 
 ;*---------------------------------------------------------------------*/
 ;*    spawn ::pool-scheduler ...                                       */
@@ -140,12 +135,14 @@
 ;*---------------------------------------------------------------------*/
 ;*    make-pool-thread ...                                             */
 ;*---------------------------------------------------------------------*/
-(define (make-pool-thread scd)
+(define (make-pool-thread scd joinable::bool)
    (letrec ((t (instantiate::scdthread
 		  (name (gensym 'pool-scheduler))
 		  (scheduler scd)
 		  (body (lambda () (pool-thread-body t))))))
-      (thread-start-joinable! t)
+      (if joinable
+          (thread-start-joinable! t)
+          (thread-start! t))
       t))
 		   
 		   

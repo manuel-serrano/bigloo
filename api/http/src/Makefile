@@ -3,7 +3,7 @@
 #*    -------------------------------------------------------------    */
 #*    Author      :  Manuel Serrano                                    */
 #*    Creation    :  Wed Apr  1 18:45:46 1998                          */
-#*    Last change :  Mon Nov  2 08:30:35 2026 (serrano)                */
+#*    Last change :  Mon Nov  2 08:41:42 2026 (serrano)                */
 #*    -------------------------------------------------------------    */
 #*    The makefile to build the library.                               */
 #*=====================================================================*/
@@ -35,7 +35,6 @@ BTAGS		= $(BGLBUILDBINDIR)/bgltags.sh
 # Bigloo compilation options
 BAPISAFE	= -unsafe -safee
 BAPIFLAGS	= $(BFLAGS) -I Llib -lib-dir $(BOOTLIBDIR) -srfi $(API) $(BAPISAFE)
-#BAPIFLAGS	= -unsafe $(BFLAGS) -I Llib -lib-dir $(BOOTLIBDIR)
 # Flags to build a heap
 BHEAPFLAGS	= -unsafe -q \
                   -mkaddheap -mkaddlib -L $(BOOTLIBDIR) -I Llib \
@@ -45,8 +44,7 @@ BHEAPFLAGS	= -unsafe -q \
 #*    Scheme extended objects                                          */
 #*---------------------------------------------------------------------*/
 _BGL_OBJECTS	= types utils parser accept pipeline scheduler \
-  scheduler_amany scheduler_nothread scheduler_oto \
-  scheduler_pool scheduler_queue
+  scheduler_nothread scheduler_pool scheduler_queue response
 _BGL5_OBJECTS	= make_lib5
 
 _OBJECTS	= $(_BGL_OBJECTS) $(_BGL5_OBJECTS)

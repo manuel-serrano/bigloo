@@ -1,10 +1,10 @@
 ;*=====================================================================*/
-;*    serrano/prgm/project/hop/hop/http/nothread_scheduler.scm         */
+;*    .../bigloo/5.0.x/api/http/src/Llib/scheduler_nothread.scm        */
 ;*    -------------------------------------------------------------    */
 ;*    Author      :  Manuel Serrano                                    */
 ;*    Creation    :  Fri Feb 22 14:28:00 2008                          */
-;*    Last change :  Tue May 14 09:21:21 2024 (serrano)                */
-;*    Copyright   :  2008-24 Manuel Serrano                            */
+;*    Last change :  Mon Nov  2 13:07:36 2026 (serrano)                */
+;*    Copyright   :  2008-26 Manuel Serrano                            */
 ;*    -------------------------------------------------------------    */
 ;*    NOTHREAD scheduler                                               */
 ;*=====================================================================*/
@@ -35,12 +35,6 @@
    (unless (isa? *fake-thread* thread)
       (set! *fake-thread* (instantiate::scdthread (body proc))))
    *fake-thread*)
-
-;*---------------------------------------------------------------------*/
-;*    scheduler-stat ::nothread-scheduler ...                          */
-;*---------------------------------------------------------------------*/
-(define-method (scheduler-stat scd::nothread-scheduler)
-   "")
 
 ;*---------------------------------------------------------------------*/
 ;*    stage ...                                                        */

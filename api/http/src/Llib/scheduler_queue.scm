@@ -3,7 +3,7 @@
 ;*    -------------------------------------------------------------    */
 ;*    Author      :  Manuel Serrano                                    */
 ;*    Creation    :  Fri Feb 22 14:29:19 2008                          */
-;*    Last change :  Mon Nov  2 07:50:22 2026 (serrano)                */
+;*    Last change :  Mon Nov  2 13:07:08 2026 (serrano)                */
 ;*    Copyright   :  2008-26 Manuel Serrano                            */
 ;*    -------------------------------------------------------------    */
 ;*    QUEUE scheduler                                                  */
@@ -39,13 +39,6 @@
       (set! tail '())
       scd))
 	 
-;*---------------------------------------------------------------------*/
-;*    scheduler-stat ::queue-scheduler ...                             */
-;*---------------------------------------------------------------------*/
-(define-method (scheduler-stat scd::queue-scheduler)
-   (with-access::queue-scheduler scd (size nfree head qlength)
-      (format " (~a/~a, queue=~a)" (-fx size nfree) size qlength)))
-
 ;*---------------------------------------------------------------------*/
 ;*    scheduler-load ::queue-scheduler ...                             */
 ;*---------------------------------------------------------------------*/

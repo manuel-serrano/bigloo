@@ -3,7 +3,7 @@
 ;*    -------------------------------------------------------------    */
 ;*    Author      :  Manuel Serrano                                    */
 ;*    Creation    :  Fri Nov 12 13:55:24 2004                          */
-;*    Last change :  Mon Nov  2 08:28:54 2026 (serrano)                */
+;*    Last change :  Mon Nov  2 10:42:54 2026 (serrano)                */
 ;*    Copyright   :  2004-26 Manuel Serrano                            */
 ;*    -------------------------------------------------------------    */
 ;*    The HTTP request management                                      */
@@ -17,8 +17,6 @@
 ;*    The module                                                       */
 ;*---------------------------------------------------------------------*/
 (module __http_parser
-
-   (library web)
 
    (import  __http_types)
    

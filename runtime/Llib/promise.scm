@@ -1,9 +1,9 @@
 ;*=====================================================================*/
-;*    serrano/prgm/project/bigloo/5.0a/runtime/Llib/promise.scm        */
+;*    serrano/prgm/project/bigloo/5.0.x/runtime/Llib/promise.scm       */
 ;*    -------------------------------------------------------------    */
 ;*    Author      :  Manuel Serrano                                    */
 ;*    Creation    :  Fri Oct  8 05:19:50 2004                          */
-;*    Last change :  Sun Mar  8 08:11:57 2026 (serrano)                */
+;*    Last change :  Mon Nov  2 15:48:25 2026 (serrano)                */
 ;*    Copyright   :  2004-26 Manuel Serrano                            */
 ;*    -------------------------------------------------------------    */
 ;*    JavaScript like promise for Bigloo.                              */
@@ -58,6 +58,15 @@
 	       (name (default #f))
 	       (resolver (default #f))
 	       (rejecter (default #f)))
+      
+            (class event-loop
+               (event-loop-init!)
+               (mutex::mutex read-only (default (make-mutex)))
+               (condv::condvar read-only (default (make-condition-variable)))
+               (abort::bool (default #f))
+               (queue::pair (default (list 'head)))
+               (endqueue::pair (default (list 'end))))
+            
 	    (make-promise::promise ::procedure)
 	    (make-thread-promise::promise ::procedure #!optional pool)
 	    (then ::promise ::procedure)
@@ -65,8 +74,12 @@
 	    (catch ::promise ::procedure)
 	    (resolved::promise ::obj)
 	    (rejected::promise ::obj)
-	    (run-promises #!optional infinite)
-	    (abort-promises)))
+	    (abort-promises)
+            
+            (generic event-loop-init! ::event-loop)
+            (generic event-loop-run ::event-loop)
+            (generic event-loop-abort ::event-loop)
+            (generic event-loop-exec ::event-loop ::procedure ::obj)))
 
 ;*---------------------------------------------------------------------*/
 ;*    *promise-mutex* ...                                              */
@@ -366,4 +379,51 @@
       (set! *actions* '())
       (set! *promise-count* -1)
       (condition-variable-signal! *promise-condv*)))
-   
+
+;*---------------------------------------------------------------------*/
+;*    event-loop-init! ::event-loop ...                                */
+;*---------------------------------------------------------------------*/
+(define-generic (event-loop-init! el::event-loop)
+   (with-access::event-loop el (endqueue queue)
+      (set! endqueue queue)))
+
+;*---------------------------------------------------------------------*/
+;*    event-loop-run ::event-loop ...                                  */
+;*---------------------------------------------------------------------*/
+(define-generic (event-loop-run el::event-loop)
+   (with-trace 'event-loop "event-loop-run"
+      (with-access::event-loop el (mutex condv abort queue endqueue)
+         (let loop ()
+            (let ((act (let liip ()
+                          (synchronize mutex
+                             (if (pair? (cdr queue))
+                                 (let ((act (cadr queue)))
+                                    (set-cdr! queue (cddr queue))
+                                    (when (null? (cdr queue))
+                                       (set! endqueue queue))
+                                    act)
+                                 (begin
+                                    (condition-variable-wait! condv mutex)
+                                    (liip)))))))
+               ((car act) (cdr act))
+               (unless abort
+                  (loop)))))))
+
+;*---------------------------------------------------------------------*/
+;*    event-loop-abort ::event-loop ...                                */
+;*---------------------------------------------------------------------*/
+(define-generic (event-loop-abort el::event-loop)
+   (with-access::event-loop el (mutex abort)
+      (synchronize mutex
+         (set! abort #t))))
+
+;*---------------------------------------------------------------------*/
+;*    event-loop-exec ::event-loop ...                                 */
+;*---------------------------------------------------------------------*/
+(define-generic (event-loop-exec el::event-loop proc::procedure arg::obj)
+   (with-access::event-loop el (mutex condv endqueue)
+      (synchronize mutex
+         (set-cdr! endqueue (cons (cons proc arg) '()))
+         (condition-variable-broadcast! condv))))
+         
+

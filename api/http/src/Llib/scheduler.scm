@@ -3,7 +3,7 @@
 ;*    -------------------------------------------------------------    */
 ;*    Author      :  Manuel Serrano                                    */
 ;*    Creation    :  Fri Feb 22 11:19:21 2008                          */
-;*    Last change :  Sat Oct 31 21:54:15 2026 (serrano)                */
+;*    Last change :  Mon Nov  2 08:51:18 2026 (serrano)                */
 ;*    Copyright   :  2008-26 Manuel Serrano                            */
 ;*    -------------------------------------------------------------    */
 ;*    Specification of the various Hop schedulers                      */
@@ -38,16 +38,17 @@
 	   
 	   (abstract-class scheduler
 	      (scheduler-init!)
+              (evloop (default #f))
 	      (onready read-only (default #f))
+              (onrequest::procedure read-only)
+              (onerror read-only (default #f))
 	      (size::int read-only (default 0))
-	      (filters::pair-nil read-only)
 	      (accept-timeout::long read-only (default (*fx 10 1000)))
-	      (keep-alive-timeout::long read-only))
+	      (keep-alive-timeout::long read-only (default 0)))
 
 	   (abstract-class row-scheduler::scheduler)
 	   
 	   (generic scheduler-init! ::scheduler)
-	   (generic scheduler-stat ::scheduler)
 	   (generic scheduler-load::int ::scheduler)
 
 	   (generic spawn ::scheduler ::procedure . args)
@@ -104,7 +105,22 @@
 ;*---------------------------------------------------------------------*/
 ;*    scheduler-init! ::scheduler ...                                  */
 ;*---------------------------------------------------------------------*/
-(define-generic (scheduler-init! scd::scheduler) scd)
+(define-generic (scheduler-init! scd::scheduler)
+   (with-access::scheduler scd (onrequest onerror evloop)
+      (unless (correct-arity? onrequest 1)
+         (error scd "Illegal onrequest handler arity" onrequest))
+      (cond
+         ((procedure? onerror)
+          (unless (correct-arity? onerror 2)
+             (error scd "Illegal onerror handler arity" onerror)))
+         (onerror
+          (error scd "Illegal onerror value" onerror)))
+      (cond
+         ((isa? evloop event-loop)
+          #t)
+         (evloop
+          (error scd "Illegal event-loop value" evloop))))
+   scd)
 
 ;*---------------------------------------------------------------------*/
 ;*    scheduler-stat ::scheduler ...                                   */
@@ -285,6 +301,12 @@
 		    (vector-ref error-args 0)
 		    (vector-ref error-args 1)
 		    (vector-ref error-args 2)))
+                ((4)
+		 (onerr e
+		    (vector-ref error-args 0)
+		    (vector-ref error-args 1)
+		    (vector-ref error-args 2)
+                    (vector-ref error-args 3)))
 		(else
 		 (onerr e))))
 	  (scheduler-default-handler e))))
