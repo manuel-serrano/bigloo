@@ -3,7 +3,7 @@
 #*    -------------------------------------------------------------    */
 #*    Author      :  Manuel Serrano                                    */
 #*    Creation    :  Wed Oct  3 05:37:54 2001                          */
-#*    Last change :  Sat Oct 31 21:31:03 2026 (serrano)                */
+#*    Last change :  Mon Nov  2 07:39:23 2026 (serrano)                */
 #*    Copyright   :  2001-26 Manuel Serrano                            */
 #*    -------------------------------------------------------------    */
 #*    This Makefile *requires* GNU-Make.                               */
@@ -25,11 +25,10 @@ all: boot build
 
 boot: build
 build:
-	@ $(MAKE) build-c && $(MAKE) build-jvm && $(MAKE) build-wasm
+	@ $(MAKE) build-c && $(MAKE) build-jvm
 
 c: build-c
 jvm: build-jvm
-wasm: build-wasm
 
 build-c:
 	@ if [ "$(NATIVEBACKEND)" = "yes" ]; then \
@@ -41,12 +40,6 @@ build-jvm:
 	@ if [ "$(JVMBACKEND)" = "yes" ]; then \
 	    echo "[0m[1;31m>>> JVM[0m";  \
 	    (cd src && $(MAKE) build-jvm); \
-          fi
-
-build-wasm:
-	@ if [ "$(WASMBACKEND)" = "yes" ]; then \
-	    echo "[0m[1;31m>>> WASM[0m";  \
-	    (cd src && $(MAKE) build-wasm); \
           fi
 
 #*---------------------------------------------------------------------*/

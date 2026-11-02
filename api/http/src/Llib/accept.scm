@@ -1,10 +1,10 @@
 ;*=====================================================================*/
-;*    serrano/prgm/project/hop/hop/http/accept.scm                     */
+;*    .../prgm/project/bigloo/5.0.x/api/http/src/Llib/accept.scm       */
 ;*    -------------------------------------------------------------    */
 ;*    Author      :  Manuel Serrano                                    */
 ;*    Creation    :  Mon Sep  1 08:35:47 2008                          */
-;*    Last change :  Wed May 15 08:45:57 2024 (serrano)                */
-;*    Copyright   :  2008-24 Manuel Serrano                            */
+;*    Last change :  Mon Nov  2 08:28:02 2026 (serrano)                */
+;*    Copyright   :  2008-26 Manuel Serrano                            */
 ;*    -------------------------------------------------------------    */
 ;*    Hop accept loop                                                  */
 ;*=====================================================================*/
@@ -56,10 +56,6 @@
 		   (socket-shutdown sock)
 		   (loop id))
 		(begin
-		   (trace 2 id "ACCEPT"
-		      (format ": ~a [~a]\n"
-			 (socket-hostname sock)
-			 (current-date)))
 		   ;; tune the socket
 		   (tune-socket! sock)
 		   ;; process the request
@@ -106,10 +102,6 @@
 		      (loop (+fx id i))
 		      (let ((sock (vector-ref socks i))
 			    (nid (+fx id i)))
-			 (trace 2 nid "ACCEPT"
-			    (format ": ~a [~a]\n"
-			       (socket-hostname sock)
-			       (current-date)))
 			 ;; tune the socket
 			 (tune-socket! sock)
 			 ;; process the request
@@ -142,8 +134,6 @@
 	    (set! naccept (+fx naccept inc)))))
 
    (define (accept-error-handler e scd)
-      (trace 2 -1 "CONNECTION FAILED"
-	 ": " (with-access::&error e (obj) obj))
       (scheduler-load-add! scd -1)
       (exception-notify e)
       #unspecified)
@@ -170,14 +160,6 @@
 			    (scheduler-load-add! scd -1)
 			    (output-port-flush-buffer-set!
 			       (socket-output sock) flushbuf)
-			    (trace 2 "ACCEPT"
-			       (if (>=fx (trace-level) 3)
-				   (format " ~a" thread) "")
-			       ": " (socket-hostname sock)
-			       (if (>=fx (trace-level) 4)
-				   (format ":~a" (socket-port-number sock))
-				   "")
-			       " [" (current-date) "]")
 			    ;; tune the socket
 			    (tune-socket! sock)
 			    ;; process the request
@@ -212,12 +194,6 @@
    (define socks (make-vector acclen))
    
    (define (stage-accept scd thread id sock timeout n)
-      ;; a little bit of traces
-      (trace 2 id "ACCEPT"
-	 (if (>=fx (trace-level) 3)
-	     (format " ~a, ~a accept" thread n)
-	     "")
-	 (format ": ~a [~a]" (socket-hostname sock) (current-date)))
       ;; tune the socket
       (tune-socket! sock)
       ;; prepare the socket buffers
@@ -310,7 +286,5 @@
 ;*    notify-reject ...                                                */
 ;*---------------------------------------------------------------------*/
 (define (notify-reject sock)
-   (trace 1 -1 "REJECT"
-      ": " (socket-host-address sock)
-      " [" (current-date) "]"))
+   #unspecified)
 

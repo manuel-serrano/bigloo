@@ -3,7 +3,7 @@
 ;*    -------------------------------------------------------------    */
 ;*    Author      :  Manuel Serrano                                    */
 ;*    Creation    :  Sat Jul 11 06:24:20 2026                          */
-;*    Last change :  Mon Oct 26 11:21:21 2026 (serrano)                */
+;*    Last change :  Mon Nov  2 07:49:46 2026 (serrano)                */
 ;*    Copyright   :  2026 Manuel Serrano                               */
 ;*    -------------------------------------------------------------    */
 ;*    Testing the compiler                                             */
@@ -1796,3 +1796,17 @@
                                 (body1018))))))
                (set! exp #unspecified))))
       9))
+
+;*---------------------------------------------------------------------*/
+;*    compilation-bug-9 ...                                            */
+;*---------------------------------------------------------------------*/
+(define (compilation-bug-9 e)
+   (with-access::&exception e (fname)
+      (define (run l)
+         (if (null? l)
+             '()
+             (cons (car l) (run (cdr l)))))
+      (run (list fname))))
+
+(define-test inner-define (compilation-bug-9 (instantiate::&exception))
+   :result '(#f))

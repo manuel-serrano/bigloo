@@ -1,9 +1,10 @@
+;; -*- mode: bgl -*-
 ;*=====================================================================*/
 ;*    .../prgm/project/bigloo/5.0.x/api/http/src/Misc/http.init        */
 ;*    -------------------------------------------------------------    */
 ;*    Author      :  Manuel Serrano                                    */
 ;*    Creation    :  Sat Oct 31 21:43:51 2026                          */
-;*    Last change :                                                    */
+;*    Last change :  Mon Nov  2 08:35:55 2026 (serrano)                */
 ;*    Copyright   :  2026 Manuel Serrano                               */
 ;*    -------------------------------------------------------------    */
 ;*    The http init file                                               */
@@ -20,3 +21,11 @@
    :class-init "bigloo.http.accept"
    :class-eval "bigloo.http.make_lib")
   
+;*---------------------------------------------------------------------*/
+;*    Compile and Link options                                         */
+;*---------------------------------------------------------------------*/
+(cond-expand
+   (bigloo-compile
+    (set! *additional-bigloo-libraries*
+       (cons 'bigloopthread *additional-bigloo-libraries*))))
+

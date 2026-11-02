@@ -3,7 +3,7 @@
 #*    -------------------------------------------------------------    */
 #*    Author      :  Manuel Serrano                                    */
 #*    Creation    :  Wed Jan 14 13:40:15 1998                          */
-#*    Last change :  Mon Oct 26 09:48:11 2026 (serrano)                */
+#*    Last change :  Mon Nov  2 06:54:17 2026 (serrano)                */
 #*    Copyright   :  1998-2026 Manuel Serrano, see LICENSE file        */
 #*    -------------------------------------------------------------    */
 #*    This Makefile *requires* GNU-Make.                               */
@@ -116,7 +116,6 @@ DIRECTORIES	= cigloo \
                   xlib \
                   runtime \
 	          comptime \
-		  bdb \
                   bde \
                   bmacs \
                   manuals \
@@ -368,7 +367,6 @@ compile-bee0:
         fi
 
 compile-bee1:
-	$(MAKE) -C bdb
 	$(MAKE) -C runtime compile-bee
 
 compile-bee: compile-bee0
@@ -817,7 +815,6 @@ install-bee0: install-dirs
 	-$(MAKE) -C bmacs install
 
 install-bee1: install-dirs
-	$(MAKE) -C bdb install
 	$(MAKE) -C runtime install-bee
 
 install-bee: install-bee0
@@ -883,7 +880,6 @@ uninstall: uninstall-bee
 uninstall-bee0:
 	$(MAKE) -C cigloo uninstall
 	$(MAKE) -C jigloo uninstall
-	(if [ -d bdb ]; then $(MAKE) -C bdb uninstall; fi)
 	$(MAKE) -C runtime uninstall-bee
 	-$(MAKE) -C manuals uninstall-bee
 	-$(MAKE) -C bmacs uninstall
@@ -929,9 +925,6 @@ clean:
 	(cd jigloo && $(MAKE) clean)
 	(cd bmacs && $(MAKE) clean)
 	(cd bde && $(MAKE) clean)
-	if [ -d bdb ]; then \
-	   (cd bdb && $(MAKE) clean); \
-	fi
 	(cd recette && $(MAKE) clean)
 	(cd api && $(MAKE) clean)
 	(cd bdl && $(MAKE) clean)
@@ -955,9 +948,6 @@ cleanall:
 	(cd jigloo && $(MAKE) cleanall)
 	(cd bmacs && $(MAKE) cleanall)
 	(cd bde && $(MAKE) cleanall)
-	if [ -d bdb ]; then \
-	   (cd bdb && $(MAKE) cleanall); \
-        fi
 	(cd api && $(MAKE) cleanall)
 	(cd bdl && $(MAKE) cleanall)
 
@@ -975,9 +965,6 @@ distclean:
 	  (cd jigloo && $(MAKE) distclean); \
 	  (cd bmacs && $(MAKE) distclean); \
 	  (cd bde && $(MAKE) distclean); \
-	  if [ -d bdb ]; then \
-	     (cd bdb && $(MAKE) distclean); \
-	  fi; \
 	  (cd api && $(MAKE) distclean); \
 	  (cd bdl && $(MAKE) distclean); \
 	  $(MAKE) unconfigure; \

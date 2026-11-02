@@ -3,7 +3,7 @@
 ;*    -------------------------------------------------------------    */
 ;*    Author      :  Manuel Serrano                                    */
 ;*    Creation    :  Sat Oct 31 21:41:52 2026                          */
-;*    Last change :  Sat Oct 31 21:50:09 2026 (serrano)                */
+;*    Last change :  Mon Nov  2 08:25:44 2026 (serrano)                */
 ;*    Copyright   :  2026 Manuel Serrano                               */
 ;*    -------------------------------------------------------------    */
 ;*    Module5 heap file.                                               */
@@ -13,6 +13,7 @@
 ;*    http                                                             */
 ;*---------------------------------------------------------------------*/
 (module http
+   (library pthread)
    (import :version 4 "../Llib/types.scm")
    (import :version 4 "../Llib/accept.scm")
    (import :version 4 "../Llib/pipeline.scm")

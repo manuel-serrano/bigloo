@@ -3,7 +3,7 @@
 ;*    -------------------------------------------------------------    */
 ;*    Author      :  manuel serrano                                    */
 ;*    Creation    :  Fri Sep 12 07:29:51 2025                          */
-;*    Last change :  Sat Oct 31 21:55:23 2026 (serrano)                */
+;*    Last change :  Mon Nov  2 07:40:45 2026 (serrano)                */
 ;*    Copyright   :  2025-26 manuel serrano                            */
 ;*    -------------------------------------------------------------    */
 ;*    module5 parser                                                   */
@@ -2541,7 +2541,6 @@
 	     (list name)))))
 
    (define (binding-id binding)
-      (tprint "binding-id " binding)
       (bind-values (name type)
 	 (if (pair? binding)
 	     (parse-ident (car binding) binding)
@@ -2609,10 +2608,9 @@
 	     (bind-values (name type)
 		(parse-ident id (cadr expr))
 		(let ((def (hashtable-get defs (symbol->string! name))))
-		   (if (isa? def Def)
-		       (with-access::Def def (ronly kind)
-                          (set! ronly #t)
-                          (set! kind 'method)))))
+		   (when (isa? def Def)
+                      (with-access::Def def (ronly kind)
+                         (set! ronly #t)))))
 	     (ronly-exprs! body (append (args-id args) env) defs))
 	    ((define-class (and (? symbol?) ?id) . ?-)
 	     (bind-values (name type)
@@ -2636,7 +2634,6 @@
 		(let ((nenv (cons name (append (bindings-id bindings) env))))
 		   (ronly-exprs! exprs nenv defs))))
 	    (((or let let* letrec letrec*) ?bindings . ?exprs)
-             (tprint "BINDINGS.2=" expr)
 	     (let ((nenv (append (bindings-id bindings) env)))
 		(ronly-exprs! exprs nenv defs)))
 	    (else
@@ -2644,7 +2641,6 @@
 	 
    (with-access::Module mod (body defs)
       (for-each (lambda (expr)
-                   (tprint "X=" expr)
 		   (ronly-expr! expr '() defs))
 	 body)
       (hashtable-for-each

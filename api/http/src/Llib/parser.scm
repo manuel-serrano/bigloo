@@ -3,7 +3,7 @@
 ;*    -------------------------------------------------------------    */
 ;*    Author      :  Manuel Serrano                                    */
 ;*    Creation    :  Fri Nov 12 13:55:24 2004                          */
-;*    Last change :  Sat Oct 31 21:58:16 2026 (serrano)                */
+;*    Last change :  Mon Nov  2 08:28:54 2026 (serrano)                */
 ;*    Copyright   :  2004-26 Manuel Serrano                            */
 ;*    -------------------------------------------------------------    */
 ;*    The HTTP request management                                      */
@@ -71,9 +71,6 @@
       ((: (+ (in ("AZ"))) SP)
        ;; HTTP requests
        (http-parse-method-request (the-subsymbol 0 -1) (the-port) socket id))
-      ((: "<" (+ (in "policyferqust" #\-)) (* SP) "/>" #a000)
-       ;; Flash authentication requests
-       (http-parse-policy-file-request id (the-string) (the-port)))
       ((: (out #\< SP) (+ (out SP)) SP)
        ;; Illegal (parsed) requests
        (let ((s (if (>fx (the-length) 10)
@@ -188,31 +185,6 @@
 			 (transfer-encoding te)
 			 (authorization auth)
 			 (connection connection)))))))))
-
-;*---------------------------------------------------------------------*/
-;*    http-parse-policy-file-request ...                               */
-;*---------------------------------------------------------------------*/
-(define (http-parse-policy-file-request id string port)
-   (if (substring-at? string "<policy-file-request" 0)
-       ;; This request is emitted by Flash plugins >= 9.0.115.
-       ;; This plugins are buggous because they should seek for
-       ;; the policy file using the /hop/public/server-event/policy-file.
-       ;; In the meantime, Hop also handles the <policy-file-request/>.
-       (instantiate::http-server-request
-	  (id id)
-	  (method 'FLASH-POLICY-FILE)
-	  (http 'HTTP/0.0)
-	  (scheme 'policy-file-request)
-	  (path "<policy-file-request/>")
-	  (abspath "<policy-file-request/>")
-	  (header '())
-	  (port port)
-	  (host "localhost")
-	  (content-length 10))
-       (raise (instantiate::&io-parse-method-error
-		 (proc "http-parse-policy-file-request")
-		 (msg "policy file request not understood")
-		 (obj string)))))
 
 ;*---------------------------------------------------------------------*/
 ;*    http-version-grammar ...                                         */

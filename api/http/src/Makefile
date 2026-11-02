@@ -3,7 +3,7 @@
 #*    -------------------------------------------------------------    */
 #*    Author      :  Manuel Serrano                                    */
 #*    Creation    :  Wed Apr  1 18:45:46 1998                          */
-#*    Last change :  Sat Oct 31 21:48:56 2026 (serrano)                */
+#*    Last change :  Mon Nov  2 08:30:35 2026 (serrano)                */
 #*    -------------------------------------------------------------    */
 #*    The makefile to build the library.                               */
 #*=====================================================================*/
@@ -66,7 +66,7 @@ SOURCES		= $(_BGL_SOURCES)
 #*---------------------------------------------------------------------*/
 #*    all                                                              */
 #*---------------------------------------------------------------------*/
-.PHONY: c jvm wasm build-c build-jvm build-wasm
+.PHONY: c jvm build-c build-jvm
 
 all:
 	@ if [ "$(NATIVEBACKEND)" = "yes" ]; then \
@@ -74,9 +74,6 @@ all:
 	  fi
 	@ if [ "$(JVMBACKEND)" = "yes" ]; then \
              $(MAKE) build-jvm; \
-	  fi
-	@ if [ "$(WASMBACKEND)" = "yes" ]; then \
-             $(MAKE) build-wasm; \
 	  fi
 
 c: build-c

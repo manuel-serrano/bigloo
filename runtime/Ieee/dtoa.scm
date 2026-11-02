@@ -1,10 +1,10 @@
 ;*=====================================================================*/
-;*    serrano/prgm/project/bigloo/bigloo/runtime/Ieee/dtoa.scm         */
+;*    serrano/prgm/project/bigloo/5.0.x/runtime/Ieee/dtoa.scm          */
 ;*    -------------------------------------------------------------    */
 ;*    Author      :  Florian Loitsch                                   */
 ;*    Creation    :  Fri Feb 18 14:43:08 2011                          */
-;*    Last change :  Tue Jul  1 06:57:10 2025 (serrano)                */
-;*    Copyright   :  2011-25 Manuel Serrano                            */
+;*    Last change :  Sun Nov  1 07:59:08 2026 (serrano)                */
+;*    Copyright   :  2011-26 Manuel Serrano                            */
 ;*    -------------------------------------------------------------    */
 ;*    Correct and fast double-to-string conversion.                    */
 ;*=====================================================================*/
@@ -412,7 +412,7 @@
 	    (else #f))))
    
    (let ((comp (if even? >=bx >bx)))
-      (receive (v e_v exact?)
+      (bind-values (v e_v exact?)
 	 (cached-divider k-est)
 	 (if (less? v e_v exact?)
 	     ;; e-v might be too small now.
@@ -528,7 +528,7 @@
 ;*---------------------------------------------------------------------*/
 (define (difficult-fill-double! buffer pos d)
    ;; mantissa 'f' is 53 bits long (includes the hidden bit)
-   (receive (f e)
+   (bind-values (f e)
       (decompose-double d)
       (let* (;; k-est is such that 10^k-est < d <= 10^k-est+1
 	     (k-est (k-estimation e))

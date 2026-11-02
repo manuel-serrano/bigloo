@@ -55,6 +55,12 @@ Returns `#t` if and only if the real is an integer.
 ### zerofl? ###
 Returns `#t` if and only if the real is 0.
 
+### positivefl? ###
+Returns `#t` if and only if the real is positive.
+
+### negativefl? ###
+Returns `#t` if and only if the real is negative.
+
 ### finitefl? ###
 Returns `#t` if and only if the real is finite.
 

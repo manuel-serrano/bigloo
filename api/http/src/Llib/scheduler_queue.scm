@@ -1,10 +1,10 @@
 ;*=====================================================================*/
-;*    serrano/prgm/project/hop/hop/http/queue_scheduler.scm            */
+;*    .../bigloo/5.0.x/api/http/src/Llib/scheduler_queue.scm           */
 ;*    -------------------------------------------------------------    */
 ;*    Author      :  Manuel Serrano                                    */
 ;*    Creation    :  Fri Feb 22 14:29:19 2008                          */
-;*    Last change :  Tue May 14 12:26:43 2024 (serrano)                */
-;*    Copyright   :  2008-24 Manuel Serrano                            */
+;*    Last change :  Mon Nov  2 07:50:22 2026 (serrano)                */
+;*    Copyright   :  2008-26 Manuel Serrano                            */
 ;*    -------------------------------------------------------------    */
 ;*    QUEUE scheduler                                                  */
 ;*=====================================================================*/
@@ -262,37 +262,38 @@
 ;*    queue-thread-body ...                                            */
 ;*---------------------------------------------------------------------*/
 (define (queue-thread-body scd t)
-   (with-access::queue-scheduler scd (mutex)
-
-      (define (purge-scheduler-task!)
-	 (let loop ()
-	    (let ((oproc (synchronize mutex (queue-pop! scd))))
-	       (when oproc
-		  (oproc scd t)
-		  (loop)))))
-	 
-      (define (run)
-	 (with-handler
-	    (lambda (e)
-	       (scheduler-error-handler e t))
-	    (with-access::scdthread t ((tmutex mutex) (tcondv condv) proc)
-	       (let loop ()
-		  ;; purge all the pending task
-		  (purge-scheduler-task!)
-		  ;; go into the free list
-		  (synchronize mutex
-		     (put-thread! scd t))
-		  ;; wait to be awaken
-		  (synchronize tmutex
-		     (condition-variable-wait! tcondv tmutex))
-		  ;; execute the user task
-		  (proc scd t)
-		  (loop)))))
-      
-      (let loop ()
-	 (with-access::scdthread t (mutex)
-	    (synchronize mutex (run)))
-	 (loop))))
+   
+   (define (purge-scheduler-task! scd)
+      (with-access::queue-scheduler scd (mutex)
+         (let loop ()
+            (let ((oproc (synchronize mutex (queue-pop! scd))))
+               (when oproc
+                  (oproc scd t)
+                  (loop))))))
+   
+   (define (run scd)
+      (with-handler
+         (lambda (e)
+            (scheduler-error-handler e t))
+         (with-access::scdthread t ((tmutex mutex) (tcondv condv) proc)
+            (let loop ()
+               ;; purge all the pending task
+               (purge-scheduler-task! scd)
+               ;; go into the free list
+               (with-access::queue-scheduler scd (mutex)
+                  (synchronize mutex
+                     (put-thread! scd t)))
+               ;; wait to be awaken
+               (synchronize tmutex
+                  (condition-variable-wait! tcondv tmutex))
+               ;; execute the user task
+               (proc scd t)
+               (loop)))))
+   
+   (let loop ()
+      (with-access::scdthread t (mutex)
+         (synchronize mutex (run scd)))
+      (loop)))
    
 ;*---------------------------------------------------------------------*/
 ;*    make-queue-thread ...                                            */
