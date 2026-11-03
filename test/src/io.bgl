@@ -3,7 +3,7 @@
 ;*    -------------------------------------------------------------    */
 ;*    Author      :  manuel serrano                                    */
 ;*    Creation    :  Mon Apr 27 17:49:14 2026                          */
-;*    Last change :  Mon Oct 26 10:03:55 2026 (serrano)                */
+;*    Last change :  Sun Nov  1 08:47:25 2026 (serrano)                */
 ;*    Copyright   :  2026 manuel serrano                               */
 ;*    -------------------------------------------------------------    */
 ;*    Testing I/O                                                      */
@@ -292,6 +292,46 @@
       (lambda (op)
          (fprintf op "~3d ~3,-d ~3x ~3,0d" 4 4 16 5)))
    :result "  4 --4  10 005")
+
+(define-test format
+   (let ((n (cos 0.5)))
+      (format "~f ~f. ~f.3 ~f.4" n n n n))
+   :result "0.8775825618903728 1. 0.878 0.8776")
+
+(define-test format
+   (let ((n (cos 0.5)))
+      (format "~f ~f. ~f.3 ~f.4\n" n n n n))
+   :result "0.8775825618903728 1. 0.878 0.8776\n")
+
+(define-test format
+   (let ((n (cos 2.5)))
+      (format "~f ~f. ~f.3 ~f.4" n n n n))
+   :result "-0.8011436155469337 -1. -0.801 -0.8011")
+
+(define-test format
+   (let ((n +inf.0))
+      (format "~f ~f. ~f.3 ~f.4" n n n n))
+   :result "+inf.0 +inf.0 +inf.0 +inf.0")
+
+(define-test format
+   (let ((n -0.0))
+      (format "~f ~f. ~f.3 ~f.4" n n n n))
+   :result "-0.0 -0. -0.000 -0.0000")
+
+(define-test format
+   (let ((n +nan.0))
+      (format "~f ~f. ~f.3 ~f.4" n n n n))
+   :result "+nan.0 +nan.0 +nan.0 +nan.0")
+
+(define-test format
+   (let ((n +nan.0))
+      (format "~f ~f. ~f.3 ~f.4" n n n n))
+   :result "+nan.0 +nan.0 +nan.0 +nan.0")
+
+(define-test format
+   (let ((n -52353e-20))
+      (format "~f ~f. ~f.3 ~f.4" n n n n))
+   :result "-5.2353e-16 -0. -0.000 -0.0000")
 
 (define-test pp
    (string-trim-both

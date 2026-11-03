@@ -3,7 +3,7 @@
 ;*    ------------------------------------------------------------     */
 ;*    Author      :  manuel serrano                                    */
 ;*    Creation    :  Mon Apr 13 12:18:58 2026                          */
-;*    Last change :  Fri Sep 25 05:37:29 2026 (serrano)                */
+;*    Last change :  Mon Nov  2 07:12:31 2026 (serrano)                */
 ;*    Copyright   :  2026 manuel serrano                               */
 ;*    -------------------------------------------------------------    */
 ;*    Testing reals                                                    */
@@ -63,6 +63,16 @@
 (define-test integerfl? (integerfl? 314.) :result #t)
 
 (define-test zerofl? (zerofl? 0.000) :result #t)
+
+(define-test negativefl? (negativefl? -1.1) :result #t)
+(define-test negativefl? (negativefl? -0.0) :result #t)
+(define-test negativefl? (negativefl? 0.0) :result #f)
+(define-test negativefl? (negativefl? 1.2) :result #f)
+
+(define-test positivefl? (positivefl? -1.1) :result #f)
+(define-test positivefl? (positivefl? -0.0) :result #f)
+(define-test positivefl? (positivefl? +0.0) :result #f)
+(define-test positivefl? (positivefl? 1.2) :result #t)
 
 (define-test finitefl? (finitefl? 1.33) :result #t)
 (define-test finitefl? (finitefl? +inf.0) :result #f)

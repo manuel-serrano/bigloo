@@ -3,7 +3,7 @@
 ;*    -------------------------------------------------------------    */
 ;*    Author      :  manuel serrano                                    */
 ;*    Creation    :  Fri Sep 12 07:29:51 2025                          */
-;*    Last change :  Mon Oct 26 10:31:16 2026 (serrano)                */
+;*    Last change :  Tue Nov  3 05:28:03 2026 (serrano)                */
 ;*    Copyright   :  2025-26 manuel serrano                            */
 ;*    -------------------------------------------------------------    */
 ;*    module5 parser                                                   */
@@ -1567,6 +1567,7 @@
 	    ;; inline functions and class defintions and patch the code
 	    ;; so that they only use qualified naming for global variables
 	    (auto-export-hidden! mod))
+         
 	 (ronly! mod)
 
 	 ;; remove the macro and expanders definitions from body as these
@@ -1886,7 +1887,7 @@
 			       (hashtable-symbol-put! (-> mod decls) id decl)
 			       (hashtable-symbol-put! (-> mod exports) id decl)
 			       (set! nbody (cons expr nbody))))
-			   ((macro (and (? symbol?) ?id))
+			   ((macro (and (? symbol?) ?id) . ?-)
 			    (bind-values (id decl)
 			       (macro4 expr id)
 			       (hashtable-symbol-put! (-> mod decls) id decl)
@@ -2603,6 +2604,14 @@
 			     (set! ronly #t)
 			     (set! kind 'generic))))))
 	     (ronly-exprs! body (append (args-id args) env) defs))
+            ((define-method ((and (? symbol?) ?id) . ?args) . ?body)
+	     (bind-values (name type)
+		(parse-ident id (cadr expr))
+		(let ((def (hashtable-get defs (symbol->string! name))))
+		   (when (isa? def Def)
+                      (with-access::Def def (ronly kind)
+                         (set! ronly #t)))))
+	     (ronly-exprs! body (append (args-id args) env) defs))
 	    ((define-class (and (? symbol?) ?id) . ?-)
 	     (bind-values (name type)
 		(parse-ident id (cdr expr))
@@ -2614,8 +2623,7 @@
 				id expr))
 			  (begin
 			     (set! ronly #t)
-			     (set! kind 'class))))))
-	     '(ronly-exprs! body (append (args-id args) env) defs))
+			     (set! kind 'class)))))))
 	    ((begin . ?exprs)
 	     (ronly-exprs! exprs env defs))
 	    ((lambda ?args . ?exprs)
@@ -2625,9 +2633,9 @@
 		(parse-ident loop (cdr expr))
 		(let ((nenv (cons name (append (bindings-id bindings) env))))
 		   (ronly-exprs! exprs nenv defs))))
-	    (((or let* letrec letrec*) ?bindings . ?exprs)
+	    (((or let let* letrec letrec*) ?bindings . ?exprs)
 	     (let ((nenv (append (bindings-id bindings) env)))
-		(ronly-exprs! exprs env defs)))
+		(ronly-exprs! exprs nenv defs)))
 	    (else
 	     (ronly-exprs! expr env defs)))))
 	 

@@ -256,9 +256,13 @@ follows:
   are inserted into the string, separated from each other by `SEP`, 
   without the surrounding parenthesis. If the corresponding value is not a 
   list, it behaves as `~s`.
-  * `~Ndxob` Print a number in `N` columns with space padding.
+  * `~Ndxob` Prints a number in `N` columns with space padding.
   * `~N,PADDINGdxob` Print a number in `num` columns 
   with `PADDING` padding.
+  * `~f` Prints a floating point number.
+  * `~f.` Prints a floating point number with a decimal notation when possible.
+  * `~f.N` Prints a floating point number with a decimal notation when possible
+  with `N` decimal digits.
 
 When encountered, `~a` and `~s`, require a corresponding Scheme value
 to be present after the format string. The values provided as operands

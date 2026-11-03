@@ -3,7 +3,7 @@
 ;*    -------------------------------------------------------------    */
 ;*    Author      :  Manuel Serrano                                    */
 ;*    Creation    :  Tue Sep 23 09:51:35 2025                          */
-;*    Last change :  Fri Sep 11 15:38:01 2026 (serrano)                */
+;*    Last change :  Mon Nov  2 08:19:47 2026 (serrano)                */
 ;*    Copyright   :  2025-26 Manuel Serrano                            */
 ;*    -------------------------------------------------------------    */
 ;*    Tools for parsing and expanding classes                          */
@@ -621,9 +621,10 @@
 			   ,(%with-lexical
 			       (map car nfields)
 			       (localize (cddr x) (expand-progn body))
-			       (eval-begin-expander
-				  (with-access-expand
-				     e to nfields x))
+                               (e `(begin
+                                      ,(with-access-expand
+                                          e to nfields x))
+                                  e)
 			       to)))))
 		((not (pair? s))
 		 (error/loc w "Illegal field" s x))

@@ -3,7 +3,7 @@
 ;*    -------------------------------------------------------------    */
 ;*    Author      :  Manuel Serrano                                    */
 ;*    Creation    :  Sun Jul  5 11:13:01 1992                          */
-;*    Last change :  Fri Oct  2 11:58:30 2026 (serrano)                */
+;*    Last change :  Sun Nov  1 07:40:15 2026 (serrano)                */
 ;*    -------------------------------------------------------------    */
 ;*    6.10.3 Output (page 31, r4)                                      */
 ;*    -------------------------------------------------------------    */
@@ -460,7 +460,69 @@
 		      (display (make-string (-fx mincol l) padding) p))
 		   (display s p)
 		   (+fx i 1))))
-	 
+
+	 (define (flonum->integer n::double)
+            (if (>fl n (fixnum->flonum (maxvalfx)))
+                (flonum->bignum n)
+                (flonum->fixnum n)))
+
+         (define (print-decimal-float num::double s::bstring p)
+            (let* ((x (string->integer s))
+                   (e (exptfx 10 x))
+                   (n (flonum->integer
+                         (absfl (roundfl (*fl num (fixnum->flonum e)))))))
+               (when (negativefl? num) (display #\- p))
+               (display (quotient n e) p)
+               (display #\. p)
+               (let* ((s (integer->string (remainder n e)))
+                      (l (string-length s)))
+                  (display s p)
+                  (when (<fx l x) (display (make-string (-fx x l) #\0) p)))))
+            
+	 (define (print-formatted-float i num p)
+            (cond
+               ((not (flonum? num))
+                (bigloo-type-error procname "real" num))
+               ((=fx i (-fx len 1))
+                (display num p)
+                (+fx i 1))
+               ((char=? (string-ref _fmt (+fx i 1)) #\.)
+                (let ((j (string-skip _fmt "0123456789" (+fx i 2))))
+                   (cond
+                      ((=fx (+fx i 2) (string-length _fmt))
+                       (if (or (nanfl? num) (infinitefl? num))
+                           (display num p)
+                           (begin
+                              (when (negativefl? num) (display #\- p))
+                              (display
+                                 (flonum->integer (absfl (roundfl num))) p)
+                              (display #\. p)))
+                       (+fx i 2))
+                      ((not j)
+                       (if (or (nanfl? num) (infinitefl? num))
+                           (display num p)
+                           (print-decimal-float num
+                              (substring _fmt (+fx i 2)) p))
+                       (string-length _fmt))
+                      ((=fx j (+fx i 2))
+                       (if (or (nanfl? num) (infinitefl? num))
+                           (display num p)
+                           (begin
+                              (when (negativefl? num) (display #\- p))
+                              (display
+                                 (flonum->integer (absfl (roundfl num))) p)
+                              (display #\. p)))
+                       j)
+                      (else
+                       (if (or (nanfl? num) (infinitefl? num))
+                           (display num p)
+                           (print-decimal-float num
+                              (substring _fmt (+fx i 2) j) p))
+                       j))))
+               (else
+                (display num p)
+                (+fx i 1))))
+         
 	 (define (print-formatted-number i num p)
 	    (if (not (number? num))
 		(bigloo-type-error procname "number" num)
@@ -533,6 +595,9 @@
 	       ((#\~)
 		(write-char #\~ p)
 		(loop (+fx i 1) os))
+               ((#\f #\F)
+                (let ((ni (print-formatted-float i (next os f) p)))
+                   (loop ni (cdr os))))
 	       (else
 		(if (char-numeric? f)
 		    (let ((ni (print-formatted-number i (next os f) p)))

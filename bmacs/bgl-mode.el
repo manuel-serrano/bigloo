@@ -3,7 +3,7 @@
 ;*    -------------------------------------------------------------    */
 ;*    Author      :  Manuel Serrano                                    */
 ;*    Creation    :  Mon May 25 07:49:23 1998                          */
-;*    Last change :  Tue Sep 29 08:12:32 2026 (serrano)                */
+;*    Last change :  Tue Oct 27 10:58:53 2026 (serrano)                */
 ;*    -------------------------------------------------------------    */
 ;*    Emacs bgl-mode                                                   */
 ;*=====================================================================*/
@@ -1709,7 +1709,7 @@ if that value is non-nil."
 	     :border-width 1
 	     :border-color "#cccccc"
 	     :internal-border-width 4
-	     :poshandler (if (or (< (current-column) 40)
+	     :poshandler (if (or (< (current-column) 30)
 				 (> (- (frame-pixel-height)
 				       (cdr (posn-x-y (posn-at-point))))
 				    (* 6 (frame-char-height))))

@@ -368,13 +368,13 @@ Download the command line tools from:
 
 [http://developer.android.com/sdk/index.html](http://developer.android.com/sdk/index.html)
 
-As of 206, the name of the file to be download is: 
-  `commandlinetools-linux-14742923.latest.zip`
+As of October 2026, the name of the file to be download is: 
+  `commandlinetools-linux-15859902_latest.zip`
 
 unzip it
 
 ```shell
-(cd $ANDROID_HOME; unzip commandlinetools-linux-13114758_latest.zip)
+(cd $ANDROID_HOME; unzip commandlinetools-linux-15859902_latest.zip)
 ```
 
 #### Set shell variables
@@ -383,20 +383,20 @@ unzip it
 cat > env.sh <<EOF
 export ANDROID_HOME=/opt/android
 export ANDROID_PLATFORM=34
-export ANDROID_PLATFORM_VERSION=$ANDROID_PLATFORM.0.0
-export ANDROID_SDK_VERSION=$ANDROID_PLATFORM.0.0
+export ANDROID_PLATFORM_VERSION=\$ANDROID_PLATFORM.0.0
+export ANDROID_SDK_VERSION=\$ANDROID_PLATFORM.0.0
 export ANDROID_NDK_VERSION=27.3.13750724
-export ANDROID_USER_HOME=$ANDROID_HOME/home/android
-export ANDROID_AVD_HOME=$ANDROID_USER_HOME/avd
-export ANDROID_BUILD_TOOLS=$ANDROID_HOME/build-tools/$ANDROID_PLATFORM_VERSION
-export ANDROID_CMDLINE_TOOLS=$ANDROID_HOME/cmdline-tools/bin
+export ANDROID_USER_HOME=\$ANDROID_HOME/home/android
+export ANDROID_AVD_HOME=\$ANDROID_USER_HOME/avd
+export ANDROID_BUILD_TOOLS=\$ANDROID_HOME/build-tools/\$ANDROID_PLATFORM_VERSION
+export ANDROID_CMDLINE_TOOLS=\$ANDROID_HOME/cmdline-tools/bin
 
-export ANDROID_PLATFORM_JAR=$ANDROID_HOME/platforms/android-$ANDROID_PLATFORM/android.jar
+export ANDROID_PLATFORM_JAR=\$ANDROID_HOME/platforms/android-\$ANDROID_PLATFORM/android.jar
 
-export PATH=$PATH:$ANDROID_HOME/build-tools/$ANDROID_PLATFORM_VERSION
-export PATH=$PATH:$ANDROID_HOME/cmdline-tools/bin
-export PATH=$PATH:$ANDROID_HOME/platform-tools
-export PATH=$PATH:$ANDROID_HOME/emulator
+PATH=\$PATH:\$ANDROID_HOME/build-tools/\$ANDROID_PLATFORM_VERSION
+PATH=\$PATH:\$ANDROID_CMDLINE_TOOLS
+PATH=\$PATH:\$ANDROID_HOME/platform-tools
+PATH=\$PATH:\$ANDROID_HOME/emulator
 EOF
 chmod a+rx env.sh
 ```
@@ -406,10 +406,9 @@ chmod a+rx env.sh
 ```shell
 . env.sh
 yes | sdkmanager --licenses --sdk_root=$ANDROID_HOME
-sdkmanager "system-images;android-$ANDROID_PLATFORM;google_apis;x86_64" "platform-tools" "platforms;android-$ANDROID_PLATFORM" "build-tools;$ANDROID_SDK_VERSION" "ndk;$ANDROID_NDK_VERSION" --sdk_root=$ANDROID_HOME
+android --sdk="$ANDROID_HOME" sdk install "system-images/android-${ANDROID_PLATFORM}/google_apis/x86_64" "platform-tools" "platforms/android-${ANDROID_PLATFORM}" "build-tools/${ANDROID_SDK_VERSION}" "ndk/${ANDROID_NDK_VERSION}"
 avdmanager create avd --name Pixel_5_API_$ANDROID_PLATFORM --package "system-images;android-$ANDROID_PLATFORM;google_apis;x86_64" --device "pixel_5"
-ln -s `pwd` .
-(cd $HOME; ln -s $ANDROID_HOME/home/android/android .android)
+(cd $HOME; ln -s $ANDROID_HOME/home/android .android)
 ```
 
 #### To start the emulator and logs
