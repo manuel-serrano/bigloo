@@ -3,7 +3,7 @@
 ;*    -------------------------------------------------------------    */
 ;*    Author      :  Manuel Serrano                                    */
 ;*    Creation    :  Fri Oct  8 05:19:50 2004                          */
-;*    Last change :  Tue Nov  3 05:43:22 2026 (serrano)                */
+;*    Last change :  Tue Nov  3 08:52:58 2026 (serrano)                */
 ;*    Copyright   :  2004-26 Manuel Serrano                            */
 ;*    -------------------------------------------------------------    */
 ;*    JavaScript like promise for Bigloo.                              */
@@ -63,7 +63,7 @@
       
             (class event-loop
                (event-loop-init!)
-               (mutex::mutex read-only (default (make-mutex)))
+               (mutex::mutex read-only (default (make-mutex 'event-loop-mutex)))
                (condv::condvar read-only (default (make-condition-variable)))
                (retmutex::mutex read-only (default (make-mutex)))
                (retcondv::condvar read-only (default (make-condition-variable)))
@@ -371,8 +371,8 @@
             (with-trace 'promise "event-loop-run.loop"
                (trace-item "count=" count)
                (trace-item "q.len=" (length (cdr queue)))
-               (let ((act (let liip ()
-                             (synchronize mutex
+               (let ((act (synchronize mutex
+                             (let liip ()
                                 (if (pair? (cdr queue))
                                     (let ((act (cadr queue)))
                                        (set-cdr! queue (cddr queue))
@@ -465,16 +465,12 @@
       (let ((cell (make-cell novalue)))
          (with-trace 'promise "event-loop-call"
             (synchronize retmutex
-               (trace-item "retmutex acquired...")
                (synchronize mutex
-                  (trace-item "tmutex acquired...")
                   (set-cdr! endqueue (cons (econs proc arg cell) '()))
                   (condition-variable-broadcast! condv))
-               (trace-item "waiting response...")
                (let loop ()
                   (condition-variable-wait! retcondv retmutex)
                   (let ((v (cell-ref cell)))
-                     (trace-item "value=" v)
                      (if (eq? v novalue)
                          (loop)
                          v))))))))
