@@ -3,7 +3,7 @@
 ;*    -------------------------------------------------------------    */
 ;*    Author      :  Manuel Serrano                                    */
 ;*    Creation    :  Thu Sep  4 09:28:11 2008                          */
-;*    Last change :  Mon Nov  2 10:58:10 2026 (serrano)                */
+;*    Last change :  Tue Nov  3 05:24:49 2026 (serrano)                */
 ;*    Copyright   :  2008-26 Manuel Serrano                            */
 ;*    -------------------------------------------------------------    */
 ;*    The pipeline into which requests transit.                        */
@@ -24,7 +24,7 @@
 	   __http_parser
            __http_response)
 
-   (export (stage-request ::scheduler ::thread ::int ::socket ::obj ::symbol)))
+   (export (stage-request ::scheduler ::thread ::obj ::int ::socket ::obj ::symbol)))
 
 ;*---------------------------------------------------------------------*/
 ;*    *socket-mutex* ...                                               */
@@ -57,33 +57,12 @@
       (set! *keep-alive* (+fx 1 *keep-alive*))))
 
 ;*---------------------------------------------------------------------*/
-;*    hop-report-execution-time ...                                    */
-;*---------------------------------------------------------------------*/
-(define hop-report-execution-time
-   (getenv "HOPPROFILE"))
-
-;*---------------------------------------------------------------------*/
-;*    with-time ...                                                    */
-;*---------------------------------------------------------------------*/
-(define-macro (with-time expr id msg)
-   (let ((v (gensym)))
-      `(if hop-report-execution-time
-	   (multiple-value-bind (value real sys user)
-	      (time (lambda () ,expr))
-	      (trace 1 ,id (format " ~a.time " ,msg)
-		 " real: " real
-		 " sys: " sys
-		 " user: " user)
-	      value)
-	   ,expr)))
-
-;*---------------------------------------------------------------------*/
 ;*    stage-request ...                                                */
 ;*    -------------------------------------------------------------    */
 ;*    This stage is in charge of parsing the request. It produces a    */
 ;*    request object which is passed to the next stage.                */
 ;*---------------------------------------------------------------------*/
-(define (stage-request scd::scheduler thread id sock timeout mode)
+(define (stage-request scd::scheduler thread evloop id sock timeout mode)
    (with-trace 'http "stage-request"
       (trace-item "scd=" scd)
       (trace-item "thread=" thread)
@@ -99,7 +78,7 @@
                ;; decrement the keep-alive number (we have a valid connection)
                (when (eq? mode 'keep-alive) (keep-alive--))
                ;; start computing the answer
-               (let ((keep-alive-timeout (stage scd thread stage-response id req)))
+               (let ((keep-alive-timeout (stage scd thread stage-response evloop id req)))
                   (when (fixnum? keep-alive-timeout)
                      (loop 'keep-alive keep-alive-timeout (+fx num 1)))))))))
 
@@ -180,43 +159,43 @@
 ;*    This stage is in charge of building a response to the received   */
 ;*    request.                                                         */
 ;*---------------------------------------------------------------------*/
-(define (stage-response scd thread id req)
+(define (stage-response scd thread evloop id req)
    (with-trace 'http "stage-response"
       (trace-item "scd=" scd)
       (trace-item "thread=" thread)
       (trace-item "id=" id)
       (trace-item "req=" req)
       (with-stage-handler response-error-handler (scd req)
-         (with-access::scheduler scd (onrequest evloop)
-            (let ((res (if evloop
-                           (event-loop-exec evloop onrequest req)
+         (with-access::scheduler scd (onrequest)
+            (let ((res (if (isa? evloop event-loop)
+                           (event-loop-call evloop onrequest req)
                            (onrequest req))))
-            (cond
-               ((http-response-static? res)
-                (stage scd thread stage-static-answer id req res))
-               ((isa? res http-response-async)
-                (stage scd thread stage-async-answer id req res))
-               ((isa? res %http-response)
-                (stage scd thread stage-dynamic-answer id req res))
-               ((string? res)
-                (stage scd thread stage-static-answer id req
-                   (instantiate::http-response-string
-                      (body res))))
-               ((number? res)
-                (stage scd thread stage-static-answer id req
-                   (instantiate::http-response-string
-                      (body (number->string res)))))
-               (else
-                (error scd "Illegal response" res))))))))
+               (trace-item "res=" (typeof res))
+               (cond
+                  ((http-response-static? res)
+                   (stage scd thread stage-static-answer id req res))
+                  ((isa? res http-response-async)
+                   (stage scd thread stage-async-answer evloop id req res))
+                  ((isa? res %http-response)
+                   (stage scd thread stage-dynamic-answer id req res))
+                  ((string? res)
+                   (stage scd thread stage-static-answer id req
+                      (instantiate::http-response-string
+                         (body res))))
+                  ((number? res)
+                   (stage scd thread stage-static-answer id req
+                      (instantiate::http-response-string
+                         (body (number->string res)))))
+                  (else
+                   (error scd "Illegal response" res))))))))
 
 ;*---------------------------------------------------------------------*/
 ;*    response-error-handler ...                                       */
 ;*---------------------------------------------------------------------*/
-(define (response-error-handler e scd req)
+(define (response-error-handler e scd::scheduler req)
    ;; notify the error
-   (with-access::http-request req (id)
-      (trace 1 id " ERROR"
-	 (call-with-output-string (lambda (p) (display e p)))))
+   (with-access::scheduler scd (onerror)
+      (when onerror (onerror scd e)))
    ;; when the error is a response, we transmit it to the next stage
    ;; when the error is an exception, we create a response that it
    ;; then transmitted to the next stage
@@ -269,7 +248,7 @@
 ;*---------------------------------------------------------------------*/
 ;*    stage-async-answer ...                                           */
 ;*---------------------------------------------------------------------*/
-(define (stage-async-answer scd thread id req res)
+(define (stage-async-answer scd thread evloop id req res)
    (with-trace 'http "stage-async-answer"
       (trace-item "scd=" scd)
       (trace-item "thread=" thread)
@@ -307,7 +286,8 @@
                                             (exec-error-handler e scd req))
                                          (stage-exec scd thread id req resps))))
                               (if (integer? tmt)
-                                  (stage-request scd thread id socket tmt 'keep-alive)
+                                  (stage-request scd thread evloop
+                                     id socket tmt 'keep-alive)
                                   (begin
                                      (socket-shutdown socket)
                                      #f))))))))

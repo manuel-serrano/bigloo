@@ -3,7 +3,7 @@
 ;*    -------------------------------------------------------------    */
 ;*    Author      :  Manuel Serrano                                    */
 ;*    Creation    :  Tue Feb 26 07:03:15 2008                          */
-;*    Last change :  Mon Nov  2 13:03:51 2026 (serrano)                */
+;*    Last change :  Tue Nov  3 07:12:41 2026 (serrano)                */
 ;*    Copyright   :  2008-26 Manuel Serrano                            */
 ;*    -------------------------------------------------------------    */
 ;*    Pool scheduler                                                   */
@@ -42,7 +42,7 @@
 ;*---------------------------------------------------------------------*/
 (define-method (scheduler-init! scd::pool-scheduler)
    (with-access::pool-scheduler scd (size free nfree)
-      (let ((sz (if (<=fx size 0) 4 size)))
+      (let ((sz (if (<=fx size 0) 6 size)))
          (set! free (map! (lambda (i)
                              (make-pool-thread scd (=fx i sz)))
                        (iota sz 1)))

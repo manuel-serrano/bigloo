@@ -3,7 +3,7 @@
 ;*    -------------------------------------------------------------    */
 ;*    Author      :  manuel serrano                                    */
 ;*    Creation    :  Fri Sep 12 07:29:51 2025                          */
-;*    Last change :  Mon Nov  2 08:56:05 2026 (serrano)                */
+;*    Last change :  Tue Nov  3 05:28:03 2026 (serrano)                */
 ;*    Copyright   :  2025-26 manuel serrano                            */
 ;*    -------------------------------------------------------------    */
 ;*    module5 parser                                                   */
@@ -766,7 +766,6 @@
 (define (module5-read-heap path::bstring expr mod)
    (with-trace '__module5 "module5-read-heap"
       (trace-item "path=" path)
-      (tprint "module5-read-heap path=" path)
       (synchronize heap-mutex
 	 (or (hashtable-get *heaps-by-path* path)
 	     (let ((port (open-input-binary-file path)))

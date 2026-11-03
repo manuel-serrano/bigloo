@@ -3,7 +3,7 @@
 ;*    -------------------------------------------------------------    */
 ;*    Author      :  Manuel Serrano                                    */
 ;*    Creation    :  Fri Feb 22 11:19:21 2008                          */
-;*    Last change :  Mon Nov  2 08:51:18 2026 (serrano)                */
+;*    Last change :  Tue Nov  3 05:23:29 2026 (serrano)                */
 ;*    Copyright   :  2008-26 Manuel Serrano                            */
 ;*    -------------------------------------------------------------    */
 ;*    Specification of the various Hop schedulers                      */
@@ -38,7 +38,6 @@
 	   
 	   (abstract-class scheduler
 	      (scheduler-init!)
-              (evloop (default #f))
 	      (onready read-only (default #f))
               (onrequest::procedure read-only)
               (onerror read-only (default #f))
@@ -106,7 +105,7 @@
 ;*    scheduler-init! ::scheduler ...                                  */
 ;*---------------------------------------------------------------------*/
 (define-generic (scheduler-init! scd::scheduler)
-   (with-access::scheduler scd (onrequest onerror evloop)
+   (with-access::scheduler scd (onrequest onerror)
       (unless (correct-arity? onrequest 1)
          (error scd "Illegal onrequest handler arity" onrequest))
       (cond
@@ -114,12 +113,7 @@
           (unless (correct-arity? onerror 2)
              (error scd "Illegal onerror handler arity" onerror)))
          (onerror
-          (error scd "Illegal onerror value" onerror)))
-      (cond
-         ((isa? evloop event-loop)
-          #t)
-         (evloop
-          (error scd "Illegal event-loop value" evloop))))
+          (error scd "Illegal onerror value" onerror))))
    scd)
 
 ;*---------------------------------------------------------------------*/
