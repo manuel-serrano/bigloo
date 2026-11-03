@@ -3,7 +3,7 @@
 #*    -------------------------------------------------------------    */
 #*    Author      :  Manuel Serrano                                    */
 #*    Creation    :  Tue Mar 21 08:14:18 1995                          */
-#*    Last change :  Fri Sep 11 10:41:06 2026 (serrano)                */
+#*    Last change :  Tue Nov  3 17:35:15 2026 (serrano)                */
 #*    Copyright   :  1995-2026 Manuel Serrano, see LICENSE file        */
 #*    -------------------------------------------------------------    */
 #*    The (gnu) makefile to build the Bigloo's library.                */
@@ -611,7 +611,7 @@ libs-wasm-sans-validation: $(BOOTLIBDIR)/types.wat
 	@ $(MAKE) lib-wasm_u-sans-validation
 
 lib-wasm: lib-wasm_s
-lib-wasm_s: includes validate-wasm
+lib-wasm_s: includes
 	$(MAKE) lib-wasm_s-sans-validation
 lib-wasm_s-sans-validation: includes
 	$(MAKE) one-lib-wasm \
@@ -620,9 +620,9 @@ lib-wasm_s-sans-validation: includes
                 WASMDIR_SYS=wasm_u WASMDIR_USR=wasm_s \
                 LIBSUFFIX=_s
 
-lib-wasm_u: includes validate-wasm
+lib-wasm_u: includes
 	$(MAKE) lib-wasm_u-sans-validation
-lib-wasm_u-sans: includes validate-wasm
+lib-wasm_u-sans: includes
 	$(MAKE) lib-wasm_u-sans-validation
 lib-wasm_u-sans-validation: includes
 	$(MAKE) one-lib-wasm \

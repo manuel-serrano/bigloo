@@ -4,7 +4,7 @@
 #*    -------------------------------------------------------------    */
 #*    Author      :  Manuel Serrano                                    */
 #*    Creation    :  Tue Jan 25 16:05:10 1994                          */
-#*    Last change :  Wed Oct  7 10:21:52 2026 (serrano)                */
+#*    Last change :  Tue Nov  3 17:32:22 2026 (serrano)                */
 #*    Copyright   :  1994-2026 Manuel Serrano, see LICENSE file        */
 #*    -------------------------------------------------------------    */
 #*    The Bigloo configuration file                                    */
@@ -19,10 +19,12 @@ version=
 bigloourl=http://www-sop.inria.fr/indes/fp/Bigloo
 bigloohttp=http://www-sop.inria.fr/indes/fp/Bigloo/download
 
-buildtag=`git log -1 --abbrev-commit --pretty="%h"`
 git status -s | grep M > /dev/null
 if [ "$? " = "0 " ]; then
+  buildtag=`git log -1 --abbrev-commit --pretty="%h" 2> /dev/null`
   buildtag="$buildtag+"
+else
+  buildtag=""
 fi
 
 #*---------------------------------------------------------------------*/
@@ -134,7 +136,7 @@ jshell=sh
 
 #*--- Wasm back-end user configuration --------------------------------*/
 wasmbackend=no # set to "no" not to install the Wasm back-end
-wasmas="wasm-as -all"
+wasmas="wasm-as --enable-gc --enable-reference-types --enable-exception-handling --enable-bulk-memory --enable-tail-call"
 wasmopt=wasm-opt
 wasmjs=nodejs
 wasmfixnum=31
@@ -3646,6 +3648,14 @@ if [ $action = "all" -o $action = "bigloo_config" ]; then
       if [ $? != 0 ]; then
 	wasmopt=""
         echo "*** WARNING:configure:$wasmopt (wasm optimizer) not found!"
+        exit 1
+      fi
+    fi
+    # checking node
+    if [ " $wasmas" != " " ]; then
+      $wasmas --help 2> /dev/null > /dev/null
+      if [ $? != 0 ]; then
+        echo "*** ERROR:configure:$wasmas (wasm assembler) not properly working!"
         exit 1
       fi
     fi

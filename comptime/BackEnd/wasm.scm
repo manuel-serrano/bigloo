@@ -3,7 +3,7 @@
 ;*    -------------------------------------------------------------    */
 ;*    Author      :  Hubert Gruniaux                                   */
 ;*    Creation    :  Thu Aug 29 16:30:13 2024                          */
-;*    Last change :  Fri Oct  2 07:56:23 2026 (serrano)                */
+;*    Last change :  Tue Nov  3 18:04:44 2026 (serrano)                */
 ;*    Copyright   :  2024-26 Hubert Gruniaux and Manuel Serrano        */
 ;*    -------------------------------------------------------------    */
 ;*    Bigloo WASM backend driver                                       */
@@ -328,7 +328,7 @@ BIGLOOJSDIR=${BIGLOOJSDIR:-@LIBDIR@}
 WASMOPT=${WASMOPT:-}
 
 NODE=${NODE:-node}
-NODEOPT=${NODEOPT:- --stack-size=8192 --experimental-wasm-exnref --experimental-wasm-jspi --experimental-wasm-custom-descriptors}
+NODEOPT=${NODEOPT:- --stack-size=8192 --experimental-wasm-exnref --experimental-wasm-custom-descriptors}
 
 MOZJS=${MOJZ:-js128}
 MOZJSOPT=${MOZJSOPT:- -P wasm_gc -P wasm_exnref -P wasm_tail_calls --wasm-compiler=optimizing}
