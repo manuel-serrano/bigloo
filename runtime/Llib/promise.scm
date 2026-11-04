@@ -3,7 +3,7 @@
 ;*    -------------------------------------------------------------    */
 ;*    Author      :  Manuel Serrano                                    */
 ;*    Creation    :  Fri Oct  8 05:19:50 2004                          */
-;*    Last change :  Tue Nov  3 05:43:22 2026 (serrano)                */
+;*    Last change :  Wed Nov  4 07:33:55 2026 (serrano)                */
 ;*    Copyright   :  2004-26 Manuel Serrano                            */
 ;*    -------------------------------------------------------------    */
 ;*    JavaScript like promise for Bigloo.                              */
@@ -371,8 +371,8 @@
             (with-trace 'promise "event-loop-run.loop"
                (trace-item "count=" count)
                (trace-item "q.len=" (length (cdr queue)))
-               (let ((act (let liip ()
-                             (synchronize mutex
+               (let ((act (synchronize mutex
+                             (let liip ()
                                 (if (pair? (cdr queue))
                                     (let ((act (cadr queue)))
                                        (set-cdr! queue (cddr queue))
