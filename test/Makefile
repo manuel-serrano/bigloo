@@ -3,7 +3,7 @@
 #*    -------------------------------------------------------------    */
 #*    Author      :  manuel serrano                                    */
 #*    Creation    :  Mon Apr 13 12:38:34 2026                          */
-#*    Last change :  Mon Oct 26 10:13:19 2026 (serrano)                */
+#*    Last change :  Wed Nov  4 10:58:16 2026 (serrano)                */
 #*    Copyright   :  2026 manuel serrano                               */
 #*    -------------------------------------------------------------    */
 #*    The Makefile to build the non-regression tests                   */
@@ -41,9 +41,9 @@ BJFLAGS = -jvm
 TESTS = main argsparse bigloo bignum bit bool callcc case char closure \
   compiler condexpand core crc cse csv0 date digest dsssl error eval exn \
   hash hygiene int1 int2 internet lalr io macro mail0 match mmap module \
-  multimedia0 net number object optim4 os pair port process reader real \
-  regexp rgc rgcinsert search serial sqlite0 ssr string struct symbol \
-  tar thread trace types unicode vector weakptr web0 wind zip
+  multimedia0 net number object optim4 os pair port promise process \
+  reader real regexp rgc rgcinsert search serial sqlite0 ssr string \
+  struct symbol tar thread trace types unicode vector weakptr web0 wind zip
 
 MODULES4 = module4_ex12
 

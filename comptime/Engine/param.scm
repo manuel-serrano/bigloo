@@ -3,7 +3,7 @@
 ;*    -------------------------------------------------------------    */
 ;*    Author      :  Manuel Serrano                                    */
 ;*    Creation    :  Tue Oct  3 12:44:17 1995                          */
-;*    Last change :  Mon Oct 19 19:42:12 2026 (serrano)                */
+;*    Last change :  Wed Nov  4 10:01:55 2026 (serrano)                */
 ;*    Copyright   :  1995-2026 Manuel Serrano, see LICENSE file        */
 ;*    -------------------------------------------------------------    */
 ;*    Global control of the compiler                                   */
@@ -372,7 +372,7 @@
       (if (string? tmp)
 	  tmp
 	  (os-tmp))))
-;; Shall we include the license in the C files ?
+;; include the license in the C files ?
 (param-define *bigloo-licensing?*
    "Add the Bigloo license ?"
    #f)
@@ -442,7 +442,7 @@
    (bigloo-config 'c-object-file-extension))
 ;; The C production type
 (param-define *stdc*
-   "Shall we produce ISO C?"
+   "Produce ISO C?"
    (bigloo-config 'strict-stdc))
 ;; the CC option
 (param-define *cc-options*
@@ -486,7 +486,7 @@
    #t)
 ;; strip ?
 (param-define *strip*
-   "Shall we strip the executable?"
+   "Strip the executable?"
    #t)
 ;; the lib dir path
 (param-define *lib-dir*
@@ -735,13 +735,13 @@
 ;*    Des variables de controle sur `comment on doit compiler'         */
 ;*---------------------------------------------------------------------*/
 (param-define *interpreter*
-   "Shall we interprete the source file?"
+   "Interprete the source file?"
    #f)
 (param-define *startup-file*
    "A startup file for the interpreter"
    #f)
 (param-define *call/cc?*
-   "Shall we enable call/cc?"
+   "Enable call/cc?"
    #f)
 (param-define *auto-link-main*
    "Enable automatically a main generation when linking"

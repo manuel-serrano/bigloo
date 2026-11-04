@@ -3,7 +3,7 @@
 ;*    -------------------------------------------------------------    */
 ;*    Author      :  Manuel Serrano                                    */
 ;*    Creation    :  Tue Jan 17 09:40:04 2006                          */
-;*    Last change :  Sat Oct 24 14:50:54 2026 (serrano)                */
+;*    Last change :  Wed Nov  4 10:25:47 2026 (serrano)                */
 ;*    Copyright   :  2006-26 Manuel Serrano                            */
 ;*    -------------------------------------------------------------    */
 ;*    Eval module management                                           */
@@ -908,7 +908,7 @@
 
    (define (module5->evmodule mod loc)
       (with-trace 'module5 "module5->evmodule"
-	 (with-access::Module mod (id path body)
+	 (with-access::Module mod (id path body heap)
 	    (trace-item "id=" id)
 	    (trace-item "path=" path)
 	    (let ((evmod (eval-find-module id)))
@@ -916,10 +916,16 @@
 	       (if (evmodule? evmod)
 		   evmod
 		   (begin
-                      (if (file-exists? path)
-                          (evmodule-loadq path #unspecified)
+                      (cond
+                         ((and (string? heap) (module5-find-lib-by-heap heap))
+                          =>
+                          (lambda (lib)
+                             (eval/loc loc `(library-load ',lib))))
+                         ((file-exists? path)
+                          (evmodule-loadq path #unspecified))
+                         (else
                           (error/source-location id
-                             "Cannot find module source" path loc))
+                             "Cannot find module source" path loc)))
 		      (let ((evmod (eval-find-module id)))
 			 (%evmodule-mod-set! evmod mod)
 			 (module5-expand-and-resolve! mod (lambda (xenv mod) xenv))

@@ -3,7 +3,7 @@
 #*    -------------------------------------------------------------    */
 #*    Author      :  manuel serrano                                    */
 #*    Creation    :  Mon Apr 13 12:38:34 2026                          */
-#*    Last change :  Fri Oct 16 14:31:40 2026 (serrano)                */
+#*    Last change :  Wed Nov  4 10:56:04 2026 (serrano)                */
 #*    Copyright   :  2026 manuel serrano                               */
 #*    -------------------------------------------------------------    */
 #*    The Makefile to build the documentation                          */
@@ -39,8 +39,8 @@ C_OBJECTS = $(COMMON:%=%.o)
 #*---------------------------------------------------------------------*/
 MD = argsparse bigloo bool browser csv date digest graph hash error \
  eval int internet io mail mmap multimedia net number os pair parser port \
- process real regexp serial sqlite ssl string struct symbol tar thread \
- vector weakptr web zip \
+ process promise real regexp serial sqlite ssl string struct symbol tar \
+ thread vector weakptr web zip \
  c jvm wasm \
  condexpand core macro match module5 module4 object trace types \
  bgldemangle bglmem bglperf

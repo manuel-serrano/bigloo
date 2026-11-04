@@ -3,7 +3,7 @@
 ;*    -------------------------------------------------------------    */
 ;*    Author      :  Manuel Serrano                                    */
 ;*    Creation    :  Mon Dec 26 10:44:03 1994                          */
-;*    Last change :  Wed Oct 14 12:55:51 2026 (serrano)                */
+;*    Last change :  Wed Nov  4 10:00:43 2026 (serrano)                */
 ;*    Copyright   :  1994-2026 Manuel Serrano, see LICENSE file        */
 ;*    -------------------------------------------------------------    */
 ;*    We read the source file                                          */
@@ -81,17 +81,17 @@
 ;*---------------------------------------------------------------------*/
 ;*    read-module-clause ...                                           */
 ;*---------------------------------------------------------------------*/
-(define (read-module-clause)
-   (open-src-file (car *src-files*))
-   (let ((mod (with-exception-handler
-		 read-handler
-		 (lambda ()
-		    (compiler-read-src *port* #t)))))
-      (if *bigloo-interpreter*
-	  ;; the `*bigloo-interpreter* variable is setted by the
-	  ;; reader when it seees a #!... expression
-	  #f
-	  mod)))
+ (define (read-module-clause)
+    (open-src-file (car *src-files*))
+    (let ((mod (with-exception-handler
+                  read-handler
+                  (lambda ()
+                     (compiler-read-src *port* #t)))))
+       (if (and *bigloo-interpreter* (null? *o-files*) (not *dest*))
+           ;; the `*bigloo-interpreter* variable is setted by the
+           ;; reader when it seees a #!... expression
+           #f
+           mod)))
 
 ;*---------------------------------------------------------------------*/
 ;*    read-src/port ...                                                */

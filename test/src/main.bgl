@@ -3,7 +3,7 @@
 ;*    -------------------------------------------------------------    */
 ;*    Author      :  manuel serrano                                    */
 ;*    Creation    :  Mon Apr 13 12:36:07 2026                          */
-;*    Last change :  Mon Oct 26 10:13:39 2026 (serrano)                */
+;*    Last change :  Wed Nov  4 10:58:37 2026 (serrano)                */
 ;*    Copyright   :  2026 manuel serrano                               */
 ;*    -------------------------------------------------------------    */
 ;*    Bgl regression tests                                             */
@@ -51,6 +51,7 @@
    (import "./pair.bgl" . pair)
    (import "./port.bgl" . port)
    (import "./process.bgl" . process)
+   (import "./promise.bgl" . promise)
    (import "./reader.bgl" . reader)
    (import "./real.bgl" . real)
    (import "./regexp.bgl" . regexp)
@@ -146,6 +147,7 @@
                        (pair.test verbose tests)
                        (port.test verbose tests)
                        (process.test verbose tests)
+                       (promise.test verbose tests)
                        (reader.test verbose tests)
                        (real.test verbose tests)
                        (regexp.test verbose tests)

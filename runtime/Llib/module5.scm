@@ -3,7 +3,7 @@
 ;*    -------------------------------------------------------------    */
 ;*    Author      :  manuel serrano                                    */
 ;*    Creation    :  Fri Sep 12 07:29:51 2025                          */
-;*    Last change :  Tue Nov  3 05:28:03 2026 (serrano)                */
+;*    Last change :  Wed Nov  4 10:38:05 2026 (serrano)                */
 ;*    Copyright   :  2025-26 manuel serrano                            */
 ;*    -------------------------------------------------------------    */
 ;*    module5 parser                                                   */
@@ -159,6 +159,7 @@
 	   (module5-default-version-set! ::long)
 	   (module5-cache-dir::bstring)
 	   (module5-lib-path::pair-nil)
+           (module5-find-lib-by-heap ::bstring)
 	   (module5-register-plugin! ::symbol ::procedure)
 	   (module4-register-plugin! ::symbol ::procedure)
 	   (module5-register-extern-plugin! ::bstring ::procedure)
@@ -244,10 +245,17 @@
 (define *modules-by-path* (create-hashtable :weak 'open-string))
 (define *modules-by-id* (create-hashtable :weak 'open-string))
 (define *heaps-by-path* (create-hashtable :weak 'open-string))
+(define *libs-by-heap* (create-hashtable :weak 'open-string))
 (define *native-class-table* (create-hashtable :weak 'open-string))
 (define *plugins* '())
 (define *plugins4* '())
 (define *extern-plugins* '())
+
+;*---------------------------------------------------------------------*/
+;*    module5-find-lib-by-heap ...                                     */
+;*---------------------------------------------------------------------*/
+(define (module5-find-lib-by-heap path::bstring)
+   (hashtable-get *libs-by-heap* path))
 
 ;*---------------------------------------------------------------------*/
 ;*    module5-hidden-decl? ...                                         */
@@ -708,8 +716,9 @@
 ;*---------------------------------------------------------------------*/
 ;*    module5-read-library ...                                         */
 ;*---------------------------------------------------------------------*/
-(define (module5-read-library path::bstring expr mod hsuffix::bstring)
+(define (module5-read-library lib::symbol path::bstring expr mod hsuffix::bstring)
    (with-trace '__module5 "module5-read-library"
+      (trace-item "lib=" lib)
       (trace-item "path=" path)
       (trace-item "expr=" expr)
       (let ((init (module5-read-library-init! path)))
@@ -722,17 +731,16 @@
 		       (if (and (list? srfis) (every symbol? srfis))
 			   (for-each register-srfi! srfis)
 			   (error/loc mod "Illegal library" path init))))))
-	     (let ((heap (memq :heap rest)))
-		(match-case heap
-		   ((:heap (and (? string?) ?file . ?-))
-		    (module5-read-heap
-		       (make-file-name (dirname path) file)
-		       expr mod))
-		   (else
-		    (module5-read-heap
-		       (make-file-name (dirname path)
-			  (string-append (prefix (basename path)) hsuffix))
-		       expr mod)))))
+	     (let* ((heap (memq :heap rest))
+                    (hpath (match-case heap
+                              ((:heap (and (? string?) ?file . ?-))
+                               (make-file-name (dirname path) file))
+                              (else
+                               (make-file-name (dirname path)
+                                  (string-append (prefix (basename path))
+                                     hsuffix))))))
+                (hashtable-put! *libs-by-heap* hpath lib)
+                (module5-read-heap hpath expr mod)))
 	    (else
 	     (error/loc mod "Illegal library" path init))))))
 
@@ -1269,7 +1277,7 @@
       (let* ((lib (cadr clause))
 	     (rlib (module5-resolve-library lib lib-path)))
 	 (if (string? rlib)
-	     (let ((lmod::Module (module5-read-library rlib clause mod hsuffix)))
+	     (let ((lmod::Module (module5-read-library lib rlib clause mod hsuffix)))
 		(hashtable-for-each 
 		   (lambda (k d::Decl)
 		      (let* ((alias (if id
@@ -1294,7 +1302,7 @@
 	     (bindings (cddr clause))
 	     (rlib (module5-resolve-library lib lib-path)))
 	 (if (string? rlib)
-	     (let ((lmod::Module (module5-read-library rlib clause mod hsuffix)))
+	     (let ((lmod::Module (module5-read-library lib rlib clause mod hsuffix)))
 		(for-each (lambda (b)
 			     (parse-import-binding b lmod expr mod expand))
 		   bindings)
@@ -1949,7 +1957,7 @@
 	 (let* ((lib (cadr clause))
 		(rlib (module5-resolve-library lib lib-path)))
 	    (if (string? rlib)
-		(let ((lmod::Module (module5-read-library rlib clause mod hsuffix)))
+		(let ((lmod::Module (module5-read-library lib rlib clause mod hsuffix)))
 		   (hashtable-for-each
 		      (lambda (k d::Decl)
 			 (let* ((alias (if id
