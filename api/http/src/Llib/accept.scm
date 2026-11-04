@@ -3,7 +3,7 @@
 ;*    -------------------------------------------------------------    */
 ;*    Author      :  Manuel Serrano                                    */
 ;*    Creation    :  Mon Sep  1 08:35:47 2008                          */
-;*    Last change :  Wed Nov  4 07:59:07 2026 (serrano)                */
+;*    Last change :  Wed Nov  4 09:11:39 2026 (serrano)                */
 ;*    Copyright   :  2008-26 Manuel Serrano                            */
 ;*    -------------------------------------------------------------    */
 ;*    http accept loop                                                 */
@@ -24,11 +24,10 @@
    (import  __http_utils
 	    __http_scheduler
 	    __http_scheduler-nothread
-	    __http_scheduler-queue
 	    __http_scheduler-pool
 	    __http_pipeline)
 
-   (export  (generic http-run-server ::scheduler ::socket
+   (export  (generic http-run-server ::http-scheduler ::socket
                #!key
                (wait::bool #f)
                (event-loop #f)
@@ -43,7 +42,7 @@
 ;*---------------------------------------------------------------------*/
 ;*    http-run-server ...                                              */
 ;*---------------------------------------------------------------------*/
-(define-generic (http-run-server scd::scheduler serv::socket
+(define-generic (http-run-server scd::http-scheduler serv::socket
                    #!key
                    (wait::bool #f)
                    (event-loop #f)
@@ -52,13 +51,13 @@
       (trace-item "scd=" scd)
       (when event-loop (event-loop-inc! event-loop))
       (tune-socket! serv)
-      (with-access::scheduler scd (onready)
+      (with-access::http-scheduler scd (onready)
          (when (procedure? onready)
             (if event-loop
                 (event-loop-exec event-loop onready scd)
                 (onready scd))))
       (let ((table (blacklist-table blacklist))
-            (timeout (with-access::scheduler scd (accept-timeout) accept-timeout)))
+            (timeout (with-access::http-scheduler scd (accept-timeout) accept-timeout)))
          (let loop ((id 1))
             (let ((sock (socket-accept serv)))
                (if (socket-blacklist? sock table)
@@ -88,51 +87,9 @@
 		    (loop (+fx i 1))))))))
 
 ;*---------------------------------------------------------------------*/
-;*    http-run-server ::queue-scheduler ...                            */
-;*---------------------------------------------------------------------*/
-(define-method (http-run-server scd::queue-scheduler serv::socket
-                  #!key
-                  (wait::bool #f)
-                  (event-loop #f)
-                  (blacklist::pair-nil '()))
-   (with-trace 'http "http-run-server"
-      (trace-item "scd=" scd)
-      (when event-loop (event-loop-inc! event-loop))
-      (tune-socket! serv)
-      (with-access::scheduler scd (onready)
-         (when (procedure? onready)
-            (if event-loop
-                (event-loop-exec event-loop onready scd)
-                (onready scd))))
-      (with-access::queue-scheduler scd (mutex condv qlength max-qlength accept-timeout)   
-         (let* ((acclen qlength)
-                (socks (make-vector acclen))
-                (table (blacklist-table blacklist))
-                (timeout accept-timeout))
-            (let loop ((id 1))
-               (synchronize mutex
-                  (when (>fx qlength max-qlength)
-                     (condition-variable-wait! condv mutex)))
-               (let* ((in-buffers (allocate-vector acclen (make-string 512)))
-                      (out-buffers (allocate-vector acclen (make-string 1024)))
-                      (n (socket-accept-many serv socks
-                            :inbufs in-buffers
-                            :outbufs out-buffers)))
-                  (let liip ((i 0))
-                     (if (=fx i n)
-                         (loop (+fx id i))
-                         (let ((sock (vector-ref socks i))
-                               (nid (+fx id i)))
-                            ;; tune the socket
-                            (tune-socket! sock)
-                            ;; process the request
-                            (spawn scd stage-request nid sock timeout 'connect)
-                            (liip (+fx i 1)))))))))))
-
-;*---------------------------------------------------------------------*/
 ;*    http-run-server ::pool-scheduler ...                             */
 ;*---------------------------------------------------------------------*/
-(define-method (http-run-server scd::pool-scheduler serv::socket
+(define-method (http-run-server scd::http-pool-scheduler serv::socket
                   #!key
                   (wait::bool #f)
                   (event-loop #f)
@@ -141,9 +98,9 @@
    (define dummybuf (make-string 512))
    (define idmutex (make-spinlock "pool-scheduler"))
    (define idcount 0)
-   (define nbthreads (with-access::pool-scheduler scd (nfree) nfree))
+   (define nbthreads (with-access::http-pool-scheduler scd (nfree) nfree))
    (define table (blacklist-table blacklist))
-   (define timeout (with-access::pool-scheduler scd (accept-timeout) accept-timeout))
+   (define timeout (with-access::http-pool-scheduler scd (accept-timeout) accept-timeout))
    
    (define (get-next-id)
       (if (=fx (trace-level) 0)
@@ -154,7 +111,7 @@
 		v))))
 
    (define (scheduler-load-add! scd inc)
-      (with-access::pool-scheduler scd (mutex naccept)
+      (with-access::http-pool-scheduler scd (mutex naccept)
 	 (synchronize mutex
 	    (set! naccept (+fx naccept inc)))))
 
@@ -163,7 +120,7 @@
       (exception-notify e)
       #unspecified)
    
-   (define (connect-stage scd::pool-scheduler thread)
+   (define (connect-stage scd::http-pool-scheduler thread)
       (with-trace 'http "connect-stage"
          (trace-item "scd=" scd)
          (trace-item "thread=" thread)
@@ -205,7 +162,7 @@
          (error "hop" "scheduler-accept requires at least 4 threads" nbthreads))
       (when event-loop (event-loop-inc! event-loop))
       (tune-socket! serv)
-      (with-access::scheduler scd (onready)
+      (with-access::http-scheduler scd (onready)
          (when (procedure? onready)
             (if event-loop
                 (event-loop-exec event-loop onready scd)
@@ -224,7 +181,7 @@
 ;*---------------------------------------------------------------------*/
 ;*    http-run-server ...                                              */
 ;*---------------------------------------------------------------------*/
-(define-method (http-run-server scd::nothread-scheduler serv::socket
+(define-method (http-run-server scd::http-nothread-scheduler serv::socket
                   #!key
                   (wait::bool #f)
                   (event-loop #f)
@@ -232,7 +189,7 @@
    (with-trace 'http "http-run-server"
       (trace-item "scd=" scd)
       (letrec* ((table (blacklist-table blacklist))
-                (timeout (with-access::scheduler scd (accept-timeout) accept-timeout))
+                (timeout (with-access::http-scheduler scd (accept-timeout) accept-timeout))
                 (thread (nothread-scheduler-get-fake-thread
                            (lambda ()
                               (let loop ()
@@ -259,7 +216,7 @@
                                                     (loop (+fx id 1))))))))
                                  (loop))))))
          (tune-socket! serv)
-         (with-access::scheduler scd (onready)
+         (with-access::http-scheduler scd (onready)
             (when (procedure? onready)
                (if event-loop
                    (event-loop-exec event-loop onready scd)

@@ -3,7 +3,7 @@
 ;*    -------------------------------------------------------------    */
 ;*    Author      :  Manuel Serrano                                    */
 ;*    Creation    :  Fri Feb 22 14:28:00 2008                          */
-;*    Last change :  Mon Nov  2 13:07:36 2026 (serrano)                */
+;*    Last change :  Wed Nov  4 09:14:00 2026 (serrano)                */
 ;*    Copyright   :  2008-26 Manuel Serrano                            */
 ;*    -------------------------------------------------------------    */
 ;*    NOTHREAD scheduler                                               */
@@ -20,7 +20,7 @@
 
    (include "stage.sch")
 
-   (export (class nothread-scheduler::row-scheduler)
+   (export (class http-nothread-scheduler::http-row-scheduler)
 	   (nothread-scheduler-get-fake-thread proc)))
 
 ;*---------------------------------------------------------------------*/
@@ -39,13 +39,13 @@
 ;*---------------------------------------------------------------------*/
 ;*    stage ...                                                        */
 ;*---------------------------------------------------------------------*/
-(define-method (stage scd::nothread-scheduler thread proc::procedure . args)
+(define-method (stage scd::http-nothread-scheduler thread proc::procedure . args)
    (apply proc scd thread args))
 
 ;*---------------------------------------------------------------------*/
 ;*    spawn ...                                                        */
 ;*---------------------------------------------------------------------*/
-(define-method (spawn scd::nothread-scheduler proc::procedure . args)
+(define-method (spawn scd::http-nothread-scheduler proc::procedure . args)
    (with-access::scdthread *fake-thread* (onerror)
       (set! onerror #f))
    (apply stage scd *fake-thread* proc args))
@@ -53,7 +53,7 @@
 ;*---------------------------------------------------------------------*/
 ;*    spawn0 ...                                                       */
 ;*---------------------------------------------------------------------*/
-(define-method (spawn0 scd::nothread-scheduler proc::procedure)
+(define-method (spawn0 scd::http-nothread-scheduler proc::procedure)
    (with-access::scdthread *fake-thread* (onerror)
       (set! onerror #f))
    (stage scd *fake-thread* proc))
@@ -61,7 +61,7 @@
 ;*---------------------------------------------------------------------*/
 ;*    spawn1 ...                                                       */
 ;*---------------------------------------------------------------------*/
-(define-method (spawn1 scd::nothread-scheduler proc::procedure a0)
+(define-method (spawn1 scd::http-nothread-scheduler proc::procedure a0)
    (with-access::scdthread *fake-thread* (onerror)
       (set! onerror #f))
    (stage scd *fake-thread* proc a0))
@@ -69,7 +69,7 @@
 ;*---------------------------------------------------------------------*/
 ;*    spawn2 ...                                                       */
 ;*---------------------------------------------------------------------*/
-(define-method (spawn2 scd::nothread-scheduler proc::procedure a0 a1)
+(define-method (spawn2 scd::http-nothread-scheduler proc::procedure a0 a1)
    (with-access::scdthread *fake-thread* (onerror)
       (set! onerror #f))
    (stage scd *fake-thread* proc a0 a1))
@@ -77,7 +77,7 @@
 ;*---------------------------------------------------------------------*/
 ;*    spawn3 ...                                                       */
 ;*---------------------------------------------------------------------*/
-(define-method (spawn3 scd::nothread-scheduler proc::procedure a0 a1 a2)
+(define-method (spawn3 scd::http-nothread-scheduler proc::procedure a0 a1 a2)
    (with-access::scdthread *fake-thread* (onerror)
       (set! onerror #f))
    (stage scd *fake-thread* proc a0 a1 a2))
@@ -85,7 +85,7 @@
 ;*---------------------------------------------------------------------*/
 ;*    spawn4 ...                                                       */
 ;*---------------------------------------------------------------------*/
-(define-method (spawn4 scd::nothread-scheduler proc::procedure a0 a1 a2 a3)
+(define-method (spawn4 scd::http-nothread-scheduler proc::procedure a0 a1 a2 a3)
    (with-access::scdthread *fake-thread* (onerror)
       (set! onerror #f))
    (stage scd *fake-thread* proc a0 a1 a2 a3))
@@ -93,7 +93,7 @@
 ;*---------------------------------------------------------------------*/
 ;*    spawn5 ...                                                       */
 ;*---------------------------------------------------------------------*/
-(define-method (spawn5 scd::nothread-scheduler proc::procedure a0 a1 a2 a3 a4)
+(define-method (spawn5 scd::http-nothread-scheduler proc::procedure a0 a1 a2 a3 a4)
    (with-access::scdthread *fake-thread* (onerror)
       (set! onerror #f))
    (stage scd *fake-thread* proc a0 a1 a2 a3 a4))

@@ -3,7 +3,7 @@
 ;*    -------------------------------------------------------------    */
 ;*    Author      :  Manuel Serrano                                    */
 ;*    Creation    :  Wed Apr 26 15:32:04 1995                          */
-;*    Last change :  Fri Sep 11 10:42:12 2026 (serrano)                */
+;*    Last change :  Wed Nov  4 08:50:58 2026 (serrano)                */
 ;*    -------------------------------------------------------------    */
 ;*    This module is only used to define all the interpeter primops.   */
 ;*=====================================================================*/
@@ -170,9 +170,9 @@
 
 	    (class tar-header)
 
-;* 	    (class thread)                                             */
-;* 	    (class promise)                                            */
-;* 	    (class generator)                                          */
+	    (class thread)
+	    (class promise)
+	    (class generator)
 	    ))
 
 

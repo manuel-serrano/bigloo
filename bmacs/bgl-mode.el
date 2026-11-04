@@ -3,7 +3,7 @@
 ;*    -------------------------------------------------------------    */
 ;*    Author      :  Manuel Serrano                                    */
 ;*    Creation    :  Mon May 25 07:49:23 1998                          */
-;*    Last change :  Wed Nov  4 08:43:42 2026 (serrano)                */
+;*    Last change :  Wed Nov  4 08:46:55 2026 (serrano)                */
 ;*    -------------------------------------------------------------    */
 ;*    Emacs bgl-mode                                                   */
 ;*=====================================================================*/
@@ -142,7 +142,7 @@
    (cons "\\(?:::[^ \n)]+\\|#![a-zA-Z]+\\|:,@\\|[`,]\\)"
 	 'bgl-font-lock-face-4)
    (cons "[ \n\t(]:[^ :\n\t]+\\|[^ :\n\t(]+:[ \n\t)]"
-	 'bgl-font-lock-face-11)
+	 'bgl-font-lock-face-10)
    (list (concat "\(\\(type\\|export\\|import\\|option\\|eval\\|eval!\\|main\\|with"
 		 "\\|from\\|static\\|use\\|library"
 		 "\\|include\\|foreign\\|extern\\|java\\|wasm\\|Cforeign"
@@ -186,12 +186,11 @@
 		 "\\|condition-variable-wait!\\>"
 		 "\\|condition-variable-signal!\\>"
 		 "\\|condition-variable-broadcast!\\>"
+		 "\\|await[*]?\\>"
 		 "\\|synchronize\\>\\)")
 	 1
 	 'bgl-font-lock-face-8)
-   (list (concat "\(\\(await[*]*\\>\\)")
-         1
-         'bgl-font-lock-face-2)
+   (cons "^#!/.*$" 'bgl-font-lock-face-11)
    (list (concat "\(\\(sqlite-format\\>\\|sqlite-eval\\>\\|sqlite-exec\\>"
 		 "\\|sqlite-map\\|sqlite-close\\>"
 		 "\\|sqlite-table-informations\\>"
@@ -303,8 +302,8 @@
 (defvar bgl-font-lock-face-10 'bgl-font-lock-face-10)
 
 (defface bgl-font-lock-face-11
-  '((((class color) (background light)) (:foreground "#492ead" :bold nil))
-    (((class color) (background dark)) (:foreground "#492ead" :bold nil))
+  '((((class color) (background light)) (:foreground "#777777" :bold t))
+    (((class color) (background dark)) (:foreground "#777777" :bold t))
     (t (:bold t)))
   "Bgl face 11."
   :group 'bgl)

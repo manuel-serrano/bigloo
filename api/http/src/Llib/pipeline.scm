@@ -3,7 +3,7 @@
 ;*    -------------------------------------------------------------    */
 ;*    Author      :  Manuel Serrano                                    */
 ;*    Creation    :  Thu Sep  4 09:28:11 2008                          */
-;*    Last change :  Tue Nov  3 05:24:49 2026 (serrano)                */
+;*    Last change :  Wed Nov  4 09:11:10 2026 (serrano)                */
 ;*    Copyright   :  2008-26 Manuel Serrano                            */
 ;*    -------------------------------------------------------------    */
 ;*    The pipeline into which requests transit.                        */
@@ -24,7 +24,7 @@
 	   __http_parser
            __http_response)
 
-   (export (stage-request ::scheduler ::thread ::obj ::int ::socket ::obj ::symbol)))
+   (export (stage-request ::http-scheduler ::thread ::obj ::int ::socket ::obj ::symbol)))
 
 ;*---------------------------------------------------------------------*/
 ;*    *socket-mutex* ...                                               */
@@ -62,7 +62,7 @@
 ;*    This stage is in charge of parsing the request. It produces a    */
 ;*    request object which is passed to the next stage.                */
 ;*---------------------------------------------------------------------*/
-(define (stage-request scd::scheduler thread evloop id sock timeout mode)
+(define (stage-request scd::http-scheduler thread evloop id sock timeout mode)
    (with-trace 'http "stage-request"
       (trace-item "scd=" scd)
       (trace-item "thread=" thread)
@@ -101,7 +101,7 @@
 ;*---------------------------------------------------------------------*/
 ;*    stage-request-error-handler ...                                  */
 ;*---------------------------------------------------------------------*/
-(define (stage-request-error-handler e scd::scheduler id sock mode)
+(define (stage-request-error-handler e scd::http-scheduler id sock mode)
 
    ;; is the error raised of a timeout in a keep-alive connection?
    (define (keep-alive-ellapsed-error? e)
@@ -118,7 +118,7 @@
       (trace-item "sock=" sock)
 
       (unless (keep-alive-ellapsed-error? e)
-         (with-access::scheduler scd (onerror)
+         (with-access::http-scheduler scd (onerror)
             (when onerror
                (onerror e #f)))
          (when (and (isa? e &io-unknown-host-error) (not (socket-down? sock)))
@@ -166,7 +166,7 @@
       (trace-item "id=" id)
       (trace-item "req=" req)
       (with-stage-handler response-error-handler (scd req)
-         (with-access::scheduler scd (onrequest)
+         (with-access::http-scheduler scd (onrequest)
             (let ((res (if (isa? evloop event-loop)
                            (event-loop-call evloop onrequest req)
                            (onrequest req))))
@@ -192,9 +192,9 @@
 ;*---------------------------------------------------------------------*/
 ;*    response-error-handler ...                                       */
 ;*---------------------------------------------------------------------*/
-(define (response-error-handler e scd::scheduler req)
+(define (response-error-handler e scd::http-scheduler req)
    ;; notify the error
-   (with-access::scheduler scd (onerror)
+   (with-access::http-scheduler scd (onerror)
       (when onerror (onerror scd e)))
    ;; when the error is a response, we transmit it to the next stage
    ;; when the error is an exception, we create a response that it
@@ -318,7 +318,7 @@
                           1)
                          (else
                           (keep-alive++)
-                          (with-access::scheduler scd (keep-alive-timeout)
+                          (with-access::http-scheduler scd (keep-alive-timeout)
                              keep-alive-timeout)))))
                   ((persistent)
                    #f)

@@ -4,7 +4,7 @@
 #*    -------------------------------------------------------------    */
 #*    Author      :  Manuel Serrano                                    */
 #*    Creation    :  Tue Jan 25 16:05:10 1994                          */
-#*    Last change :  Wed Nov  4 07:53:44 2026 (serrano)                */
+#*    Last change :  Wed Nov  4 09:01:00 2026 (serrano)                */
 #*    Copyright   :  1994-2026 Manuel Serrano, see LICENSE file        */
 #*    -------------------------------------------------------------    */
 #*    The Bigloo configuration file                                    */
@@ -1600,6 +1600,46 @@ if [ "$action" != "bigloo_config_el" ]; then
       $echo 
       $echo "Enabled apis: $apis"
       exit 1
+  fi
+fi
+
+#*---------------------------------------------------------------------*/
+#*    checking autoconf, automake, and libtool                         */
+#*---------------------------------------------------------------------*/
+if [ $libuv_is_enable = "yes" ] ;then
+  check_autoconf = true;
+fi
+
+if [ $unistring != "no" -a $customunistring = "yes" ]; then
+  check_autoconf = true;
+fi
+
+if [ check_autoconf = true ]; then
+  autoconf --version 2> /dev/null > /dev/null
+
+  if [ $? = "1" ]; then
+    echo "*** ERROR: \"autoconf\" not avaiable" >&2
+    echo "either install it or reconfigure with:" >&2
+    echo "  --disable-libuv --no-unistring" >&2;
+    exit 1
+  fi
+
+  automake --version 2> /dev/null > /dev/null
+
+  if [ $? = "1" ]; then
+    echo "*** ERROR: \"automake\" not avaiable" >&2
+    echo "either install it or reconfigure with:" >&2
+    echo "  --disable-libuv --no-unistring" >&2;
+    exit 1
+  fi
+
+  libtoolize --version 2> /dev/null > /dev/null
+
+  if [ $? = "1" ]; then
+    echo "*** ERROR: \"libtool\" not avaiable" >&2
+    echo "either install it or reconfigure with:" >&2
+    echo "  --disable-libuv --no-unistring" >&2;
+    exit 1
   fi
 fi
 

@@ -3,7 +3,7 @@
 ;*    -------------------------------------------------------------    */
 ;*    Author      :  Manuel Serrano                                    */
 ;*    Creation    :  Tue Feb 26 07:03:15 2008                          */
-;*    Last change :  Tue Nov  3 07:12:41 2026 (serrano)                */
+;*    Last change :  Wed Nov  4 09:11:28 2026 (serrano)                */
 ;*    Copyright   :  2008-26 Manuel Serrano                            */
 ;*    -------------------------------------------------------------    */
 ;*    Pool scheduler                                                   */
@@ -30,7 +30,7 @@
 
    (export  (class &stack-overflow::&error)
    
-            (class pool-scheduler::row-scheduler
+            (class http-pool-scheduler::http-row-scheduler
 	       (mutex::mutex read-only (default (make-mutex)))
 	       (condv::condvar read-only (default (make-condition-variable)))
 	       (nfree::int (default 0))
@@ -38,10 +38,10 @@
 	       (naccept::int (default 0)))))
 
 ;*---------------------------------------------------------------------*/
-;*    scheduler-init! ::pool-scheduler ...                             */
+;*    scheduler-init! ::http-pool-scheduler ...                        */
 ;*---------------------------------------------------------------------*/
-(define-method (scheduler-init! scd::pool-scheduler)
-   (with-access::pool-scheduler scd (size free nfree)
+(define-method (scheduler-init! scd::http-pool-scheduler)
+   (with-access::http-pool-scheduler scd (size free nfree)
       (let ((sz (if (<=fx size 0) 6 size)))
          (set! free (map! (lambda (i)
                              (make-pool-thread scd (=fx i sz)))
@@ -50,17 +50,17 @@
          scd)))
 
 ;*---------------------------------------------------------------------*/
-;*    scheduler-load ::pool-scheduler ...                              */
+;*    scheduler-load ::http-pool-scheduler ...                         */
 ;*---------------------------------------------------------------------*/
-(define-method (scheduler-load scd::pool-scheduler)
-   (with-access::pool-scheduler scd (naccept size mutex)
+(define-method (scheduler-load scd::http-pool-scheduler)
+   (with-access::http-pool-scheduler scd (naccept size mutex)
       (/fx (*fx 100 (-fx size naccept)) (if (<=fx size 0) 4 size))))
 
 ;*---------------------------------------------------------------------*/
-;*    spawn ::pool-scheduler ...                                       */
+;*    spawn ::http-pool-scheduler ...                                  */
 ;*---------------------------------------------------------------------*/
-(define-method (spawn scd::pool-scheduler p . args)
-   (with-access::pool-scheduler scd ((smutex mutex) condv free nfree)
+(define-method (spawn scd::http-pool-scheduler p . args)
+   (with-access::http-pool-scheduler scd ((smutex mutex) condv free nfree)
       (let ((thread #f))
 	 (synchronize smutex
 	    (let loop ()
@@ -80,10 +80,10 @@
 	    thread))))
 
 ;*---------------------------------------------------------------------*/
-;*    spawn5 ::pool-scheduler ...                                      */
+;*    spawn5 ::http-pool-scheduler ...                                 */
 ;*---------------------------------------------------------------------*/
-(define-method (spawn5 scd::pool-scheduler p a0 a1 a2 a3 a4)
-   (with-access::pool-scheduler scd ((smutex mutex) condv free nfree)
+(define-method (spawn5 scd::http-pool-scheduler p a0 a1 a2 a3 a4)
+   (with-access::http-pool-scheduler scd ((smutex mutex) condv free nfree)
       (let ((thread #f))
 	 (synchronize smutex
 	    (let loop ()
@@ -122,9 +122,9 @@
 	       (make-scheduler-error-handler t)
 	       (proc scheduler t))
 	    ;; go back to the free pool
-	    (with-access::pool-scheduler scheduler ((smutex mutex)
-						    (scondv condv)
-						    free nfree)
+	    (with-access::http-pool-scheduler scheduler ((smutex mutex)
+                                                         (scondv condv)
+                                                         free nfree)
 	       (synchronize smutex
 		  (set-cdr! userdata free)
 		  (set! free userdata)

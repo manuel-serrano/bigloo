@@ -3,7 +3,7 @@
 #*    -------------------------------------------------------------    */
 #*    Author      :  Manuel Serrano                                    */
 #*    Creation    :  Wed Apr  1 18:45:46 1998                          */
-#*    Last change :  Mon Nov  2 08:41:42 2026 (serrano)                */
+#*    Last change :  Wed Nov  4 09:16:48 2026 (serrano)                */
 #*    -------------------------------------------------------------    */
 #*    The makefile to build the library.                               */
 #*=====================================================================*/
@@ -44,7 +44,7 @@ BHEAPFLAGS	= -unsafe -q \
 #*    Scheme extended objects                                          */
 #*---------------------------------------------------------------------*/
 _BGL_OBJECTS	= types utils parser accept pipeline scheduler \
-  scheduler_nothread scheduler_pool scheduler_queue response
+  scheduler_nothread scheduler_pool response
 _BGL5_OBJECTS	= make_lib5
 
 _OBJECTS	= $(_BGL_OBJECTS) $(_BGL5_OBJECTS)
