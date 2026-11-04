@@ -3,7 +3,7 @@
 ;*    -------------------------------------------------------------    */
 ;*    Author      :  manuel serrano                                    */
 ;*    Creation    :  Tue Apr 14 16:23:19 2026                          */
-;*    Last change :  Wed Nov  4 10:56:35 2026 (serrano)                */
+;*    Last change :  Wed Nov  4 11:07:15 2026 (serrano)                */
 ;*    Copyright   :  2026 manuel serrano                               */
 ;*    -------------------------------------------------------------    */
 ;*    Documentation buildler                                           */
@@ -77,7 +77,7 @@
      ("pairs and lists" . "pair.html")
      ("ports" . "port.html")
      ("processes" . "process.html")
-     ("promises" . "promise.html")
+     ("promises & event loops" . "promise.html")
      ("reals" . "real.html")
      ("regexp" . "regexp.html")
      ("serialization" . "serial.html")

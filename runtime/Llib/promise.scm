@@ -3,7 +3,7 @@
 ;*    -------------------------------------------------------------    */
 ;*    Author      :  Manuel Serrano                                    */
 ;*    Creation    :  Fri Oct  8 05:19:50 2004                          */
-;*    Last change :  Wed Nov  4 07:47:36 2026 (serrano)                */
+;*    Last change :  Wed Nov  4 11:16:44 2026 (serrano)                */
 ;*    Copyright   :  2004-26 Manuel Serrano                            */
 ;*    -------------------------------------------------------------    */
 ;*    JavaScript like promise for Bigloo.                              */
@@ -397,7 +397,7 @@
                            (synchronize retmutex
                               (cell-set! (cer act) v)
                               (condition-variable-broadcast! retcondv)))))
-                  (unless (=fx count 0)
+                  (unless (<=fx count 0)
                      (loop))))
             (synchronize mutex
                (set! state 'ended))))))
@@ -419,8 +419,8 @@
          (set! count (-fx count 1))
          (when (=fx count 0)
             ;; reset the queue
-            (set-cdr! queue (cons (cons (lambda (x) x) #f) '()))
-            (set-cdr! endqueue queue)
+            (set-cdr! queue '())
+            (set-cdr! endqueue '())
             ;; loop one more time
             (condition-variable-broadcast! condv)))))
 
@@ -431,13 +431,15 @@
    (with-access::event-loop el (mutex condv count queue endqueue state)
       (synchronize mutex
          ;; reset the count
-         (set! count -1)
+         (set! count 0)
          (set! state 'aborted)
          ;; reset the queue
-         (set-cdr! queue (cons (cons (lambda (x) x) #f) '()))
-         (set-cdr! endqueue queue)
+         (set-cdr! queue '())
+         (set-cdr! endqueue '())
          ;; loop one more time
-         (condition-variable-broadcast! condv))))
+         (condition-variable-broadcast! condv)
+         ;; return the loop itself
+         el)))
 
 ;*---------------------------------------------------------------------*/
 ;*    event-loop-exec ::event-loop ...                                 */
