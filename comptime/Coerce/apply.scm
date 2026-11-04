@@ -3,7 +3,7 @@
 ;*    -------------------------------------------------------------    */
 ;*    Author      :  Manuel Serrano                                    */
 ;*    Creation    :  Fri Jan 20 17:21:26 1995                          */
-;*    Last change :  Sat Jun 13 08:23:49 2026 (serrano)                */
+;*    Last change :  Wed Nov  4 13:58:54 2026 (serrano)                */
 ;*    Copyright   :  1995-2026 Manuel Serrano, see LICENSE file        */
 ;*    -------------------------------------------------------------    */
 ;*    The `apply' coercion                                            */
@@ -63,7 +63,9 @@
 		    (val (make-local-svar 'val *pair-nil*))
 		    (loc (node-loc node))
 		    (lval (lvtype-node
-			     (top-level-sexp->node `(length ,val) loc (get-genv))
+			     (top-level-sexp->node
+                                `((@ length __r4_pairs_and_lists_6_3) ,val)
+                                loc (get-genv))
 			     *long*))
 		    (len (gensym 'len))
 		    (body (lvtype-node

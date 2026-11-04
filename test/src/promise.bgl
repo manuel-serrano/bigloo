@@ -1,0 +1,65 @@
+;*=====================================================================*/
+;*    serrano/prgm/project/bigloo/5.0.x/test/src/promise.bgl           */
+;*    -------------------------------------------------------------    */
+;*    Author      :  manuel serrano                                    */
+;*    Creation    :  Mon Apr 13 12:18:58 2026                          */
+;*    Last change :  Wed Nov  4 13:25:57 2026 (serrano)                */
+;*    Copyright   :  2026 manuel serrano                               */
+;*    -------------------------------------------------------------    */
+;*    Testing Child Promises                                           */
+;*=====================================================================*/
+
+;*---------------------------------------------------------------------*/
+;*    promises                                                         */
+;*---------------------------------------------------------------------*/
+(module promises
+   (export test))
+
+;*---------------------------------------------------------------------*/
+;*    test machinery                                                   */
+;*---------------------------------------------------------------------*/
+(include "./test.bgh")
+
+;*---------------------------------------------------------------------*/
+;*    test ...                                                         */
+;*---------------------------------------------------------------------*/
+(define (test verbose tests::pair-nil)
+   (when (or (null? tests) (member "promise" tests))
+      (test-all verbose "promise")))
+
+;*---------------------------------------------------------------------*/
+;*    tests                                                            */
+;*---------------------------------------------------------------------*/
+(define-test event-loop
+   (isa? (instantiate::event-loop) event-loop)
+   :result #t)
+
+(define-test default-event-loop
+   (isa? (default-event-loop) event-loop)
+   :result #t)
+
+(define-test promise
+   (isa? (make-promise list) promise)
+   :result #t)
+
+(define-test event-loop-abort
+   (begin
+      (then (make-promise (lambda (res rej) (res 45)))
+         (lambda (r)
+            (event-loop-abort (default-event-loop))))
+      #unspecified)
+   :result #unspecified)
+
+(define-test event-loop-run
+   (let ((el (instantiate::event-loop)))
+      (then (make-promise (lambda (res rej) (res 45)) :event-loop el)
+         (lambda (r)
+            (event-loop-abort el)))
+      (event-loop-run el)
+      'ok)
+   :result 'ok)
+
+
+
+
+
