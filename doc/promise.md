@@ -26,6 +26,11 @@ Classes
 ### event-loop ###
 The class that implements event loops.
 
+  * `onready`, if provided, must be a procedure of one argument. It is invoked
+  once when the event loop starts running passing itself as argument.
+  * `keep-alive`, if `#f` the loop ends when its action queue is empty.
+  When it is `#t`, the loop ends only after `event-loop-abort` is called.
+
 ### promise ###
 The class that implements promises.
 
@@ -36,6 +41,7 @@ Event Loops
 Returns the default event loop.
 
 ### event-loop-run ###
+<!-- [:@C-jvm] -->
 Runs an event loop.
 
 > [!IMPORTANT] If not started explictilty, the event loop returned by 
@@ -44,8 +50,28 @@ Runs an event loop.
 > a pending promise.
 
 ### event-loop-abort ###
+<!-- [:@C-jvm] -->
 Aborts an event loop.
+
+### event-loop-exec ###
+<!-- [:@C-jvm] -->
+Push an action to be executed in the event loop. The action is a procedure
+of one argument, which will be eventually invoked with the last argument
+passed to `event-loop-exec`.
+
+> [!NOTE] The action will be executed by the thread running the event loop,
+> which might be different from that calling `event-loop-exec`.
+
+### event-loop-call ###
+<!-- [:@C-jvm] -->
+As `event-loop-exec` but returns the value produced by the action to the
+caller.
 
 Promises
 --------
 
+### make-promise ###
+Builds a promise object and runs the executor by passing it two functions:
+a resolve and a reject. If the promise resolves, the `then` procedures
+attached to it executes. If the promise rejects, the attached 
+`catch` procedures executes.

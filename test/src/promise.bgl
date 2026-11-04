@@ -3,7 +3,7 @@
 ;*    -------------------------------------------------------------    */
 ;*    Author      :  manuel serrano                                    */
 ;*    Creation    :  Mon Apr 13 12:18:58 2026                          */
-;*    Last change :  Wed Nov  4 13:25:57 2026 (serrano)                */
+;*    Last change :  Wed Nov  4 16:28:20 2026 (serrano)                */
 ;*    Copyright   :  2026 manuel serrano                               */
 ;*    -------------------------------------------------------------    */
 ;*    Testing Child Promises                                           */
@@ -13,6 +13,8 @@
 ;*    promises                                                         */
 ;*---------------------------------------------------------------------*/
 (module promises
+   (cond-expand
+      ((library pthread) (library pthread)))
    (export test))
 
 ;*---------------------------------------------------------------------*/
@@ -59,7 +61,47 @@
       'ok)
    :result 'ok)
 
+(define-test event-loop-exec
+   (let ((el (instantiate::event-loop))
+         (res #f))
+      (event-loop-exec el (lambda (x) (set! res x)) 'done)
+      (event-loop-run el)
+      res)
+   :result 'done)
 
+(define-test event-loop-call
+   (let* ((mutex (make-mutex))
+          (condv (make-condition-variable))
+          (init #f)
+          (el (instantiate::event-loop
+                 (onready (lambda (el)
+                             (synchronize mutex
+                                (set! init #t)
+                                (condition-variable-broadcast! condv))))
+                 (keep-alive #t)))
+          (res #f))
+      (synchronize mutex
+         (thread-start!
+            (instantiate::pthread
+               (body (lambda () (event-loop-run el)))))
+         (condition-variable-wait! condv mutex)
+         (event-loop-exec el
+            (lambda (x)
+               (set! res x)
+               (synchronize mutex
+                  (condition-variable-broadcast! condv)))
+            'done)
+         (condition-variable-wait! condv mutex)
+         res))
+   :cond-expand (library pthread)
+   :result 'done)
+
+(define-test make-promise
+   (isa? (make-promise (lambda (res rej) (res #t))) promise)
+   :result #t)
+
+
+   
 
 
 

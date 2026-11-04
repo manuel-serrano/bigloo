@@ -3,7 +3,7 @@
 ;*    -------------------------------------------------------------    */
 ;*    Author      :  Manuel Serrano                                    */
 ;*    Creation    :  Fri Oct  8 05:19:50 2004                          */
-;*    Last change :  Wed Nov  4 11:16:44 2026 (serrano)                */
+;*    Last change :  Wed Nov  4 18:42:28 2026 (serrano)                */
 ;*    Copyright   :  2004-26 Manuel Serrano                            */
 ;*    -------------------------------------------------------------    */
 ;*    JavaScript like promise for Bigloo.                              */
@@ -63,6 +63,8 @@
       
             (class event-loop
                (event-loop-init!)
+               (onready read-only (default #f))
+               (keep-alive::bool read-only (default #f))
                (mutex::mutex read-only (default (make-mutex)))
                (condv::condvar read-only (default (make-condition-variable)))
                (retmutex::mutex read-only (default (make-mutex)))
@@ -365,18 +367,26 @@
 ;*    event-loop-init! ::event-loop ...                                */
 ;*---------------------------------------------------------------------*/
 (define-generic (event-loop-init! el::event-loop)
-   (with-access::event-loop el (endqueue queue)
-      (set! endqueue queue)))
+   (with-access::event-loop el (endqueue queue onready)
+      (set! endqueue queue)
+      (cond
+         ((procedure? onready)
+          (if (correct-arity? onready 1)
+              (set-cdr! endqueue (cons (cons onready el) '()))
+              (error el "Illegal onready procedure arity" onready)))
+         (onready
+          (unless (correct-arity? onready 1)
+             (error el "Illegal onready value" onready))))))
 
 ;*---------------------------------------------------------------------*/
 ;*    event-loop-run ::event-loop ...                                  */
 ;*---------------------------------------------------------------------*/
 (define-generic (event-loop-run el::event-loop)
    (with-trace 'promise "event-loop-run"
-      (with-access::event-loop el (mutex condv count queue endqueue state)
+      (with-access::event-loop el (mutex condv count queue endqueue state onready keep-alive)
+         (synchronize mutex
+            (set! state 'running))
          (let loop ()
-            (synchronize mutex
-               (set! state 'running))
             (with-trace 'promise "event-loop-run.loop"
                (trace-item "count=" count)
                (trace-item "q.len=" (length (cdr queue)))
@@ -397,10 +407,12 @@
                            (synchronize retmutex
                               (cell-set! (cer act) v)
                               (condition-variable-broadcast! retcondv)))))
-                  (unless (<=fx count 0)
-                     (loop))))
-            (synchronize mutex
-               (set! state 'ended))))))
+                  (when (or (> count 0)
+                            (or (pair? (cdr queue))
+                                (and keep-alive (eq? state 'running))))
+                     (loop)))))
+         (synchronize mutex
+            (set! state 'ended)))))
 
 ;*---------------------------------------------------------------------*/
 ;*    event-loop-inc! ...                                              */
