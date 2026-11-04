@@ -3,8 +3,8 @@
 ;*    -------------------------------------------------------------    */
 ;*    Author      :  Manuel Serrano                                    */
 ;*    Creation    :  Fri Jan 20 17:21:26 1995                          */
-;*    Last change :  Wed Aug 28 17:33:50 2024 (serrano)                */
-;*    Copyright   :  1995-2024 Manuel Serrano, see LICENSE file        */
+;*    Last change :  Wed Nov  4 13:50:54 2026 (serrano)                */
+;*    Copyright   :  1995-2026 Manuel Serrano, see LICENSE file        */
 ;*    -------------------------------------------------------------    */
 ;*    The `apply' coercion                                            */
 ;*=====================================================================*/
@@ -60,35 +60,37 @@
 	     (let* ((fun (make-local-svar 'fun *procedure*))
 		    (val (make-local-svar 'val *pair-nil*))
 		    (loc (node-loc node))
-		    (lval (lvtype-node (top-level-sexp->node `(length ,val) loc)))
+		    (lval (lvtype-node
+                             (top-level-sexp->node
+                                `((@ length __r4_pairs_and_lists_6_3) ,val) loc)))
 		    (len (gensym 'len))
 		    (body (lvtype-node
-			   (top-level-sexp->node
-			    `(let ((,(symbol-append len '::long)
-				    ,(coerce! lval caller *int* safe)))
-				(if (correct-arity? ,fun ,len)
-				    ,(convert! node *obj* to safe)
-				    ,(make-error-node error-msg
-						      loc
-						      caller 
-						      to)))
-			    loc)))
+                             (top-level-sexp->node
+                                `(let ((,(symbol-append len '::long)
+                                        ,(coerce! lval caller *int* safe)))
+                                    (if (correct-arity? ,fun ,len)
+                                        ,(convert! node *obj* to safe)
+                                        ,(make-error-node error-msg
+                                            loc
+                                            caller 
+                                            to)))
+                                loc)))
 		    (lnode (instantiate::let-var
 			      (loc loc)
 			      (type (strict-node-type (node-type body) *obj*))
 			      (bindings (list (cons fun c-fun)
-					      (cons val (app-ly-arg node))))
+                                           (cons val (app-ly-arg node))))
 			      (body body))))
-		   ;; we set the new apply value
+                ;; we set the new apply value
 		(app-ly-fun-set! node (instantiate::ref
-					(loc loc)
-					(type *procedure*)
-					(variable fun)))
+                                         (loc loc)
+                                         (type *procedure*)
+                                         (variable fun)))
 		(app-ly-arg-set! node (instantiate::ref
-					(loc loc)
-					(type (strict-node-type
-					       (variable-type val) *obj*))
-					(variable val)))
+                                         (loc loc)
+                                         (type (strict-node-type
+                                                  (variable-type val) *obj*))
+                                         (variable val)))
 		lnode)))))
 
 ;*---------------------------------------------------------------------*/
