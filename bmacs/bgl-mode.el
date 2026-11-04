@@ -3,7 +3,7 @@
 ;*    -------------------------------------------------------------    */
 ;*    Author      :  Manuel Serrano                                    */
 ;*    Creation    :  Mon May 25 07:49:23 1998                          */
-;*    Last change :  Tue Oct 27 10:58:53 2026 (serrano)                */
+;*    Last change :  Wed Nov  4 08:43:42 2026 (serrano)                */
 ;*    -------------------------------------------------------------    */
 ;*    Emacs bgl-mode                                                   */
 ;*=====================================================================*/
@@ -114,7 +114,7 @@
 ;; bgl fontification
 (defcustom bgl-font-lock-keywords
   (list
-   (cons (concat "\\(?:define\\|define-inline"
+   (cons (concat "\\(?:define\\|define-inline\\|define-async"
 		 "\\|define-struct\\|define-record-type\\|define-record"
 		 "\\|define-macro\\|define-generic\\|define-method\\|define-walk-method"
 		 "\\|define-syntax\\|define-expander"
@@ -154,7 +154,6 @@
 		 "\\|infix[ ]macro\\|cnst[ ]macro\\)[ \t\n]")
 	 1
 	 'bgl-font-lock-face-3)
-   (cons "~\\|with-hop" 'bgl-font-lock-face-8)
    (cons "[$][^( \t\n]*" 'bgl-font-lock-face-10)
    (list (concat "\(\\(let\\|let[*]\\|letrec\\|letrec[*]\\|co-instantiate"
 		 "\\|let-values\\|let*-values"
@@ -181,31 +180,18 @@
    (cons "cond-expand"
 	 'bgl-font-lock-face-compile)
    (list (concat "\(\\(make-mutex\\>\\|mutex-lock!\\>\\|mutex-unlock!\\>"
-		 "\\|make-thread\\>\\|thread-start!\\>\\|thread-yield!\\>"
+		 "\\|make-thread\\>\\|thread-start!\\>"
 		 "\\|thread-start-joinable!\\>"
 		 "\\|make-condition-variable\\>"
 		 "\\|condition-variable-wait!\\>"
 		 "\\|condition-variable-signal!\\>"
 		 "\\|condition-variable-broadcast!\\>"
-		 "\\|thread-sleep!\\>\\|thread-join!\\>"
-		 "\\|thread-terminate!\\>\\|thread-suspend!\\>"
-		 "\\|thread-resume!\\>\\|thread-yield!\\>"
-		 "\\|thread-await!\\>\\|thread-await[*]!\\>"
-		 "\\|thread-await-values!\\>\\|thread-await-values[*]!\\>"
-		 "\\|thread-get-values!\\>\\|thread-get-values[*]!\\>"
-		 "\\|thread-specific-set!\\>\\|thread-specific\\>"
-		 "\\|thread-cleanup-set!\\>\\|thread-cleanup\\>"
-		 "\\|thread-name-set!\\>\\|thread-name\\>\\|thread[?]\\>"
-		 "\\|scheduler-react!\\>\\|scheduler-start!\\>"
-		 "\\|broadcast!\\>\\|scheduler-broadcast!\\>"
-		 "\\|current-scheduler\\>\\|current-time\\>"
-		 "\\|default-scheduler\\>\\|with-scheduler\\>"
-		 "\\|scheduler-terminate!\\>\\|scheduler-instant\\>"
-		 "\\|scheduler[?]\\>"
-		 "\\|make-scheduler\\>\\|current-thread\\>"
-		 "\\|make-asynchronous-signal\\>\\|with-lock\\(-uw\\)?\\|synchronize\\>\\)")
+		 "\\|synchronize\\>\\)")
 	 1
 	 'bgl-font-lock-face-8)
+   (list (concat "\(\\(await[*]*\\>\\)")
+         1
+         'bgl-font-lock-face-2)
    (list (concat "\(\\(sqlite-format\\>\\|sqlite-eval\\>\\|sqlite-exec\\>"
 		 "\\|sqlite-map\\|sqlite-close\\>"
 		 "\\|sqlite-table-informations\\>"

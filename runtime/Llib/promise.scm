@@ -3,7 +3,7 @@
 ;*    -------------------------------------------------------------    */
 ;*    Author      :  Manuel Serrano                                    */
 ;*    Creation    :  Fri Oct  8 05:19:50 2004                          */
-;*    Last change :  Wed Nov  4 07:33:55 2026 (serrano)                */
+;*    Last change :  Wed Nov  4 07:47:36 2026 (serrano)                */
 ;*    Copyright   :  2004-26 Manuel Serrano                            */
 ;*    -------------------------------------------------------------    */
 ;*    JavaScript like promise for Bigloo.                              */
@@ -63,11 +63,12 @@
       
             (class event-loop
                (event-loop-init!)
-               (mutex::mutex read-only (default (make-mutex 'event-loop-mutex)))
+               (mutex::mutex read-only (default (make-mutex)))
                (condv::condvar read-only (default (make-condition-variable)))
                (retmutex::mutex read-only (default (make-mutex)))
                (retcondv::condvar read-only (default (make-condition-variable)))
                (count::long (default 0))
+               (state::symbol (default 'init))
                (queue::pair (default (list 'head)))
                (endqueue::pair (default (list 'end))))
             
@@ -351,7 +352,13 @@
 (define (default-event-loop::event-loop)
    (synchronize *event-loop-mutex*
       (unless *default-event-loop*
-         (set! *default-event-loop* (instantiate::event-loop)))
+         (let ((el (instantiate::event-loop)))
+            (register-exit-function!
+               (lambda (x)
+                  (with-access::event-loop el (mutex state)
+                     (when (eq? state 'init)
+                        (event-loop-run el)))))
+            (set! *default-event-loop* el)))
       *default-event-loop*))
    
 ;*---------------------------------------------------------------------*/
@@ -366,8 +373,10 @@
 ;*---------------------------------------------------------------------*/
 (define-generic (event-loop-run el::event-loop)
    (with-trace 'promise "event-loop-run"
-      (with-access::event-loop el (mutex condv count queue endqueue)
+      (with-access::event-loop el (mutex condv count queue endqueue state)
          (let loop ()
+            (synchronize mutex
+               (set! state 'running))
             (with-trace 'promise "event-loop-run.loop"
                (trace-item "count=" count)
                (trace-item "q.len=" (length (cdr queue)))
@@ -389,7 +398,9 @@
                               (cell-set! (cer act) v)
                               (condition-variable-broadcast! retcondv)))))
                   (unless (=fx count 0)
-                     (loop))))))))
+                     (loop))))
+            (synchronize mutex
+               (set! state 'ended))))))
 
 ;*---------------------------------------------------------------------*/
 ;*    event-loop-inc! ...                                              */
@@ -417,10 +428,11 @@
 ;*    event-loop-abort ::event-loop ...                                */
 ;*---------------------------------------------------------------------*/
 (define-generic (event-loop-abort el::event-loop)
-   (with-access::event-loop el (mutex condv count queue endqueue)
+   (with-access::event-loop el (mutex condv count queue endqueue state)
       (synchronize mutex
          ;; reset the count
-         (set! count 0)
+         (set! count -1)
+         (set! state 'aborted)
          ;; reset the queue
          (set-cdr! queue (cons (cons (lambda (x) x) #f) '()))
          (set-cdr! endqueue queue)

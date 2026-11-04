@@ -3,7 +3,7 @@
 #*    -------------------------------------------------------------    */
 #*    Author      :  Manuel Serrano                                    */
 #*    Creation    :  Wed Oct  3 05:37:54 2001                          */
-#*    Last change :  Mon Nov  2 07:39:23 2026 (serrano)                */
+#*    Last change :  Wed Nov  4 07:55:27 2026 (serrano)                */
 #*    Copyright   :  2001-26 Manuel Serrano                            */
 #*    -------------------------------------------------------------    */
 #*    This Makefile *requires* GNU-Make.                               */
@@ -68,14 +68,10 @@ install: api-install-init
 	@ if [ "$(JVMBACKEND)" = "yes" ]; then \
             $(MAKE) api-install-jvm; \
           fi
-	@ if [ "$(WASMBACKEND)" = "yes" ]; then \
-            $(MAKE) api-install-wasm; \
-          fi
 
 uninstall: api-uninstall-init \
            api-uninstall-c \
-           api-uninstall-jvm \
-           api-uninstall-wasm
+           api-uninstall-jvm
 
 #*---------------------------------------------------------------------*/
 #*    distrib                                                          */

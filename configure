@@ -4,7 +4,7 @@
 #*    -------------------------------------------------------------    */
 #*    Author      :  Manuel Serrano                                    */
 #*    Creation    :  Tue Jan 25 16:05:10 1994                          */
-#*    Last change :  Sat Oct 31 21:27:42 2026 (serrano)                */
+#*    Last change :  Wed Nov  4 07:53:44 2026 (serrano)                */
 #*    Copyright   :  1994-2026 Manuel Serrano, see LICENSE file        */
 #*    -------------------------------------------------------------    */
 #*    The Bigloo configuration file                                    */
@@ -45,8 +45,8 @@ lispdir=
 rpath=
 
 #*--- api -------------------------------------------------------------*/
-importantapis="pthread srfi18 ssl sqlite web multimedia mail srfi1 calendar text crypto openpgp csv upnp libuv libbacktrace bpmlib"
-apis="$importantapis alsa pulseaudio wav flac mpg123 phone avahi srfi27 packrat mqtt browser http"
+importantapis="pthread srfi18 ssl sqlite web multimedia mail srfi1 calendar text crypto openpgp csv upnp libuv libbacktrace"
+apis="$importantapis alsa pulseaudio wav flac mpg123 phone avahi srfi27 packrat mqtt browser http async"
 
 #*--- bee configuration -----------------------------------------------*/
 bee=partial # "partial" or "full"
@@ -1557,6 +1557,7 @@ if [ "$action" != "bigloo_config_el" ]; then
   libbacktrace_is_enabled=no
   browser_is_enable=no
   http_is_enable=no
+  async_is_enable=no
   
   for a in $apis; do
     case $a in
@@ -1573,7 +1574,7 @@ if [ "$action" != "bigloo_config_el" ]; then
       libbacktrace) libbacktrace_is_enabled="yes";;
       browser) browser_is_enabled="yes";;
       http) http_is_enabled="yes";;
-      bpmlib) bpmlib_is_enabled="yes";;
+      async) async_is_enabled="yes";;
     esac
   done
   
@@ -4962,11 +4963,6 @@ if [ $action = "all" -o $action = "Makefile.config" ]; then
       >>  api/csv/src/Misc/csv.init
   cat api/csv/src/Llib/csv.sch \
       >>  api/csv/src/Misc/csv.init
-  
-  # BPMLIB
-  $echo ";; automatically generated. Don't edit" > api/bpmlib/src/Misc/bpmlib.init
-  cat api/bpmlib/src/Misc/bpmlib.init.in \
-      >>  api/bpmlib/src/Misc/bpmlib.init
   
   # BROWSER
   if [ " $browser " != " no" ]; then

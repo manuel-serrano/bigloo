@@ -3,10 +3,10 @@
 ;*    -------------------------------------------------------------    */
 ;*    Author      :  Manuel Serrano                                    */
 ;*    Creation    :  Fri Feb 22 11:19:21 2008                          */
-;*    Last change :  Tue Nov  3 05:23:29 2026 (serrano)                */
+;*    Last change :  Wed Nov  4 07:59:25 2026 (serrano)                */
 ;*    Copyright   :  2008-26 Manuel Serrano                            */
 ;*    -------------------------------------------------------------    */
-;*    Specification of the various Hop schedulers                      */
+;*    Specification of the various http schedulers                     */
 ;*=====================================================================*/
 
 ;*---------------------------------------------------------------------*/
