@@ -63,7 +63,7 @@
       
             (class event-loop
                (event-loop-init!)
-               (mutex::mutex read-only (default (make-mutex)))
+               (mutex::mutex read-only (default (make-mutex 'event-loop-mutex)))
                (condv::condvar read-only (default (make-condition-variable)))
                (retmutex::mutex read-only (default (make-mutex)))
                (retcondv::condvar read-only (default (make-condition-variable)))
@@ -465,16 +465,12 @@
       (let ((cell (make-cell novalue)))
          (with-trace 'promise "event-loop-call"
             (synchronize retmutex
-               (trace-item "retmutex acquired...")
                (synchronize mutex
-                  (trace-item "tmutex acquired...")
                   (set-cdr! endqueue (cons (econs proc arg cell) '()))
                   (condition-variable-broadcast! condv))
-               (trace-item "waiting response...")
                (let loop ()
                   (condition-variable-wait! retcondv retmutex)
                   (let ((v (cell-ref cell)))
-                     (trace-item "value=" v)
                      (if (eq? v novalue)
                          (loop)
                          v))))))))
