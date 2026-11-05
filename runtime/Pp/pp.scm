@@ -3,7 +3,7 @@
 ;*    -------------------------------------------------------------    */
 ;*    Author      :  Manuel Serrano                                    */
 ;*    Creation    :  Sat Nov 27 14:10:31 1993                          */
-;*    Last change :  Tue Jul 14 09:09:10 2026 (serrano)                */
+;*    Last change :  Thu Nov  5 08:53:10 2026 (serrano)                */
 ;*    -------------------------------------------------------------    */
 ;*    Le pretty-printer de Marc Feeley.                                */
 ;*=====================================================================*/
@@ -314,9 +314,15 @@
             (and col
                  (cond ((pair? l)
                         (let ((rest (cdr l)))
-                           (let ((extra (if (null? rest) (+fx extra 1) 0)))
-                              (loop rest
-                                 (pr (car l) (indent col2 col) extra pp-item)))))
+                           (if (and (keyword? (car l)) (pair? rest))
+                               (let ((extra (if (null? (cdr rest)) (+fx extra 1) 0)))
+                                  (let ((ncol (pr (car l) (indent col2 col) extra pp-item)))
+                                     (out " " (+fx ncol 1))
+                                     (pr (cadr l) ncol extra pp-item)
+                                     (loop (cdr rest) ncol)))
+                               (let ((extra (if (null? rest) (+fx extra 1) 0)))
+                                  (loop rest
+                                     (pr (car l) (indent col2 col) extra pp-item))))))
                        ((null? l)
                         (out ")" col))
                        (else

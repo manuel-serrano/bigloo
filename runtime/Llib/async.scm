@@ -100,7 +100,7 @@
 		   (resolve p)
 		   #unspecified)
 		  (else
-		   (let ((prom (resolved p)))
+		   (let ((prom (make-promise-resolved p)))
 		      (then prom (lambda (v) (step g next v)))
 		      (catch prom (lambda (e) (step g throw e))))))))
 

@@ -79,11 +79,17 @@
 	    (then ::promise ::procedure)
 	    (then* ::promise ::procedure . rest)
 	    (catch ::promise ::procedure)
-	    (resolved::promise ::obj
+	    (make-promise-resolved::promise ::obj
                #!key (event-loop::event-loop (default-event-loop)))
-	    (rejected::promise ::obj
+	    (make-promise-rejected::promise ::obj
                #!key (event-loop::event-loop (default-event-loop)))
-
+            (make-promise-all::promise ::vector
+               #!key (event-loop::event-loop (default-event-loop)))
+            (make-promise-any::promise ::vector
+               #!key (event-loop::event-loop (default-event-loop)))
+            (make-promise-race::promise ::vector
+               #!key (event-loop::event-loop (default-event-loop)))
+   
             (default-event-loop::event-loop)
             (generic event-loop-init! ::event-loop)
             (event-loop-inc! ::event-loop)
@@ -268,9 +274,9 @@
             (reject o reason)))))
 
 ;*---------------------------------------------------------------------*/
-;*    resolved ...                                                     */
+;*    make-promise-resolved ...                                        */
 ;*---------------------------------------------------------------------*/
-(define (resolved::promise val
+(define (make-promise-resolved::promise val
            #!key (event-loop::event-loop (default-event-loop)))
    (if (isa? val promise)
        val
@@ -281,9 +287,9 @@
 	  promise)))
 
 ;*---------------------------------------------------------------------*/
-;*    rejected ...                                                     */
+;*    make-promise-rejected ...                                        */
 ;*---------------------------------------------------------------------*/
-(define (rejected::promise val
+(define (make-promise-rejected::promise val
            #!key (event-loop::event-loop (default-event-loop)))
    (let ((promise (instantiate::promise
                      (name "rejected")
@@ -291,6 +297,119 @@
       (promise-reject promise val)
       promise))
 
+;*---------------------------------------------------------------------*/
+;*    make-promise-all ...                                             */
+;*---------------------------------------------------------------------*/
+(define (make-promise-all::promise vec::vector
+           #!key (event-loop::event-loop (default-event-loop)))
+   (let ((o (instantiate::promise (evloop event-loop)))
+         (cnt (vector-length vec)))
+      (if (=fx cnt 0)
+          (begin
+             (promise-resolve o '#())
+             o)
+          (let ((res (make-vector cnt)))
+             (vector-for-each3
+                (lambda (p i vec)
+                   (if (isa? p promise)
+                       (with-access::promise p (state val)
+                          (case state
+                             ((pending)
+                              (promise-then-catch p
+                                 (lambda (result)
+                                    (vector-set! res i result)
+                                    (set! cnt (-fx cnt 1))
+                                    (when (=fx cnt 0)
+                                       (promise-resolve o res)))
+                                 (lambda (reason)
+                                    (promise-reject o reason))
+                                 o))
+                             ((fullfilled)
+                              (set! cnt (-fx cnt 1))
+                              (vector-set! res i val)
+                              (when (=fx cnt 0)
+                                 (promise-resolve o res)))
+                             (else
+                              (promise-reject o val))))
+                       (begin
+                          (vector-set! res i p)
+                          (set! cnt (-fx cnt 1))
+                          (when (=fx cnt 0)
+                             (promise-resolve o res)))))
+                vec)
+             o))))
+   
+;*---------------------------------------------------------------------*/
+;*    make-promise-any ...                                             */
+;*---------------------------------------------------------------------*/
+(define (make-promise-any::promise vec::vector
+           #!key (event-loop::event-loop (default-event-loop)))
+   (let ((o (instantiate::promise (evloop event-loop)))
+         (cnt (vector-length vec)))
+      (if (=fx cnt 0)
+          (begin
+             (promise-reject o '#())
+             o)
+          (let ((res (make-vector cnt)))
+             (vector-for-each3
+                (lambda (p i vec)
+                   (if (isa? p promise)
+                       (with-access::promise p (state val)
+                          (case state
+                             ((pending)
+                              (promise-then-catch p
+                                 (lambda (result)
+                                    (promise-resolve o result))
+                                 (lambda (reason)
+                                    (vector-set! res i reason)
+                                    (set! cnt (-fx cnt 1))
+                                    (when (=fx cnt 0)
+                                       (promise-reject o reason)))
+                                 o))
+                             ((fullfilled)
+                              (promise-resolve o val))
+                             (else
+                              (vector-set! res i val)
+                              (set! cnt (-fx cnt 1))
+                              (when (=fx cnt 0)
+                                 (promise-reject o res)))))
+                       (begin
+                          (promise-resolve o p))))
+                vec)
+             o))))
+   
+;*---------------------------------------------------------------------*/
+;*    make-promise-race ...                                            */
+;*---------------------------------------------------------------------*/
+(define (make-promise-race::promise vec::vector
+           #!key (event-loop::event-loop (default-event-loop)))
+   (let ((o (instantiate::promise (evloop event-loop))))
+      (if (=fx (vector-length vec) 0)
+          (begin
+             (promise-reject o #f)
+             o)
+          (begin
+             (vector-for-each3
+                (lambda (p i vec)
+                   (if (isa? p promise)
+                       (with-access::promise p (state val)
+                          (case state
+                             ((pending)
+                              (promise-then-catch p
+                                 (lambda (result)
+                                    (promise-resolve o result))
+                                 (lambda (reason)
+                                    (promise-reject o reason))
+                                 o))
+                             ((fullfilled)
+                              (promise-resolve o val))
+                             (else
+                              (promise-reject o val))))
+                       (begin
+                          (promise-resolve o p))))
+                vec)
+             o))))
+   
 ;*---------------------------------------------------------------------*/
 ;*    promise-then-catch ...                                           */
 ;*---------------------------------------------------------------------*/
@@ -404,7 +523,7 @@
                            (synchronize retmutex
                               (cell-set! (cer act) v)
                               (condition-variable-broadcast! retcondv)))))
-                  (when (or (> count 0) (pair? (cdr queue)))
+                  (when (> count 0)
                      (loop))))))))
 
 ;*---------------------------------------------------------------------*/

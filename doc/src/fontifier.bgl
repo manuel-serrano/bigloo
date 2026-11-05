@@ -3,7 +3,7 @@
 ;*    -------------------------------------------------------------    */
 ;*    Author      :  Manuel Serrano, Florian Loitsch                   */
 ;*    Creation    :  Thu Sep  7 17:29:41 2006                          */
-;*    Last change :  Thu Sep 17 09:27:47 2026 (serrano)                */
+;*    Last change :  Thu Nov  5 07:07:46 2026 (serrano)                */
 ;*    Copyright   :  2006-26 Manuel Serrano                            */
 ;*    -------------------------------------------------------------    */
 ;*    fontifiers                                                       */
@@ -445,7 +445,7 @@
            "define-macro" "define-expander"
            "define-generic" "define-method" "define-inline"
            "define-class" "define-abstract-class" "define-final-class"
-           "define-wide-class"))
+           "define-wide-class" "define-async"))
       (for-each (lambda (k)
 		   (hashtable-put! t k "reserved"))
 	 '("lambda" "service" "let" "let*" "letrec" "letrec*"
@@ -465,7 +465,10 @@
 	   "thread-join!"
 	   "make-mutex" "with-lock" "mutex-lock!" "mutex-unlock!"
 	   "make-condition-variable" "condition-variable-signal!"
-	   "condition-variable-wait!"))
+           "condition-variable-broadcast!"
+	   "condition-variable-wait!"
+           "await"
+           "make-promise" "then" "then*" "catch" "resolved" "rejected"))
       (for-each (lambda (k)
 		   (hashtable-put! t k "class"))
 	 '("generic" "class" "final-class" "wide-class" "abstract-class"))

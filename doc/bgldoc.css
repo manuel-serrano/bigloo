@@ -3,7 +3,7 @@
 /*    -------------------------------------------------------------    */
 /*    Author      :  manuel serrano                                    */
 /*    Creation    :  Mon Apr 20 16:07:37 2026                          */
-/*    Last change :  Tue Sep 22 06:44:54 2026 (serrano)                */
+/*    Last change :  Thu Nov  5 07:10:23 2026 (serrano)                */
 /*    Copyright   :  2026 manuel serrano                               */
 /*    -------------------------------------------------------------    */
 /*    Bigloo documentation style                                       */
@@ -69,6 +69,8 @@
     --fontifierImportant: #fa1a03;
     --fontifierCompilation: #ffa435;
     --fontifierComment: #faa404;
+    --fontifierThread: #344cdd;
+    --fontifierKeyword:#be0db8;
 
     --bnfBorderColor: #1467e6;
     --fontifierBnfSymbol: #1467e6;
@@ -781,6 +783,16 @@ pre .fontifier-prog-define {
 pre .fontifier-prog-important {
     color: var(--fontifierImportant);
     font-weight: bold;
+}
+
+pre .fontifier-prog-thread {
+    color: var(--fontifierThread);
+    font-weight: bold;
+}
+
+pre .fontifier-prog-keyword {
+    color: var(--fontifierKeyword);
+    font-weight: normal;
 }
 
 pre .fontifier-prog-symbol {
