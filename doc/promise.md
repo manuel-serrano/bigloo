@@ -75,3 +75,12 @@ Builds a promise object and runs the executor by passing it two functions:
 a resolve and a reject. If the promise resolves, the `then` procedures
 attached to it executes. If the promise rejects, the attached 
 `catch` procedures executes.
+
+By default promises are to be executed by the `default-event-loop` unless
+an alternative loop is passed via the `event-loop:` keyword argument.
+
+### then ###
+Invokes `proc` with the value passed to `o`'s resolver. Returns a new promise.
+
+### catch ###
+Invokes `proc` with the value passed to `o`'s rejecter. Returns a new promise.

@@ -473,7 +473,7 @@
 		    "bad DER octet string"
 		    #f))
 	     str)
-	  (let ((str-p (open-output-string str)))
+	  (let ((str-p (open-input-string str)))
 	     (let loop ((rev-strs '()))
 		(if (eof-object? (peek-char str-p))
 		    (apply string-append (reverse! rev-strs))

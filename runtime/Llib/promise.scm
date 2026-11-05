@@ -3,7 +3,7 @@
 ;*    -------------------------------------------------------------    */
 ;*    Author      :  Manuel Serrano                                    */
 ;*    Creation    :  Fri Oct  8 05:19:50 2004                          */
-;*    Last change :  Wed Nov  4 18:42:28 2026 (serrano)                */
+;*    Last change :  Wed Nov  4 20:20:26 2026 (serrano)                */
 ;*    Copyright   :  2004-26 Manuel Serrano                            */
 ;*    -------------------------------------------------------------    */
 ;*    JavaScript like promise for Bigloo.                              */
@@ -64,13 +64,11 @@
             (class event-loop
                (event-loop-init!)
                (onready read-only (default #f))
-               (keep-alive::bool read-only (default #f))
                (mutex::mutex read-only (default (make-mutex)))
                (condv::condvar read-only (default (make-condition-variable)))
                (retmutex::mutex read-only (default (make-mutex)))
                (retcondv::condvar read-only (default (make-condition-variable)))
                (count::long (default 0))
-               (state::symbol (default 'init))
                (queue::pair (default (list 'head)))
                (endqueue::pair (default (list 'end))))
             
@@ -106,8 +104,6 @@
 ;*    promise-init! ...                                                */
 ;*---------------------------------------------------------------------*/
 (define (promise-init! o::promise)
-   (with-access::promise o (evloop)
-      (event-loop-inc! evloop))
    o)
 
 ;*---------------------------------------------------------------------*/
@@ -128,9 +124,12 @@
 	    (with-handler
 	       (lambda (e)
 		  (rej e)
+                  (event-loop-dec! event-loop)
 		  o)
 	       (begin
+                  (event-loop-inc! event-loop)
 		  (executor res rej)
+                  (event-loop-dec! event-loop)
 		  o))))))
 
 ;*---------------------------------------------------------------------*/
@@ -195,23 +194,6 @@
    #unspecified)
 
 ;*---------------------------------------------------------------------*/
-;*    reject ...                                                       */
-;*---------------------------------------------------------------------*/
-(define (reject o::promise reason)
-   (with-access::promise o (state val thens catches)
-      (let ((reactions catches))
-         (set! val reason) 
-         (set! thens '())
-         (set! catches '())
-         (set! state 'rejected)
-         (if (null? reactions)
-             (begin
-                (when (isa? reason &exception)
-                   (exception-notify reason))
-                reason)
-             (trigger-reactions o reactions reason)))))
-
-;*---------------------------------------------------------------------*/
 ;*    fullfill ...                                                     */
 ;*---------------------------------------------------------------------*/
 (define (fullfill o::promise result)
@@ -227,17 +209,6 @@
             (set! state 'fullfilled)
             (trigger-reactions o reactions result)))))
    
-;*---------------------------------------------------------------------*/
-;*    promise-reject ...                                               */
-;*---------------------------------------------------------------------*/
-(define (promise-reject o::promise reason)
-   (with-trace 'promise "promise-reject"
-      (trace-item "o=" o)
-      (trace-item "reason=" reason)
-      (with-access::promise o (state evloop)
-         (when (eq? state 'pending)
-            (reject o reason)))))
-
 ;*---------------------------------------------------------------------*/
 ;*    promise-resolve ...                                              */
 ;*---------------------------------------------------------------------*/
@@ -261,12 +232,40 @@
                 (obj o))))
          ((isa? resolution promise)
           (with-access::promise o (evloop)
-             (event-loop-exec/dec! evloop
+             (event-loop-exec evloop
                 (lambda (o)
                    (promise-resolve-thenable o resolution))
                 o)))
          (else
           (fullfill o resolution)))))
+
+;*---------------------------------------------------------------------*/
+;*    reject ...                                                       */
+;*---------------------------------------------------------------------*/
+(define (reject o::promise reason)
+   (with-access::promise o (state val thens catches)
+      (let ((reactions catches))
+         (set! val reason) 
+         (set! thens '())
+         (set! catches '())
+         (set! state 'rejected)
+         (if (null? reactions)
+             (begin
+                (when (isa? reason &exception)
+                   (exception-notify reason))
+                reason)
+             (trigger-reactions o reactions reason)))))
+
+;*---------------------------------------------------------------------*/
+;*    promise-reject ...                                               */
+;*---------------------------------------------------------------------*/
+(define (promise-reject o::promise reason)
+   (with-trace 'promise "promise-reject"
+      (trace-item "o=" o)
+      (trace-item "reason=" reason)
+      (with-access::promise o (state evloop)
+         (when (eq? state 'pending)
+            (reject o reason)))))
 
 ;*---------------------------------------------------------------------*/
 ;*    resolved ...                                                     */
@@ -357,8 +356,8 @@
          (let ((el (instantiate::event-loop)))
             (register-exit-function!
                (lambda (x)
-                  (with-access::event-loop el (mutex state)
-                     (when (eq? state 'init)
+                  (with-access::event-loop el (mutex count queue)
+                     (when (or (>fx count 0) (pair? (cdr queue)))
                         (event-loop-run el)))))
             (set! *default-event-loop* el)))
       *default-event-loop*))
@@ -383,9 +382,7 @@
 ;*---------------------------------------------------------------------*/
 (define-generic (event-loop-run el::event-loop)
    (with-trace 'promise "event-loop-run"
-      (with-access::event-loop el (mutex condv count queue endqueue state onready keep-alive)
-         (synchronize mutex
-            (set! state 'running))
+      (with-access::event-loop el (mutex condv count queue endqueue onready)
          (let loop ()
             (with-trace 'promise "event-loop-run.loop"
                (trace-item "count=" count)
@@ -407,12 +404,8 @@
                            (synchronize retmutex
                               (cell-set! (cer act) v)
                               (condition-variable-broadcast! retcondv)))))
-                  (when (or (> count 0)
-                            (or (pair? (cdr queue))
-                                (and keep-alive (eq? state 'running))))
-                     (loop)))))
-         (synchronize mutex
-            (set! state 'ended)))))
+                  (when (or (> count 0) (pair? (cdr queue)))
+                     (loop))))))))
 
 ;*---------------------------------------------------------------------*/
 ;*    event-loop-inc! ...                                              */
@@ -440,11 +433,10 @@
 ;*    event-loop-abort ::event-loop ...                                */
 ;*---------------------------------------------------------------------*/
 (define-generic (event-loop-abort el::event-loop)
-   (with-access::event-loop el (mutex condv count queue endqueue state)
+   (with-access::event-loop el (mutex condv count queue endqueue)
       (synchronize mutex
          ;; reset the count
          (set! count 0)
-         (set! state 'aborted)
          ;; reset the queue
          (set-cdr! queue '())
          (set-cdr! endqueue '())
