@@ -3,7 +3,7 @@
 ;*    -------------------------------------------------------------    */
 ;*    Author      :  Manuel Serrano                                    */
 ;*    Creation    :  Mon Mar 20 19:17:18 1995                          */
-;*    Last change :  Sat Oct 24 16:23:14 2026 (serrano)                */
+;*    Last change :  Thu Nov  5 15:37:00 2026 (serrano)                */
 ;*    -------------------------------------------------------------    */
 ;*    6.7. Strings (page 25, r4)                                       */
 ;*    -------------------------------------------------------------    */
@@ -52,6 +52,10 @@
 	    (macro $string-ref-ur::uchar (::bstring ::long) "STRING_REF")
 	    (macro $string-set!::obj (::bstring ::long ::uchar) "STRING_SET")
 	    (macro $string-set-ur!::obj (::bstring ::long ::uchar) "STRING_SET")
+	    (macro $byte-ref::byte (::bstring ::long) "STRING_REF")
+	    (macro $byte-ref-ur::byte (::bstring ::long) "STRING_REF")
+	    (macro $byte-set!::obj (::bstring ::long ::byte) "STRING_SET")
+	    (macro $byte-set-ur!::obj (::bstring ::long ::byte) "STRING_SET")
 
 	    (macro $memchr::bytes (::bytes ::int ::long ::long) "BGL_MEMCHR")
 	    (macro $memchr-zero?::bool (::bytes) "BGL_MEMCHR_ZERO")
@@ -95,9 +99,12 @@
 	    ($string-length "(i64.extend_i32_u (array.len ~0))")
 	    ($string-ref "(array.get_u $bstring ~0 (i32.wrap_i64 ~1))")
 	    ($string-ref-ur "(array.get_u $bstring ~0 (i32.wrap_i64 ~1))")
-	    ;; TODO: maybe move string-set to its own function in the runtime
 	    ($string-set! "(block (result (ref eq)) (array.set $bstring ~0 (i32.wrap_i64 ~1) ~2) (global.get $BUNSPEC))")
 	    ($string-set-ur! "(block (result (ref eq)) (array.set $bstring ~0 (i32.wrap_i64 ~1) ~2) (global.get $BUNSPEC))")
+	    ($byte-ref "(array.get_u $bstring ~0 (i32.wrap_i64 ~1))")
+	    ($byte-ref-ur "(array.get_u $bstring ~0 (i32.wrap_i64 ~1))")
+	    ($byte-set! "(block (result (ref eq)) (array.set $bstring ~0 (i32.wrap_i64 ~1) ~2) (global.get $BUNSPEC))")
+	    ($byte-set-ur! "(block (result (ref eq)) (array.set $bstring ~0 (i32.wrap_i64 ~1) ~2) (global.get $BUNSPEC))")
 	    ($string-bound-check? "(i64.lt_u ~0 ~1)")
 	    ($blit-string "(block (result (ref eq)) (array.copy $bstring $bstring ~2 (i32.wrap_i64 ~3) ~0 (i32.wrap_i64 ~1) (i32.wrap_i64 ~4)) (global.get $BUNSPEC))"))
 
@@ -120,6 +127,14 @@
 	       (method static $string-set!::obj (::bstring ::long ::uchar)
 		       "STRING_SET")
 	       (method static $string-set-ur!::obj (::bstring ::long ::uchar)
+		       "STRING_SET")
+	       (method static $byte-ref::byte (::bstring ::long)
+		       "STRING_REF")
+	       (method static $byte-ref-ur::byte (::bstring ::long)
+		       "STRING_REF")
+	       (method static $byte-set!::obj (::bstring ::long ::byte)
+		       "STRING_SET")
+	       (method static $byte-set-ur!::obj (::bstring ::long ::byte)
 		       "STRING_SET")
 	       
 	       (method static $string=?::bool (::bstring ::bstring)
@@ -184,6 +199,10 @@
 	    (inline string-set!::obj ::bstring ::long ::uchar)
 	    (inline string-ref-ur::uchar ::bstring ::long)
 	    (inline string-set-ur!::obj ::bstring ::long ::uchar)
+	    (inline byte-ref::byte ::bstring ::long)
+	    (inline byte-set!::obj ::bstring ::long ::byte)
+	    (inline byte-ref-ur::byte ::bstring ::long)
+	    (inline byte-set-ur!::obj ::bstring ::long ::byte)
 	    (inline string=?::bool ::bstring ::bstring)
 	    (inline string-ci=?::bool ::bstring ::bstring)
 	    (inline substring=?::bool ::bstring ::bstring ::long)
@@ -261,8 +280,11 @@
 	    (string? fail-safe side-effect-free no-cfa-top nesting)
 	    (string-null? fail-safe side-effect-free no-cfa-top nesting)
 	    ($string-ref fail-safe side-effect-free no-cfa-top nesting args-safe)
+	    ($byte-ref fail-safe side-effect-free no-cfa-top nesting args-safe)
 	    (string-ref-ur fail-safe side-effect-free no-cfa-top nesting)
+	    (byte-ref-ur fail-safe side-effect-free no-cfa-top nesting)
 	    (string-ref side-effect-free no-cfa-top nesting)
+	    (byte-ref side-effect-free no-cfa-top nesting)
 	    ($string-length fail-safe side-effect-free no-cfa-top nesting args-safe)
 	    (string-length fail-safe side-effect-free no-cfa-top nesting)
 	    ($string-bound-check? fail-safe side-effect-free no-cfa-top nesting)
@@ -355,6 +377,30 @@
 ;*---------------------------------------------------------------------*/
 (define-inline (string-set-ur! string::bstring k::long char::uchar)
    ($string-set-ur! string k char))
+
+;*---------------------------------------------------------------------*/
+;*    @deffn byte-ref@ ...                                             */
+;*---------------------------------------------------------------------*/
+(define-inline (byte-ref::byte string::bstring k::long)
+   ($byte-ref string k))
+ 
+;*---------------------------------------------------------------------*/
+;*    @deffn byte-set!@ ...                                            */
+;*---------------------------------------------------------------------*/
+(define-inline (byte-set! string::bstring k::long char::byte)
+   ($byte-set! string k char))
+
+;*---------------------------------------------------------------------*/
+;*    @deffn byte-ref-ur@ ...                                          */
+;*---------------------------------------------------------------------*/
+(define-inline (byte-ref-ur::byte string::bstring k::long)
+   ($byte-ref-ur string k))
+ 
+;*---------------------------------------------------------------------*/
+;*    @deffn byte-set-ur!@ ...                                         */
+;*---------------------------------------------------------------------*/
+(define-inline (byte-set-ur! string::bstring k::long char::byte)
+   ($byte-set-ur! string k char))
 
 ;*---------------------------------------------------------------------*/
 ;*    @deffn string=?@ ...                                             */

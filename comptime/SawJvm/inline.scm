@@ -456,6 +456,24 @@
    (code! me '(bastore))
    'no-value )
 
+(define-inline-call $byte-ref ; "STRING_REF"
+   (code! me '(baload))
+   (code! me '(sipush 255))
+   (code! me '(iand)) )
+
+(define-inline-call $byte-set! ; "STRING_SET"
+   (code! me '(bastore))
+   'no-value )
+
+(define-inline-call $byte-ref-ur ; "STRING_REF"
+   (code! me '(baload))
+   (code! me '(sipush 255))
+   (code! me '(iand)) )
+
+(define-inline-call $byte-set-ur! ; "STRING_SET"
+   (code! me '(bastore))
+   'no-value )
+
 (define-inline-call $string-length ; "STRING_LENGTH"
    (code! me '(arraylength)) )
 

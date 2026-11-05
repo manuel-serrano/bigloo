@@ -3,7 +3,7 @@
 ;*    -------------------------------------------------------------    */
 ;*    Author      :  manuel serrano                                    */
 ;*    Creation    :  Mon Apr 13 12:18:58 2026                          */
-;*    Last change :  Thu Oct  8 09:14:52 2026 (serrano)                */
+;*    Last change :  Thu Nov  5 15:45:46 2026 (serrano)                */
 ;*    Copyright   :  2026 manuel serrano                               */
 ;*    -------------------------------------------------------------    */
 ;*    Testing strings                                                  */
@@ -175,16 +175,40 @@
 (define-test make-string (make-string 3 #\z) :result "zzz")
 (define-test make-string (make-string 0 #\z) :result "")
 
-(define-test string-ref (string-ref (make-string 1 #\a) 0) :result #\a)
-(define-test string-ref-ur (string-ref (make-string 3 #\a) 2) :result #\a)
+(define-test string-ref
+   (string-ref (make-string 1 #\a) 0)
+   :result #\a)
+(define-test string-ref-ur
+   (string-ref (make-string 3 #\a) 2)
+   :result #\a)
 
-(define-test string-set! (let ((s (string-copy "0123456789")))
-			   (string-set! s 0 (string-ref s 1))
-			   s)
+(define-test string-set!
+   (let ((s (string-copy "0123456789")))
+      (string-set! s 0 (string-ref s 1))
+      s)
    :result "1123456789")
-(define-test string-set-ur! (let ((s (string-copy "0123")))
-			       (string-set-ur! s 0 (string-ref s 1))
-			       s)
+(define-test string-set-ur!
+   (let ((s (string-copy "0123")))
+      (string-set-ur! s 0 (string-ref s 1))
+      s)
+   :result "1123")
+
+(define-test byte-ref
+   (integer->char (byte-ref (make-string 1 #\a) 0))
+   :result #\a)
+(define-test byte-ref-ur
+   (integer->char (byte-ref (make-string 3 #\a) 2))
+   :result #\a)
+
+(define-test byte-set!
+   (let ((s (string-copy "0123456789")))
+      (byte-set! s 0 (byte-ref s 1))
+      s)
+   :result "1123456789")
+(define-test byte-set-ur!
+   (let ((s (string-copy "0123")))
+      (byte-set-ur! s 0 (byte-ref s 1))
+      s)
    :result "1123")
 
 (define-test string (string #\a #\b #\c) :result "abc")

@@ -227,6 +227,15 @@ Sets the character at position `k` of `string`. If the argument
 triggered.
 
 
+### byte-ref ###
+
+Similar to `string-ref` but returns a byte.
+
+### string-set! ###
+
+Similar to `string-set!` but sets a byte.
+
+
 String Library Functions
 ------------------------
 

@@ -3,7 +3,7 @@
 ;*    -------------------------------------------------------------    */
 ;*    Author      :  Manuel Serrano                                    */
 ;*    Creation    :  Fri May  6 14:35:24 2005                          */
-;*    Last change :  Sat Jul  4 10:00:36 2026 (serrano)                */
+;*    Last change :  Thu Nov  5 15:51:16 2026 (serrano)                */
 ;*    Copyright   :  2002-26 Manuel Serrano                            */
 ;*    -------------------------------------------------------------    */
 ;*    MD5 encryption                                                   */
@@ -201,12 +201,6 @@
     (char->integer ($mmap-ref message (+elong i #e2)))
     (char->integer ($mmap-ref message (+elong i #e1)))
     (char->integer ($mmap-ref message i))))
-
-;*---------------------------------------------------------------------*/
-;*    byte-set! ...                                                    */
-;*---------------------------------------------------------------------*/
-(define (byte-set! str::bstring offset::long int::long)
-   (string-set! str offset (integer->char int)))
 
 ;*---------------------------------------------------------------------*/
 ;*    md5sum-mmap ...                                                  */
