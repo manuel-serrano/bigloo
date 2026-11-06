@@ -3,7 +3,7 @@
 ;*    -------------------------------------------------------------    */
 ;*    Author      :  Manuel Serrano                                    */
 ;*    Creation    :  Tue Jan 17 09:40:04 2006                          */
-;*    Last change :  Wed Nov  4 10:25:47 2026 (serrano)                */
+;*    Last change :  Fri Nov  6 08:16:41 2026 (serrano)                */
 ;*    Copyright   :  2006-26 Manuel Serrano                            */
 ;*    -------------------------------------------------------------    */
 ;*    Eval module management                                           */
@@ -906,37 +906,49 @@
    (define (module5-option mod x)
       (for-each eval (cdr x)))
 
-   (define (module5->evmodule mod loc)
+   (define (module5->evmodule! mod loc)
       (with-trace 'module5 "module5->evmodule"
 	 (with-access::Module mod (id path body heap)
 	    (trace-item "id=" id)
 	    (trace-item "path=" path)
-	    (let ((evmod (eval-find-module id)))
-	       (trace-item "evmod=" (typeof evmod))
-	       (if (evmodule? evmod)
-		   evmod
+	    (let ((evm (eval-find-module id)))
+	       (trace-item "evm=" (typeof evm))
+	       (if (evmodule? evm)
+		   evm
 		   (begin
                       (cond
                          ((and (string? heap) (module5-find-lib-by-heap heap))
                           =>
                           (lambda (lib)
+                             (module5-parse `((module ,(gensym (%evmodule-id evmod)) (library ,lib)))
+                                path :lib-path (list (dirname heap)))
                              (eval/loc loc `(library-load ',lib))))
                          ((file-exists? path)
-                          (evmodule-loadq path #unspecified))
+                          (evmodule-loadq path #unspecified)
+                          (let ((evm (eval-find-module id)))
+                             (if (not evm)
+                                 (error/source-location id
+                                    "Eval did not produce a legal module" path loc)
+                                 (begin
+                                    (%evmodule-mod-set! evm mod)
+                                    (module5-expand-and-resolve! mod (lambda (xenv mod) xenv))
+                                    (module5-imports! mod loc evm)))))
                          (else
                           (error/source-location id
-                             "Cannot find module source" path loc)))
-		      (let ((evmod (eval-find-module id)))
-			 (%evmodule-mod-set! evmod mod)
-			 (module5-expand-and-resolve! mod (lambda (xenv mod) xenv))
-			 (module5-imports! mod loc evmod))))))))
+                             "Cannot find module source" path loc)))))))))
    
    (define (module5-inits! mod::Module loc)
       (with-trace 'module5 "module5-inits!"
 	 (with-access::Module mod (id inits)
 	    (trace-item "id=" id)
-	    (for-each (lambda (i) (module5->evmodule i loc)) inits))))
+	    (for-each (lambda (i) (module5->evmodule! i loc)) inits))))
 
+   (define (eval-find-module5 mid loc)
+      (let ((mod5 (module5-find-module-by-id mid)))
+         (when (isa? mod5 Module)
+            (module5->evmodule! mod5 loc)
+            #t)))
+         
    (define (module5-imports! mod::Module loc evmod)
       (with-trace 'module5 "module5-imports!"
 	 (with-access::Module mod (id imports)
@@ -945,14 +957,18 @@
 		  (with-access::Decl decl (def alias id (imod mod))
 		     (with-access::Module imod ((mid id))
 			(let ((ievmod (eval-find-module mid)))
-			   (if (evmodule? ievmod)
+			   (cond
+                              ((evmodule? ievmod)
 			       (let ((var (evmodule-find-global ievmod id)))
 				  (trace-item "import alias=" alias " id=" id " mid=" mid " " (hashtable-key-list (%evmodule-env ievmod)))
 				  (if var
 				      (evmodule-bind-global! evmod alias var loc)
 				      (error/source-location "eval"
-					 "Cannot find variable" id  loc)))
-			       (error/source-location "eval" "Cannot find module" mid  loc))))))))))
+					 "Cannot find variable" id  loc))))
+                              ((eval-find-module5 mid loc)
+                               #unspecified)
+                              (else
+			       (error/source-location "eval" "Cannot find module5" mid  loc)))))))))))
 
 
    (with-trace 'module5 "evmodule-module5"

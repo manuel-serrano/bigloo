@@ -3,7 +3,7 @@
 ;*    -------------------------------------------------------------    */
 ;*    Author      :  manuel serrano                                    */
 ;*    Creation    :  Mon Jul  6 16:06:56 2026                          */
-;*    Last change :  Mon Jul  6 17:27:09 2026 (serrano)                */
+;*    Last change :  Fri Nov  6 09:07:49 2026 (serrano)                */
 ;*    Copyright   :  2026 manuel serrano                               */
 ;*    -------------------------------------------------------------    */
 ;*    Testing CSV parsing                                              */
@@ -13,7 +13,6 @@
 ;*    csv0                                                             */
 ;*---------------------------------------------------------------------*/
 (module csv0
-   (cond-expand ((library csv) (library csv)))
    (library csv)
    (export test))
 

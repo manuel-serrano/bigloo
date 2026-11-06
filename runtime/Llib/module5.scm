@@ -3,7 +3,7 @@
 ;*    -------------------------------------------------------------    */
 ;*    Author      :  manuel serrano                                    */
 ;*    Creation    :  Fri Sep 12 07:29:51 2025                          */
-;*    Last change :  Fri Nov  6 07:41:46 2026 (serrano)                */
+;*    Last change :  Fri Nov  6 08:36:38 2026 (serrano)                */
 ;*    Copyright   :  2025-26 manuel serrano                            */
 ;*    -------------------------------------------------------------    */
 ;*    module5 parser                                                   */
@@ -185,6 +185,7 @@
 	   (module5-resolve-library ::symbol ::pair-nil)
 	   (module5-preload-cache! ::pair-nil)
 	   (module5-find-module-by-path ::bstring)
+	   (module5-find-module-by-id ::symbol)
 	   (module5-read::Module ::bstring #!key (lib-path '()) cache-dir (heap-suffix ".heap5") expand (stack '()))
 	   (module5-write-heap ::bstring ::Module)
 	   (module5-parse::Module ::pair-nil ::bstring #!key (lib-path '()) cache-dir (heap-suffix ".heap5") expand (stack '()) (plugins '()))
@@ -855,6 +856,8 @@
 	     (hashtable-for-each
 		(lambda (key d::Decl)
 		   (let ((imod::Module (-> d mod)))
+                      (hashtable-put! *modules-by-id*
+                         (symbol->string! imod.id) imod)
 		      (set! (-> imod heap) path)))
                  (-> mod exports))
 	     mod)))))

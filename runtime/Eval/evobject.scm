@@ -3,7 +3,7 @@
 ;*    -------------------------------------------------------------    */
 ;*    Author      :  Manuel Serrano                                    */
 ;*    Creation    :  Sat Jan 14 17:11:54 2006                          */
-;*    Last change :  Fri Sep 11 11:54:32 2026 (serrano)                */
+;*    Last change :  Fri Nov  6 09:02:25 2026 (serrano)                */
 ;*    Copyright   :  2006-26 Manuel Serrano                            */
 ;*    -------------------------------------------------------------    */
 ;*    Eval class definition                                            */
@@ -85,7 +85,9 @@
 ;*    slot-virtual? ...                                                */
 ;*---------------------------------------------------------------------*/
 (define (slot-virtual? slot)
-   (slot-getter slot))
+   (if (prop-info? slot)
+       (prop-info-virtual? slot)
+       (slot-getter slot)))
 
 ;*---------------------------------------------------------------------*/
 ;*    decompose-ident ...                                              */

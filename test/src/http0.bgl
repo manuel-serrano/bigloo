@@ -1,0 +1,47 @@
+;*=====================================================================*/
+;*    serrano/prgm/project/bigloo/5.0.x/test/src/http0.bgl             */
+;*    -------------------------------------------------------------    */
+;*    Author      :  manuel serrano                                    */
+;*    Creation    :  Fri Nov  6 09:06:15 2026                          */
+;*    Last change :  Fri Nov  6 14:41:09 2026 (serrano)                */
+;*    Copyright   :  2026 manuel serrano                               */
+;*    -------------------------------------------------------------    */
+;*    Testing HTTP servers                                             */
+;*=====================================================================*/
+
+;*---------------------------------------------------------------------*/
+;*    promises                                                         */
+;*---------------------------------------------------------------------*/
+(module http0
+   (cond-expand ((library pthread) (library pthread)))
+   (cond-expand ((library http) (library http)))
+   (export test))
+
+;*---------------------------------------------------------------------*/
+;*    test machinery                                                   */
+;*---------------------------------------------------------------------*/
+(include "./test.bgh")
+
+;*---------------------------------------------------------------------*/
+;*    test ...                                                         */
+;*---------------------------------------------------------------------*/
+(define (test verbose tests::pair-nil)
+   (when (or (null? tests) (member "http0" tests))
+      (test-all verbose "http0")))
+
+;*---------------------------------------------------------------------*/
+;*    tests                                                            */
+;*---------------------------------------------------------------------*/
+(define-test http-run-server
+   (let ((srv (make-server-socket 9999))
+         (scd (instantiate::http-pool-scheduler
+                 (onready (lambda (s) (tprint "http ready")))
+                 (onerror (lambda (e req) (tprint "err=" e)))
+                 (onrequest (lambda (req::http-request)
+                               (instantiate::http-response-file
+                                  (file req.abspath))))))
+         (elp (instantiate::event-loop)))
+      scd
+      #t)
+   :cond-expand (library http)
+   :result #t)
