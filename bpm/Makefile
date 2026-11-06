@@ -3,10 +3,10 @@
 #*    -------------------------------------------------------------    */
 #*    Author      :  Manuel Serrano                                    */
 #*    Creation    :  Wed Dec 13 10:04:17 2006                          */
-#*    Last change :  Thu Oct 15 14:16:59 2026 (serrano)                */
+#*    Last change :  Fri Nov  6 07:27:00 2026 (serrano)                */
 #*    Copyright   :  2006-26 Manuel Serrano                            */
 #*    -------------------------------------------------------------    */
-#*    The makefile to build the Bigloo bglbpm command.                 */
+#*    The makefile to build the Bigloo bpm command.                    */
 #*=====================================================================*/
 do: build
 
@@ -19,7 +19,7 @@ include ../Makefile.config
 #*---------------------------------------------------------------------*/
 #*    Compilers, Tools and Destinations                                */
 #*---------------------------------------------------------------------*/
-BGLBPM = bpm
+BPM = bpm
 BACKEND = auto
 
 UNZIP = unzip
@@ -40,7 +40,7 @@ FILES = $(SOURCES:%=%.bgl)
 MODULES = $(SOURCES)
 
 #*---------------------------------------------------------------------*/
-#*    The bglbpm executable                                            */
+#*    The bpm executable                                               */
 #*---------------------------------------------------------------------*/
 .PHONY: build auto build.auto native build.native jvm build.jvm
 
@@ -63,25 +63,25 @@ build.auto:
 #*---------------------------------------------------------------------*/
 native: build.native
 build.native: o
-	@ $(MAKE) $(BOOTBINDIR)/$(BGLBPM)
+	@ $(MAKE) $(BOOTBINDIR)/$(BPM)
 
-$(BOOTBINDIR)/$(BGLBPM): $(MODULES:%=o/%.o)
+$(BOOTBINDIR)/$(BPM): $(MODULES:%=o/%.o)
 	$(BIGLOO) $(BFLAGS) $(EFLAGS) -o $@ $+
 
 #*---------------------------------------------------------------------*/
 #*    jvm version                                                      */
 #*---------------------------------------------------------------------*/
 jvm: build.jvm
-build.jvm: o/class_s/bigloo/bglbpm .etags .jfile jvm-stdlibs
-	@ $(MAKE) $(BOOTBINDIR)/$(BGLBPM).jar
+build.jvm: o/class_s/bigloo/bpm .etags .jfile jvm-stdlibs
+	@ $(MAKE) $(BOOTBINDIR)/$(BPM).jar
 
-$(BOOTBINDIR)/$(BGLBPM).jar: $(MODULES:%=o/class_s/bigloo/bglbpm/%.class) \
+$(BOOTBINDIR)/$(BPM).jar: $(MODULES:%=o/class_s/bigloo/bpm/%.class) \
      META-INF/MANIFEST.MF
 	$(JAR) $@ META-INF/MANIFEST.MF -C o/class_s .
 
 META-INF/MANIFEST.MF: META-INF
 	echo "Manifest-Version: 1.0" > $@
-	echo "Main-Class: bigloo/bglbpm/main" >> $@
+	echo "Main-Class: bigloo/bpm/main" >> $@
 	echo "Created-By: Bigloo $(RELEASE)" >> $@
 
 META-INF:
@@ -97,13 +97,6 @@ jvm-stdlibs: o/class_s
         done
 
 #*---------------------------------------------------------------------*/
-#*    pop                                                              */
-#*---------------------------------------------------------------------*/
-.PHONY: pop
-pop:
-	@ echo $(POPULATION:%=bglbpm/%)
-
-#*---------------------------------------------------------------------*/
 #*    directory dependencies                                           */
 #*---------------------------------------------------------------------*/
 o:
@@ -112,7 +105,7 @@ o:
 o/class_s:
 	mkdir -p $@
 
-o/class_s/bigloo/bglbpm:
+o/class_s/bigloo/bpm:
 	mkdir -p $@
 
 #*---------------------------------------------------------------------*/
@@ -127,14 +120,14 @@ o/class_s/bigloo/bglbpm:
 o/%.o: %.bgl
 	$(BIGLOO) -c $(BFLAGS) $(EFLAGS) $< -o $@
 
-o/class_s/bigloo/bglbpm/%.class: %.bgl
+o/class_s/bigloo/bpm/%.class: %.bgl
 	$(BIGLOO) -c -jvm $(BFLAGS) $(BJVMFLAGS) $(EFLAGS) $< -o $@
 
 #*---------------------------------------------------------------------*/
 #*    ude                                                              */
 #*---------------------------------------------------------------------*/
 .jfile: $(FILES)
-	@ $(JFILE_BIN) -o .jfile -pbase bigloo.bglbpm $(FILES) configure.bgl
+	@ $(JFILE_BIN) -o .jfile -pbase bigloo.bpm $(FILES) configure.bgl
 
 #*---------------------------------------------------------------------*/
 #*    dep                                                              */
@@ -157,24 +150,22 @@ dep:
 
 install:
 	if [ $(BINDIR) != $(BOOTBINDIR) ]; then \
-	   cp $(BOOTBINDIR)/bglbpm$(EXE_SUFFIX) $(DESTDIR)$(BINDIR); \
-	   chmod $(MODEXE) $(DESTDIR)$(BINDIR)/bglbpm$(EXE_SUFFIX); \
+	   cp $(BOOTBINDIR)/bpm$(EXE_SUFFIX) $(DESTDIR)$(BINDIR); \
+	   chmod $(MODEXE) $(DESTDIR)$(BINDIR)/bpm$(EXE_SUFFIX); \
         fi
 
 uninstall:
-	- $(RM) -f $(DESTDIR)$(BINDIR)/bglbpm$(EXE_SUFFIX)
+	- $(RM) -f $(DESTDIR)$(BINDIR)/bpm$(EXE_SUFFIX)
 
 #*---------------------------------------------------------------------*/
 #*    distrib                                                          */
-#*    -------------------------------------------------------------    */
-#*    We prepare bglbpm for a distribution                             */
 #*---------------------------------------------------------------------*/
 distrib: 
-	@ if [ `pwd` = $(BOODIR)/bglbpm ]; then \
+	@ if [ `pwd` = $(BOODIR)/bpm ]; then \
              echo "*** ERROR:Illegal dir to make a distrib `pwd`"; \
              exit 1; \
           fi
-	@ cp $(BOOTDIR)/bglbpm/configure.bgl configure.bgl
+	@ cp $(BOOTDIR)/bpm/configure.bgl configure.bgl
 
 #*---------------------------------------------------------------------*/
 #*    clean                                                            */
@@ -184,8 +175,8 @@ clean:
 	$(RM) -rf META-INF
 
 devclean: clean
-	$(RM) -f $(BOOTBINDIR)/$(BGLBPM)
-	$(RM) -f $(BOOTBINDIR)/$(BGLBPM).jar
+	$(RM) -f $(BOOTBINDIR)/$(BPM)
+	$(RM) -f $(BOOTBINDIR)/$(BPM).jar
 
 cleanall: devclean
 

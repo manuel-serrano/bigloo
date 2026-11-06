@@ -3,7 +3,7 @@
 ;*    -------------------------------------------------------------    */
 ;*    Author      :  manuel serrano                                    */
 ;*    Creation    :  Fri Sep 12 07:29:51 2025                          */
-;*    Last change :  Wed Nov  4 10:38:05 2026 (serrano)                */
+;*    Last change :  Fri Nov  6 07:41:46 2026 (serrano)                */
 ;*    Copyright   :  2025-26 manuel serrano                            */
 ;*    -------------------------------------------------------------    */
 ;*    module5 parser                                                   */
@@ -154,6 +154,24 @@
 	      (ci::struct read-only)
 	      ;; the list of class properties
 	      (properties::pair-nil read-only))
+
+           (class CDef::Def
+	      (args read-only)
+	      (name::bstring read-only)
+	      (infix::bool read-only (default #f))
+	      (macro::bool read-only (default #f))
+	      (module::symbol read-only)
+	      (modifiers::pair-nil read-only (default '())))
+
+           (class TDef::Def
+	      (name::bstring read-only))
+
+           (class JDef::TDef
+	      (super::obj read-only)
+	      (package::bstring read-only)
+              (abstract?::bool read-only))
+
+	   (class ADef::Def)
 	   
 	   (module5-default-version::long)
 	   (module5-default-version-set! ::long)

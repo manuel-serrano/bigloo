@@ -3,7 +3,7 @@
 #*    -------------------------------------------------------------    */
 #*    Author      :  Manuel Serrano                                    */
 #*    Creation    :  Wed Jan 14 13:40:15 1998                          */
-#*    Last change :  Mon Nov  2 06:54:17 2026 (serrano)                */
+#*    Last change :  Fri Nov  6 07:23:57 2026 (serrano)                */
 #*    Copyright   :  1998-2026 Manuel Serrano, see LICENSE file        */
 #*    -------------------------------------------------------------    */
 #*    This Makefile *requires* GNU-Make.                               */
@@ -458,6 +458,7 @@ fullbootstrap-sans-configure:
         fi
 	$(MAKE) -C cigloo -i clean; $(MAKE) -C cigloo
 	$(MAKE) -C bpm -i clean; $(MAKE) -C bpm
+	$(MAKE) -C bgli -i clean; $(MAKE) -C bgli
 	$(MAKE) -C api boot
 
 fullbootstrap-jvm:
@@ -751,7 +752,7 @@ install-doc-source:
 
 install-sans-docs: install-progs install-apis
 
-install-progs: install-devel install-libs install-jigloo
+install-progs: install-devel install-libs install-jigloo install-pbm install-bgli
 
 install-devel: install-dirs
 	$(MAKE) -C comptime install
@@ -800,6 +801,12 @@ install-api: install-dirs
              $(MAKE) -C api install APIS=$(API); \
           fi \
 	done
+
+install-bpm: install-dirs
+	$(MAKE) -C bpm install
+
+install-bgli: install-dirs
+	$(MAKE) -C bgli install
 
 install-docs: install-dirs
 	$(MAKE) -C doc install
@@ -876,6 +883,8 @@ uninstall: uninstall-bee
 	$(RM) -f $(DESTDIR)$(LIBDIR)/Makefile.config
 	$(RM) -f $(DESTDIR)$(LIBDIR)/Makefile.misc
 	$(MAKE) -C api uninstall-devel
+	$(MAKE) -C bpm uninstall
+	$(MAKE) -C bgli uninstall
 
 uninstall-bee0:
 	$(MAKE) -C cigloo uninstall

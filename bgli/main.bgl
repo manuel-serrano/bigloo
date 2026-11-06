@@ -1,0 +1,46 @@
+;*=====================================================================*/
+;*    serrano/prgm/project/bigloo/5.0.x/bgli/main.bgl                  */
+;*    -------------------------------------------------------------    */
+;*    Author      :  manuel serrano                                    */
+;*    Creation    :  Fri Nov  6 07:31:12 2026                          */
+;*    Last change :  Fri Nov  6 07:50:19 2026 (serrano)                */
+;*    Copyright   :  2026 manuel serrano                               */
+;*    -------------------------------------------------------------    */
+;*    Bigloo interpreter                                               */
+;*=====================================================================*/
+
+;*---------------------------------------------------------------------*/
+;*    bgli                                                             */
+;*---------------------------------------------------------------------*/
+(module bgli
+   (library pthread)
+   (main))
+
+;*---------------------------------------------------------------------*/
+;*    main ...                                                         */
+;*---------------------------------------------------------------------*/
+(define (main argv)
+
+   (let ((files '())
+         (rest '())
+         (mode 'src))
+
+      (module5-default-version-set! 5)
+      
+      (args-parse (cdr argv)
+         (("-g?opt" (help "-g[234]" "Debug level"))
+          (bigloo-debug-set! (string->integer opt)))
+         (("-module?version" (help "Set the module language version (4 or 5)"))
+          (module5-default-version-set! (string->integer version))
+          (unless (memv (module5-default-version) '(4 5))
+             (error "-module" "Illegal module version" version)))
+         (else
+          (if (and (eq? mode 'src) (string-suffix? "bgl" else))
+              (set! files (cons else files))
+              (set! rest (cons else rest)))))
+
+      (if (null? files)
+          (repl)
+          (for-each loadq files))))
+
+   

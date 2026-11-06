@@ -3,7 +3,7 @@
 ;*    -------------------------------------------------------------    */
 ;*    Author      :  manuel serrano                                    */
 ;*    Creation    :  Thu Jun 11 08:51:54 2026                          */
-;*    Last change :  Tue Sep 22 17:42:27 2026 (serrano)                */
+;*    Last change :  Fri Nov  6 07:41:53 2026 (serrano)                */
 ;*    Copyright   :  2026 manuel serrano                               */
 ;*    -------------------------------------------------------------    */
 ;*    Module5 extern plugins                                           */
@@ -54,25 +54,7 @@
 	   object_coercion
 	   foreign_jtype)
 
-   (export (class CDef::Def
-	      (args read-only)
-	      (name::bstring read-only)
-	      (infix::bool read-only (default #f))
-	      (macro::bool read-only (default #f))
-	      (module::symbol read-only)
-	      (modifiers::pair-nil read-only (default '())))
-
-	   (class TDef::Def
-	      (name::bstring read-only))
-
-	   (class JDef::TDef
-	      (super::obj read-only)
-	      (package::bstring read-only)
-              (abstract?::bool read-only))
-
-	   (class ADef::Def)
-
-	   (module5-extern-plugin-preprocessor cmd::bstring file::bstring x mod::Module)
+   (export (module5-extern-plugin-preprocessor cmd::bstring file::bstring x mod::Module)
 	   (parse-ident id::symbol)
 	   (error/loc mod msg obj container)))
 	   
