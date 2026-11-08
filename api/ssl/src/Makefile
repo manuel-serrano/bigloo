@@ -3,7 +3,7 @@
 #*    -------------------------------------------------------------    */
 #*    Author      :  Manuel Serrano                                    */
 #*    Creation    :  Wed Apr  1 18:45:46 1998                          */
-#*    Last change :  Fri Jun  5 09:24:09 2026 (serrano)                */
+#*    Last change :  Sun Nov  8 06:17:30 2026 (serrano)                */
 #*    -------------------------------------------------------------    */
 #*    The makefile to build the library.                               */
 #*=====================================================================*/
@@ -90,29 +90,6 @@ INCLUDES	= $(C_SRC_DIR)/bglssl.h $(C_SRC_DIR)/root_certs.h \
                   $(C_SRC_DIR)/ssl_debug.h
 
 #*---------------------------------------------------------------------*/
-#*    Sources                                                          */
-#*---------------------------------------------------------------------*/
-POPULATION	= $(SOURCES) $(C_SRC_DIR)/bglssl.h.in $(_WIN32_SOURCES) \
-                  $(JAVA_SRC_DIR)/ssl_client_socket.java \
-                  $(JAVA_SRC_DIR)/ssl_server_socket.java \
-                  $(JAVA_SRC_DIR)/certificate.java \
-                  $(JAVA_SRC_DIR)/private_key.java \
-                  $(JAVA_SRC_DIR)/ctx.java \
-                  $(JAVA_SRC_DIR)/pem_utils.java \
-                  $(JAVA_SRC_DIR)/ssl_utils.java \
-                  $(JAVA_SRC_DIR)/hash_ctx.java \
-                  $(JAVA_SRC_DIR)/hmac_ctx.java \
-                  $(JAVA_SRC_DIR)/sign_ctx.java \
-                  $(JAVA_SRC_DIR)/verify_ctx.java \
-                  $(JAVA_SRC_DIR)/cipher_ctx.java \
-                  $(JAVA_SRC_DIR)/dh_ctx.java \
-		  $(MISC_SRC_DIR)/make_lib.scm \
-                  $(MISC_SRC_DIR)/$(API).init.in \
-	          $(C_SRC_DIR)/root_certs.h \
-	          $(C_SRC_DIR)/ssl_debug.h \
-                  Makefile
-
-#*---------------------------------------------------------------------*/
 #*    all                                                              */
 #*---------------------------------------------------------------------*/
 .PHONY: c jvm build-c build-jvm
@@ -156,14 +133,6 @@ lib-jvm: check-java-version
 jvm-extra: $(JAVA_CLASSES_SRC)
 	(cd objs/class_s && \
           $(JAVAC) $(CYGWINJVMPATH) -classpath $(JVMAPIBOOTPATH) $(JAVA_CLASSES_SRC:objs/class_s/%=%))
-
-#*---------------------------------------------------------------------*/
-#*    pop ...                                                          */
-#*---------------------------------------------------------------------*/
-.PHONY: pop
-
-pop:
-	@ echo $(POPULATION:%=$(API)/src/%)
 
 #*---------------------------------------------------------------------*/
 #*    ssl.h                                                            */

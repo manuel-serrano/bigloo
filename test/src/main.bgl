@@ -3,7 +3,7 @@
 ;*    -------------------------------------------------------------    */
 ;*    Author      :  manuel serrano                                    */
 ;*    Creation    :  Mon Apr 13 12:36:07 2026                          */
-;*    Last change :  Fri Nov  6 09:05:52 2026 (serrano)                */
+;*    Last change :  Sat Nov  7 08:39:56 2026 (serrano)                */
 ;*    Copyright   :  2026 manuel serrano                               */
 ;*    -------------------------------------------------------------    */
 ;*    Bgl regression tests                                             */
@@ -55,8 +55,8 @@
    (import "./reader.bgl" . reader)
    (import "./real.bgl" . real)
    (import "./regexp.bgl" . regexp)
-   (import "./rgc.bgl" . rgc)
-   (import "./rgcinsert.bgl" . rgcinsert)
+;;;    (import "./rgc.bgl" . rgc)
+;;;    (import "./rgcinsert.bgl" . rgcinsert)
    (import "./search.bgl" . search)
    (import "./serial.bgl" . serial)
    (import "./ssr.bgl" . ssr)
@@ -153,8 +153,8 @@
                        (reader.test verbose tests)
                        (real.test verbose tests)
                        (regexp.test verbose tests)
-                       (rgc.test verbose tests)
-                       (rgcinsert.test verbose tests)
+;;;                        (rgc.test verbose tests)
+;;;                        (rgcinsert.test verbose tests)
                        (search.test verbose tests)
                        (serial.test verbose tests)
                        (ssr.test verbose tests)

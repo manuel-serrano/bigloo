@@ -1,49 +1,70 @@
+/*=====================================================================*/
+/*    .../bigloo/5.0.x/runtime/Jlib/input_resource_port.java           */
+/*    -------------------------------------------------------------    */
+/*    Author      :  Manuel Serrano                                    */
+/*    Creation    :  Sat Nov  7 07:03:01 2026                          */
+/*    Last change :                                                    */
+/*    Copyright   :  2026 Manuel Serrano                               */
+/*    -------------------------------------------------------------    */
+/*    Java resources port                                              */
+/*=====================================================================*/
+
+/*---------------------------------------------------------------------*/
+/*    The package                                                      */
+/*---------------------------------------------------------------------*/
 package bigloo;
 
 import java.io.*;
 import java.util.*;
 import java.net.*;
 
+/*---------------------------------------------------------------------*/
+/*    input_resource_port                                              */
+/*---------------------------------------------------------------------*/
 public class input_resource_port extends input_port {
    public InputStream in;
 
-   public input_resource_port( String resource, final byte[] buf )
+   // constructor
+   public input_resource_port(String resource, final byte[] buf)
       throws IOException {
-      super( "/resource/" + resource, buf );
-      in = foreign.class.getClassLoader().getResourceAsStream( resource.replace( '\\', '/' ) );
+      super("/resource/" + resource, buf);
+      in = foreign.class.getClassLoader().getResourceAsStream(resource.replace('\\', '/'));
    }
 
-   public static boolean exists( String name ) {
-      return foreign.class.getClassLoader().getResource( name.replace( '\\', '/' ) ) != null;
+   // exists
+   public static boolean exists(String name) {
+      return foreign.class.getClassLoader().getResource(name.replace('\\', '/')) != null;
    }
 
-   public static int file_size( String name ) {
+   // file_size
+   public static int file_size(String name) {
       try {
-	 InputStream in = foreign.class.getClassLoader().getResourceAsStream( name.replace( '\\', '/' ) );
+	 InputStream in = foreign.class.getClassLoader().getResourceAsStream(name.replace('\\', '/'));
 	 int sz = in.available();
 	 in.close();
 	 return sz;
-      } catch( Exception _e ) {
+      } catch(Exception _e) {
 	 return -1;
       }
    }
 
-   public static byte[] readline( InputStream in ) throws Exception {
+   // readline
+   public static byte[] readline(InputStream in) throws Exception {
       int c = in.read();
 
-      if( c == -1 ) {
+      if (c == -1) {
 	 return null;
       } else {
 	 byte[] buf = new byte[ 255 ];
 	 int l = 1;
 	 buf[ 0 ] = (byte)c;
 
-	 while( true ) {
+	 while(true) {
 	    c = in.read();
 
-	    if( (c == '\n') || (c == -1) ) {
+	    if ((c == '\n') || (c == -1)) {
 	       byte[] res = new byte[ l ];
-	       System.arraycopy( buf, 0, res, 0, l );
+	       System.arraycopy(buf, 0, res, 0, l);
 	       return res;
 	    }
 
@@ -51,20 +72,21 @@ public class input_resource_port extends input_port {
 	 }
       }
    }
-      
-   public static int bgl_directory_length( String name ) {
+
+   // bgl_directory_length
+   public static int bgl_directory_length(String name) {
       try {
-	 String dir = name.replace( '\\', '/' );
+	 String dir = name.replace('\\', '/');
 	 String cname = dir + "/.list";
 	 
-	 if( input_resource_port.exists( cname ) ) {
+	 if (input_resource_port.exists(cname)) {
 	    InputStream in;
 	    int res = 0;
-	    in = foreign.class.getClassLoader().getResourceAsStream( cname );
+	    in = foreign.class.getClassLoader().getResourceAsStream(cname);
 	    byte[] o;
 
-	    while( (o = readline( in )) != null ) {
-              res++;
+	    while((o = readline(in)) != null) {
+               res++;
 	    }
 
 	    in.close();
@@ -73,24 +95,25 @@ public class input_resource_port extends input_port {
 	 } else {
 	    return 0;
 	 }
-      } catch( Exception _e ) {
+      } catch(Exception _e) {
 	 return 0;
       }
    }
-      
-   public static Object bgl_directory_to_list( String name ) {
+
+   // bgl_directory_to_list
+   public static Object bgl_directory_to_list(String name) {
       try {
-	 String dir = name.replace( '\\', '/' );
+	 String dir = name.replace('\\', '/');
 	 String cname = dir + "/.list";
 	 
-	 if( input_resource_port.exists( cname ) ) {
+	 if (input_resource_port.exists(cname)) {
 	    InputStream in;
 	    Object res = bigloo.foreign.BNIL;
-	    in = foreign.class.getClassLoader().getResourceAsStream( cname );
+	    in = foreign.class.getClassLoader().getResourceAsStream(cname);
 	    byte[] o;
 
-	    while( (o = readline( in )) != null ) {
-	       res = new pair( o, res );
+	    while((o = readline(in)) != null) {
+	       res = new pair(o, res);
 	    }
 
 	    in.close();
@@ -99,26 +122,27 @@ public class input_resource_port extends input_port {
 	 } else {
 	    return bigloo.foreign.BNIL;
 	 }
-      } catch( Exception _e ) {
+      } catch(Exception _e) {
 	 return bigloo.foreign.BNIL;
       }
    }
 
-   public static Object bgl_directory_to_vector( String name ) {
+   // bgl_dirctory_to_vector
+   public static Object bgl_directory_to_vector(String name) {
       try {
-	 String dir = name.replace( '\\', '/' );
+	 String dir = name.replace('\\', '/');
 	 String cname = dir + "/.list";
 	 
-	 if( input_resource_port.exists( cname ) ) {
+	 if (input_resource_port.exists(cname)) {
 	    InputStream in;
-            int len = bgl_directory_length( name );
+            int len = bgl_directory_length(name);
 	    Object[] res = bigloo.foreign.make_vector(len, bigloo.foreign.BUNSPEC);
             
-	    in = foreign.class.getClassLoader().getResourceAsStream( cname );
+	    in = foreign.class.getClassLoader().getResourceAsStream(cname);
 	    byte[] o;
 
             int i = 0;
-	    while( (o = readline( in )) != null ) {
+	    while((o = readline(in)) != null) {
                res[i] = o;
 	       i++;
 	    }
@@ -129,29 +153,32 @@ public class input_resource_port extends input_port {
 	 } else {
             return bigloo.foreign.make_vector0();
 	 }
-      } catch( Exception _e ) {
+      } catch(Exception _e) {
 	 return bigloo.foreign.make_vector0();
       }
    } 
 
-   public static boolean bgl_directoryp( String name ) {
-      String dir = name.replace( '\\', '/' );
+   // bgl_directoryp
+   public static boolean bgl_directoryp(String name) {
+      String dir = name.replace('\\', '/');
       String cname = dir + "/.list";
 
-      return input_resource_port.exists( cname );
+      return input_resource_port.exists(cname);
    }
-   
+
+   // close
    public void close() {
       eof = true;
       other_eof = true;
       try {
 	 in.close();
-      } catch( Throwable _t ) {
+      } catch(Throwable _t) {
 	 ;
       }
       super.close();
    }
 
+   // rgc_charready
    public boolean rgc_charready() {
       if (eof || other_eof)
 	 return false;
@@ -159,64 +186,81 @@ public class input_resource_port extends input_port {
 	 return true;
    }
 
-   public boolean rgc_fill_buffer() throws IOException {
-      final int bufsize = this.buffer.length;
-      int bufpose = this.bufpos;
-      final int matchstart = this.matchstart;
-      final byte[] buffer = this.buffer;
+   // sysread
+   public int sysread(byte[] buf, int bufpos, int size) {
+      try {
+         int n = in.read(buf, bufpos, size);
 
-      if (0 < matchstart) {
-	 // we shift the buffer left and we fill the buffer */
-	 final int movesize = bufpose-matchstart;
-
-	 for ( int i= 0 ; i < movesize ; ++i )
-	    buffer[i] = buffer[matchstart+i];
-
-	 bufpose -= matchstart;
-	 this.matchstart = 0;
-	 this.matchstop -= matchstart;
-	 this.forward -= matchstart;
-	 this.lastchar = buffer[matchstart-1];
-
-	 return rgc_size_fill_resource_buffer( bufpose, bufsize-bufpose );
+         if (n <= 0) {
+            eof = true;
+         }
+         return n;
+      } catch(IOException e) {
+         eof = true;
+         return -1;
       }
-
-      if (bufpose < bufsize)
-	 return rgc_size_fill_resource_buffer( bufpose, bufsize-bufpose );
-
-      // we current token is too large for the buffer */
-      // we have to enlarge it.                       */
-      rgc_double_buffer();
-
-      return rgc_fill_buffer();
    }
+  
+/*    public boolean rgc_fill_buffer() throws IOException {            */
+/*       final int bufsize = this.buffer.length;                       */
+/*       int bufpose = this.bufpos;                                    */
+/*       final int matchstart = this.matchstart;                       */
+/*       final byte[] buffer = this.buffer;                            */
+/*                                                                     */
+/*       if (0 < matchstart) {                                         */
+/* 	 // we shift the buffer left and we fill the buffer *}         */
+/*             final int movesize = bufpose-matchstart;                */
+/*                                                                     */
+/*             for (int i= 0 ; i < movesize ; ++i)                     */
+/*                buffer[i] = buffer[matchstart+i];                    */
+/*                                                                     */
+/*             bufpose -= matchstart;                                  */
+/*             this.matchstart = 0;                                    */
+/*             this.matchstop -= matchstart;                           */
+/*             this.forward -= matchstart;                             */
+/*             this.lastchar = buffer[matchstart-1];                   */
+/*                                                                     */
+/*             return rgc_size_fill_resource_buffer(bufpose, bufsize-bufpose); */
+/*       }                                                             */
+/*                                                                     */
+/*       if (bufpose < bufsize)                                        */
+/* 	 return rgc_size_fill_resource_buffer(bufpose, bufsize-bufpose); */
+/*                                                                     */
+/*       // we current token is too large for the buffer *}            */
+/*       // we have to enlarge it.                       *}            */
+/*       rgc_double_buffer();                                          */
+/*                                                                     */
+/*       return rgc_fill_buffer();                                     */
+/*    }                                                                */
+/*                                                                     */
+/*    final boolean rgc_size_fill_resource_buffer(int bufpose, final int  size) */
+/*       throws IOException {                                          */
+/*       final int nbread = in.read(buffer, bufpose, size);            */
+/*                                                                     */
+/*       if (nbread == -1)                                             */
+/* 	 eof = true;                                                   */
+/*       else                                                          */
+/* 	 bufpose += nbread;                                            */
+/*                                                                     */
+/*       this.bufpos = bufpose;                                        */
+/*                                                                     */
+/*       if (0 < bufpose) {                                            */
+/* 	 return true;                                                  */
+/*       }                                                             */
+/*                                                                     */
+/*       return false;                                                 */
+/*    }                                                                */
 
-   final boolean rgc_size_fill_resource_buffer( int bufpose, final int  size )
-      throws IOException {
-      final int nbread = in.read( buffer, bufpose, size );
-
-      if (nbread == -1)
-	 eof = true;
-      else
-	 bufpose += nbread;
-
-      this.bufpos = bufpose;
-
-      if (0 < bufpose) {
-	 return true;
-      }
-
-      return false;
-   }
-
-   Object bgl_input_port_seek( final int  pos ) throws IOException {
+   // bgl_input_port_seek
+   Object bgl_input_port_seek(final int pos) throws IOException {
       return bigloo.foreign.BFALSE;
    }
 
+   // bgl_input_port_reopen
    Object bgl_input_port_reopen() throws IOException {
       in.close();
 
-      in = foreign.class.getClassLoader().getResourceAsStream( name );
+      in = foreign.class.getClassLoader().getResourceAsStream(name);
 
       filepos = 0;
       eof = false;
@@ -229,14 +273,16 @@ public class input_resource_port extends input_port {
       return bigloo.foreign.BTRUE;
    }
 
-   public Object bgl_input_port_clone( input_port src ) {
-      super.bgl_input_port_clone( src );
+   // bgl_input_port_clone
+   public Object bgl_input_port_clone(input_port src) {
+      super.bgl_input_port_clone(src);
       in = ((input_resource_port)src).in;
       
       return this;
    }
-   
-   public void write( final output_port  p ) {
-      p.write( "#<input_resource_port:" + name + ">" );
+
+   // write
+   public void write(final output_port  p) {
+      p.write("#<input_resource_port:" + name + ">");
    }
 }

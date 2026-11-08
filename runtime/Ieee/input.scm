@@ -3,7 +3,7 @@
 ;*    -------------------------------------------------------------    */
 ;*    Author      :  Manuel Serrano                                    */
 ;*    Creation    :  Tue Aug  4 15:42:25 1992                          */
-;*    Last change :  Thu Oct 22 09:57:39 2026 (serrano)                */
+;*    Last change :  Sat Nov  7 17:52:50 2026 (serrano)                */
 ;*    -------------------------------------------------------------    */
 ;*    6.10.2 Input (page 30, r4)                                       */
 ;*=====================================================================*/
@@ -466,12 +466,9 @@
 (define (%sendchars::int ip::input-port op::output-port sz::long offset::long)
    (when (>=fx offset 0) (set-input-port-position! ip offset))
    (let* ((bufsize (cond
-		      ((=fx sz -1)
-		       ($input-port-bufsiz ip))
-		      ((<fx c-default-io-bufsiz sz)
-		       c-default-io-bufsiz)
-		      (else
-		       sz)))
+		      ((=fx sz -1) ($input-port-bufsiz ip))
+		      ((<fx c-default-io-bufsiz sz) c-default-io-bufsiz)
+		      (else sz)))
 	  (buf (make-string bufsize))
 	  (chars-to-read bufsize)
 	  (chars-read 0))

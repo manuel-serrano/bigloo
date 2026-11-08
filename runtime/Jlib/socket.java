@@ -3,7 +3,7 @@
 /*    -------------------------------------------------------------    */
 /*    Author      :  Manuel Serrano                                    */
 /*    Creation    :  Tue Dec  5 10:53:03 2000                          */
-/*    Last change :  Sat Jun 20 11:46:03 2026 (serrano)                */
+/*    Last change :  Sat Nov  7 19:44:16 2026 (serrano)                */
 /*    Copyright   :  2000-26 Manuel Serrano                            */
 /*    -------------------------------------------------------------    */
 /*    The Socket implementation for the JVM back-end.                  */
@@ -14,10 +14,10 @@ import java.io.*;
 import java.net.*;
 
 /*---------------------------------------------------------------------*/
-/*    SOCKET ...                                                       */
+/*    socket ...                                                       */
 /*---------------------------------------------------------------------*/
 public abstract class socket extends obj {
-   /*--- static protect variables -------------------------------------*/
+   // static protect variables
    protected static keyword tcp_nodelay = keyword.make_keyword("TCP_NODELAY");
    protected static keyword so_keepalive = keyword.make_keyword("SO_KEEPALIVE");
    protected static keyword so_oobinline = keyword.make_keyword("SO_OOBINLINE");
@@ -26,25 +26,26 @@ public abstract class socket extends obj {
    protected static keyword so_reuseaddr = keyword.make_keyword("SO_REUSEADDR");
    protected static keyword so_timeout = keyword.make_keyword("SO_TIMEOUT");
    
-   /*--- public fields ------------------------------------------------*/
+   // public fields
    public obj input;
    public obj output;
 
-   /*--- protected fields ---------------------------------------------*/
+   // protected fields
    protected boolean down = false;
    protected boolean closed = false;
 
-   /*--- constructors -------------------------------------------------*/
+   // constructor
    protected socket() {
       input = bigloo.foreign.BFALSE;
       output = bigloo.foreign.BFALSE;
    }
 
-   /*--- protected methods --------------------------------------------*/
+   // socket_error
    protected static void socket_error(String s1, String s2, Object o) {
       foreign.fail(s1, s2, o);
    }
 
+   // set_socket_io_ports
    protected void set_socket_io_ports(Socket client_socket,
 				      byte[] inbuf,
 				      byte[] outbuf,
@@ -54,6 +55,7 @@ public abstract class socket extends obj {
       output = output_buffered_port.make_output_buffered_port(client_socket.getOutputStream(), outbuf, name);
    }
 
+   // set_socket_io_ports
    protected void set_socket_io_ports(Socket client_socket,
 				      byte[] inbuf,
 				      byte[] outbuf)
@@ -62,11 +64,12 @@ public abstract class socket extends obj {
       set_socket_io_ports(client_socket, inbuf, outbuf, name);
    }
 
-   /*--- public methods -----------------------------------------------*/
+   // DOWNP
    public boolean DOWNP() {
       return down || closed;
    }
 
+   // close
    public Object close() {
       if (!closed) {
 	 closed = true;
@@ -77,15 +80,17 @@ public abstract class socket extends obj {
       return bigloo.foreign.BUNSPEC;
    }
 
+   // getsockopt
    public Object getsockopt(keyword se) throws IOException {
       return foreign.BUNSPEC;
    }
-   
+
+   // setsockopt
    public Object setsockopt(keyword se, Object val) throws IOException {
       return foreign.BFALSE;
    }
       
-   /*--- public abstract methods --------------------------------------*/
+   // public abstract methods
    public abstract Object HOSTNAME();
    public abstract Object HOSTIP();
    public abstract int shutdown(int how);

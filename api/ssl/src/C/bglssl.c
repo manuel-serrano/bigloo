@@ -1,10 +1,10 @@
 /*=====================================================================*/
-/*    serrano/prgm/project/bigloo/bigloo/api/ssl/src/C/bglssl.c        */
+/*    serrano/prgm/project/bigloo/5.0.x/api/ssl/src/C/bglssl.c         */
 /*    -------------------------------------------------------------    */
 /*    Author      :  Manuel Serrano & Stephane Epardaud                */
 /*    Creation    :  Wed Mar 23 16:54:42 2005                          */
-/*    Last change :  Thu Feb 15 07:44:15 2024 (serrano)                */
-/*    Copyright   :  2005-24 Manuel Serrano                            */
+/*    Last change :  Sun Nov  8 06:03:38 2026 (serrano)                */
+/*    Copyright   :  2005-26 Manuel Serrano                            */
 /*    -------------------------------------------------------------    */
 /*    SSL socket client-side support                                   */
 /*=====================================================================*/
@@ -420,7 +420,7 @@ ssl_error_message(char *buf) {
 /*---------------------------------------------------------------------*/
 static obj_t
 socket_enable_ssl(obj_t s, char accept, SSL_CTX *ctx, obj_t cert,
-                   obj_t pkey, obj_t ca_list, obj_t accepted_certs) {
+                  obj_t pkey, obj_t ca_list, obj_t accepted_certs) {
    obj_t ip, op;
    SSL *ssl;
    BIO *sbio;
@@ -645,7 +645,7 @@ bgl_client_socket_use_ssl(obj_t socket,
    bgl_ssl_init();
 
    return socket_enable_ssl(socket, 0, ctxc[ protocol ], cert, pkey,
-                             ca_list, accepted_certs);
+                            ca_list, accepted_certs);
 }
 
 /*---------------------------------------------------------------------*/

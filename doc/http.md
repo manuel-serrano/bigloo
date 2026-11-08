@@ -9,9 +9,26 @@
 <!--    HTTP                                                          -->
 <!--==================================================================-->
 
-,(implementation-path "../api/http/src/Llib/scheduler.scm")
+,(implementation-path "../api/http/src/Llib/scheduler_pool.scm")
+,(implementation-path "../api/http/src/Llib/types.scm")
 ,(example-path "../test/src/http0.bgl")
 
 HTTP
 ====
 
+Classes
+-------
+
+### http-pool-scheduler ###
+
+### %http-message ###
+
+### http-request ###
+
+### %http-response ###
+
+### http-response-string ###
+
+### http-response-file ###
+
+### &io-parse-method-error ###

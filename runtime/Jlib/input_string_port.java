@@ -1,25 +1,43 @@
-package bigloo;
+/*=====================================================================*/
+/*    .../project/bigloo/5.0.x/runtime/Jlib/input_string_port.java     */
+/*    -------------------------------------------------------------    */
+/*    Author      :  Manuel Serrano                                    */
+/*    Creation    :  Sat Nov  7 06:54:33 2026                          */
+/*    Last change :                                                    */
+/*    Copyright   :  2026 Manuel Serrano                               */
+/*    -------------------------------------------------------------    */
+/*    input string port                                                */
+/*=====================================================================*/
 
+/*---------------------------------------------------------------------*/
+/*    The package                                                      */
+/*---------------------------------------------------------------------*/
+package bigloo;
 import java.io.*;
 
+/*---------------------------------------------------------------------*/
+/*    input_string_port                                                */
+/*---------------------------------------------------------------------*/
 public class input_string_port extends input_port {
    int offset;
-   
-   public input_string_port( final byte[] s, int start, int end ) {
-      super( "[string]", new byte[ end - start ] );
+
+   // constructor
+   public input_string_port(final byte[] s, int start, int end) {
+      super("[string]", new byte[end - start]);
 
       final int size = end - start;
       length = size;
       
-      for ( int i= 0 ; i < size ; ++i ) buffer[i] = s[i + start];
+      for (int i= 0 ; i < size ; ++i) buffer[i] = s[i + start];
       
       bufpos = size;
       offset = start;
       eof = true;
    }
 
-   public input_string_port( final byte[] s, int start, int end, boolean _b ) {
-      super( "[string]", s );
+   // constructor
+   public input_string_port(final byte[] s, int start, int end, boolean _b) {
+      super("[string]", s);
       int size = end - start;
       
       length = size;
@@ -32,11 +50,13 @@ public class input_string_port extends input_port {
       eof = true;
    }
 
+   // rgc_charready
    public boolean rgc_charready() {
       return ((forward) < bufpos);
    }
 
-   public void reopen_input_c_string( final byte[] s ) {
+   // reopen_input_c_string
+   public void reopen_input_c_string(final byte[] s) {
       int len = s.length;
 
       if (buffer.length < (len + 1)) {
@@ -56,7 +76,19 @@ public class input_string_port extends input_port {
       }
    }
 
-   Object bgl_input_port_seek( final int  pos ) throws IOException {
+   // bgl_input_port_reopen
+   Object bgl_input_port_reopen() throws IOException {
+      eof = false;
+      filepos = 0;
+      matchstart = 0;
+      matchstop = 0;
+      forward = 0;
+      lastchar = (byte)'\n';
+      return bigloo.foreign.BTRUE;
+   }
+
+   // bgl_input_port_seek
+   Object bgl_input_port_seek(final int  pos) throws IOException {
       if (pos < buffer.length) {
 	 filepos = pos + offset;
 	 matchstart = pos + offset;
@@ -68,23 +100,19 @@ public class input_string_port extends input_port {
       return foreign.BFALSE;
    }
 
-   Object bgl_input_port_reopen() throws IOException {
-      eof = false;
-      filepos = 0;
-      matchstart = 0;
-      matchstop = 0;
-      forward = 0;
-      lastchar = (byte)'\n';
-      return bigloo.foreign.BTRUE;
-   }
-
+   // close
    public void close() {
       eof = true;
       other_eof= true;
       super.close();
    }
-
-   public boolean rgc_fill_buffer() {
-      return false;
+   
+   // sysread
+   public int sysread(byte[] buf, int bufpos, int size) {
+      return 0;
    }
+
+/*    public boolean rgc_fill_buffer() {                               */
+/*       return false;                                                 */
+/*    }                                                                */
 }

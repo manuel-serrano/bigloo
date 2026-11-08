@@ -3,7 +3,7 @@
 /*    -------------------------------------------------------------    */
 /*    Author      :  Manuel Serrano                                    */
 /*    Creation    :  Thu Jul 23 15:34:53 1992                          */
-/*    Last change :  Fri Jun 26 09:47:41 2026 (serrano)                */
+/*    Last change :  Sat Nov  7 05:57:38 2026 (serrano)                */
 /*    -------------------------------------------------------------    */
 /*    Input/Output ports native implementation.                        */
 /*=====================================================================*/
@@ -394,7 +394,7 @@ static long
 bgl_proc_read(obj_t port, char *b, long l) {
    obj_t buf = CREF(port)->input_procedure_port.pbuffer;
 
- loop:
+loop:
 
    if (STRINGP(buf)) {
       /* won't read because the proc buffer is already filled */
@@ -414,25 +414,22 @@ bgl_proc_read(obj_t port, char *b, long l) {
       }
    } else {
       /* invoke the procedure to fill the buffer */
-      //obj_t proc = CREF(port)->input_port.port.name;
       obj_t proc = CREF(port)->input_procedure_port.proc;
       obj_t nbuf = BGL_PROCEDURE_CALL0(proc);
 
       if (STRINGP(nbuf)) {
 	 buf = CREF(port)->input_procedure_port.pbuffer = nbuf;
 	 goto loop;
+      } else if (nbuf == BFALSE) {
+         /* eof has been reached */
+         CREF(port)->input_port.eof = 1;
+         return 0;
       } else {
-	 if (nbuf == BFALSE) {
-	    /* eof has been reached */
-	    CREF(port)->input_port.eof = 1;
-	    return 0;
-	 } else {
-	    C_SYSTEM_FAILURE(BGL_IO_PORT_ERROR,
-			      "input-procedure-port",
-			      "Procedure result must be #f, or a string",
-			      nbuf);
-	    return -1;
-	 }
+         C_SYSTEM_FAILURE(BGL_IO_PORT_ERROR,
+                          "input-procedure-port",
+                          "Procedure result must be #f, or a string",
+                          nbuf);
+         return -1;
       }
    }
 }
@@ -1405,51 +1402,33 @@ bgl_make_input_port(obj_t name, FILE *file, obj_t kindof, obj_t buf) {
       case (long)KINDOF_CONSOLE:
 	 new_input_port->port.sysclose = 0;
 	 new_input_port->input_port.sysread = (long (*)(void *, char *, long))bgl_console_read;
-#if (defined(RGC_0))
-	 STRING_SET(new_input_port->input_port.buf, 0, '\0');
-#endif	 
 	 break;
 
 #if (HAVE_PIPE)
       case (long)KINDOF_PIPE:
 	 new_input_port->port.sysclose = (int (*)(void *))pclose;
 	 new_input_port->input_port.sysread = (long (*)(void *, char *, long))bgl_read;
-#if (defined(RGC_0))
-	 STRING_SET(new_input_port->input_port.buf, 0, '\0');
-#endif	 
 	 break;
 
       case (long)KINDOF_PROCPIPE:
 	 new_input_port->port.sysclose = (int (*)(void *))fclose;
 	 new_input_port->input_port.sysread = (long (*)(void *, char *, long))bgl_read;
-#if (defined(RGC_0))
-	 STRING_SET(new_input_port->input_port.buf, 0, '\0');
-#endif	 
 	 break;
 #endif
 	 
       case (long)KINDOF_SOCKET:
       case (long)KINDOF_DATAGRAM:
-#if (defined(RGC_0))
-	 STRING_SET(new_input_port->input_port.buf, 0, '\0');
-#endif	 
 	 break;
 
       case (long)KINDOF_FILE:
 	 new_input_port->port.sysclose = (int (*)(void *))fclose;
 	 new_input_port->input_port.sysread = (long (*)(void *, char *, long))bgl_read;
-#if (defined(RGC_0))
-	 STRING_SET(new_input_port->input_port.buf, 0, '\0');
-#endif	 
 	 break;
 
       case (long)KINDOF_PROCEDURE:
       case (long)KINDOF_GZIP:
 	 new_input_port->port.sysclose = 0;
 	 new_input_port->input_port.sysread = (long (*)(void *, char *, long))bgl_proc_read;
-#if (defined(RGC_0))
-	 STRING_SET(new_input_port->input_port.buf, 0, '\0');
-#endif
 	 break;
 
       case (long)KINDOF_STRING:
@@ -1468,9 +1447,6 @@ bgl_make_input_port(obj_t name, FILE *file, obj_t kindof, obj_t buf) {
       default:
 	 new_input_port->port.sysclose = 0;
 	 new_input_port->input_port.sysread = (long (*)(void *, char *, long))bgl_read;
-#if (defined(RGC_0))
-	 STRING_SET(new_input_port->input_port.buf, 0, '\0');
-#endif
    }
 
    return BREF(new_input_port);
@@ -1492,10 +1468,6 @@ bgl_input_port_buffer_set(obj_t ip, obj_t buffer) {
    
    if (PORT(ip).kindof == KINDOF_STRING) {
       BGL_INPUT_PORT_LENGTH_SET(ip, BGL_STRING_LENGTH(buffer));
-   } else {
-#if (defined(RGC_0))
-      STRING_SET(buffer, 0 , '\0');
-#endif      
    }
 }
 
@@ -1638,9 +1610,6 @@ bgl_input_file_seek(obj_t port, long pos) {
    INPUT_PORT(port).forward = 0;
    INPUT_PORT(port).bufpos = 0;
    INPUT_PORT(port).lastchar = '\n';
-#if (defined(RGC_0))
-   RGC_BUFFER_SET(port, 0, '\0');
-#endif
 }
    
 /*---------------------------------------------------------------------*/
@@ -1774,9 +1743,6 @@ bgl_open_input_substring_bang(obj_t buffer, long offset, long end) {
 
    port = bgl_make_input_port(port_name, 0L, KINDOF_STRING, buffer);
 
-#if (defined(RGC_0))
-   STRING_SET(buffer, end, '\0');
-#endif
    CREF(port)->input_port.eof = 1;
    CREF(port)->input_port.bufpos = end;
    CREF(port)->input_port.length = end;
@@ -2085,9 +2051,6 @@ bgl_input_port_reopen(obj_t port) {
    INPUT_PORT(port).forward = 0;
    INPUT_PORT(port).bufpos = 0;
    INPUT_PORT(port).lastchar = '\n';
-#if (defined(RGC_0))
-   RGC_BUFFER_SET(port, 0, '\0');
-#endif
 
    return BTRUE;
 }
@@ -2119,9 +2082,6 @@ reset_console(obj_t port) {
       INPUT_PORT(port).matchstop = 0;
       INPUT_PORT(port).bufpos = 0;
       INPUT_PORT(port).lastchar = '\n';
-#if (defined(RGC_0))
-      RGC_BUFFER_SET(port, 0, '\0');
-#endif
    }
 
    return BUNSPEC;

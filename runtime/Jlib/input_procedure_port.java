@@ -1,98 +1,94 @@
-package bigloo;
+/*=====================================================================*/
+/*    .../bigloo/5.0.x/runtime/Jlib/input_procedure_port.java          */
+/*    -------------------------------------------------------------    */
+/*    Author      :  Manuel Serrano                                    */
+/*    Creation    :  Sat Nov  7 06:59:35 2026                          */
+/*    Last change :                                                    */
+/*    Copyright   :  2026 Manuel Serrano                               */
+/*    -------------------------------------------------------------    */
+/*    input procedure ports                                            */
+/*=====================================================================*/
 
+/*---------------------------------------------------------------------*/
+/*    The package                                                      */
+/*---------------------------------------------------------------------*/
+package bigloo;
 import java.io.*;
 
-public class input_procedure_port extends input_port
-{
+/*---------------------------------------------------------------------*/
+/*    input_procedure_port                                             */
+/*---------------------------------------------------------------------*/
+public class input_procedure_port extends input_port {
+   public procedure in;
+   public byte[] pbuffer = null;
+   int pbufpos = 0;
 
-  public procedure in;
+   // constructor
+   public input_procedure_port(final procedure p, byte[] buf) {
+      super("[procedure]", buf);
+      in = p;
+   }
 
-  public input_procedure_port( final procedure p, byte[] buf ) {
-    super( "[procedure]", buf );
-    in = p;
-  }
+   // constructor
+   public input_procedure_port(final procedure p, String id, byte[] buf) {
+      super(id, buf);
+      in = p;
+   }
 
-  public input_procedure_port( final procedure p, String id, byte[] buf ) {
-    super( id, buf );
-    in = p;
-  }
+   // rgc_charready
+   public boolean rgc_charready() {
+      return true;
+   }
 
-  public boolean rgc_charready()
-  {
-    return true;
-  }
+   // close
+   public void close() {
+      super.close();
+      eof = true;
+      other_eof = true;
+   }
 
-  public void close() 
-  {
-     super.close();
-     eof = true;
-     other_eof = true;
-  }
+   
+   // sysread
+   public int sysread(byte[] b, int bufpos, int l) {
+      byte[] buf = pbuffer;
+      
+      if (buf != null) {
+         int p = pbufpos;
+         int r = buf.length - p;
 
-  public boolean rgc_fill_buffer()
-  {
-    int bufsize = this.buffer.length;
-    int bufpose = this.bufpos;
-    final int matchstart = this.matchstart;
-    final Object value = foreign.eval_funcall_0(this.in);
-    int value_len = 0;
+         if (r <= l) {
+            System.arraycopy(buf, p, b, bufpos, r);
+            pbuffer = null;
+            pbufpos = 0;
+            
+            return r;
+         } else {
+            System.arraycopy(buf, p, b, bufpos, l);
+            pbufpos += l;
 
-    if (value instanceof byte[]) {
-      value_len = ((byte[])value).length;
-    } else {
-       if (value instanceof bchar ) {
-	  value_len = 1;
-       } else {
-	  if (foreign.EOF_OBJECTP( value ) ||
-	     (value == bigloo.foreign.BFALSE)) {
-	     eof = true;
-	     return false;
-	  } else {
-	     foreign.fail( "input-procedure-port",
-			   "Procedure result must be a string, or a char, or #f, or the eof-object",
-			   this );
-	  }
-       }
-    }
+            return l;
+         }
+      } else {
+         Object nbuf = foreign.eval_funcall_0(this.in);
 
-    final int already_used = (bufpose - matchstart);
-
-    // first let's see if the buffer is big enough
-    rgc_enlarge_buffer_size(value_len + already_used);
-
-    bufsize = this.buffer.length;
-
-    // do we need to shift?
-    if ((bufpose + value_len) > bufsize) {
-      // we shift the buffer left
-      for ( int i = 0 ; i < already_used ; ++i )
-        buffer[i] = buffer[matchstart+i];
-
-      bufpose -= matchstart;
-      this.matchstart = 0;
-      this.matchstop -= matchstart;
-      this.forward -= matchstart;
-      this.lastchar = buffer[matchstart-1];
-    }
-
-    // finally we insert our object
-    if (value instanceof byte[]) {
-      for (int i = 0; i < value_len; i++) {
-        buffer[i + bufpose ] = ((byte[])value)[i];
+         if (nbuf instanceof byte[]) {
+            pbuffer = (byte [])nbuf;
+            return sysread(b, bufpos, l);
+         } else if (nbuf == bigloo.foreign.BFALSE) {
+            eof = true;
+            return 0;
+         } else {
+            foreign.fail("input-procedure-port",
+                         "Procedure result must be a string, or a char, or #f, or the eof-object",
+                         this);
+            return -1;
+         }
       }
-    } else {
-       if (value instanceof bchar) {
-	  buffer[bufpose] = ((bchar)value).value;
-       }
-    }
-    
-    this.bufpos = bufpose + value_len;
+   }
 
-    return true;
-  }
-
-   public Object bgl_input_port_clone( input_port src ) {
-      super.bgl_input_port_clone( src );
+   // bgl_input_port_clone
+   public Object bgl_input_port_clone(input_port src) {
+      super.bgl_input_port_clone(src);
       in = ((input_procedure_port)src).in;
       
       return this;

@@ -1,9 +1,9 @@
 /*=====================================================================*/
-/*    serrano/prgm/project/bigloo/wasm/runtime/Clib/crgc.c             */
+/*    serrano/prgm/project/bigloo/5.0.x/runtime/Clib/crgc.c            */
 /*    -------------------------------------------------------------    */
 /*    Author      :  Manuel Serrano                                    */
 /*    Creation    :  Sun Sep 13 11:58:32 1998                          */
-/*    Last change :  Fri Jan 10 09:21:14 2025 (serrano)                */
+/*    Last change :  Sat Nov  7 05:57:02 2026 (serrano)                */
 /*    -------------------------------------------------------------    */
 /*    Rgc runtime (mostly port handling).                              */
 /*=====================================================================*/
@@ -176,18 +176,7 @@ rgc_fill_buffer(obj_t port) {
 	 if (bufpos < bufsize) {
 	 fill:
 	    /* the buffer is not full, we fill it */
-#if (defined(RGC_0))	 
-	    if (rgc_fillsize_buffer(port, buf, bufpos, bufsize - bufpos)) {
-	       /* add the new sentinel */
-	       /* RGC 0 */
-	       buf[ INPUT_PORT(port).bufpos ] = 0;
-	       return (bool_t)1;
-	    } else {
-	       return (bool_t)0;
-	    }
-#else
 	    return rgc_fillsize_buffer(port, buf, bufpos, bufsize - bufpos);
-#endif	 
 	 } else {
 	    if (INPUT_PORT(port).matchstart > 0) {
 	       /* we are in the middle of a match, shift the buffer first */
@@ -277,10 +266,6 @@ _loop:
       INPUT_PORT(p).matchstart = 0;
       INPUT_PORT(p).matchstop = 0;
       INPUT_PORT(p).lastchar = '\n';
-#if (defined(RGC_0))
-      RGC_BUFFER_SET(p, 0, '\0');
-#endif
-
       INPUT_PORT(p).filepos += (o - o0);
 
       return (o - o0);
@@ -299,9 +284,6 @@ rgc_buffer_unget_char(obj_t ip, int c) {
       INPUT_PORT(ip).matchstop--;
    } else {
       RGC_BUFFER_SET(ip , 0, c);
-#if (defined(RGC_0))
-      RGC_BUFFER_SET(ip , 1, '\0');
-#endif
    }
 
    return c;
@@ -327,10 +309,6 @@ rgc_reserve_space(obj_t port, long amount) {
       memmove(&RGC_BUFFER_REF(port, amount),
 	      &RGC_BUFFER_REF(port, matchstop),
 	      bufpos - matchstop);
-
-#if (defined(RGC_0))
-      RGC_BUFFER_SET(port, bufpos + diff, 0);
-#endif
 
       INPUT_PORT(port).bufpos += diff;
       INPUT_PORT(port).matchstop += diff;

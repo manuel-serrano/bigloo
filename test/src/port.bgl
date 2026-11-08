@@ -3,7 +3,7 @@
 ;*    -------------------------------------------------------------    */
 ;*    Author      :  manuel serrano                                    */
 ;*    Creation    :  Mon Apr 27 17:49:14 2026                          */
-;*    Last change :  Fri Oct 23 14:18:26 2026 (serrano)                */
+;*    Last change :  Sat Nov  7 19:06:13 2026 (serrano)                */
 ;*    Copyright   :  2026 manuel serrano                               */
 ;*    -------------------------------------------------------------    */
 ;*    Testing ports                                                    */
@@ -70,7 +70,15 @@
          (read p)
          (close-input-port p)))
    :result 'foobar)
-                              
+
+(define-test open-input-procedure
+   (let* ((ip (open-input-procedure (lambda () "foo bar gee.")))
+          (s1 (read-chars 4 ip))
+          (s2 (read-chars 3 ip)))
+      (close-input-port ip)
+      (cons s1 s2))
+   :result '("foo " . "bar"))
+
 (define-test open-input-descriptor
    (let ((p (open-input-descriptor 0)))
       (unwind-protect
@@ -727,10 +735,3 @@
             (flush-binary-port p)
             #t)
          (close-binary-port p))))
-
-
-   
-                             
-
-   
-                             

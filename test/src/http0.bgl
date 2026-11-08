@@ -3,7 +3,7 @@
 ;*    -------------------------------------------------------------    */
 ;*    Author      :  manuel serrano                                    */
 ;*    Creation    :  Fri Nov  6 09:06:15 2026                          */
-;*    Last change :  Fri Nov  6 14:41:09 2026 (serrano)                */
+;*    Last change :  Fri Nov  6 17:47:59 2026 (serrano)                */
 ;*    Copyright   :  2026 manuel serrano                               */
 ;*    -------------------------------------------------------------    */
 ;*    Testing HTTP servers                                             */
@@ -15,6 +15,7 @@
 (module http0
    (cond-expand ((library pthread) (library pthread)))
    (cond-expand ((library http) (library http)))
+   (cond-expand ((library ssl) (library ssl)))
    (export test))
 
 ;*---------------------------------------------------------------------*/
@@ -30,18 +31,108 @@
       (test-all verbose "http0")))
 
 ;*---------------------------------------------------------------------*/
+;*    get ...                                                          */
+;*---------------------------------------------------------------------*/
+(define (get protocol port path)
+   
+   (define (parser ip status-code header clen tenc)
+      (cond
+         ((not (and (>=fx status-code 200) (<=fx status-code 299)))
+          #f)
+         ((not (input-port? ip))
+          (open-input-string ""))
+         (clen
+          (input-port-fill-barrier-set! ip (elong->fixnum clen))
+          ip)
+         (else
+          ip)))
+   
+   (let* ((socket (if (eq? protocol 'https)
+                      (cond-expand
+                         ((library ssl)
+                          (make-ssl-client-socket "localhost" port))
+                         (else
+                          (make-client-socket "localhost" port)))
+                      (make-client-socket "localhost" port)))
+          (sock (http :host "localhost"
+                   :protocol protocol
+                   :port port
+                   :socket socket
+                   :path (make-file-path (pwd) path)))
+          (ip (socket-input sock))
+          (op (socket-output sock)))
+      (read-string (http-parse-response ip op parser))))
+
+;*---------------------------------------------------------------------*/
 ;*    tests                                                            */
 ;*---------------------------------------------------------------------*/
-(define-test http-run-server
-   (let ((srv (make-server-socket 9999))
-         (scd (instantiate::http-pool-scheduler
-                 (onready (lambda (s) (tprint "http ready")))
-                 (onerror (lambda (e req) (tprint "err=" e)))
-                 (onrequest (lambda (req::http-request)
-                               (instantiate::http-response-file
-                                  (file req.abspath))))))
-         (elp (instantiate::event-loop)))
-      scd
-      #t)
+(define-test http-pool-scheduler
+   http-pool-scheduler
    :cond-expand (library http)
+   :result class?)
+
+(define-test %http-message
+   %http-message
+   :cond-expand (library http)
+   :result class?)
+
+(define-test http-request
+   http-request
+   :cond-expand (library http)
+   :result class?)
+
+(define-test %http-response
+   %http-response
+   :cond-expand (library http)
+   :result class?)
+
+(define-test http-response-string
+   http-response-string
+   :cond-expand (library http)
+   :result class?)
+
+(define-test http-response-file
+   http-response-file
+   :cond-expand (library http)
+   :result class?)
+
+(define-test &io-parse-method-error
+   &io-parse-method-error
+   :cond-expand (library http)
+   :result class?)
+
+(define-test http-server-run
+   (let* ((port 8888)
+          (srv (make-server-socket port)))
+      (letrec ((scd (instantiate::http-pool-scheduler
+                       (onready (lambda (s)
+                                   (let ((r (get 'http port http0.filename)))
+                                      (http-server-abort scd)
+                                      (string? r))))
+                       (onrequest (lambda (req::http-request)
+                                     (instantiate::http-response-file
+                                        (file req.abspath)))))))
+         (http-server-run scd srv)
+         #t))
+   :cond-expand (library http)
+   :result #t)
+
+(define-test http-server-run
+   ;; tested only with C because Java does not support self-signed certificates
+   (let* ((port 9999)
+          (key (read-private-key "./scripts/recette-key.pem"))
+          (cert (read-certificate "./scripts/recette-cert.pem"))
+          (srv (make-ssl-server-socket port :protocol 'tlsv1_2
+                  :cert cert :pkey key)))
+      (letrec ((scd (instantiate::http-pool-scheduler
+                       (onready (lambda (s)
+                                   (let ((r (get 'https port http0.filename)))
+                                      (http-server-abort scd)
+                                      (string? r))))
+                       (onrequest (lambda (req::http-request)
+                                     (instantiate::http-response-file
+                                        (file req.abspath)))))))
+         (http-server-run scd srv)
+         #t))
+   :cond-expand (and C (library http) (library ssl))
    :result #t)

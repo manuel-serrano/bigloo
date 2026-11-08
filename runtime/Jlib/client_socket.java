@@ -1,10 +1,10 @@
 /*=====================================================================*/
-/*    serrano/prgm/project/bigloo/runtime/Jlib/client_socket.java      */
+/*    .../project/bigloo/5.0.x/runtime/Jlib/client_socket.java         */
 /*    -------------------------------------------------------------    */
 /*    Author      :  Manuel Serrano                                    */
 /*    Creation    :  Tue Dec  5 10:53:03 2000                          */
-/*    Last change :  Mon Oct 24 13:44:37 2016 (serrano)                */
-/*    Copyright   :  2000-16 Manuel Serrano                            */
+/*    Last change :  Fri Nov  6 18:59:26 2026 (serrano)                */
+/*    Copyright   :  2000-26 Manuel Serrano                            */
 /*    -------------------------------------------------------------    */
 /*    The Client Socket implementation for the JVM back-end.           */
 /*=====================================================================*/
@@ -14,98 +14,97 @@ import java.io.*;
 import java.net.*;
 
 /*---------------------------------------------------------------------*/
-/*    CLIENT_SOCKET ...                                                */
+/*    client_socket ...                                                */
 /*---------------------------------------------------------------------*/
 public class client_socket extends socket {
-   /*--- public fields ---------------------------------------------------*/
+   // public fields
    public Socket socket;
 
-   /*--- constructors ----------------------------------------------------*/
+   // constructor
    // This is a client socket creation
    public client_socket() {
       super();
    }
    
-   public client_socket( final byte[] hostname,
-			 final int port,
-			 final int timeoutUs,
-			 final byte[] inbuf,
-			 final byte[] outbuf,
-			 final Object family ) {
+   public client_socket(final byte[] hostname,
+                        final int port,
+                        final int timeoutUs,
+                        final byte[] inbuf,
+                        final byte[] outbuf,
+                        final Object family) {
       super();
 
       try {
-	 String host = new String( hostname );
-	 InetAddress addr = resolveAddress( host, family );
+	 String host = new String(hostname);
+	 InetAddress addr = resolveAddress(host, family);
 	 int timeoutMs = timeoutUs / 1000;
 
 	 if (timeoutMs > 0) {
 	    socket = new Socket();
-	    socket.connect( new InetSocketAddress( addr, port ), timeoutMs );
+	    socket.connect(new InetSocketAddress(addr, port), timeoutMs);
 	 } else {
-	    socket = new Socket( addr, port );
+	    socket = new Socket(addr, port);
 	 }
 
 	 String name = host + ":" + port;
-	 set_socket_io_ports( socket, inbuf, outbuf, name.getBytes() );
+	 set_socket_io_ports(socket, inbuf, outbuf, name.getBytes());
       } catch (final UnknownHostException e) {
 	 bigloo.runtime.Llib.error.bgl_system_failure(
 	    foreign.BGL_IO_UNKNOWN_HOST_ERROR,
 	    "make-client-socket".getBytes(),
 	    "unknown or misspelled host name".getBytes(),
-	    hostname );
+	    hostname);
       } catch (final SocketTimeoutException e) {
 	 bigloo.runtime.Llib.error.bgl_system_failure(
 	    foreign.BGL_IO_TIMEOUT_ERROR,
 	    "make-client-socket".getBytes(),
 	    "connection timed out".getBytes(),
-	    hostname );
+	    hostname);
       } catch (final IOException e) {
 	 bigloo.runtime.Llib.error.bgl_system_failure(
 	    foreign.BGL_IO_ERROR,
 	    "make-client-socket".getBytes(),
 	    (e.getMessage() != null ? e.getMessage() : "cannot create socket").getBytes(),
-	    hostname );
+	    hostname);
       }
    }
 
-   protected static InetAddress resolveAddress( String hostname,
-					      Object family )
+   protected static InetAddress resolveAddress(String hostname, Object family)
       throws UnknownHostException {
       String dom = family.toString();
-      if (dom.equals( "unspec" )) {
-	 return InetAddress.getByName( hostname );
+      if (dom.equals("unspec")) {
+	 return InetAddress.getByName(hostname);
       }
-      InetAddress[] addrs = InetAddress.getAllByName( hostname );
+      InetAddress[] addrs = InetAddress.getAllByName(hostname);
       for (InetAddress addr : addrs) {
-	 if (dom.equals( "inet6" ) && addr instanceof Inet6Address) {
+	 if (dom.equals("inet6") && addr instanceof Inet6Address) {
 	    return addr;
 	 }
-	 if (dom.equals( "inet" ) && addr instanceof Inet4Address) {
+	 if (dom.equals("inet") && addr instanceof Inet4Address) {
 	    return addr;
 	 }
       }
       return addrs[0];
    }
 
-   public client_socket( final Socket socket,
-			 final byte[] inbuf ,
-			 final byte[] outbuf ) {
+   public client_socket(final Socket socket,
+                        final byte[] inbuf ,
+                        final byte[] outbuf) {
       super();
 
       this.socket = socket;
 
       try {
 	 String name = socket.toString();
-	 set_socket_io_ports( socket, inbuf, outbuf, name.getBytes() );
+	 set_socket_io_ports(socket, inbuf, outbuf, name.getBytes());
       } catch (final IOException _i) {
-	 socket_error( "make-client-socket",
-		       "cannot create socket",
-		       unspecified.unspecified );
+	 socket_error("make-client-socket",
+                      "cannot create socket",
+                      unspecified.unspecified);
       }
    }
 
-   /*--- public methods --------------------------------------------------*/
+   // public methods
    public Object HOSTNAME() {
       return socket.getInetAddress().getHostName().getBytes();
    }
@@ -118,10 +117,10 @@ public class client_socket extends socket {
       return socket.getLocalAddress().getHostAddress().getBytes();
    }
 
-   public int shutdown( final int how ) {
-      if( !down ) {
+   public int shutdown(final int how) {
+      if (!down) {
 	 try {
-	    switch( how ) {
+	    switch(how) {
 	       case 0:
 		  socket.shutdownOutput();
 		  socket.shutdownInput();
@@ -131,10 +130,10 @@ public class client_socket extends socket {
 		  break;
 	       default:
 		  socket.shutdownOutput();
-	       break;
+                  break;
 	    }
 	    down = true;
-	 } catch( Throwable _t ) {
+	 } catch(Throwable _t) {
 	    return 1;
 	 }
       }
@@ -144,7 +143,7 @@ public class client_socket extends socket {
    public Object close() {
       try {
 	 socket.close();
-      } catch( Throwable _t ) {
+      } catch(Throwable _t) {
 	 ;
       } finally {
 	 super.close();
@@ -157,72 +156,72 @@ public class client_socket extends socket {
       return socket.getPort();
    }
 
-   public void write( final output_port  p ) {
+   public void write(final output_port  p) {
       Object hostname = HOSTNAME();
 
       if (hostname instanceof byte[])
-	 hostname= new String( (byte[])hostname );
+	 hostname= new String((byte[])hostname);
 
-      p.write( "#<socket:" + hostname.toString() + "." + PORT() + ">" );
+      p.write("#<socket:" + hostname.toString() + "." + PORT() + ">");
    }
    
    public Socket getSocket() {
       return socket;
    }
    
-   public Object getsockopt( keyword se ) throws IOException {
-      if( se == bigloo.socket.tcp_nodelay ) {
-	 return foreign.BBOOL( socket.getTcpNoDelay() );
+   public Object getsockopt(keyword se) throws IOException {
+      if (se == bigloo.socket.tcp_nodelay) {
+	 return foreign.BBOOL(socket.getTcpNoDelay());
       }
-      if( se == bigloo.socket.so_keepalive ) {
-	 return foreign.BBOOL( socket.getKeepAlive() );
+      if (se == bigloo.socket.so_keepalive) {
+	 return foreign.BBOOL(socket.getKeepAlive());
       }
-      if( se == bigloo.socket.so_oobinline ) {
-	 return foreign.BBOOL( socket.getOOBInline() );
+      if (se == bigloo.socket.so_oobinline) {
+	 return foreign.BBOOL(socket.getOOBInline());
       }
-      if( se == bigloo.socket.so_rcvbuf ) {
-	 return foreign.BINT( socket.getReceiveBufferSize() );
+      if (se == bigloo.socket.so_rcvbuf) {
+	 return foreign.BINT(socket.getReceiveBufferSize());
       }
-      if( se == bigloo.socket.so_sndbuf ) {
-	 return foreign.BINT( socket.getSendBufferSize() );
+      if (se == bigloo.socket.so_sndbuf) {
+	 return foreign.BINT(socket.getSendBufferSize());
       }
-      if( se == bigloo.socket.so_reuseaddr ) {
-	 return foreign.BBOOL( socket.getReuseAddress() );
+      if (se == bigloo.socket.so_reuseaddr) {
+	 return foreign.BBOOL(socket.getReuseAddress());
       }
-      if( se == bigloo.socket.so_timeout ) {
-	 return foreign.BINT( socket.getSoTimeout() );
+      if (se == bigloo.socket.so_timeout) {
+	 return foreign.BINT(socket.getSoTimeout());
       }
 
       return foreign.BUNSPEC;
    }
    
-   public Object setsockopt( keyword se, Object val ) throws IOException {
-      if( se == bigloo.socket.tcp_nodelay ) {
-	 socket.setTcpNoDelay( foreign.CBOOL( val ));
+   public Object setsockopt(keyword se, Object val) throws IOException {
+      if (se == bigloo.socket.tcp_nodelay) {
+	 socket.setTcpNoDelay(foreign.CBOOL(val));
 	 return this;
       }
-      if( se == bigloo.socket.so_keepalive ) {
-	 socket.setKeepAlive( foreign.CBOOL( val ));
+      if (se == bigloo.socket.so_keepalive) {
+	 socket.setKeepAlive(foreign.CBOOL(val));
 	 return this;
       }
-      if( se == bigloo.socket.so_oobinline ) {
-	 socket.setOOBInline( foreign.CBOOL( val ));
+      if (se == bigloo.socket.so_oobinline) {
+	 socket.setOOBInline(foreign.CBOOL(val));
 	 return this;
       }
-      if( se == bigloo.socket.so_rcvbuf ) {
-	 socket.setReceiveBufferSize( foreign.CINT( (bint)val ));
+      if (se == bigloo.socket.so_rcvbuf) {
+	 socket.setReceiveBufferSize(foreign.CINT((bint)val));
 	 return this;
       }
-      if( se == bigloo.socket.so_sndbuf ) {
-	 socket.setSendBufferSize( foreign.CINT( (bint)val ));
+      if (se == bigloo.socket.so_sndbuf) {
+	 socket.setSendBufferSize(foreign.CINT((bint)val));
 	 return this;
       }
-      if( se == bigloo.socket.so_reuseaddr ) {
-	 socket.setReuseAddress( foreign.CBOOL( val ));
+      if (se == bigloo.socket.so_reuseaddr) {
+	 socket.setReuseAddress(foreign.CBOOL(val));
 	 return this;
       }
-      if( se == bigloo.socket.so_timeout ) {
-	 socket.setSoTimeout( foreign.CINT( (bint)val ));
+      if (se == bigloo.socket.so_timeout) {
+	 socket.setSoTimeout(foreign.CINT((bint)val));
 	 return this;
       }
       

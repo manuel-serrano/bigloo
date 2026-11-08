@@ -3,7 +3,7 @@
 ;*    -------------------------------------------------------------    */
 ;*    Author      :  Manuel Serrano                                    */
 ;*    Creation    :  Fri Feb 22 11:19:21 2008                          */
-;*    Last change :  Wed Nov  4 09:10:36 2026 (serrano)                */
+;*    Last change :  Fri Nov  6 17:55:52 2026 (serrano)                */
 ;*    Copyright   :  2008-26 Manuel Serrano                            */
 ;*    -------------------------------------------------------------    */
 ;*    Specification of the various http schedulers                     */
@@ -24,7 +24,7 @@
 	      (info::obj (default #unspecified))
 	      (request::obj (default #f))
 	      (onerror::obj (default #f))
-	      (error-args::vector read-only (default (make-vector 3)))
+	      (error-args::vector read-only (default (make-vector 4)))
 	      (error-args-length::int (default 0))
 	      (inbuf::bstring (default (make-string 512)))
 	      (outbuf::bstring (default (make-string 8192)))
@@ -40,6 +40,8 @@
 	      (scheduler-init!)
 	      (onready read-only (default #f))
               (onrequest::procedure read-only)
+              (onend read-only (default #f))
+              (abort::int (default 0))
               (onerror read-only (default #f))
 	      (size::int read-only (default 0))
 	      (accept-timeout::long read-only (default (*fx 10 1000)))
@@ -102,7 +104,7 @@
 	  ,@body)))
 
 ;*---------------------------------------------------------------------*/
-;*    scheduler-init! ::http-scheduler ...                                  */
+;*    scheduler-init! ::http-scheduler ...                             */
 ;*---------------------------------------------------------------------*/
 (define-generic (scheduler-init! scd::http-scheduler)
    (with-access::http-scheduler scd (onrequest onerror)
@@ -117,12 +119,12 @@
    scd)
 
 ;*---------------------------------------------------------------------*/
-;*    scheduler-stat ::http-scheduler ...                                   */
+;*    scheduler-stat ::http-scheduler ...                              */
 ;*---------------------------------------------------------------------*/
 (define-generic (scheduler-stat scd::http-scheduler))
 
 ;*---------------------------------------------------------------------*/
-;*    scheduler-load ::http-scheduler ...                                   */
+;*    scheduler-load ::http-scheduler ...                              */
 ;*---------------------------------------------------------------------*/
 (define-generic (scheduler-load scd::http-scheduler) 100)
 

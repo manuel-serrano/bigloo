@@ -3,7 +3,7 @@
 /*    -------------------------------------------------------------    */
 /*    Author      :  Manuel Serrano                                    */
 /*    Creation    :  Mon Feb  2 13:01:18 2026                          */
-/*    Last change :  Wed Oct  7 07:15:21 2026 (serrano)                */
+/*    Last change :  Sat Nov  7 05:35:11 2026 (serrano)                */
 /*    Copyright   :  2026 Manuel Serrano                               */
 /*    -------------------------------------------------------------    */
 /*    Java global interface file                                       */
@@ -5737,11 +5737,11 @@ public final class foreign {
    }
 
    public static int INPUT_PORT_FILLBARRIER(input_port p) {
-      return p.pseudoeof;
+      return p.fillbarrier;
    }
 
-   public static void INPUT_PORT_FILLBARRIER_SET(input_port p, int e) {
-      p.pseudoeof = e;
+   public static void INPUT_PORT_FILLBARRIER_SET(input_port p, int v) {
+      p.fillbarrier = (v - RGC_BUFFER_AVAILABLE(p));
    }
 
    public static long BGL_INPUT_PORT_LENGTH(input_port p) {
@@ -5788,6 +5788,10 @@ public final class foreign {
       return p.bufpos;
    }
 
+   public static int RGC_BUFFER_AVAILABLE(input_port p) {
+      return (p.bufpos - p.matchstop);
+   }
+   
    public static int RGC_BUFFER_GET_CHAR(input_port p, int offset) {
       return (int)(p.buffer[offset] & 0xFF);
    }
@@ -5921,34 +5925,11 @@ public final class foreign {
       }
    }
 
-   private static int rgc_do_blit(input_port p, byte[] s, int o, int l)
-      throws IOException {
-      RGC_START_MATCH(p);
-
-      while (((p.bufpos - p.matchstart) <= l) && !p.eof) {
-	 // MS fix 6 Juillet 2005
-	 int fsize = (p.buffer.length - p.bufpos);
-	 p.forward = p.bufpos;
-	 rgc_fill_buffer(p);
-	 // less characters are available
-	 if ((p.bufpos - p.forward) < fsize) break;
-      }
-
-      if ((p.bufpos - p.matchstart) <= l)
-	 l = (p.bufpos - p.matchstart);
-
-      p.forward = p.matchstart + l;
-      RGC_STOP_MATCH(p,p.forward);
-      RGC_SET_FILEPOS(p);
-      System.arraycopy(p.buffer, p.matchstart, s, o, l);
-
-      return l;
-   }
-
+   // bgl_rgc_blit_string
    public static int bgl_rgc_blit_string(input_port p, byte[] s, int o, int l)
       throws IOException {
-      final int bs = p.buffer.length;
-
+      int avail = RGC_BUFFER_AVAILABLE(p);
+      
       if (CLOSED_RGC_BUFFER(p)) {
 	 bigloo.runtime.Llib.error.bgl_system_failure(
 	    BGL_IO_CLOSED_ERROR,
@@ -5956,20 +5937,62 @@ public final class foreign {
 	    "input-port closed".getBytes(),
 	    p);
       }
-      
-      if (l <= bs)
-	 return rgc_do_blit(p, s, o, l);
-      else {
-	 int result = 0;
-	 while (bs < l) {
-	    int r = rgc_do_blit(p, s, o, bs);
-	    result += r;
-	    o += bs;
-	    l -= bs;
-	    if (r < l) break;
-	 }
-	 result += rgc_do_blit(p, s, o, l);
-	 return result;
+
+      //System.out.println("rgc_blit_string o=" + o + " l=" + l + " avail=" + avail);
+      RGC_START_MATCH(p);
+
+      if (p.eof) {
+         if (l > avail) l = avail;
+      }
+      //System.out.println("rgc_blit_string.2 l=" + l);
+
+      if (avail >= l) {
+         System.arraycopy(p.buffer, p.matchstart, s, o, l);
+
+         p.matchstart += l;
+         p.forward = p.matchstart;
+         
+         RGC_STOP_MATCH(p, p.matchstart);
+
+         p.filepos += l;
+         
+         return l;
+      } else {
+         int o0 = o;
+
+         if (avail > 0) {
+            System.arraycopy(p.buffer, p.matchstart, s, o, avail);
+            o += avail;
+            l -= avail;
+         }
+
+         if (l > 0) {
+            while (!p.eof) {
+               int size = l < default_io_bufsiz ? l : default_io_bufsiz;
+               int r = p.sysread(s, o, size);
+
+               //System.out.println("sysread size=" + size + " r=" + r);
+
+               if (r > 0) {
+                  o += r;
+                  l -= r;
+
+                  if ((l == 0) || (p instanceof input_datagram_port)) {
+                     break;
+                  }
+               } else {
+                  break;
+               }
+            }
+         }
+
+         p.forward = 0;
+         p.bufpos = 0;
+         p.matchstart = 0;
+         p.lastchar = '\n';
+         p.filepos += (o - o0);
+
+         return (o - o0);
       }
    }
 
@@ -5999,22 +6022,26 @@ public final class foreign {
    }
 
    public static boolean rgc_fill_buffer(input_port p) {
-      p.forward = p.bufpos;
-      
-      if (p.eof) { 
+      if (CLOSED_RGC_BUFFER(p)) {
+	 bigloo.runtime.Llib.error.bgl_system_failure(
+            BGL_IO_READ_ERROR, 
+	    "read".getBytes(),
+            "input-port close".getBytes(),
+	    p);
 	 return false;
       }
 
+      p.forward = p.bufpos;
+      
+      if (p.eof) {
+         return false;
+      }
+   
       try {
 	 return p.rgc_fill_buffer();
       } catch(Exception e) {
 	 String msg = e.getMessage();
 
-         // Commenting out the following stack trace printing to reduce noisy and confusing
-         // ouput. If debugging problems, uncomment.
-	 // final stackwriter sw = new stackwriter(System.out, true);
-         // e.printStackTrace(sw);
-	 
 	 bigloo.runtime.Llib.error.bgl_system_failure(
 	    (e instanceof java.net.SocketTimeoutException ?
 	     BGL_IO_TIMEOUT_ERROR : BGL_IO_READ_ERROR),

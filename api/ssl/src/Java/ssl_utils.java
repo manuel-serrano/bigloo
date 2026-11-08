@@ -100,9 +100,11 @@ public class ssl_utils {
       if (acceptedCerts == bbool.faux) return;
 
       sslsocket.startHandshake();
+      
       java.security.cert.X509Certificate peerCert =
          (java.security.cert.X509Certificate)
          sslsocket.getSession().getPeerCertificates()[0];
+      
       while (acceptedCerts != nil.nil) {
          pair cell = (pair) acceptedCerts;
          certificate c = (certificate) ssl.certificate_native(cell.car);

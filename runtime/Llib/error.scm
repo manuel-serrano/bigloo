@@ -3,7 +3,7 @@
 ;*    -------------------------------------------------------------    */
 ;*    Author      :  Manuel Serrano                                    */
 ;*    Creation    :  Fri Jan 20 08:19:23 1995                          */
-;*    Last change :  Thu Oct 22 09:51:52 2026 (serrano)                */
+;*    Last change :  Sat Nov  7 08:34:21 2026 (serrano)                */
 ;*    -------------------------------------------------------------    */
 ;*    The error machinery                                              */
 ;*    -------------------------------------------------------------    */
@@ -264,7 +264,9 @@
 	    (inline get-error-handler::obj)
 	    (inline env-get-error-handler ::dynamic-env)
 	    (inline set-error-handler! ::obj)
-	    (inline env-set-error-handler! ::dynamic-env ::obj))
+	    (inline env-set-error-handler! ::dynamic-env ::obj)
+
+            (init-signal-handlers!))
 	    
    (pragma  (typeof no-cfa-top args-safe)
 	    ($push-error-handler! (args-noescape))
@@ -1458,12 +1460,13 @@
    (error "bigloo" "`segmentation violation' exception" "raised"))
 
 ;*---------------------------------------------------------------------*/
-;*    On installe le ratrappage des exceptions                         */
+;*    init-signal-handlers! ...                                        */
 ;*---------------------------------------------------------------------*/
-(signal sigfpe sigfpe-error-handler)
-;; sigfpe is not always enough as some C compilers are so
-;; smart that they can replace the sigfpe with a sigtrap
-(signal sigtrap sigfpe-error-handler)
-(signal sigill sigill-error-handler)
-(signal sigbus sigbus-error-handler)
-(signal sigsegv sigsegv-error-handler)
+(define (init-signal-handlers!)
+   (signal sigfpe sigfpe-error-handler)
+   ;; sigfpe is not always enough as some C compilers are so
+   ;; smart that they can replace the sigfpe with a sigtrap
+   (signal sigtrap sigfpe-error-handler)
+   (signal sigill sigill-error-handler)
+   (signal sigbus sigbus-error-handler)
+   (signal sigsegv sigsegv-error-handler))
