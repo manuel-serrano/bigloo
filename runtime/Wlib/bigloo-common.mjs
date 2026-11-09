@@ -3,7 +3,7 @@
 /*    -------------------------------------------------------------    */
 /*    Author      :  Manuel Serrano                                    */
 /*    Creation    :  Fri Sep  5 09:06:38 2025                          */
-/*    Last change :  Fri Sep 25 10:43:20 2026 (serrano)                */
+/*    Last change :  Mon Nov  9 10:31:00 2026 (serrano)                */
 /*    Copyright   :  2025-26 Manuel Serrano                            */
 /*    -------------------------------------------------------------    */
 /*    Bigloo WASM/JS runtime system, common to all JS engines.         */
@@ -125,7 +125,16 @@ export class BglRuntime {
    }
 
    unsupported(x) {
-      console.error("*** BIGLOO WASM WARNING: function unsupported", x);
+      let msg = "?";
+
+      switch (x) {
+         case 1001: msg = "BGL_CONDVAR_BROADCAST"; break;
+         case 1002: msg = "BGL_CONDVAR_TIMED_WAIT"; break;
+         case 1003: msg = "BGL_CONDVAR_WAIT"; break;
+         case 1004: msg = "BGL_CONDVAR_SIGNAL"; break;
+      }
+            
+      console.error(`*** BIGLOO WASM WARNING: function unsupported "${msg}"`);
    }
 
    getCurrentLocale() {
@@ -169,7 +178,7 @@ export class BglRuntime {
 	 },
       
 	 unsupported: x => {
-	    console.error("*** WASM WARNING: function unsupported", x);
+            self.unsupported(x);
 	 },
       
 	 trace: (x) => {

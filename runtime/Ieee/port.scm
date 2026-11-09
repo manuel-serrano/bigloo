@@ -3,7 +3,7 @@
 ;*    -------------------------------------------------------------    */
 ;*    Author      :  Manuel Serrano                                    */
 ;*    Creation    :  Mon Feb 20 16:53:27 1995                          */
-;*    Last change :  Thu Oct 22 09:57:45 2026 (serrano)                */
+;*    Last change :  Mon Nov  9 08:17:02 2026 (serrano)                */
 ;*    -------------------------------------------------------------    */
 ;*    6.10.1 Ports (page 29, r4)                                       */
 ;*    -------------------------------------------------------------    */
@@ -1065,10 +1065,9 @@
       (url-sans-protocol-parse string "http")
       (let loop ((ip #f)
 		 (header '((user-agent: "Mozilla/5.0") (Connection: close))))
-	 (let* ((sock (http :host host
-			 :port port
+	 (let* ((socket (make-client-socket host port))
+                (sock (http-client socket abspath
 			 :login login
-			 :path abspath
 			 :timeout timeout
 			 :header header))
 		(op (socket-output sock)))

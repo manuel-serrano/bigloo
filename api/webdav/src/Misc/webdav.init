@@ -1,0 +1,24 @@
+;*=====================================================================*/
+;*    serrano/prgm/project/bigloo/api/web/src/Misc/webdav.init         */
+;*    -------------------------------------------------------------    */
+;*    Author      :  Manuel Serrano                                    */
+;*    Creation    :  Wed Nov  7 05:40:36 2001                          */
+;*    Last change :  Fri Dec 13 12:51:30 2013 (serrano)                */
+;*    Copyright   :  2001-13 Manuel Serrano                            */
+;*    -------------------------------------------------------------    */
+;*    The WebDav init file.                                            */
+;*=====================================================================*/
+
+;*---------------------------------------------------------------------*/
+;*    The library                                                      */
+;*---------------------------------------------------------------------*/
+(declare-library! 'webdav
+   :srfi '(webdav)
+   :basename "bigloowebdav"
+   :module-init '__webdav_webdav
+   :module-eval '__webdav_makelib
+   :class-init "bigloo.webdav.xml"
+   :class-eval "bigloo.webdav.make_lib")
+
+   
+

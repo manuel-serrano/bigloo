@@ -1,10 +1,10 @@
 ;*=====================================================================*/
-;*    serrano/prgm/project/bigloo/wasm/runtime/Wlib/wthread.wat        */
+;*    serrano/prgm/project/bigloo/5.0.x/runtime/Wlib/wthread.wat       */
 ;*    -------------------------------------------------------------    */
 ;*    Author      :  Manuel Serrano                                    */
 ;*    Creation    :  Mon Sep 30 10:49:20 2024                          */
-;*    Last change :  Mon Jul 21 08:11:14 2025 (serrano)                */
-;*    Copyright   :  2024-25 Manuel Serrano                            */
+;*    Last change :  Mon Nov  9 09:52:32 2026 (serrano)                */
+;*    Copyright   :  2024-26 Manuel Serrano                            */
 ;*    -------------------------------------------------------------    */
 ;*    WASM threads                                                     */
 ;*=====================================================================*/
@@ -108,7 +108,7 @@
       (export "BGL_CONDVAR_BROADCAST")
       (param (ref $condvar))
       (result i32)
-      (call $js_unsupported (i32.const 1))
+      (call $js_unsupported (i32.const 1001))
       (i32.const 0))
    
    (func $BGL_CONDVAR_TIMED_WAIT
@@ -117,7 +117,7 @@
       (param (ref $mutex))
       (param i64)
       (result i32)
-      (call $js_unsupported (i32.const 2))
+      (call $js_unsupported (i32.const 1002))
       (i32.const 0))
    
    (func $BGL_CONDVAR_WAIT
@@ -125,14 +125,14 @@
       (param (ref $condvar))
       (param (ref $mutex))
       (result i32)
-      (call $js_unsupported (i32.const 3))
+      (call $js_unsupported (i32.const 1003))
       (i32.const 0))
    
    (func $BGL_CONDVAR_SIGNAL
       (export "BGL_CONDVAR_SIGNAL")
       (param (ref $condvar))
       (result i32)
-      (call $js_unsupported (i32.const 4))
+      (call $js_unsupported (i32.const 1004))
       (i32.const 0))
    
    ;; -----------------------------------------------------------------

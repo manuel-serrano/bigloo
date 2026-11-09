@@ -3,7 +3,7 @@
 ;*    -------------------------------------------------------------    */
 ;*    Author      :  manuel serrano                                    */
 ;*    Creation    :  Mon Apr 27 17:49:14 2026                          */
-;*    Last change :  Sun Jun 21 19:16:09 2026 (serrano)                */
+;*    Last change :  Mon Nov  9 09:19:14 2026 (serrano)                */
 ;*    Copyright   :  2026 manuel serrano                               */
 ;*    -------------------------------------------------------------    */
 ;*    Testing network api                                              */
@@ -131,6 +131,12 @@
          (unwind-protect
             (socket? s)
             (socket-close s)))))
+
+(define-test make-client-socket
+   (with-handler
+      (lambda (e)
+         (isa? e &io-error))
+      (socket? (make-client-socket "localhost" 65535))))
 
 (define-test socket-hostname
    (with-handler

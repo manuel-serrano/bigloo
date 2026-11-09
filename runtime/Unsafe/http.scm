@@ -3,7 +3,7 @@
 ;*    -------------------------------------------------------------    */
 ;*    Author      :  Manuel Serrano                                    */
 ;*    Creation    :  Thu Aug  9 15:02:05 2007                          */
-;*    Last change :  Fri Nov  6 18:50:06 2026 (serrano)                */
+;*    Last change :  Mon Nov  9 07:59:48 2026 (serrano)                */
 ;*    Copyright   :  2007-26 Manuel Serrano                            */
 ;*    -------------------------------------------------------------    */
 ;*    Dealing with HTTP requests                                       */
@@ -61,21 +61,18 @@
 	      (port::input-port read-only)
 	      (url::bstring read-only))
 	   
-	   (http #!key
-		 (in #f) (out #f) (socket #f)
-		 (protocol 'http)
-		 (method 'get)
-		 (timeout 0)
-		 (proxy #f)
-		 (host "localhost") (port 80)
-		 (path "/")
-		 (login #f) (authorization #f) (username #f) (password #f)
-		 (http-version "HTTP/1.1")
-		 (content-type #f)
-		 (connection #unspecified)
-		 (header '((user-agent: "Mozilla/5.0")))
-		 (args '())
-		 (body #f))
+	   (http-client::socket socket::socket path::bstring
+              #!key
+              (method 'get)
+              (timeout 0)
+              (proxy #f)
+              (login #f) (authorization #f) (username #f) (password #f)
+              (http-version "HTTP/1.1")
+              (content-type #f)
+              (connection #unspecified)
+              (header '((user-agent: "Mozilla/5.0")))
+              (args '())
+              (body #f))
 
 	   (http-read-line ::input-port)
 	   (http-read-crlf::bstring ::input-port)
@@ -99,20 +96,15 @@
 	  (display "\r\n" ,port))))
 
 ;*---------------------------------------------------------------------*/
-;*    http ...                                                         */
+;*    http-client ...                                                  */
 ;*    -------------------------------------------------------------    */
 ;*    Establishes a HTTP connection with a remote host                 */
 ;*---------------------------------------------------------------------*/
-(define (http #!key
-	   (in #f)
-	   (out #f)
-	   (socket #f)
-	   (protocol 'http)
+(define (http-client::socket socket::socket path::bstring
+           #!key
 	   (method 'get)
 	   (timeout 0)
 	   (proxy #f)
-	   (host "localhost") (port 80)
-	   (path "/")
 	   (login #f) (authorization #f) (username #f) (password #f)
 	   (http-version "HTTP/1.1")
 	   (content-type #f)
@@ -120,21 +112,14 @@
 	   (header '((user-agent: "Mozilla/5.0")))
 	   (args '())
 	   (body #f))
-   ;; preliminary checks
-   (cond
-      (socket
-       (set! in (socket-input socket))
-       (set! out (socket-output socket)))
-      ((and (not in) (not out))
-       (unless (and host port)
-	  (error "http" "Missing either \"host\" or \"port\" argument" host))
-       (set! socket (make-http-socket host port proxy timeout))
-       (set! in (socket-input socket))
-       (set! out (socket-output socket)))
-      ((not in)
-       (error "http" "Missing either \"in\" or \"socket\" argument" in))
-      ((not out)
-       (error "http" "Missing \"out\" argument" out)))
+   
+   (define in (socket-input socket))
+   (define out (socket-output socket))
+   (define port (socket-port-number socket))
+   (define host (socket-hostname socket))
+   (define protocol (socket-client? socket) 'http 'https)
+   
+   
    ;; header line
    (if (string? proxy)
        (display-proxy-method method host port path http-version out)
@@ -201,56 +186,6 @@
        (display-line out)))
    (flush-output-port out)
    socket)
-
-;*---------------------------------------------------------------------*/
-;*    make-http-socket ...                                             */
-;*---------------------------------------------------------------------*/
-(define (make-http-socket host port proxy timeout)
-   (when (string? proxy)
-      (let ((i (string-index proxy #\:)))
-	 (if i
-	     (begin
-		(set! host (substring proxy 0 i))
-		(set! port (string->integer
-			      (substring proxy (+fx i 1) (string-length proxy)))))
-	     (begin
-		(set! host proxy)
-		(set! port 80)))))
-   (cond
-      ((not (string? host))
-       (bigloo-type-error 'http "string" host))
-      ((not (integer? port))
-       (bigloo-type-error 'http "integer" port))
-      (else
-       (let ((s (make-client-socket host port :timeout timeout)))
-	  ;(socket-option-set! s :SO_RCVTIMEO timeout)
-	  s))))
-
-;*---------------------------------------------------------------------*/
-;*    generate-http-post-body ...                                      */
-;*---------------------------------------------------------------------*/
-(define (generate-http-post-body boundary args)
-   (let ((port (open-output-string)))
-      (if (null? args)
-	  (begin
-	     (display-line port)
-	     (close-output-port port))
-	  (let loop ((args args))
-	     (if (null? args)
-		 (begin
-		    (display-line boundary "--" port)
-		    (close-output-port port))
-		 (let ((a (car args)))
-		    (display-line boundary port)
-		    (if (pair? (car a))
-			(display-line "Content-Disposition: form-data; name=\""
-			   (caar a) "\";" (cadar a) port)
-			(display-line "Content-Disposition: form-data; name=\""
-			   (car a) "\"" port))
-		    (when (pair? (cddr a)) (display-line (caddr a) port))
-		    (display-line port)
-		    (display-line (cadr a) port)
-		    (loop (cdr args))))))))
 
 ;*---------------------------------------------------------------------*/
 ;*    make-http-post-body ...                                          */

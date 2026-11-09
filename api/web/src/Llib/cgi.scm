@@ -1,10 +1,10 @@
 ;*=====================================================================*/
-;*    serrano/prgm/project/bigloo/api/web/src/Llib/cgi.scm             */
+;*    serrano/prgm/project/bigloo/5.0.x/api/web/src/Llib/cgi.scm       */
 ;*    -------------------------------------------------------------    */
 ;*    Author      :  Manuel Serrano                                    */
 ;*    Creation    :  Sun Feb 16 11:17:40 2003                          */
-;*    Last change :  Fri Nov 27 08:15:54 2015 (serrano)                */
-;*    Copyright   :  2003-20 Manuel Serrano                            */
+;*    Last change :  Mon Nov  9 08:52:14 2026 (serrano)                */
+;*    Copyright   :  2003-26 Manuel Serrano                            */
 ;*    -------------------------------------------------------------    */
 ;*    CGI scripts handling                                             */
 ;*=====================================================================*/
@@ -125,6 +125,7 @@
 ;*---------------------------------------------------------------------*/
 (define cgi-content-disposition
    "Content-Disposition: form-data; name=")
+
 ;*---------------------------------------------------------------------*/
 ;*    cgi-parse-content-disposition ...                                */
 ;*---------------------------------------------------------------------*/

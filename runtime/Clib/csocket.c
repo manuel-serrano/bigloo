@@ -3,7 +3,7 @@
 /*    -------------------------------------------------------------    */
 /*    Author      :  Manuel Serrano                                    */
 /*    Creation    :  Mon Jun 29 18:18:45 1998                          */
-/*    Last change :  Tue Sep 15 10:08:18 2026 (serrano)                */
+/*    Last change :  Mon Nov  9 09:21:14 2026 (serrano)                */
 /*    -------------------------------------------------------------    */
 /*    Scheme sockets                                                   */
 /*    -------------------------------------------------------------    */
@@ -778,7 +778,6 @@ invalidate_hostbyname(obj_t hostname) {
    if (bgl_dns_enable_cache()) {
       int key = get_hash_number(BSTRING_TO_STRING(hostname));
       struct bglhostent *bhp;
-      fprintf(stderr, "invalidate %s\n", BSTRING_TO_STRING(hostname));
       BGL_MUTEX_LOCK(socket_mutex);
       
       bhp = (struct bglhostent *)VECTOR_REF(hosttable, key);

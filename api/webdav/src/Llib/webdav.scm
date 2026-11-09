@@ -1,10 +1,10 @@
 ;*=====================================================================*/
-;*    serrano/prgm/project/bigloo/api/web/src/Llib/webdav.scm          */
+;*    .../prgm/project/bigloo/5.0.x/api/webdav/src/Llib/webdav.scm     */
 ;*    -------------------------------------------------------------    */
 ;*    Author      :  Manuel Serrano                                    */
 ;*    Creation    :  Sun Jul 15 15:05:11 2007                          */
-;*    Last change :  Fri Dec 21 08:30:18 2012 (serrano)                */
-;*    Copyright   :  2007-12 Manuel Serrano                            */
+;*    Last change :  Mon Nov  9 09:00:16 2026 (serrano)                */
+;*    Copyright   :  2007-26 Manuel Serrano                            */
 ;*    -------------------------------------------------------------    */
 ;*    WebDAV client side support.                                      */
 ;*=====================================================================*/
@@ -13,8 +13,10 @@
 ;*    The module                                                       */
 ;*---------------------------------------------------------------------*/
 (module __web_webdav
-   
-   (import __web_xml)
+
+   (cond-expand ((library ssl) (library ssl)))
+
+   (library web)
    
    (export (class &webdav-access-control-exception::&access-control-exception
 	      (header::pair-nil read-only))
@@ -64,6 +66,7 @@
 ;*---------------------------------------------------------------------*/
 (define cache-host #unspecified)
 (define cache-port 0)
+(define cache-proto 'http)
 (define cache-socket #f)
 
 (define cache-mutex (make-mutex 'webdav))
@@ -71,26 +74,36 @@
 ;*---------------------------------------------------------------------*/
 ;*    cache-get ...                                                    */
 ;*---------------------------------------------------------------------*/
-(define (cache-get host port)
+(define (cache-get host port proto url)
    (synchronize cache-mutex
-      (if (and (socket? cache-socket)
-	       (not (socket-down? cache-socket))
-	       (=fx cache-port port)
-	       (string=? cache-host host))
-	  (let ((socket cache-socket))
-	     (set! cache-socket #f)
-	     socket)
-	  #f)))
+      (cond
+         ((and (socket? cache-socket)
+               (not (socket-down? cache-socket))
+               (=fx cache-port port)
+               (string=? cache-host host)
+               (eq? cache-proto proto))
+          (let ((socket cache-socket))
+             (set! cache-socket #f)
+             socket))
+         ((eq? proto 'http)
+          (make-client-socket host port))
+         (else
+          (cond-expand
+             ((library ssl)
+              (make-ssl-client-socket host port))
+             (else
+              (error "webdav-propfind" "ssl unsupported" url)))))))
         
 ;*---------------------------------------------------------------------*/
 ;*    cache-offer ...                                                  */
 ;*---------------------------------------------------------------------*/
-(define (cache-offer host port socket)
+(define (cache-offer host port proto socket)
    (synchronize cache-mutex
       (when (socket? cache-socket)
 	 (socket-close cache-socket))
       (set! cache-host host)
       (set! cache-port port)
+      (set! cache-proto proto)
       (set! cache-socket socket)))
 
 ;*---------------------------------------------------------------------*/
@@ -102,22 +115,18 @@
 	 (url-parse url)
 	 (unless (string? host)
 	    (raise
-	     (instantiate::&io-malformed-url-error
-		(proc 'webdav-propfind)
-		(msg "missing host")
-		(obj url))))
-	 (let liip ((socket (cache-get host port)))
-	    (let ((socket (http :method 'PROPFIND
-			     :host host
-			     :port port
-			     :socket socket
-			     :timeout timeout
-			     :path abspath
-			     :header header
-			     :proxy proxy
-			     :login login
-			     :connection "keep-alive"
-			     :body "<?xml version=\"1.0\" encoding=\"utf-8\"?>
+               (instantiate::&io-malformed-url-error
+                  (proc 'webdav-propfind)
+                  (msg "missing host")
+                  (obj url))))
+         (let liip ()
+            (let ((socket (http-client (cache-get host port proto url) abspath
+                             :timeout timeout
+                             :header header
+                             :proxy proxy
+                             :login login
+                             :connection "keep-alive"
+                             :body "<?xml version=\"1.0\" encoding=\"utf-8\"?>
 <propfind xmlns=\"DAV:\">
  <prop>
   <resourcetype xmlns=\"DAV:\"/>
@@ -125,23 +134,23 @@
   <getcontentlength xmlns=\"DAV:\"/>
  </prop>
 </propfind>")))
-	       (let ((l (with-handler
-			   (lambda (e)
-			      (socket-close socket)
-			      (cond
-				 ((and (socket? socket)
-				       (isa? e &io-parse-error))
-				  (liip #f))
-				 ((isa? e &http-redirection)
-				  (with-access::&http-redirection e (url)
-				     (loop url)))
-				 (else
-				  (raise e))))
-			   (http-parse-response (socket-input socket)
-						(socket-output socket)
-						(make-webdav-response-parser url)))))
-		  (cache-offer host port socket)
-		  l))))))
+               (let ((l (with-handler
+                           (lambda (e)
+                              (socket-close socket)
+                              (cond
+                                 ((and (socket? socket)
+                                       (isa? e &io-parse-error))
+                                  (liip))
+                                 ((isa? e &http-redirection)
+                                  (with-access::&http-redirection e (url)
+                                     (loop url)))
+                                 (else
+                                  (raise e))))
+                           (http-parse-response (socket-input socket)
+                              (socket-output socket)
+                              (make-webdav-response-parser url)))))
+                  (cache-offer host port proto socket)
+                  l))))))
 
 ;*---------------------------------------------------------------------*/
 ;*    webdav-directory->path-list ...                                  */
@@ -229,17 +238,13 @@
 	 (url-parse url)
 	 (unless (string? host)
 	    (raise
-	     (instantiate::&io-malformed-url-error
-		(proc 'webdav-propfind)
-		(msg "missing host")
-		(obj url))))
-	 (let liip ((socket (cache-get host port)))
-	    (let ((socket (http :method method
-			     :host host
-			     :port port
-			     :socket socket
+               (instantiate::&io-malformed-url-error
+                  (proc 'webdav-propfind)
+                  (msg "missing host")
+                  (obj url))))
+	 (let liip ()
+	    (let ((socket (http-client (cache-get host port proto url) abspath
 			     :timeout timeout
-			     :path abspath
 			     :proxy proxy
 			     :header header
 			     :login login
@@ -250,18 +255,18 @@
 			      (cond
 				 ((and (socket? socket)
 				       (isa? e &io-parse-error))
-				  (liip #f))
+				  (liip))
 				 ((isa? e &http-redirection)
 				  (with-access::&http-redirection e (url)
 				     (loop url)))
 				 (else
 				  (raise e))))
 			   (http-parse-response (socket-input socket)
-						(socket-output socket)
-						(lambda (ip status header clen tenc)
-						   (if (memq status return)
-						       #t #unspecified))))))
-		  (cache-offer host port socket)
+                              (socket-output socket)
+                              (lambda (ip status header clen tenc)
+                                 (if (memq status return)
+                                     #t #unspecified))))))
+		  (cache-offer host port proto socket)
 		  l))))))
 
 ;*---------------------------------------------------------------------*/
@@ -340,9 +345,9 @@
 (define (make-webdav-response-parser url)
    (lambda (ip status header clen tenc)
       (let ((x (xml-parse ip
-			  :content-length clen
-			  :encoding 'ISO-8859-1
-			  :procedure vector)))
+                  :content-length clen
+                  :encoding 'ISO-8859-1
+                  :procedure vector)))
 	 (case status
 	    ((207) (webdav-responses x))
 	    ((200) (webdav-response x '()))

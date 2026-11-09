@@ -3,7 +3,7 @@
 ;*    -------------------------------------------------------------    */
 ;*    Author      :  manuel serrano                                    */
 ;*    Creation    :  Tue Apr 14 16:23:19 2026                          */
-;*    Last change :  Fri Nov  6 14:42:01 2026 (serrano)                */
+;*    Last change :  Mon Nov  9 09:23:18 2026 (serrano)                */
 ;*    Copyright   :  2026 manuel serrano                               */
 ;*    -------------------------------------------------------------    */
 ;*    Documentation buildler                                           */
@@ -61,10 +61,10 @@
      ("csv" . "csv.html")
      ("dates" . "date.html")
      ("digest & crc" . "digest.html")
-     ("hash" . "hash.html")
      ("errors" . "error.html")
      ("eval" . "eval.html")
      ("graphs" . "graph.html")
+     ("hash" . "hash.html")
      ("http" . "http.html")
      ("integers" . "int.html")
      ("internet" . "internet.html")

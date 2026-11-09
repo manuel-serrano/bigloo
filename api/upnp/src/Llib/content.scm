@@ -1,10 +1,10 @@
 ;*=====================================================================*/
-;*    serrano/prgm/project/bigloo/api/upnp/src/Llib/content.scm        */
+;*    .../prgm/project/bigloo/5.0.x/api/upnp/src/Llib/content.scm      */
 ;*    -------------------------------------------------------------    */
 ;*    Author      :  Manuel Serrano                                    */
 ;*    Creation    :  Sun Apr  7 07:26:01 2013                          */
-;*    Last change :  Sat Apr 20 16:54:10 2013 (serrano)                */
-;*    Copyright   :  2013 Manuel Serrano                               */
+;*    Last change :  Mon Nov  9 10:41:45 2026 (serrano)                */
+;*    Copyright   :  2013-26 Manuel Serrano                            */
 ;*    -------------------------------------------------------------    */
 ;*    Upnp contentdirectory facilities                                 */
 ;*=====================================================================*/
@@ -127,11 +127,9 @@
 	   #!rest
 	   args)
    (let* ((body (browse-body args))
-	  (sock (http :method 'post
-		   :host host
-		   :port port
+          (sock (make-client-socket host port))
+	  (sock (http-client sock path
 		   :content-type "text/xml"
-		   :path path
 		   :header `((soapaction: ,(content-directory-soapaction "Browse")))
 		   :body body))
 	  (ip (socket-input sock))

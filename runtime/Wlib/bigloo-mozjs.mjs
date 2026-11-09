@@ -3,7 +3,7 @@
 /*    -------------------------------------------------------------    */
 /*    Author      :  manuel serrano                                    */
 /*    Creation    :  Wed Sep  4 06:42:43 2024                          */
-/*    Last change :  Tue Jul 28 10:03:16 2026 (serrano)                */
+/*    Last change :  Mon Nov  9 09:37:43 2026 (serrano)                */
 /*    Copyright   :  2024-26 manuel serrano                            */
 /*    -------------------------------------------------------------    */
 /*    Bigloo-wasm JavaScript binding, Mozilla specific                 */
@@ -441,8 +441,18 @@ class BglMozRuntime extends BglRuntime {
 
 	 close: sock => undefined,
 	 
-    	 downp: (o) => true
-  };
+    	 downp: (o) => true,
+
+         hostaddr: (o, addr) => {
+            if (o instanceof Socket) {
+               const s = "???";
+               self.storeString(s, addr);
+               return s.length;
+            } else {
+               return 0;
+            }
+         }
+      };
    }
 
    js_process(self) {

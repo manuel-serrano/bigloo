@@ -34,6 +34,8 @@ Classes
 
 ### &io-error ###
 
+### &io-timeout-error ###
+
 ### &type-error ###
 
 ### &warning ###

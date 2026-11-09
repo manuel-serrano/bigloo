@@ -105,7 +105,8 @@ The supported domains are:
   * `local`: Same as `unix`.
   * `unspec`: uses IPv4 or IPv6 as determined by getaddrinfo.
 
-If the connection cannot be established, an `&io-error` is raised
+If the connection cannot be established, an `&io-timeout-error` is raised
+is a timeout argument has been provided, othwerwise an `&io-error` is raised
 (see [Errors](./error.html).
 
 When a socket is used in unbufferized mode the characters available on

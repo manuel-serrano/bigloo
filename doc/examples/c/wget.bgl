@@ -35,7 +35,8 @@
    
    (bind-values (protocol login host port abspath)
       (url-parse url)
-      (let* ((sock (http :host host :port port :login login :path abspath))
+      (let* ((sock (make-client-socket host port))
+             (sock (http-client sock abspath))
 	     (ip (socket-input sock))
 	     (op (socket-output sock)))
 	 (with-handler
