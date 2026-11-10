@@ -3,7 +3,7 @@
 ;*    -------------------------------------------------------------    */
 ;*    Author      :  Manuel Serrano                                    */
 ;*    Creation    :  Tue Jan 17 09:40:04 2006                          */
-;*    Last change :  Fri Nov  6 08:16:41 2026 (serrano)                */
+;*    Last change :  Tue Nov 10 07:02:31 2026 (serrano)                */
 ;*    Copyright   :  2006-26 Manuel Serrano                            */
 ;*    -------------------------------------------------------------    */
 ;*    Eval module management                                           */
@@ -986,21 +986,22 @@
 	 (module5-expand-and-resolve! mod (lambda (xenv mod) xenv))
 	 (module5-inits! mod loc)
 	 (module5-imports! mod loc evmod)
-	 (with-access::Module mod (body main classes)
+	 (with-access::Module mod (body main classes id)
 	    (for-each (lambda (ci)
 			 (match-case (class-info-registration ci)
 			    ((?register (quote ?name) ?module
 				?super ?hash
 				?creator ?allocator ?ctor ?nil
 				?shrink ?props ?virtual)
-			     (eval/module
-				(list `(define ,(class-info-id ci)
-					  ,(eval-register-class name module
-					      (when super (find-class super))
-					      hash ctor
-					      (append (class-info-properties ci)
-						 (class-info-vproperties ci)))))
-				evmod))
+                             (when (eq? (class-info-mod ci) mod)
+                                (eval/module
+                                   (list `(define ,(class-info-id ci)
+                                             ,(eval-register-class name module
+                                                 (when super (find-class super))
+                                                 hash ctor
+                                                 (append (class-info-properties ci)
+                                                    (class-info-vproperties ci)))))
+                                   evmod)))
 			    (?x
 			     (error "patch-calss-eval-registration" "bad form" x))))
 	       (sort (lambda (k1 k2)

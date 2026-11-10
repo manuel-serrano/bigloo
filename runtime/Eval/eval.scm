@@ -3,7 +3,7 @@
 ;*    -------------------------------------------------------------    */
 ;*    Author      :  Manuel Serrano                                    */
 ;*    Creation    :  Sat Oct 22 09:34:28 1994                          */
-;*    Last change :  Mon Sep 14 14:15:46 2026 (serrano)                */
+;*    Last change :  Tue Nov 10 07:01:14 2026 (serrano)                */
 ;*    -------------------------------------------------------------    */
 ;*    Bigloo evaluator                                                 */
 ;*    -------------------------------------------------------------    */
@@ -448,7 +448,8 @@
 		      ((module ?name :version 5 . ?-)
 		       (module5 sexp evread port))
 		      ((module ?name . ?clauses)
-		       (if (=fx (module5-default-version) 5)
+		       (if (or (=fx (module5-default-version) 5)
+                               (=fx (module5-default-version) 0))
 			   (module5 sexp evread port)
 			   (let ((clause (assq 'main clauses)))
 			      (set! loc (get-source-location sexp))

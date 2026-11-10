@@ -3,7 +3,7 @@
 ;*    -------------------------------------------------------------    */
 ;*    Author      :  Manuel Serrano                                    */
 ;*    Creation    :  Tue Sep 23 09:51:35 2025                          */
-;*    Last change :  Mon Nov  2 08:19:47 2026 (serrano)                */
+;*    Last change :  Tue Nov 10 07:11:15 2026 (serrano)                */
 ;*    Copyright   :  2025-26 Manuel Serrano                            */
 ;*    -------------------------------------------------------------    */
 ;*    Tools for parsing and expanding classes                          */
@@ -117,7 +117,7 @@
 	     (bind-values (props vprops)
 		(parse-properties props id vproperties)
 		(class-info id depth super kind ctor
-		   props #unspecified x #f vprops)))))
+		   props #unspecified x #f vprops mod)))))
       (((and (? class-kind?) ?kind) ?ident . ?props)
        (bind-values (id super)
 	  (parse-class-ident ident x)
@@ -126,7 +126,7 @@
 	     (bind-values (props vprops)
 		(parse-properties props id vproperties)
 		(class-info id depth super kind #f
-		   props #unspecified x #f vprops)))))
+		   props #unspecified x #f vprops mod)))))
       (else
        (error/loc "parse" "Illegal class definition" x x))))
 

@@ -3,7 +3,7 @@
 ;*    -------------------------------------------------------------    */
 ;*    Author      :  manuel serrano                                    */
 ;*    Creation    :  Fri Sep 12 07:29:51 2025                          */
-;*    Last change :  Fri Nov  6 08:36:38 2026 (serrano)                */
+;*    Last change :  Tue Nov 10 07:11:59 2026 (serrano)                */
 ;*    Copyright   :  2025-26 manuel serrano                            */
 ;*    -------------------------------------------------------------    */
 ;*    module5 parser                                                   */
@@ -3019,7 +3019,9 @@
 			     (filter-map (lambda (f)
 					    (when (class-field-virtual? f)
 					       (native-prop-info f)))
-				props))))
+				props)
+                             ;; the module
+                             mod)))
 		  ci)))))
    
    (synchronize module-mutex

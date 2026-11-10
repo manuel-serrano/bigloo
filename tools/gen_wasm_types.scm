@@ -1,10 +1,10 @@
 ;*=====================================================================*/
-;*    serrano/prgm/project/bigloo/wasm/tools/gen_wasm_types.scm        */
+;*    serrano/prgm/project/bigloo/5.0.x/tools/gen_wasm_types.scm       */
 ;*    -------------------------------------------------------------    */
 ;*    Author      :  Manuel Serrano                                    */
 ;*    Creation    :  Fri Sep 27 15:26:41 2024                          */
-;*    Last change :  Sat Sep 28 07:11:25 2024 (serrano)                */
-;*    Copyright   :  2024 Manuel Serrano                               */
+;*    Last change :  Tue Nov 10 07:31:46 2026 (serrano)                */
+;*    Copyright   :  2024-26 Manuel Serrano                            */
 ;*    -------------------------------------------------------------    */
 ;*    Generate the complete types.wat file                             */
 ;*=====================================================================*/
@@ -16,9 +16,9 @@
    (main main))
 
 ;*---------------------------------------------------------------------*/
-;*    include ...                                                      */
+;*    include-wasm ...                                                 */
 ;*---------------------------------------------------------------------*/
-(define (include expr root)
+(define (include-wasm expr root)
    (match-case expr
       ((@include ?file ?key)
        (call-with-input-file (if root (make-file-path root file) file)
@@ -51,7 +51,7 @@
       (match-case mod
 	 ((module ?name . ?exprs)
 	  (write `(module ,name
-		     ,@(append-map (lambda (e) (include e root))
+		     ,@(append-map (lambda (e) (include-wasm e root))
 			 exprs))))
 	 (else
 	  (error "gen_wasm_types" "wrong module" mod)))))
