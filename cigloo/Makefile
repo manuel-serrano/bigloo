@@ -3,7 +3,7 @@
 #*    -------------------------------------------------------------    */
 #*    Author      :  Manuel Serrano                                    */
 #*    Creation    :  Wed Jan 14 14:46:31 1998                          */
-#*    Last change :  Mon Oct 26 09:35:27 2026 (serrano)                */
+#*    Last change :  Thu Nov 12 16:24:41 2026 (serrano)                */
 #*    Copyright   :  1998-2026 Manuel Serrano, see LICENSE file        */
 #*    -------------------------------------------------------------    */
 #*    The Makefile to build Cigloo. This makefile has to be processed  */
@@ -130,14 +130,6 @@ afile:
 	@ $(BGLAFILE) -o .afile $(SOURCE_FILES)
 	@ echo "   - dep"
 	@ $(MAKE) dep
-	@ echo "   - .etags"
-	@ $(MAKE) tags
-
-#*---------------------------------------------------------------------*/
-#*    tags                                                             */
-#*---------------------------------------------------------------------*/
-tags:
-	@ $(BGLTAGS) -o .etags $(SOURCE_FILES) 
 
 #*---------------------------------------------------------------------*/
 #*    dep                                                              */
@@ -171,7 +163,6 @@ distrib:
 clean:
 	@- $(RM) -f $(O_OBJECTS)
 	@- $(RM) -f $(O_OBJECTS:%.o=%.c)
-	@- $(RM) -f .etags
 	@ find . \( -name '*[~%]' \
                        -o -name '.??*[~%]' \
                        -o -name '#*#' \

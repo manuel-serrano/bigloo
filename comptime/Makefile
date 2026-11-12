@@ -3,7 +3,7 @@
 #*    -------------------------------------------------------------    */
 #*    Author      :  Manuel Serrano                                    */
 #*    Creation    :  Wed Jan 14 08:29:03 1998                          */
-#*    Last change :  Mon Jun 15 07:47:38 2026 (serrano)                */
+#*    Last change :  Thu Nov 12 16:23:22 2026 (serrano)                */
 #*    Copyright   :  1998-2026 Manuel Serrano, see LICENSE file        */
 #*    -------------------------------------------------------------    */
 #*    The Makefile to build the compiler part of Bigloo (bootstrap).   */
@@ -498,7 +498,7 @@ bigloo.$(SHAREDSUFFIX):
 #*    during the linkg if BIGLOO and BIGLOO_DEST are the same          */
 #*    file.                                                            */
 #*---------------------------------------------------------------------*/
-$(BIGLOO_DEST)$(EXE_SUFFIX): .afile .etags $(O_OBJECTS) $(G_OBJECTS)
+$(BIGLOO_DEST)$(EXE_SUFFIX): .afile  $(O_OBJECTS) $(G_OBJECTS)
 ifeq ($(LDRPATHOPT),)
 	$(BIGLOO) $(BBFLAGS) $(BFLAGS) $(EFLAGS) $(LDBOOTFLAGS) \
 	          -copt "$(EXTRA_LD_OPT)" \
@@ -520,7 +520,7 @@ endif
 #*---------------------------------------------------------------------*/
 #*    bigloo.new                                                       */
 #*---------------------------------------------------------------------*/
-$(BIGLOO_DEST).$(NEW_SUFFIX): .afile .etags $(O_OBJECTS) $(G_OBJECTS)
+$(BIGLOO_DEST).$(NEW_SUFFIX): .afile  $(O_OBJECTS) $(G_OBJECTS)
 	$(BIGLOO) $(BBFLAGS) $(BFLAGS) $(EFLAGS) $(LDBOOTFLAGS) -o $@ \
               $(O_OBJECTS) $(G_OBJECTS)
 	@ echo "compiler \e[1;34m$(@)\e[0m done."
@@ -576,12 +576,12 @@ Tools/license.scm: $(LICENSE)
 #*---------------------------------------------------------------------*/
 #*    afile                                                            */
 #*    -------------------------------------------------------------    */
-#*    This entry point produce the .afile file, the .etags file for    */
+#*    This entry point produce the .afile file, the  file for          */
 #*    emacs and update the Makefile for dependences.                   */
 #*---------------------------------------------------------------------*/
 .PHONY: ude
 
-ude: Tools/date.scm Tools/license.scm .afile .jfile .etags
+ude: Tools/date.scm Tools/license.scm .afile .jfile 
 	$(MAKE) dep
 
 .afile: $(SOURCE_FILES) Tools/license.scm
@@ -590,10 +590,6 @@ ude: Tools/date.scm Tools/license.scm .afile .jfile .etags
 
 .jfile: .afile
 	$(BGLJFILE) -o .jfile $(SOURCE_FILES) Tools/license.scm
-	@ echo "\e[1;35m$(@)\e[0m done..."
-
-.etags: .afile
-	$(BGLTAGS) --define-var doc-define -o .etags $(SOURCE_FILES) Tools/license.scm
 	@ echo "\e[1;35m$(@)\e[0m done..."
 
 #*---------------------------------------------------------------------*/
@@ -696,7 +692,6 @@ uninstall:
 clean-common:
 	- $(RM) -f .afile
 	- $(RM) -f .jfile
-	- $(RM) -f .etags
 	find . \( -name '*[~%]'                     \
                        -o -name '.??*[~%]'          \
                        -o -name '#*#'               \
