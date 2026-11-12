@@ -3,7 +3,7 @@
 #*    -------------------------------------------------------------    */
 #*    Author      :  Manuel Serrano                                    */
 #*    Creation    :  Mon Jun 15 07:21:19 1998                          */
-#*    Last change :  Thu Nov 12 17:50:00 2026 (serrano)                */
+#*    Last change :  Thu Nov 12 18:45:49 2026 (serrano)                */
 #*    Copyright   :  1998-2026 Manuel Serrano, see LICENSE file        */
 #*    -------------------------------------------------------------    */
 #*    The Makefile to build the Bigloo documentation                   */
@@ -53,8 +53,8 @@ BDB_SOURCES	=
 
 R5RS_MASTER	= r5rs.texi
 
-MAN		= bigloo.man bglafile.man bgldepend.man bglmake.man bglpp.man \
-                  bglprof.man bglmco.man bgljfile.man bdb.man
+MAN		= bigloo.man bglafile.man bglmake.man bglpp.man \
+                  bglprof.man bgljfile.man bdb.man
 
 POPULATION	= Makefile \
                   $(MASTER) $(SOURCES) \
@@ -340,17 +340,9 @@ do-install-man-bee:
 	if [ -f $(MANDIR)/bgljfile.1 ]; then \
 	     chmod $(MODFILE) $(MANDIR)/bgljfile.1; \
           fi;
-	cp bgldepend.man $(MANDIR)/bgldepend.1;
-	if [ -f $(MANDIR)/bgldepend.1 ]; then \
-	     chmod $(MODFILE) $(MANDIR)/bgldepend.1; \
-          fi;
 	cp bglmake.man $(MANDIR)/bglmake.1;
 	if [ -f $(MANDIR)/bglmake.1 ]; then \
 	     chmod $(MODFILE) $(MANDIR)/bglmake.1; \
-          fi;
-	cp bglmco.man $(MANDIR)/bglmco.1;
-	if [ -f $(MANDIR)/bglmco.1 ]; then \
-	     chmod $(MODFILE) $(MANDIR)/bglmco.1; \
           fi;
 	cp bglpp.man $(MANDIR)/bglpp.1;
 	if [ -f $(MANDIR)/bglpp.1 ]; then \
@@ -426,9 +418,7 @@ uninstall-bee: uninstall-man-bee uninstall-info-bee
 uninstall-man-bee:
 	- $(RM) -f $(MANDIR)/bglafile.1;
 	- $(RM) -f $(MANDIR)/bgljfile.1;
-	- $(RM) -f $(MANDIR)/bgldepend.1;
 	- $(RM) -f $(MANDIR)/bglmake.1;
-	- $(RM) -f $(MANDIR)/bglmco.1;
 	- $(RM) -f $(MANDIR)/bglpp.1;
 	- $(RM) -f $(MANDIR)/bglprof.1;
 

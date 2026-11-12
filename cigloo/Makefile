@@ -3,7 +3,7 @@
 #*    -------------------------------------------------------------    */
 #*    Author      :  Manuel Serrano                                    */
 #*    Creation    :  Wed Jan 14 14:46:31 1998                          */
-#*    Last change :  Thu Nov 12 16:24:41 2026 (serrano)                */
+#*    Last change :  Thu Nov 12 18:44:59 2026 (serrano)                */
 #*    Copyright   :  1998-2026 Manuel Serrano, see LICENSE file        */
 #*    -------------------------------------------------------------    */
 #*    The Makefile to build Cigloo. This makefile has to be processed  */
@@ -128,20 +128,6 @@ uninstall:
 afile: 
 	@ echo "   - " .afile
 	@ $(BGLAFILE) -o .afile $(SOURCE_FILES)
-	@ echo "   - dep"
-	@ $(MAKE) dep
-
-#*---------------------------------------------------------------------*/
-#*    dep                                                              */
-#*---------------------------------------------------------------------*/
-dep.old:
-	@(num=`grep -n '^#bdepend start' Makefile | awk -F: '{ print $$1}' -`;\
-          head -n `expr $$num - 1` Makefile > /tmp/Makefile.aux)
-	@ $(BDEPEND_EXE) -fno-mco $(SOURCE_FILES) >> /tmp/Makefile.aux
-	@ mv /tmp/Makefile.aux Makefile
-
-dep:
-	@ $(BGLDEPEND) -fno-mco $(SOURCE_FILES) -o Makefile
 
 #*---------------------------------------------------------------------*/
 #*    distrib                                                          */

@@ -3,7 +3,7 @@
 #*    -------------------------------------------------------------    */
 #*    Author      :  Manuel Serrano                                    */
 #*    Creation    :  Sun Jun 20 06:08:20 2010                          */
-#*    Last change :  Thu Nov 12 17:59:13 2026 (serrano)                */
+#*    Last change :  Thu Nov 12 18:43:27 2026 (serrano)                */
 #*    Copyright   :  2010-26 Manuel Serrano                            */
 #*    -------------------------------------------------------------    */
 #*    Generic rules for building and installing libraries              */
@@ -422,7 +422,7 @@ objs/make_lib5.wat: $(MISC_SRC_DIR)/make_lib5.scm
 #*---------------------------------------------------------------------*/
 #*    ude                                                              */
 #*---------------------------------------------------------------------*/
-.PHONY: ude udeclean dep
+.PHONY: ude udeclean
 
 ude:
 	@ $(MAKE) -f Makefile .afile .jfile
@@ -442,15 +442,6 @@ ude:
 
 udeclean:
 	$(RM) -f .afile .jfile
-
-dep:
-	@(num=`grep -n '^#bdepend start' Makefile | awk -F: '{ print $$1}' -`;\
-          head -n `expr $$num - 1` Makefile > /tmp/Makefile.aux)
-	@ $(BGLDEPEND) -fno-mco \
-                    -search-path $(BIGLOO_SRC_DIR) \
-                    -strict-obj-dir objs \
-                    $(_BGL_SOURCES) >> /tmp/Makefile.aux
-	@ mv /tmp/Makefile.aux Makefile
 
 #*---------------------------------------------------------------------*/
 #*    Cleaning                                                         */

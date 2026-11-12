@@ -3,7 +3,7 @@
 #*    -------------------------------------------------------------    */
 #*    Author      :  Manuel Serrano                                    */
 #*    Creation    :  Wed Jan 14 08:29:03 1998                          */
-#*    Last change :  Thu Nov 12 16:23:22 2026 (serrano)                */
+#*    Last change :  Thu Nov 12 18:45:18 2026 (serrano)                */
 #*    Copyright   :  1998-2026 Manuel Serrano, see LICENSE file        */
 #*    -------------------------------------------------------------    */
 #*    The Makefile to build the compiler part of Bigloo (bootstrap).   */
@@ -582,7 +582,6 @@ Tools/license.scm: $(LICENSE)
 .PHONY: ude
 
 ude: Tools/date.scm Tools/license.scm .afile .jfile 
-	$(MAKE) dep
 
 .afile: $(SOURCE_FILES) Tools/license.scm
 	$(BGLAFILE) -o .afile $(SOURCE_FILES) Tools/license.scm
@@ -591,16 +590,6 @@ ude: Tools/date.scm Tools/license.scm .afile .jfile
 .jfile: .afile
 	$(BGLJFILE) -o .jfile $(SOURCE_FILES) Tools/license.scm
 	@ echo "\e[1;35m$(@)\e[0m done..."
-
-#*---------------------------------------------------------------------*/
-#*    dep                                                              */
-#*---------------------------------------------------------------------*/
-.PHONY: dep
-dep: Tools/date.scm Tools/license.scm
-	@(num=`grep -n '^#bdepend start' Makefile | awk -F: '{ print $$1}' -`;\
-          head -n `expr $$num - 1` Makefile > /tmp/Makefile.aux)
-	$(BGLDEPEND) -fno-mco $(SOURCE_FILES) >> /tmp/Makefile.aux
-	mv /tmp/Makefile.aux Makefile
 
 #*---------------------------------------------------------------------*/
 #*    dist-updates                                                     */

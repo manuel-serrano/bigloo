@@ -3,7 +3,7 @@
 ;*    -------------------------------------------------------------    */
 ;*    Author      :  manuel serrano                                    */
 ;*    Creation    :  Mon Jun  8 08:45:19 2026                          */
-;*    Last change :  Thu Nov 12 18:39:00 2026 (serrano)                */
+;*    Last change :  Thu Nov 12 18:46:11 2026 (serrano)                */
 ;*    Copyright   :  2026 manuel serrano                               */
 ;*    -------------------------------------------------------------    */
 ;*    Testing the Wasm extern interface                                */
@@ -14,10 +14,10 @@
 ;*---------------------------------------------------------------------*/
 (module extern_wasm
 
-;;;    (extern "wasm"
-;;;       ($assert::int32 ::int32 "__assert"))
+   (extern "wasm"
+      ($assert::int32 ::int32 "assert"))
    
-   (export test)))
+   (export test))
 
 ;*---------------------------------------------------------------------*/
 ;*    test machinery                                                   */
@@ -31,4 +31,9 @@
    (when (or (null? tests) (member "extern_wasm" tests))
       (test-all verbose "extern_wasm")))
 
-   
+;*---------------------------------------------------------------------*/
+;*    tests                                                            */
+;*---------------------------------------------------------------------*/
+(define-test func
+   ($assert 45)
+   :result 145)

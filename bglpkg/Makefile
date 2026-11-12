@@ -3,7 +3,7 @@
 #*    -------------------------------------------------------------    */
 #*    Author      :  Manuel Serrano                                    */
 #*    Creation    :  Wed Dec 13 10:04:17 2006                          */
-#*    Last change :  Thu Nov 12 17:50:42 2026 (serrano)                */
+#*    Last change :  Thu Nov 12 18:42:30 2026 (serrano)                */
 #*    Copyright   :  2006-26 Manuel Serrano                            */
 #*    -------------------------------------------------------------    */
 #*    The makefile to build the Bigloo bglpkg command.                 */
@@ -27,7 +27,6 @@ EFLAGS		=
 
 AFILE_BIN	= $(BGLBUILDBINDIR)/bglafile.sh
 JFILE_BIN	= $(BGLBUILDBINDIR)/bgljfile.sh
-DEPEND_BIN	= $(BGLBUILDBINDIR)/bgldepend.sh
 
 UNZIP		= unzip
 JAR		= jar cfm
@@ -150,7 +149,7 @@ o/class_s/bigloo/bglpkg/%.class: %.scm
 #*---------------------------------------------------------------------*/
 .PHONY: ude
 ude:
-	@ $(MAKE) -f Makefile .afile dep
+	@ $(MAKE) -f Makefile .afile
 
 .afile: $(FILES) configure.scm Makefile
 	@ $(AFILE_BIN) -o .afile $(FILES) configure.scm
@@ -160,20 +159,6 @@ ude:
 
 getsources:
 	@ echo $(FILES) configure.scm
-
-#*---------------------------------------------------------------------*/
-#*    dep                                                              */
-#*---------------------------------------------------------------------*/
-.PHONY: dep
-dep: 
-	@(num=`grep -n '^#bdepend start' Makefile | awk -F: '{ print $$1}' -`;\
-          if [ "$$num " != " " ]; then \
-            head -n `expr $$num - 1` Makefile > /tmp/Makefile.aux; \
-          else \
-            cp Makefile /tmp/Makefile.aux; \
-          fi)
-	@ $(DEPEND_BIN) -strict-obj-dir o -fno-mco $(FILES) >> /tmp/Makefile.aux
-	@ mv /tmp/Makefile.aux Makefile
 
 #*---------------------------------------------------------------------*/
 #*    install                                                          */

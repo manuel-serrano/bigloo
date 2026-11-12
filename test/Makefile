@@ -3,7 +3,7 @@
 #*    -------------------------------------------------------------    */
 #*    Author      :  manuel serrano                                    */
 #*    Creation    :  Mon Apr 13 12:38:34 2026                          */
-#*    Last change :  Fri Nov  6 14:39:56 2026 (serrano)                */
+#*    Last change :  Thu Nov 12 18:47:46 2026 (serrano)                */
 #*    Copyright   :  2026 manuel serrano                               */
 #*    -------------------------------------------------------------    */
 #*    The Makefile to build the non-regression tests                   */
@@ -112,7 +112,7 @@ check_jvm:
 wasm: objs_wasm
 	$(MAKE) test_wasm
 
-test_wasm: $(W_OBJECTS:%=objs_wasm/%)
+test_wasm: $(W_OBJECTS:%=objs_wasm/%) src/assert.wat
 	$(BIGLOO) $(BLFLAGS) $(BFLAGS) $(BWFLAGS) $(EFLAGS) -o $@ $^
 	@ echo "\e[1;34m$@\e[0m done."
 

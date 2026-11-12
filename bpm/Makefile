@@ -3,7 +3,7 @@
 #*    -------------------------------------------------------------    */
 #*    Author      :  Manuel Serrano                                    */
 #*    Creation    :  Wed Dec 13 10:04:17 2006                          */
-#*    Last change :  Fri Nov  6 07:27:00 2026 (serrano)                */
+#*    Last change :  Thu Nov 12 18:44:38 2026 (serrano)                */
 #*    Copyright   :  2006-26 Manuel Serrano                            */
 #*    -------------------------------------------------------------    */
 #*    The makefile to build the Bigloo bpm command.                    */
@@ -128,20 +128,6 @@ o/class_s/bigloo/bpm/%.class: %.bgl
 #*---------------------------------------------------------------------*/
 .jfile: $(FILES)
 	@ $(JFILE_BIN) -o .jfile -pbase bigloo.bpm $(FILES) configure.bgl
-
-#*---------------------------------------------------------------------*/
-#*    dep                                                              */
-#*---------------------------------------------------------------------*/
-.PHONY: dep
-dep: 
-	@(num=`grep -n '^#bdepend start' Makefile | awk -F: '{ print $$1}' -`;\
-          if [ "$$num " != " " ]; then \
-            head -n `expr $$num - 1` Makefile > /tmp/Makefile.aux; \
-          else \
-            cp Makefile /tmp/Makefile.aux; \
-          fi)
-	@ $(DEPEND_BIN) -strict-obj-dir o -fno-mco $(FILES) >> /tmp/Makefile.aux
-	@ mv /tmp/Makefile.aux Makefile
 
 #*---------------------------------------------------------------------*/
 #*    install                                                          */

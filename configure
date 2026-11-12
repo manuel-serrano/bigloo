@@ -4,7 +4,7 @@
 #*    -------------------------------------------------------------    */
 #*    Author      :  Manuel Serrano                                    */
 #*    Creation    :  Tue Jan 25 16:05:10 1994                          */
-#*    Last change :  Thu Nov 12 17:53:10 2026 (serrano)                */
+#*    Last change :  Thu Nov 12 18:42:52 2026 (serrano)                */
 #*    Copyright   :  1994-2026 Manuel Serrano, see LICENSE file        */
 #*    -------------------------------------------------------------    */
 #*    The Bigloo configuration file                                    */
@@ -416,11 +416,9 @@ abortmissing=no
 afile=bglafile
 jfile=bgljfile
 watib=bglwatib
-bdepend=bgldepend
 bmake=bglmake
 bpp=bglpp
 bprof=bglprof
-mco=bglmco
 jas=bgljas
 bmem=bglmem
 bdb=bgldb
@@ -4263,16 +4261,12 @@ if [ $action = "all" -o $action = "Makefile.config" ]; then
     $echo 'BGLAFILE=$'"(BGLBUILDBINDIR)/bglafile.sh" >> $makefile_build
     $echo 'BGLJFILE=$'"(BGLBUILDBINDIR)/bgljfile.sh" >> $makefile_build
     $echo 'BGLWATIB=$'"(BGLBUILDBINDIR)/bglwatib.sh" >> $makefile_build
-    $echo 'BGLDEPEND=$'"(BGLBUILDBINDIR)/bgldepend.sh" >> $makefile_build
-    $echo 'BGLMCO=$'"(BGLBUILDBINDIR)/bglmco.sh" >> $makefile_build
     $echo 'CIGLOO=$'"(BGLBUILDBINDIR)/cigloo" >> $makefile_build
   else
     $echo 'BIGLOO=$'"(BGLBUILDBINDIR)/bigloo" >> $makefile_build
     $echo 'BGLAFILE=$'"(BGLBUILDBINDIR)/bglafile" >> $makefile_build
     $echo 'BGLJFILE=$'"(BGLBUILDBINDIR)/bgljfile" >> $makefile_build
     $echo 'BGLWATIB=$'"(BGLBUILDBINDIR)/bglwatib" >> $makefile_build
-    $echo 'BGLDEPEND=$'"(BGLBUILDBINDIR)/bgldepend" >> $makefile_build
-    $echo 'BGLMCO=$'"(BGLBUILDBINDIR)/bglmco" >> $makefile_build
     $echo 'CIGLOO=$'"(BGLBUILDBINDIR)/cigloo" >> $makefile_build
   fi
   $echo >> $makefile_build
@@ -4316,16 +4310,12 @@ if [ $action = "all" -o $action = "Makefile.config" ]; then
     $echo 'BGLAFILE?=$'"(BINDIR)/bglafile.sh" >> $makefile_cfg
     $echo 'BGLJFILE?=$'"(BINDIR)/bgljfile.sh" >> $makefile_cfg
     $echo 'BGLWATIB?=$'"(BINDIR)/bglwatib.sh" >> $makefile_cfg
-    $echo 'BGLDEPEND?=$'"(BINDIR)/bgldepend.sh" >> $makefile_cfg
-    $echo 'BGLMCO?=$'"(BINDIR)/bglmco.sh" >> $makefile_cfg
     $echo 'CIGLOO?=$'"(BINDIR)/cigloo" >> $makefile_cfg
   else
     $echo 'BIGLOO?=$'"(BINDIR)/bigloo" >> $makefile_cfg
     $echo 'BGLWATIB?=$'"(BINDIR)/bglwatib" >> $makefile_cfg
     $echo 'BGLAFILE?=$'"(BINDIR)/bglafile" >> $makefile_cfg
     $echo 'BGLJFILE?=$'"(BINDIR)/bgljfile" >> $makefile_cfg
-    $echo 'BGLDEPEND?=$'"(BINDIR)/bgldepend" >> $makefile_cfg
-    $echo 'BGLMCO?=$'"(BINDIR)/bglmco" >> $makefile_cfg
     $echo 'CIGLOO?=$'"(BINDIR)/cigloo" >> $makefile_cfg
   fi
   $echo >> $makefile_cfg

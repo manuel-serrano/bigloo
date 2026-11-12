@@ -3,7 +3,7 @@
 #*    -------------------------------------------------------------    */
 #*    Author      :  Manuel Serrano                                    */
 #*    Creation    :  Wed Apr  1 18:45:46 1998                          */
-#*    Last change :  Thu Nov 12 17:51:13 2026 (serrano)                */
+#*    Last change :  Thu Nov 12 18:42:15 2026 (serrano)                */
 #*    -------------------------------------------------------------    */
 #*    The makefile to build the bdl library.                           */
 #*=====================================================================*/
@@ -37,7 +37,6 @@ DOTNET_OBJ_EDIR	= objs/dotnet_es
 BIGLOO		= $(BOOTBINDIR)/bigloo.sh
 AFILE		= $(BOOTBINDIR)/bglafile.sh
 JFILE		= $(BOOTBINDIR)/bgljfile.sh
-DEPEND		= $(BOOTBINDIR)/bgldepend.sh
 # Bigloo compilation options
 BAPIFLAGS	= $(BFLAGS) -I Llib -lib-dir $(BOOTLIBDIR) -unsafe -safee
 # Flags to build a heap
