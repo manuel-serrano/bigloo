@@ -3,7 +3,7 @@
 #*    -------------------------------------------------------------    */
 #*    Author      :  Manuel Serrano                                    */
 #*    Creation    :  Thu Jun 19 20:48:50 1997                          */
-#*    Last change :  Thu Nov 12 17:52:10 2026 (serrano)                */
+#*    Last change :  Thu Nov 12 19:25:47 2026 (serrano)                */
 #*    Copyright   :  1997-2026 Manuel Serrano, see LICENSE file        */
 #*    -------------------------------------------------------------    */
 #*    The global autoconf Makefile.                                    */
@@ -42,7 +42,7 @@ distrib:
              exit 1;                                                 \
           fi
 	@ $(MAKE) clean
-	@ chmod a+rx $(POPULATION)
+	@ chmod a+rx *
 
 #*---------------------------------------------------------------------*/
 #*    install                                                          */

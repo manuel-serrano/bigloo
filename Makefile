@@ -3,7 +3,7 @@
 #*    -------------------------------------------------------------    */
 #*    Author      :  Manuel Serrano                                    */
 #*    Creation    :  Wed Jan 14 13:40:15 1998                          */
-#*    Last change :  Thu Nov 12 18:41:48 2026 (serrano)                */
+#*    Last change :  Thu Nov 12 19:28:57 2026 (serrano)                */
 #*    Copyright   :  1998-2026 Manuel Serrano, see LICENSE file        */
 #*    -------------------------------------------------------------    */
 #*    This Makefile *requires* GNU-Make.                               */
@@ -124,7 +124,6 @@ DIRECTORIES	= cigloo \
                   arch \
                   www \
                   api \
-                  srfi \
                   bdl \
                   gc \
                   gmp \
@@ -655,22 +654,6 @@ $(RPMSOURCESDIR)/bigloo$(RELEASE)$(VERSION).tar.gz:
 #*---------------------------------------------------------------------*/
 bigloo$(RELEASE).spec: bigloo.spec configure
 	@ cat bigloo.spec | sed -e s/@RELEASE@/$(RELEASE)/g > bigloo$(RELEASE).spec
-
-#*---------------------------------------------------------------------*/
-#*    ftplibrary                                                       */
-#*    -------------------------------------------------------------    */
-#*    This entry creates and fill an library directory. That directory */
-#*    must be installed in the ftp server with the name library.       */
-#*---------------------------------------------------------------------*/
-ftplibrary:
-	@ $(RM) -rf library
-	@ mkdir library
-	@ for d in $(FTP_LIBRARIES); do \
-              echo "copying $$d..."; \
-              cp $$d library; \
-          done
-	@ chmod a+r -R library
-	@ chmod a+x library
 
 #*---------------------------------------------------------------------*/
 #*    test                                                             */
