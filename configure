@@ -1555,10 +1555,10 @@ if [ "$action" != "bigloo_config_el" ]; then
   openpgp_is_enabled=no
   libuv_is_enabled=no
   libbacktrace_is_enabled=no
-  browser_is_enable=no
-  http_is_enable=no
-  webdav_is_enable=no
-  async_is_enable=no
+  browser_is_enabled=no
+  http_is_enabled=no
+  webdav_is_enabled=no
+  async_is_enabled=no
   
   for a in $apis; do
     case $a in
