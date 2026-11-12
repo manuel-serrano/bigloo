@@ -1,9 +1,9 @@
 #*=====================================================================*/
-#*    serrano/prgm/project/bigloo/5.0a/api/openpgp/src/Makefile        */
+#*    serrano/prgm/project/bigloo/5.0.x/api/openpgp/src/Makefile       */
 #*    -------------------------------------------------------------    */
 #*    Author      :  Manuel Serrano                                    */
 #*    Creation    :  Wed Aug 11 15:36:25 2010                          */
-#*    Last change :  Tue Mar 10 15:05:03 2026 (serrano)                */
+#*    Last change :  Thu Nov 12 17:59:20 2026 (serrano)                */
 #*    Copyright   :  2010-26 Manuel Serrano                            */
 #*    -------------------------------------------------------------    */
 #*    The Makefile to build the OpenPGP Bigloo library.                */
@@ -34,7 +34,6 @@ CLASS_EDIR	= objs/class_es/bigloo/$(API)
 AFILE		= $(BGLBUILDBINDIR)/bglafile.sh
 JFILE		= $(BGLBUILDBINDIR)/bgljfile.sh
 DEPEND		= $(BGLBUILDBINDIR)/bglbdepend.sh
-BTAGS		= $(BGLBUILDBINDIR)/bgltags.sh
 # Bigloo compilation options
 BAPIFLAGS	= $(BFLAGS) -I Llib -lib-dir $(BOOTLIBDIR) \
                   -fno-reflection \

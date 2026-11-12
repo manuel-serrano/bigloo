@@ -3,7 +3,7 @@
 ;*    -------------------------------------------------------------    */
 ;*    Author      :  Manuel Serrano                                    */
 ;*    Creation    :  Tue May 14 09:04:28 2024                          */
-;*    Last change :  Mon Nov  2 11:54:26 2026 (serrano)                */
+;*    Last change :  Thu Nov 12 07:41:17 2026 (serrano)                */
 ;*    Copyright   :  2024-26 Manuel Serrano                            */
 ;*    -------------------------------------------------------------    */
 ;*    HTTP public types                                                */
@@ -19,8 +19,7 @@
 	      (socket (default #f))
 	      (header::pair-nil (default '()))
 	      (content-length::elong read-only (default #e-1))
-	      (charset (default #f))
-	      (timeout::int (default 0)))
+	      (charset (default #f)))
 	   
 	   (class http-request::%http-message
 	      (%user (default #f))
@@ -39,14 +38,14 @@
 	      (authorization (default #f))
 	      (connection-timeout::int (default 0)))
 	   
-	   (final-class http-server-request::http-request
-	      (service::obj (default #unspecified)))
+	   (final-class http-server-request::http-request)
 	   
 	   (class http-proxy-request::http-request)
 	   
 	   (abstract-class %http-response::%http-message
-	      (content-type::obj (default #f))
-	      (bodyp::bool read-only (default #t)))
+	      (content-type::bstring (default "text/html"))
+	      (bodyp::bool read-only (default #t))
+              (timeout::int (default 0)))
 	   
 	   (class http-response-proxy::%http-response
 	      (http::symbol read-only (default 'HTTP/1.1))

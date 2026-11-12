@@ -1,9 +1,9 @@
 #*=====================================================================*/
-#*    serrano/prgm/project/bigloo/api/dbus/src/Makefile                */
+#*    serrano/prgm/project/bigloo/5.0.x/api/dbus/src/Makefile          */
 #*    -------------------------------------------------------------    */
 #*    Author      :  Manuel Serrano                                    */
 #*    Creation    :  Wed Apr  1 18:45:46 1998                          */
-#*    Last change :  Sun Jul  9 10:08:09 2017 (serrano)                */
+#*    Last change :  Thu Nov 12 17:57:25 2026 (serrano)                */
 #*    -------------------------------------------------------------    */
 #*    The makefile to build the library.                               */
 #*=====================================================================*/
@@ -30,7 +30,6 @@ HEAP_FILE	= $(BOOTLIBDIR)/$(API).heap
 AFILE		= $(BGLBUILDBINDIR)/bglafile.sh
 JFILE		= $(BGLBUILDBINDIR)/bgljfile.sh
 DEPEND		= $(BGLBUILDBINDIR)/bglbdepend.sh
-BTAGS		= $(BGLBUILDBINDIR)/bgltags.sh
 # Bigloo compilation options
 BAPIFLAGS	= $(BFLAGS) -I Llib -lib-dir $(BOOTLIBDIR) -unsafe -safee \
                    -copt "$(CDBUSFLAGS)" 

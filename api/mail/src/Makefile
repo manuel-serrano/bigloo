@@ -3,7 +3,7 @@
 #*    -------------------------------------------------------------    */
 #*    Author      :  Manuel Serrano                                    */
 #*    Creation    :  Wed Apr  1 18:45:46 1998                          */
-#*    Last change :  Wed Sep 16 07:56:56 2026 (serrano)                */
+#*    Last change :  Thu Nov 12 17:56:45 2026 (serrano)                */
 #*    -------------------------------------------------------------    */
 #*    The makefile to build the library.                               */
 #*=====================================================================*/
@@ -34,7 +34,6 @@ CLASS_EDIR	= objs/class_es/bigloo/$(API)
 AFILE		= $(BGLBUILDBINDIR)/bglafile.sh
 JFILE		= $(BGLBUILDBINDIR)/bgljfile.sh
 DEPEND		= $(BGLBUILDBINDIR)/bglbdepend.sh
-BTAGS		= $(BGLBUILDBINDIR)/bgltags.sh
 # Bigloo compilation options
 BAPIFLAGS	= $(BFLAGS) -I Llib -lib-dir $(BOOTLIBDIR) # -unsafe -safee
 # Flags to build a heap

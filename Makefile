@@ -3,7 +3,7 @@
 #*    -------------------------------------------------------------    */
 #*    Author      :  Manuel Serrano                                    */
 #*    Creation    :  Wed Jan 14 13:40:15 1998                          */
-#*    Last change :  Fri Nov  6 07:23:57 2026 (serrano)                */
+#*    Last change :  Thu Nov 12 17:49:43 2026 (serrano)                */
 #*    Copyright   :  1998-2026 Manuel Serrano, see LICENSE file        */
 #*    -------------------------------------------------------------    */
 #*    This Makefile *requires* GNU-Make.                               */
@@ -574,7 +574,6 @@ $(DISTRIBDIR)/bigloo-$(RELEASE).zip: manual-pdf
 	@ (cp $(BOOTBINDIR)/bigloo bin/bigloo)
 	@ (cp $(BOOTBINDIR)/bglafile bin/bglafile)
 	@ (cp $(BOOTBINDIR)/bgljfile bin/bgljfile)
-	@ (cp $(BOOTBINDIR)/bgltags bin/bgltags)
 	@ (cp $(BOOTBINDIR)/bgldepend bin/bgldepend)
 	@ (./configure --os-win32 \
                        --jvm-default-backend \

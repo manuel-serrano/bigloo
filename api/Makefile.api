@@ -3,7 +3,7 @@
 #*    -------------------------------------------------------------    */
 #*    Author      :  Manuel Serrano                                    */
 #*    Creation    :  Sun Jun 20 06:08:20 2010                          */
-#*    Last change :  Tue Sep 15 16:50:28 2026 (serrano)                */
+#*    Last change :  Thu Nov 12 17:59:13 2026 (serrano)                */
 #*    Copyright   :  2010-26 Manuel Serrano                            */
 #*    -------------------------------------------------------------    */
 #*    Generic rules for building and installing libraries              */
@@ -158,7 +158,7 @@ clean-init:
 #*---------------------------------------------------------------------*/
 .PHONY: api-c heap-c api-c-static api-c-shared api-clean-c
 
-api-c: api-init $(TAGS) .afile heap-c heap5-c
+api-c: api-init .afile heap-c heap5-c
 	mkdir -p objs
 	$(MAKE) api-c-static
 	$(MAKE) api-c-shared
@@ -166,7 +166,7 @@ api-c: api-init $(TAGS) .afile heap-c heap5-c
 	  $(MAKE) api-c-shared_mt; \
 	fi
 
-api-c_mt: api-init $(TAGS) .afile heap-c heap5-c
+api-c_mt: api-init .afile heap-c heap5-c
 	mkdir -p objs
 	$(MAKE) api-c-static
 	$(MAKE) api-c-shared_mt
@@ -284,7 +284,7 @@ api-clean-c:
 #*---------------------------------------------------------------------*/
 .PHONY: api-jvm heap-jvm heap5-jvm api.zip api-clean-jvm
 
-api-jvm: api-init $(TAGS) .jfile heap-jvm heap5-jvm
+api-jvm: api-init .jfile heap-jvm heap5-jvm
 	mkdir -p $(CLASS_DIR)
 	mkdir -p $(CLASS_EDIR)
 	$(MAKE) api.zip
@@ -425,7 +425,7 @@ objs/make_lib5.wat: $(MISC_SRC_DIR)/make_lib5.scm
 .PHONY: ude udeclean dep
 
 ude:
-	@ $(MAKE) -f Makefile .afile .etags .jfile
+	@ $(MAKE) -f Makefile .afile .jfile
 
 .afile: $(_BGL_SOURCES)
 	$(RM) -f .afile
@@ -440,11 +440,8 @@ ude:
             $(_BGL5_OBJECTS:%=%.scm) \
             $(_STK_OBJECTS:%=%.bgl)
 
-.etags: $(_BGL_SOURCES)
-	$(BGLTAGS) -o .etags $(_BGL_SOURCES)
-
 udeclean:
-	$(RM) -f .afile .etags .jfile
+	$(RM) -f .afile .jfile
 
 dep:
 	@(num=`grep -n '^#bdepend start' Makefile | awk -F: '{ print $$1}' -`;\

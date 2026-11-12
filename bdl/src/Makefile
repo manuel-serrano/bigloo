@@ -1,9 +1,9 @@
 #*=====================================================================*/
-#*    serrano/prgm/project/bigloo/bdl/src/Makefile                     */
+#*    serrano/prgm/project/bigloo/5.0.x/bdl/src/Makefile               */
 #*    -------------------------------------------------------------    */
 #*    Author      :  Manuel Serrano                                    */
 #*    Creation    :  Wed Apr  1 18:45:46 1998                          */
-#*    Last change :  Sun Jul  9 10:20:30 2017 (serrano)                */
+#*    Last change :  Thu Nov 12 17:51:13 2026 (serrano)                */
 #*    -------------------------------------------------------------    */
 #*    The makefile to build the bdl library.                           */
 #*=====================================================================*/
@@ -38,7 +38,6 @@ BIGLOO		= $(BOOTBINDIR)/bigloo.sh
 AFILE		= $(BOOTBINDIR)/bglafile.sh
 JFILE		= $(BOOTBINDIR)/bgljfile.sh
 DEPEND		= $(BOOTBINDIR)/bgldepend.sh
-BTAGS		= $(BOOTBINDIR)/bgltags.sh
 # Bigloo compilation options
 BAPIFLAGS	= $(BFLAGS) -I Llib -lib-dir $(BOOTLIBDIR) -unsafe -safee
 # Flags to build a heap

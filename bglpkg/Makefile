@@ -1,10 +1,10 @@
 #*=====================================================================*/
-#*    serrano/prgm/project/bigloo/bglpkg/Makefile                      */
+#*    serrano/prgm/project/bigloo/5.0.x/bglpkg/Makefile                */
 #*    -------------------------------------------------------------    */
 #*    Author      :  Manuel Serrano                                    */
 #*    Creation    :  Wed Dec 13 10:04:17 2006                          */
-#*    Last change :  Sun Jul  9 10:21:32 2017 (serrano)                */
-#*    Copyright   :  2006-17 Manuel Serrano                            */
+#*    Last change :  Thu Nov 12 17:50:42 2026 (serrano)                */
+#*    Copyright   :  2006-26 Manuel Serrano                            */
 #*    -------------------------------------------------------------    */
 #*    The makefile to build the Bigloo bglpkg command.                 */
 #*=====================================================================*/
@@ -27,7 +27,6 @@ EFLAGS		=
 
 AFILE_BIN	= $(BGLBUILDBINDIR)/bglafile.sh
 JFILE_BIN	= $(BGLBUILDBINDIR)/bgljfile.sh
-BTAGS_BIN	= $(BGLBUILDBINDIR)/bgltags.sh
 DEPEND_BIN	= $(BGLBUILDBINDIR)/bgldepend.sh
 
 UNZIP		= unzip
@@ -78,7 +77,7 @@ build.auto:
 #*    native version                                                   */
 #*---------------------------------------------------------------------*/
 native: build.native
-build.native: o .afile .etags
+build.native: o .afile
 	@ $(MAKE) $(BOOTBINDIR)/$(BGLPKG)
 
 $(BOOTBINDIR)/$(BGLPKG): $(MODULES:%=o/%.o)
@@ -88,7 +87,7 @@ $(BOOTBINDIR)/$(BGLPKG): $(MODULES:%=o/%.o)
 #*    jvm version                                                      */
 #*---------------------------------------------------------------------*/
 jvm: build.jvm
-build.jvm: o/class_s/bigloo/bglpkg .afile .etags .jfile jvm-stdlibs
+build.jvm: o/class_s/bigloo/bglpkg .afile .jfile jvm-stdlibs
 	@ $(MAKE) $(BOOTBINDIR)/$(BGLPKG).jar
 
 $(BOOTBINDIR)/$(BGLPKG).jar: $(MODULES:%=o/class_s/bigloo/bglpkg/%.class) \
@@ -151,16 +150,13 @@ o/class_s/bigloo/bglpkg/%.class: %.scm
 #*---------------------------------------------------------------------*/
 .PHONY: ude
 ude:
-	@ $(MAKE) -f Makefile .afile .etags dep
+	@ $(MAKE) -f Makefile .afile dep
 
 .afile: $(FILES) configure.scm Makefile
 	@ $(AFILE_BIN) -o .afile $(FILES) configure.scm
 
 .jfile: $(FILES)
 	@ $(JFILE_BIN) -o .jfile -pbase bigloo.bglpkg $(FILES) configure.scm
-
-.etags: .afile
-	@ $(BTAGS_BIN) -o .etags $(FILES) configure.scm
 
 getsources:
 	@ echo $(FILES) configure.scm

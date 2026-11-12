@@ -1,9 +1,9 @@
 #*=====================================================================*/
-#*    serrano/prgm/project/bigloo/5.0a/api/pulseaudio/src/Makefile     */
+#*    .../prgm/project/bigloo/5.0.x/api/pulseaudio/src/Makefile        */
 #*    -------------------------------------------------------------    */
 #*    Author      :  Manuel Serrano                                    */
 #*    Creation    :  Wed Apr  1 18:45:46 1998                          */
-#*    Last change :  Tue Mar 10 15:23:41 2026 (serrano)                */
+#*    Last change :  Thu Nov 12 17:55:16 2026 (serrano)                */
 #*    -------------------------------------------------------------    */
 #*    The makefile to build the library.                               */
 #*=====================================================================*/
@@ -32,7 +32,6 @@ CLASS_EDIR	= objs/class_es/bigloo/$(API)
 # The Bigloo compiler
 AFILE		= $(BGLBUILDBINDIR)/bglafile.sh
 JFILE		= $(BGLBUILDBINDIR)/bgljfile.sh
-BTAGS		= $(BGLBUILDBINDIR)/bgltags.sh
 DEPEND		= $(BGLBUILDBINDIR)/$(BDEPEND_EXE)
 CIGLOO		= $(BGLBUILDBINDIR)/cigloo
 # Bigloo compilation options

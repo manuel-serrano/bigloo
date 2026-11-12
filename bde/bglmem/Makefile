@@ -3,7 +3,7 @@
 #*    -------------------------------------------------------------    */
 #*    Author      :  Manuel Serrano                                    */
 #*    Creation    :  Sun Apr 20 09:34:24 2003                          */
-#*    Last change :  Fri Jul 31 09:36:24 2026 (serrano)                */
+#*    Last change :  Thu Nov 12 17:51:49 2026 (serrano)                */
 #*    Copyright   :  2003-26 Manuel Serrano                            */
 #*    -------------------------------------------------------------    */
 #*    The makefile to build bglmem                                     */
@@ -144,7 +144,7 @@ uninstall:
 #*    Clean                                                            */
 #*---------------------------------------------------------------------*/
 cleanbglmem:
-	- $(RM) -f .afile .etags
+	- $(RM) -f .afile
 	- $(RM) -f $(OBJECT)
 
 cleanlib:
@@ -166,16 +166,13 @@ bglmem/%.o: bglmem/%.scm $(INCLUDE:%=bglmem/%)
 #*---------------------------------------------------------------------*/
 #*    ude                                                              */
 #*---------------------------------------------------------------------*/
-.PHONY: ude .etags .afile
+.PHONY: ude .afile
 
 ude:
-	@ $(MAKE) -f Makefile .afile .etags
+	@ $(MAKE) -f Makefile .afile
 
 .afile:
 	@ $(BGLAFILE) -o .afile $(SRC:%=bglmem/%)
-
-.etags:
-	@ $(BGLTAGS) -o .etags $(SRC:%=bglmem/%)
 
 dep:
 	@(num=`grep -n '^#bdepend start' Makefile | awk -F: '{ print $$1}' -`;\

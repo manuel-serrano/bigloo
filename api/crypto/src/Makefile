@@ -1,9 +1,9 @@
 #*=====================================================================*/
-#*    serrano/prgm/project/bigloo/5.0a/api/crypto/src/Makefile         */
+#*    serrano/prgm/project/bigloo/5.0.x/api/crypto/src/Makefile        */
 #*    -------------------------------------------------------------    */
 #*    Author      :  Manuel Serrano                                    */
 #*    Creation    :  Sun Jul  9 10:01:24 2017                          */
-#*    Last change :  Tue Mar 10 14:44:01 2026 (serrano)                */
+#*    Last change :  Thu Nov 12 17:57:39 2026 (serrano)                */
 #*    Copyright   :  2017-26 Manuel Serrano                            */
 #*    -------------------------------------------------------------    */
 #*    The Makefile to build the library                                */
@@ -34,7 +34,6 @@ CLASS_EDIR	= objs/class_es/bigloo/$(API)
 AFILE		= $(BGLBUILDBINDIR)/bglafile.sh
 JFILE		= $(BGLBUILDBINDIR)/bgljfile.sh
 DEPEND		= $(BGLBUILDBINDIR)/bglbdepend.sh
-BTAGS		= $(BGLBUILDBINDIR)/bgltags.sh
 # Bigloo compilation options
 BAPIFLAGS	= $(BFLAGS) -I Llib -lib-dir $(BOOTLIBDIR) -unsafe -safee
 # Flags to build a heap

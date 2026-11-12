@@ -10,8 +10,10 @@
 <!--==================================================================-->
 
 ,(implementation-path "../runtime/Unsafe/http.scm")
+,(implementation-path "../api/http/src/Llib/scheduler.scm")
 ,(implementation-path "../api/http/src/Llib/scheduler_pool.scm")
 ,(implementation-path "../api/http/src/Llib/types.scm")
+,(implementation-path "../api/http/src/Llib/accept.scm")
 ,(example-path "../test/src/http0.bgl")
 
 HTTP
@@ -171,17 +173,100 @@ HTTP features require multi-threading and ssl support.
   (library pthread))
 ```
 
+### http-scheduler ###
+This is the super class of HTTP schedulers that are implementations of
+HTTP server. 
+
+To start an HTTP server, see ```http-server-run``` below.
 
 ### http-pool-scheduler ###
+This is currently the only available implementation of an `http-scheduler`.
+The fields are:
+
+  * `onrequest`: a function that is invoked on each new request. It is
+  passed a `http-request` object.
+  * `onready`: an optional function that is invoked when the server is
+  ready to receive HTTP requests. When provided, `onready`
+  is passed the scheduler itself.
+  * `onend`: an optional function that is invoked when the server
+  shuts down. When provided, `onend` is passed the scheduler itself.
+  * `onerror`: on optional function is that invoked when an error
+  occurs. When provided, it is passed the current error.
+  * `accept-timeout`: a timeout, in milli-second, to complete the reception
+  of a new message.
+  * `keep-alive-timeout`: a timeout, in milli-second, to keep alive HTTP/1.1
+  requests that ask it.
 
 ### %http-message ###
+This is the super class of all http request. Its fields are:
+
+  * `seconds`: a time stamp in seconds for that message.
+  * `socket`: the internal socket from which the message has been created.
+  * `header`: the HTTP header of the message, whether it is an input or
+  out message.
+  * `content-length`: the number of character of the payload of the message
+  of `-1` if that length is unknown.
+  * `charset`: the character encoding of the message.
 
 ### http-request ###
+The class of HTTP requests, i.e., incoming messsages. Its fields are:
+
+  * `id`: an identifier.
+  * `transfer-encoding`: the encoding of the request.
+  * `http`: the name of the HTTP protocol used for that request.
+  * `host`: the host name of the request.
+  * `port`: the port number of the request.
+  * `userinfo`: an optional user information associated with the request.
+  * `scheme`: the scheme of the requested url.
+  * `method`: the HTTP request, e.g., `GET`, `POST`.
+  * `path`: the path of the request.
+  * `abspath`: the absolute path of the request.
+  * `query`:
+  * `connection`: the nature of the connection, e.g. `keep-alive`.
+  * `authorization`: an optional request authorization found in the 
+  header.
+  * `connection-timeout`: the timeout of `keep-alive` requests.
+  
 
 ### %http-response ###
+The class of HTTP responses, i.e. outgoing messages.
+
+  * `content-type`: the mime type of the response.
+  * `bodyp`: a boolean that indicates whether there is a payload for that
+  message or not.
+  * `server`: the server name
+  * `timeout`: a timeout for delivering the response.
 
 ### http-response-string ###
+This class is to be used to return a Bigloo string as response.
+
+  * `body`: the character of the response.
 
 ### http-response-file ###
+This class is to be used to return the whole content of a file to a client.
+
+  * `file`: the file to be returned.
+  * `size`: how many characters of that file to be transfered.
+  * `offset`: a character offset in the file.
+  
+Although, file delivery can be implemented with `http-response-string` with
+a code such as:
+
+```bigloo
+(instantiate::http-response-string
+   (body (call-with-input-file path read-string)))
+```
+
+This is not a recommended practice as the implementation of the
+`http-response-file` is generally significantly more efficient. On the
+host platform that supports it, `http-response-file` uses the system
+feature that enables transfering a file without explictly reading its
+characters in user lang.
 
 ### &io-parse-method-error ###
+
+This class is used to notify HTTP message parsing errors.
+
+### http-server-run ###
+
+### http-server-abort ###

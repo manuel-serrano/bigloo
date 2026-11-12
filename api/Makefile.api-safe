@@ -1,9 +1,9 @@
 #*=====================================================================*/
-#*    serrano/prgm/project/bigloo/5.0a/api/Makefile.api-safe           */
+#*    serrano/prgm/project/bigloo/5.0.x/api/Makefile.api-safe          */
 #*    -------------------------------------------------------------    */
 #*    Author      :  Manuel Serrano                                    */
 #*    Creation    :  Sun Jun 20 06:08:20 2010                          */
-#*    Last change :  Tue Mar 10 10:33:05 2026 (serrano)                */
+#*    Last change :  Thu Nov 12 17:56:32 2026 (serrano)                */
 #*    Copyright   :  2010-26 Manuel Serrano                            */
 #*    -------------------------------------------------------------    */
 #*    Generic rules for building and installing libraries              */
@@ -105,7 +105,7 @@ clean-init:
 #*---------------------------------------------------------------------*/
 .PHONY: api-c heap-c api-c-static api-c-shared api-clean-c
 
-api-c: api-init $(TAGS) .afile heap-c heap5-c
+api-c: api-init .afile heap-c heap5-c
 	mkdir -p objs
 	mkdir -p objs/objs_s
 	mkdir -p objs/objs_u
@@ -115,7 +115,7 @@ api-c: api-init $(TAGS) .afile heap-c heap5-c
 	  $(MAKE) api-c-shared_mt; \
 	fi
 
-api-c_mt: api-init $(TAGS) .afile heap-c heap5-c
+api-c_mt: api-init .afile heap-c heap5-c
 	mkdir -p objs
 	mkdir -p objs/objs_s
 	mkdir -p objs/objs_u
@@ -237,7 +237,7 @@ api-clean-c:
 #*---------------------------------------------------------------------*/
 .PHONY: api-jvm heap-jvm api.zip api-clean-jvm
 
-api-jvm: api-init $(TAGS) .jfile heap-jvm heap5-jvm
+api-jvm: api-init .jfile heap-jvm heap5-jvm
 	mkdir -p $(CLASS_DIR)
 	mkdir -p $(CLASS_EDIR)
 	$(MAKE) api.zip
@@ -395,7 +395,7 @@ objs/obj_u/make_lib5.wat: $(MISC_SRC_DIR)/make_lib5.scm
 .PHONY: ude udeclean dep
 
 ude:
-	@ $(MAKE) -f Makefile .afile .etags .jfile
+	@ $(MAKE) -f Makefile .afile .jfile
 
 .afile: $(_BGL_SOURCES)
 	$(RM) -f .afile
@@ -410,11 +410,8 @@ ude:
             $(_BGL5_OBJECTS:%=%.scm) \
             $(_STK_OBJECTS:%=%.bgl)
 
-.etags: $(_BGL_SOURCES)
-	$(BGLTAGS) -o .etags $(_BGL_SOURCES)
-
 udeclean:
-	$(RM) -f .afile .etags .jfile
+	$(RM) -f .afile .jfile
 
 dep:
 	@(num=`grep -n '^#bdepend start' Makefile | awk -F: '{ print $$1}' -`;\

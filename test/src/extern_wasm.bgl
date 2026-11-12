@@ -1,9 +1,9 @@
 ;*=====================================================================*/
-;*    serrano/bigloo/5.0.x/test/src/extern_wasm.bgl                    */
+;*    serrano/prgm/project/bigloo/5.0.x/test/src/extern_wasm.bgl       */
 ;*    -------------------------------------------------------------    */
 ;*    Author      :  manuel serrano                                    */
 ;*    Creation    :  Mon Jun  8 08:45:19 2026                          */
-;*    Last change :  Fri Jun 12 09:44:05 2026 (serrano)                */
+;*    Last change :  Thu Nov 12 18:39:00 2026 (serrano)                */
 ;*    Copyright   :  2026 manuel serrano                               */
 ;*    -------------------------------------------------------------    */
 ;*    Testing the Wasm extern interface                                */
@@ -13,7 +13,11 @@
 ;*    extern_wasm                                                      */
 ;*---------------------------------------------------------------------*/
 (module extern_wasm
-   (export test))
+
+;;;    (extern "wasm"
+;;;       ($assert::int32 ::int32 "__assert"))
+   
+   (export test)))
 
 ;*---------------------------------------------------------------------*/
 ;*    test machinery                                                   */

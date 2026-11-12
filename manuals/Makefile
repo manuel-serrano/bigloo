@@ -1,9 +1,9 @@
 #*=====================================================================*/
-#*    serrano/prgm/project/bigloo/5.0a/manuals/Makefile                */
+#*    serrano/prgm/project/bigloo/5.0.x/manuals/Makefile               */
 #*    -------------------------------------------------------------    */
 #*    Author      :  Manuel Serrano                                    */
 #*    Creation    :  Mon Jun 15 07:21:19 1998                          */
-#*    Last change :  Sun Mar  8 11:49:26 2026 (serrano)                */
+#*    Last change :  Thu Nov 12 17:50:00 2026 (serrano)                */
 #*    Copyright   :  1998-2026 Manuel Serrano, see LICENSE file        */
 #*    -------------------------------------------------------------    */
 #*    The Makefile to build the Bigloo documentation                   */
@@ -54,7 +54,7 @@ BDB_SOURCES	=
 R5RS_MASTER	= r5rs.texi
 
 MAN		= bigloo.man bglafile.man bgldepend.man bglmake.man bglpp.man \
-                  bglprof.man bgltags.man bglmco.man bgljfile.man bdb.man
+                  bglprof.man bglmco.man bgljfile.man bdb.man
 
 POPULATION	= Makefile \
                   $(MASTER) $(SOURCES) \
@@ -360,10 +360,6 @@ do-install-man-bee:
 	if [ -f $(MANDIR)/bglprof.1 ]; then \
 	     chmod $(MODFILE) $(MANDIR)/bglprof.1; \
           fi;
-	cp bgltags.man $(MANDIR)/bgltags.1;
-	if [ -f $(MANDIR)/bgltags.1 ]; then \
-	     chmod $(MODFILE) $(MANDIR)/bgltags.1; \
-          fi;
 
 install-info-bee:
 	@if [ ! -d $(INFODIR) ]; then \
@@ -435,7 +431,6 @@ uninstall-man-bee:
 	- $(RM) -f $(MANDIR)/bglmco.1;
 	- $(RM) -f $(MANDIR)/bglpp.1;
 	- $(RM) -f $(MANDIR)/bglprof.1;
-	- $(RM) -f $(MANDIR)/bgltags.1;
 
 uninstall-info-bee:
 	- $(RM) -f $(INFODIR)/bdb.info*;

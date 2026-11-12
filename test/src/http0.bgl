@@ -3,7 +3,7 @@
 ;*    -------------------------------------------------------------    */
 ;*    Author      :  manuel serrano                                    */
 ;*    Creation    :  Fri Nov  6 09:06:15 2026                          */
-;*    Last change :  Mon Nov  9 08:23:17 2026 (serrano)                */
+;*    Last change :  Thu Nov 12 08:35:33 2026 (serrano)                */
 ;*    Copyright   :  2026 manuel serrano                               */
 ;*    -------------------------------------------------------------    */
 ;*    Testing HTTP servers                                             */
@@ -215,6 +215,11 @@ X-Foo: 23\r\n"
    :cond-expand (library ssl)
    :result #t)
 
+(define-test http-scheduler
+   http-scheduler
+   :cond-expand (library http)
+   :result class?)
+
 (define-test http-pool-scheduler
    http-pool-scheduler
    :cond-expand (library http)
@@ -285,3 +290,26 @@ X-Foo: 23\r\n"
          #t))
    :cond-expand (and C (library http) (library ssl))
    :result #t)
+
+(define-test http-server-abort
+   (let* ((port 8889)
+          (srv (make-server-socket port))
+          (mutex (make-mutex))
+          (condv (make-condition-variable)))
+      (letrec ((scd (instantiate::http-pool-scheduler
+                       (onready (lambda (s)
+                                   (synchronize mutex
+                                      (condition-variable-broadcast! condv))))
+                       (onrequest (lambda (req::http-request)
+                                     (instantiate::http-response-file
+                                        (file req.abspath)))))))
+         (synchronize mutex
+            (thread-start!
+               (instantiate::pthread
+                  (body (lambda () (http-server-run scd srv :wait #t)))))
+            (condition-variable-wait! condv mutex)
+            (http-server-abort scd))
+         #t))
+   :cond-expand (and (library http) (library pthread))
+   :result #t)
+   
