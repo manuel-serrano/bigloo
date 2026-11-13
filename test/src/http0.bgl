@@ -3,7 +3,7 @@
 ;*    -------------------------------------------------------------    */
 ;*    Author      :  manuel serrano                                    */
 ;*    Creation    :  Fri Nov  6 09:06:15 2026                          */
-;*    Last change :  Thu Nov 12 08:35:33 2026 (serrano)                */
+;*    Last change :  Fri Nov 13 14:21:05 2026 (serrano)                */
 ;*    Copyright   :  2026 manuel serrano                               */
 ;*    -------------------------------------------------------------    */
 ;*    Testing HTTP servers                                             */
@@ -270,6 +270,30 @@ X-Foo: 23\r\n"
          #t))
    :cond-expand (library http)
    :result #t)
+
+;;; (define-test http-server-run
+;;;    (let* ((port 8887)
+;;;           (srv (make-server-socket port)))
+;;;       (letrec* ((scd (instantiate::http-pool-scheduler
+;;;                         (onrequest (lambda (req::http-request)
+;;;                                       (tprint "onreq")
+;;;                                       (instantiate::http-response-file
+;;;                                          (file req.abspath))))))
+;;;                 (evl (instantiate::event-loop)))
+;;;          (event-loop-exec evl
+;;;             (lambda (v)
+;;;                (tprint "A")
+;;;                (let ((r (get 'http port http0.filename)))
+;;;                   (tprint "B")
+;;;                   (tprint "abort")
+;;;                   (http-server-abort scd)
+;;;                   (string? r)))
+;;;             #t)
+;;;          (http-server-run scd srv :event-loop evl)
+;;;          (event-loop-run evl)
+;;;          #t))
+;;;    :cond-expand (library http)
+;;;    :result #t)
 
 (define-test http-server-run
    ;; tested only with C because Java does not support self-signed certificates

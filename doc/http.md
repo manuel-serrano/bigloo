@@ -269,4 +269,19 @@ This class is used to notify HTTP message parsing errors.
 
 ### http-server-run ###
 
+The function `http-server-run` spawns an http scheduler, i.e., an http
+server, accepting connections on the socket it is passed. The optional
+arguments are:
+
+  * `wait`: a bool that tells if the execution should stop until the
+  server is aborted.
+  * `event-loop`: an optional event loop in which running the scheduler.
+  * `blacklist`: a list black listed host names represented as strings.
+  
+An http server can be either executed as a regular expression or
+inside an event loop. If the server is executed as a regular
+expression, it is up to the program to run the server in a thread if
+needed. If the server is executed inside an event loop (see [Promises and Event Loops](./async.html), it will run as
+long as the event loop runs.
+
 ### http-server-abort ###
