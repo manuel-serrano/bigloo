@@ -3,7 +3,7 @@
 ;*    -------------------------------------------------------------    */
 ;*    Author      :  Manuel Serrano                                    */
 ;*    Creation    :  Sat Jan 15 11:16:02 1994                          */
-;*    Last change :  Fri Oct  2 16:21:04 2026 (serrano)                */
+;*    Last change :  Sat Nov 14 07:08:41 2026 (serrano)                */
 ;*    Copyright   :  1994-2026 Manuel Serrano, see LICENSE file        */
 ;*    -------------------------------------------------------------    */
 ;*    On link quand l'utilisateur n'a passe que des `.o'               */
@@ -71,9 +71,9 @@
 	     (let* ((object (car objects))
 		    (pref (unprof-src-name (prefix object)))
 		    (bpref (basename pref))
-		    (scm-file (find-src-file pref bpref)))
-		(if (string? scm-file)
-		    (loop (cdr objects) (cons (cons scm-file object) sources))
+		    (src (find-src-file pref bpref)))
+		(if (string? src)
+		    (loop (cdr objects) (cons (cons src object) sources))
 		    (begin
 		       (when (>=fx (bigloo-warning) 2)
 			  (warning  "link" "No Bigloo module found for -- "

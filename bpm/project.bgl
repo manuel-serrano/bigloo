@@ -3,7 +3,7 @@
 ;*    -------------------------------------------------------------    */
 ;*    Author      :  Manuel Serrano                                    */
 ;*    Creation    :  Tue Sep 29 07:54:32 2026                          */
-;*    Last change :  Sat Nov 14 06:32:45 2026 (serrano)                */
+;*    Last change :  Sat Nov 14 06:35:17 2026 (serrano)                */
 ;*    Copyright   :  2026 Manuel Serrano                               */
 ;*    -------------------------------------------------------------    */
 ;*    Project commands                                                 */
@@ -69,7 +69,7 @@
       (let ((makefile (make-file-path qpath "Makefile")))
          (call-with-output-file makefile
             (lambda (op)
-               (display (pregexp-replace "@PKG@"
+               (display (pregexp-replace* "@PKG@"
                            (template "Makefile") pkg)
                   op)))))
    
@@ -87,7 +87,7 @@
          (let ((test (make-file-path qpath "test" "test.bgl")))
             (call-with-output-file test
                (lambda (op)
-                  (display (pregexp-replace "@PKG@"
+                  (display (pregexp-replace* "@PKG@"
                               (template "test/test.bgl") pkg)
                      op))))))
    
@@ -104,7 +104,7 @@
    (let ((pkgsexp (make-file-name qpath "package.sexp")))
       (call-with-output-file pkgsexp
          (lambda (op)
-            (display (pregexp-replace "@PKG@" (template "package.sexp") pkg)
+            (display (pregexp-replace* "@PKG@" (template "package.sexp") pkg)
                op)))
       
       (unless (file-exists? pkgsexp)

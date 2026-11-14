@@ -1,10 +1,10 @@
 ;*=====================================================================*/
-;*    serrano/prgm/project/bigloo/wasm/comptime/Engine/engine.scm      */
+;*    serrano/prgm/project/bigloo/5.0.x/comptime/Engine/engine.scm     */
 ;*    -------------------------------------------------------------    */
 ;*    Author      :  Manuel Serrano                                    */
 ;*    Creation    :  Wed Mar 17 10:13:23 1993                          */
-;*    Last change :  Mon Jun 16 10:07:02 2025 (serrano)                */
-;*    Copyright   :  1993-2025 Manuel Serrano, see LICENSE file        */
+;*    Last change :  Sat Nov 14 07:06:51 2026 (serrano)                */
+;*    Copyright   :  1993-2026 Manuel Serrano, see LICENSE file        */
 ;*    -------------------------------------------------------------    */
 ;*    The system's engine (some kind of dispatcher between the linker, */
 ;*    the interpreter and the compiler).                               */

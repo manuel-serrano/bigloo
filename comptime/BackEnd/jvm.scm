@@ -3,7 +3,7 @@
 ;*    -------------------------------------------------------------    */
 ;*    Author      :  Manuel Serrano                                    */
 ;*    Creation    :  Sun Nov 18 08:31:55 2012                          */
-;*    Last change :  Fri Jun 26 07:44:31 2026 (serrano)                */
+;*    Last change :  Sat Nov 14 07:10:19 2026 (serrano)                */
 ;*    Copyright   :  2012-26 Manuel Serrano                            */
 ;*    -------------------------------------------------------------    */
 ;*    Bigloo JVM backend driver                                        */
@@ -295,8 +295,12 @@
 ;*---------------------------------------------------------------------*/
 (define-method (backend-link-objects me::jvm sources)
    
-   (define (do-link mainobj module)
-      (read-jfile)
+   (define (do-link mainobj module qnames)
+      (unless (read-jfile)
+         (for-each (lambda (qn)
+                      (jvm-qualified-name-set! (car qn)
+                         (string->symbol (prefix (cdr qn)))))
+            qnames))
       (jvm-ld mainobj module))
    
    (define (link-sources sources)
@@ -305,14 +309,15 @@
 	     (warning "link" "No source file found" " -- " *o-files*)
 	     ;; we load the library init files.
 	     (load-library-init)
-	     (do-link first #f))
+	     (do-link first #f '()))
 	  ;; build the module clause
 	  (let loop ((sources sources)
 		     (cls '())
 		     (main-module #f)
 		     (main #f)
 		     (src '("" . ""))
-		     (libraries '()))
+		     (libraries '())
+                     (qnames '()))
 	     (if (null? sources)
 		 (if main
 		     ;; no need to generate a main, one alread exists
@@ -335,10 +340,11 @@
 			;; we load the library init files.
 			(load-library-init)
 			(set! *src-files* (list (car src)))
-			(do-link (cdr src) main-module))
+			(do-link (cdr src) main-module qnames))
 		     ;; generate a main an link
 		     (let ((tmp (make-tmp-file-name)))
-			(make-tmp-main tmp main (make-link-module) cls libraries)
+			(make-tmp-main tmp main (make-link-module)
+                           cls libraries)
 			(set! *src-files* (list tmp))
 			;; we have to remove extra mco files before compiler
 			;; otherwise the compiler will warn about that files.
@@ -369,16 +375,18 @@
 			   (match-case exp
 			      ((module ?name . ?-)
 			       (let ((libs (find-libraries (cddr exp)))
-				     (nmain (find-main (cddr exp))))
+				     (nmain (find-main (cddr exp)))
+                                     (clazz (cdar sources)))
 				  (loop (cdr sources)
 				     (cons (cons name (caar sources)) cls)
 				     (if nmain name main-module)
 				     (or nmain main)
 				     (if nmain (car sources) src)
-				     (append libs libraries))))
+				     (append libs libraries)
+                                     (cons (cons name clazz) qnames))))
 			      (else
 			       (loop (cdr sources)
-				  cls main-module main src libraries))))))))))
+				  cls main-module main src libraries qnames))))))))))
    
    (with-trace 'linker "backend-line-objects ::jvm"
       (trace-item "sources=" sources)

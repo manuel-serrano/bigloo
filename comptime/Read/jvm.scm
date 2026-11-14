@@ -3,7 +3,7 @@
 ;*    -------------------------------------------------------------    */
 ;*    Author      :  Manuel Serrano                                    */
 ;*    Creation    :  Wed Mar 17 11:33:41 1993                          */
-;*    Last change :  Sun Jul 12 09:32:43 2026 (serrano)                */
+;*    Last change :  Sat Nov 14 07:15:42 2026 (serrano)                */
 ;*    Copyright   :  1993-2026 Manuel Serrano, see LICENSE file        */
 ;*    -------------------------------------------------------------    */
 ;*    The module which handles `qualified type <-> module' associations*/
@@ -180,7 +180,7 @@
 	 ((not (string? *qualified-type-file*))
 	  (if (file-exists? *qualified-type-file-default*)
 	      (inner-read-qualified-type-file *qualified-type-file-default*)
-	      'done))
+	      #f))
 	 ((not (file-exists? *qualified-type-file*))
 	  (user-error "read-jfile" "Can't find jfile" *qualified-type-file*))
 	 (else
@@ -200,7 +200,7 @@
 	 (else
 	  (let loop ((obj obj))
 	     (if (null? obj)
-		 'done
+		 #t
 		 (match-case (car obj)
 		    (((and (? symbol?) ?mod) (and ?qtype (? string?)))
 		     (jvm-qualified-name-set! mod (string->symbol qtype))
