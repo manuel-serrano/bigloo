@@ -3,7 +3,7 @@
 ;*    -------------------------------------------------------------    */
 ;*    Author      :  Manuel Serrano                                    */
 ;*    Creation    :  Fri Oct  8 05:19:50 2004                          */
-;*    Last change :  Wed Nov  4 20:20:26 2026 (serrano)                */
+;*    Last change :  Sat Nov 14 06:13:03 2026 (serrano)                */
 ;*    Copyright   :  2004-26 Manuel Serrano                            */
 ;*    -------------------------------------------------------------    */
 ;*    JavaScript like promise for Bigloo.                              */
@@ -508,15 +508,19 @@
                (trace-item "q.len=" (length (cdr queue)))
                (let ((act (synchronize mutex
                              (let liip ()
-                                (if (pair? (cdr queue))
+                                (cond
+                                   ((pair? (cdr queue))
                                     (let ((act (cadr queue)))
                                        (set-cdr! queue (cddr queue))
                                        (when (null? (cdr queue))
                                           (set! endqueue queue))
-                                       act)
-                                    (begin
-                                       (condition-variable-wait! condv mutex)
-                                       (liip)))))))
+                                       act))
+                                   ((> count 0)
+                                    (condition-variable-wait! condv mutex)
+                                    (liip))
+                                   (else
+                                    ;; a dummy function, for the loop ending
+                                    (cons negfx 0)))))))
                   (let ((v ((car act) (cdr act))))
                      (when (epair? act)
                         (with-access::event-loop el (retmutex retcondv)

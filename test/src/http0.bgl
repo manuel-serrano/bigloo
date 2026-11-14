@@ -3,7 +3,7 @@
 ;*    -------------------------------------------------------------    */
 ;*    Author      :  manuel serrano                                    */
 ;*    Creation    :  Fri Nov  6 09:06:15 2026                          */
-;*    Last change :  Fri Nov 13 14:21:05 2026 (serrano)                */
+;*    Last change :  Sat Nov 14 06:02:46 2026 (serrano)                */
 ;*    Copyright   :  2026 manuel serrano                               */
 ;*    -------------------------------------------------------------    */
 ;*    Testing HTTP servers                                             */
@@ -271,29 +271,30 @@ X-Foo: 23\r\n"
    :cond-expand (library http)
    :result #t)
 
-;;; (define-test http-server-run
-;;;    (let* ((port 8887)
-;;;           (srv (make-server-socket port)))
-;;;       (letrec* ((scd (instantiate::http-pool-scheduler
-;;;                         (onrequest (lambda (req::http-request)
-;;;                                       (tprint "onreq")
-;;;                                       (instantiate::http-response-file
-;;;                                          (file req.abspath))))))
-;;;                 (evl (instantiate::event-loop)))
-;;;          (event-loop-exec evl
-;;;             (lambda (v)
-;;;                (tprint "A")
-;;;                (let ((r (get 'http port http0.filename)))
-;;;                   (tprint "B")
-;;;                   (tprint "abort")
-;;;                   (http-server-abort scd)
-;;;                   (string? r)))
-;;;             #t)
-;;;          (http-server-run scd srv :event-loop evl)
-;;;          (event-loop-run evl)
-;;;          #t))
-;;;    :cond-expand (library http)
-;;;    :result #t)
+(define-test http-server-run
+   (let* ((port 8887)
+          (srv (make-server-socket port)))
+      (letrec* ((scd (instantiate::http-pool-scheduler
+                        (onrequest (lambda (req::http-request)
+                                      (instantiate::http-response-file
+                                         (file req.abspath))))))
+                (evl (instantiate::event-loop)))
+         (then* (make-promise
+                   (lambda (res rej)
+                      (thread-start!
+                         (instantiate::pthread
+                            (body (lambda ()
+                                     (res (get 'http port http0.filename)))))))
+                   :event-loop evl)
+            (lambda (v)
+               (http-server-abort scd))
+            (lambda (v)
+               (event-loop-abort evl)))
+         (http-server-run scd srv :event-loop evl)
+         (event-loop-run evl)
+         #t))
+   :cond-expand (library http)
+   :result #t)
 
 (define-test http-server-run
    ;; tested only with C because Java does not support self-signed certificates
