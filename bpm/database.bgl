@@ -3,7 +3,7 @@
 ;*    -------------------------------------------------------------    */
 ;*    Author      :  Manuel Serrano                                    */
 ;*    Creation    :  Wed Jul  8 11:52:43 2026                          */
-;*    Last change :  Fri Oct 16 17:45:21 2026 (serrano)                */
+;*    Last change :  Sat Nov 14 08:46:37 2026 (serrano)                */
 ;*    Copyright   :  2026 Manuel Serrano                               */
 ;*    -------------------------------------------------------------    */
 ;*    npm database                                                     */
@@ -125,7 +125,8 @@
              (utils.error file "Cannot find package name" sexp)))))
    
    (define (read-package-version file)
-      (if (string-suffix? ".sexp" file)
+      (cond
+         ((string-suffix? ".sexp" file)
           (with-handler
              (lambda (e)
                 (exception-notify e)
@@ -135,10 +136,12 @@
                 (unless (pair? sexp)
                    (utils.error "read" "Corrupted file" file))
                 (cons (package-name file sexp)
-                   (pkg.list->package-version sexp))))
-          (begin
-             (print "ignoring file " (utils.color 'warning file))
-             #f)))
+                   (pkg.list->package-version sexp)))))
+         ((not (char=? (string-ref (basename file) 0) #\.))
+          (print "ignoring file " (utils.color 'warning file))
+          #f)
+         (else
+          #f)))
    
    (let ((versions (filter-map read-package-version
                       (directory->path-list db.dir))))

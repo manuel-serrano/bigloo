@@ -3,7 +3,7 @@
 ;*    -------------------------------------------------------------    */
 ;*    Author      :  Manuel Serrano                                    */
 ;*    Creation    :  Fri Feb 22 11:19:21 2008                          */
-;*    Last change :  Fri Nov  6 17:55:52 2026 (serrano)                */
+;*    Last change :  Sun Nov 15 06:23:59 2026 (serrano)                */
 ;*    Copyright   :  2008-26 Manuel Serrano                            */
 ;*    -------------------------------------------------------------    */
 ;*    Specification of the various http schedulers                     */
@@ -38,6 +38,8 @@
 	   
 	   (abstract-class http-scheduler
 	      (scheduler-init!)
+              (socket (default #f))
+              (port::long (default -1))
 	      (onready read-only (default #f))
               (onrequest::procedure read-only)
               (onend read-only (default #f))

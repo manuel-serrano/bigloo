@@ -1,5 +1,6 @@
 BIGLOO = bigloo
 
+BPATH = -I ../src
 BCFLAGS =
 BWFLAGS = -wasm
 BJFLAGS = -jvm
@@ -19,17 +20,17 @@ jvm: check_jvm
 wasm: check_wasm
 
 test_c: $(OBJECTS)
-	$(BIGLOO) $(BCFLAGS) $+ -o $@
+	$(BIGLOO) $(BPATH) $(BCFLAGS) $+ -o $@
 check_c: test_c
 	./test_c
 
 test_jvm: $(OBJECTS:%.o=%.class)
-	$(BIGLOO) $(BJFLAGS) $+ -o $@ -I ../src
+	$(BIGLOO) $(BPATH) $(BJFLAGS) $+ -o $@
 check_jvm: test_jvm
 	./test_jvm
 
 test_wasm: $(OBJECTS:%.o=%.wat)
-	$(BIGLOO) $(BWFLAGS) $+ -o $@
+	$(BIGLOO) $(BPATH) $(BWFLAGS) $+ -o $@
 check_wasm: test_wasm
 	./test_wasm
 
@@ -38,7 +39,7 @@ clean:
 	rm -f test_c test_jvm test_wasm
 
 %.o: ../src/%.bgl
-	$(BIGLOO) -c $(BCFLAGS) $< -o $@
+	$(BIGLOO) $(BFLAGS) -c $(BCFLAGS) $< -o $@
 
 %.class: ../src/%.bgl
 	$(BIGLOO) -c $(BJFLAGS) $< -o $@

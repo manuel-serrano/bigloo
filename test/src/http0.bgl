@@ -3,7 +3,7 @@
 ;*    -------------------------------------------------------------    */
 ;*    Author      :  manuel serrano                                    */
 ;*    Creation    :  Fri Nov  6 09:06:15 2026                          */
-;*    Last change :  Sat Nov 14 06:02:46 2026 (serrano)                */
+;*    Last change :  Sun Nov 15 06:35:21 2026 (serrano)                */
 ;*    Copyright   :  2026 manuel serrano                               */
 ;*    -------------------------------------------------------------    */
 ;*    Testing HTTP servers                                             */
@@ -301,8 +301,7 @@ X-Foo: 23\r\n"
    (let* ((port 9999)
           (key (read-private-key "./scripts/recette-key.pem"))
           (cert (read-certificate "./scripts/recette-cert.pem"))
-          (srv (make-ssl-server-socket port :protocol 'tlsv1_2
-                  :cert cert :pkey key)))
+          (srv (make-ssl-server-socket port :cert cert :pkey key)))
       (letrec ((scd (instantiate::http-pool-scheduler
                        (onready (lambda (s)
                                    (let ((r (get 'https port http0.filename)))

@@ -3,7 +3,7 @@
 ;*    -------------------------------------------------------------    */
 ;*    Author      :  Manuel Serrano                                    */
 ;*    Creation    :  Tue Oct 13 11:56:41 2026                          */
-;*    Last change :  Thu Oct 15 15:53:43 2026 (serrano)                */
+;*    Last change :  Sat Nov 14 08:55:40 2026 (serrano)                */
 ;*    Copyright   :  2026 Manuel Serrano                               */
 ;*    -------------------------------------------------------------    */
 ;*    This module is in a separate file which is compatible with       */
@@ -39,6 +39,7 @@
       (check-attribute path sexp sha256: string?)
       (check-attribute path sexp bigloo: vconstraint?)
       (check-attribute path sexp backends: backend?)
+      (check-attribute path sexp srfis: srfis? #t)
       (check-attribute path sexp dependencies: dependencies? #t)
       sexp))
 
@@ -126,5 +127,12 @@
 ;*    backend? ...                                                     */
 ;*---------------------------------------------------------------------*/
 (define (backend? l)
-   (when (pair? l)
+   (when (list? l)
       (every (lambda (k) (memq k '(c jvm wasm))) l)))
+
+;*---------------------------------------------------------------------*/
+;*    srfis? ...                                                       */
+;*---------------------------------------------------------------------*/
+(define (srfis? l)
+   (when (list? l)
+      (every symbol? l)))

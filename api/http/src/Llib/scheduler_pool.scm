@@ -3,7 +3,7 @@
 ;*    -------------------------------------------------------------    */
 ;*    Author      :  Manuel Serrano                                    */
 ;*    Creation    :  Tue Feb 26 07:03:15 2008                          */
-;*    Last change :  Wed Nov  4 09:11:28 2026 (serrano)                */
+;*    Last change :  Sun Nov 15 09:15:05 2026 (serrano)                */
 ;*    Copyright   :  2008-26 Manuel Serrano                            */
 ;*    -------------------------------------------------------------    */
 ;*    Pool scheduler                                                   */
@@ -124,13 +124,14 @@
 	    ;; go back to the free pool
 	    (with-access::http-pool-scheduler scheduler ((smutex mutex)
                                                          (scondv condv)
-                                                         free nfree)
+                                                         free nfree abort)
 	       (synchronize smutex
 		  (set-cdr! userdata free)
 		  (set! free userdata)
 		  (set! nfree (+fx nfree 1))
 		  (condition-variable-signal! scondv))
-	       (loop))))))
+               (unless (>fx abort 0)
+                  (loop)))))))
    
 ;*---------------------------------------------------------------------*/
 ;*    make-pool-thread ...                                             */

@@ -3,7 +3,7 @@
 ;*    -------------------------------------------------------------    */
 ;*    Author      :  Manuel Serrano                                    */
 ;*    Creation    :  Tue Sep 29 07:54:32 2026                          */
-;*    Last change :  Sat Nov 14 06:35:17 2026 (serrano)                */
+;*    Last change :  Sun Nov 15 06:43:50 2026 (serrano)                */
 ;*    Copyright   :  2026 Manuel Serrano                               */
 ;*    -------------------------------------------------------------    */
 ;*    Project commands                                                 */
@@ -82,7 +82,9 @@
          (let ((makefile (make-file-path qpath "test" "Makefile")))
             (call-with-output-file makefile
                (lambda (op)
-                  (display (template "test/Makefile") op))))
+                  (display (pregexp-replace* "@PKG@"
+                              (template "test/Makefile") pkg)
+                     op))))
          
          (let ((test (make-file-path qpath "test" "test.bgl")))
             (call-with-output-file test
