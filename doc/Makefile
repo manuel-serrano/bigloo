@@ -3,7 +3,7 @@
 #*    -------------------------------------------------------------    */
 #*    Author      :  manuel serrano                                    */
 #*    Creation    :  Mon Apr 13 12:38:34 2026                          */
-#*    Last change :  Fri Nov  6 14:41:42 2026 (serrano)                */
+#*    Last change :  Tue Nov 17 08:37:09 2026 (serrano)                */
 #*    Copyright   :  2026 manuel serrano                               */
 #*    -------------------------------------------------------------    */
 #*    The Makefile to build the documentation                          */
@@ -78,6 +78,7 @@ bin/bgldoc: $(C_OBJECTS:%=objs/%)
 	@ echo "\e[1;34m$@\e[0m done."
 
 index.html: $(MD:%=%.html) $(EX_C:%=objs/c/%.ast.coerce)
+index.sexp: $(MD:%=%.html) $(EX_C:%=objs/c/%.ast.coerce)
 
 distrib: clean
 
