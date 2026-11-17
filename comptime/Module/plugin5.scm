@@ -3,7 +3,7 @@
 ;*    -------------------------------------------------------------    */
 ;*    Author      :  manuel serrano                                    */
 ;*    Creation    :  Thu Jun 11 08:54:30 2026                          */
-;*    Last change :  Thu Jun 11 08:57:52 2026 (serrano)                */
+;*    Last change :  Tue Nov 17 15:06:16 2026 (serrano)                */
 ;*    Copyright   :  2026 manuel serrano                               */
 ;*    -------------------------------------------------------------    */
 ;*    Module5 plugins.                                                 */
@@ -54,18 +54,18 @@
 	   object_coercion
 	   foreign_jtype)
 
-   (export (module5-plugin-pragma ::Module ::pair)
-	   (module5-plugin-eval ::Module ::pair)
-	   (module4-plugin-eval ::Module ::pair)
-	   (module4-plugin-type ::Module ::pair)
-	   (module4-plugin-pragma ::Module ::pair)))
+   (export (module5-plugin-pragma ::BglModule ::pair)
+	   (module5-plugin-eval ::BglModule ::pair)
+	   (module4-plugin-eval ::BglModule ::pair)
+	   (module4-plugin-type ::BglModule ::pair)
+	   (module4-plugin-pragma ::BglModule ::pair)))
 
 ;*---------------------------------------------------------------------*/
 ;*    module5-plugin-pragma ...                                        */
 ;*---------------------------------------------------------------------*/
-(define (module5-plugin-pragma mod::Module expr::pair)
+(define (module5-plugin-pragma mod::BglModule expr::pair)
 
-   (define (parse-clause clause::pair mod::Module)
+   (define (parse-clause clause::pair mod::BglModule)
       (match-case clause
 	 ((?id . ?props)
 	  (let ((decl (module5-get-decl mod id clause)))
@@ -85,7 +85,7 @@
 ;*---------------------------------------------------------------------*/
 ;*    module5-plugin-eval ...                                          */
 ;*---------------------------------------------------------------------*/
-(define (module5-plugin-eval mod::Module expr::pair)
+(define (module5-plugin-eval mod::BglModule expr::pair)
    (if (eq? (-> mod id) *module*)
        (for-each (lambda (c) (parse-eval c expr)) (cdr expr))
        (with-remembered-eval
@@ -95,21 +95,21 @@
 ;*---------------------------------------------------------------------*/
 ;*    module4-plugin-eval ...                                          */
 ;*---------------------------------------------------------------------*/
-(define (module4-plugin-eval mod::Module expr::pair)
+(define (module4-plugin-eval mod::BglModule expr::pair)
    (module5-plugin-eval mod expr)
    '())
 
 ;*---------------------------------------------------------------------*/
 ;*    module4-plugin-type ...                                          */
 ;*---------------------------------------------------------------------*/
-(define (module4-plugin-type mod::Module x::pair)
+(define (module4-plugin-type mod::BglModule x::pair)
    (for-each (lambda (c) (type-parser #f c x)) (cdr x))
    '())
 
 ;*---------------------------------------------------------------------*/
 ;*    module4-plugin-pragma ...                                        */
 ;*---------------------------------------------------------------------*/
-(define (module4-plugin-pragma mod::Module x::pair)
+(define (module4-plugin-pragma mod::BglModule x::pair)
    (for-each (lambda (c) (pragma-parser c (-> mod id) x)) (cdr x))
    '())
 

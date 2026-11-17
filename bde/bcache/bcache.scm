@@ -1,10 +1,10 @@
 ;*=====================================================================*/
-;*    serrano/prgm/project/bigloo/wasm/bde/bcache/bcache.scm           */
+;*    serrano/prgm/project/bigloo/5.0.x/bde/bcache/bcache.scm          */
 ;*    -------------------------------------------------------------    */
 ;*    Author      :  Manuel Serrano                                    */
 ;*    Creation    :  Sun Oct 19 04:04:52 2025                          */
-;*    Last change :  Sun Oct 19 04:31:02 2025 (serrano)                */
-;*    Copyright   :  2025 Manuel Serrano                               */
+;*    Last change :  Tue Nov 17 15:27:45 2026 (serrano)                */
+;*    Copyright   :  2025-26 Manuel Serrano                            */
 ;*    -------------------------------------------------------------    */
 ;*    Dump a cached module                                             */
 ;*=====================================================================*/
@@ -29,7 +29,7 @@
 ;*---------------------------------------------------------------------*/
 ;*    dump-module ...                                                  */
 ;*---------------------------------------------------------------------*/
-(define (dump-module mod::Module)
+(define (dump-module mod::BglModule)
    
    (define (dump-decl e)
       (let* ((k (car e))

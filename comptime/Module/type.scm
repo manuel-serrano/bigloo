@@ -1,5 +1,5 @@
 ;*=====================================================================*/
-;*    serrano/bigloo/5.0a/comptime/Module/type.scm                     */
+;*    serrano/prgm/project/bigloo/5.0.x/comptime/Module/type.scm       */
 ;*    -------------------------------------------------------------    */
 ;*    Author      :  Manuel Serrano                                    */
 ;*    Creation    :  Wed Jun  5 10:05:27 1996                          */

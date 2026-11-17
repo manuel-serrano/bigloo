@@ -3,7 +3,7 @@
 ;*    -------------------------------------------------------------    */
 ;*    Author      :  Manuel Serrano                                    */
 ;*    Creation    :  Fri May 31 08:22:54 1996                          */
-;*    Last change :  Wed Oct 14 12:41:41 2026 (serrano)                */
+;*    Last change :  Tue Nov 17 15:06:27 2026 (serrano)                */
 ;*    Copyright   :  1996-2026 Manuel Serrano, see LICENSE file        */
 ;*    -------------------------------------------------------------    */
 ;*    The compiler driver                                              */
@@ -575,7 +575,7 @@
 	 (set! units
 	    (cons (module5-imported-unit mod comptime-expand genv) units))
 	 
-	 (with-access::Module mod (id body checksum main decls imports qualified-name)
+	 (with-access::BglModule mod (id body checksum main decls imports qualified-name)
 	    (when (eq? qualified-name #unspecified)
 	       (set! qualified-name (module-qualified-name-register! id)))
             
@@ -630,7 +630,7 @@
 	 ;; load the library init files. This must be done after
 	 ;; regular macros have been installed in order to enable these
 	 ;; macro redefinitions
-	 (with-access::Module mod (libraries)
+	 (with-access::BglModule mod (libraries)
 	    ;; load module5 libraries init
 	    (for-each (lambda (l)
 			 (loadq (cdr l)))
@@ -673,7 +673,7 @@
 		(when (pair? u) (set! units (cons (car u) units)))))
 	    ((jvm)
 	     (module5-module-qualified-name-set! mod)
-	     (with-access::Module mod (imports)
+	     (with-access::BglModule mod (imports)
 		(hashtable-for-each 
 		   (lambda (k decl)
 		      (with-access::Decl decl (mod)
@@ -734,7 +734,7 @@
 	    (backend-check-inlines (the-backend))
 
 	    ;; collect all the libraries
-	    (with-access::Module mod (libraries)
+	    (with-access::BglModule mod (libraries)
 	       (for-each (lambda (l) (use-library! (car l))) libraries))
 
 	    ;; generate a heap5 on demande

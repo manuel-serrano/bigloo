@@ -3,7 +3,7 @@
 ;*    -------------------------------------------------------------    */
 ;*    Author      :  manuel serrano                                    */
 ;*    Creation    :  Thu Jun 11 08:51:54 2026                          */
-;*    Last change :  Tue Sep 22 18:40:20 2026 (serrano)                */
+;*    Last change :  Tue Nov 17 15:06:01 2026 (serrano)                */
 ;*    Copyright   :  2026 manuel serrano                               */
 ;*    -------------------------------------------------------------    */
 ;*    Module5 extern plugins                                           */
@@ -52,14 +52,14 @@
 	   object_coercion
 	   foreign_jtype)
 
-   (export (module5-extern-plugin-java ::Module ::pair)
-	   (module5-extern-plugin-java-finalizer ::Module)
-	   (module4-extern-plugin-java ::Module ::pair)))
+   (export (module5-extern-plugin-java ::BglModule ::pair)
+	   (module5-extern-plugin-java-finalizer ::BglModule)
+	   (module4-extern-plugin-java ::BglModule ::pair)))
 
 ;*---------------------------------------------------------------------*/
 ;*    module5-extern-plugin-java-finalizer ...                         */
 ;*---------------------------------------------------------------------*/
-(define (module5-extern-plugin-java-finalizer mod::Module)
+(define (module5-extern-plugin-java-finalizer mod::BglModule)
    ;; Mark that all the java class predicates cannot be removed
    ;; until the coercion and checks have been inserted in the AST
    ;; Because of the complex Java code generation and complex declarations
@@ -75,7 +75,7 @@
 ;*---------------------------------------------------------------------*/
 ;*    module4-extern-plugin-java ...                                   */
 ;*---------------------------------------------------------------------*/
-(define (module4-extern-plugin-java mod::Module x::pair)
+(define (module4-extern-plugin-java mod::BglModule x::pair)
 
    (define (parse-clause clause)
       (match-case clause
@@ -102,9 +102,9 @@
 ;*---------------------------------------------------------------------*/
 ;*    module5-extern-plugin-java ...                                   */
 ;*---------------------------------------------------------------------*/
-(define (module5-extern-plugin-java mod::Module x::pair)
+(define (module5-extern-plugin-java mod::BglModule x::pair)
    
-   (define (parse-clause clause mod::Module x::pair pkg)
+   (define (parse-clause clause mod::BglModule x::pair pkg)
       
       (define modifier-list
 	 '(public private protected static final synchronized
@@ -264,7 +264,7 @@
 ;*    Qualified type name are handled in the Java finalizer so         */
 ;*    declare-java-type! does not need to deal with type aliasing.     */
 ;*---------------------------------------------------------------------*/
-(define (declare-java-jklass! j::jklass mod::Module clause)
+(define (declare-java-jklass! j::jklass mod::BglModule clause)
    (with-trace 'module_extern-java "declare-java-jklass!"
       (with-access::jklass j (id jname package src abstract?)
 	 (trace-item "jklass=" id)
@@ -291,7 +291,7 @@
 			    (ronly #t)
 			    (scope 'extern)
 			    (def def))))
-	       (with-access::Module mod (decls defs exports)
+	       (with-access::BglModule mod (decls defs exports)
 		  (let ((name (symbol->string! clazz)))
 		     (hashtable-put! exports name decl)
 		     (hashtable-put! decls name decl)
@@ -300,7 +300,7 @@
 ;*---------------------------------------------------------------------*/
 ;*    declare-java-jarray! ...                                         */
 ;*---------------------------------------------------------------------*/
-(define (declare-java-jarray! id::symbol mod::Module clause)
+(define (declare-java-jarray! id::symbol mod::BglModule clause)
    (co-instantiate
 	 ((def (instantiate::ADef
 		  (id id)
@@ -316,7 +316,7 @@
 		   (ronly #t)
 		   (scope 'extern)
 		   (def def))))
-      (with-access::Module mod (decls defs exports)
+      (with-access::BglModule mod (decls defs exports)
 	 (let ((name (symbol->string! id)))
 	    (hashtable-put! decls name decl)
 	    (hashtable-put! defs name def)))))
@@ -324,14 +324,14 @@
 ;*---------------------------------------------------------------------*/
 ;*    java-type-exists? ...                                            */
 ;*---------------------------------------------------------------------*/
-(define (java-type-exists? name::bstring mod::Module)
-   (with-access::Module mod (defs)
+(define (java-type-exists? name::bstring mod::BglModule)
+   (with-access::BglModule mod (defs)
       (hashtable-get defs name)))
 
 ;*---------------------------------------------------------------------*/
 ;*    declare-java-predicate! ...                                      */
 ;*---------------------------------------------------------------------*/
-(define (declare-java-predicate! id::symbol mod::Module clause::pair)
+(define (declare-java-predicate! id::symbol mod::BglModule clause::pair)
    (with-trace 'module_extern-java "declare-java-predicate!"
       (trace-item "id=" id)
       (let* ((pid (symbol-append id '?))
@@ -352,7 +352,7 @@
 		      (ronly #t)
 		      (attributes attrs)
 		      (scope 'export))))
-	 (with-access::Module mod (decls defs exports body)
+	 (with-access::BglModule mod (decls defs exports body)
 	    (set! body (cons expr body))
 	    (let ((iname (symbol->string! pid))
 		  (aname (symbol->string! alias)))
@@ -362,7 +362,7 @@
 ;*---------------------------------------------------------------------*/
 ;*    declare-jklass-constructors! ...                                 */
 ;*---------------------------------------------------------------------*/
-(define (declare-jklass-constructors! class::jklass mod::Module clause::pair)
+(define (declare-jklass-constructors! class::jklass mod::BglModule clause::pair)
    (with-trace 'module_extern-java "declare-jklass-constructors!"
       (trace-item "jklass=" (-> class id))
 
@@ -392,7 +392,7 @@
 			       (ronly #t)
 			       (scope 'export))))
 		  (trace-item "ctor=" (-> m id))
-		  (with-access::Module mod (decls exports body)
+		  (with-access::BglModule mod (decls exports body)
 		     (set! body (cons expr body))
 		     (let ((iname (symbol->string! mid))
 			   (aname (symbol->string! alias)))
@@ -407,7 +407,7 @@
 ;*---------------------------------------------------------------------*/
 ;*    declare-jklass-methods! ...                                      */
 ;*---------------------------------------------------------------------*/
-(define (declare-jklass-methods! class::jklass mod::Module clause::pair)
+(define (declare-jklass-methods! class::jklass mod::BglModule clause::pair)
    (with-trace 'module_extern-java "declare-jklass-methods!"
       (trace-item "jklass=" (-> class id))
       
@@ -447,7 +447,7 @@
 				  (ronly #t)
 				  (scope 'extern)
 				  (def def))))
-		     (with-access::Module mod (decls defs exports)
+		     (with-access::BglModule mod (decls defs exports)
 			(let ((name (symbol->string! mid)))
 			   (hashtable-put! exports name decl)
 			   (hashtable-put! decls name decl)
@@ -460,7 +460,7 @@
 ;*---------------------------------------------------------------------*/
 ;*    declare-jklass-fields! ...                                       */
 ;*---------------------------------------------------------------------*/
-(define (declare-jklass-fields! class::jklass mod::Module clause::pair)
+(define (declare-jklass-fields! class::jklass mod::BglModule clause::pair)
    (with-trace 'module_extern-java "declare-jklass-fields!"
       (trace-item "jklass=" (-> class id))
       
@@ -492,7 +492,7 @@
 				      (ronly #t)
 				      (scope 'extern)
 				      (def def))))
-			 (with-access::Module mod (decls defs exports)
+			 (with-access::BglModule mod (decls defs exports)
 			    (let ((name (symbol->string! sid)))
 			       (hashtable-put! exports name decl)
 			       (hashtable-put! decls name decl)
@@ -505,7 +505,7 @@
 ;*---------------------------------------------------------------------*/
 ;*    declare-jarray-ctor ...                                          */
 ;*---------------------------------------------------------------------*/
-(define (declare-jarray-ctor id::symbol of::symbol mod::Module clause::pair)
+(define (declare-jarray-ctor id::symbol of::symbol mod::BglModule clause::pair)
    (with-trace 'module_extern-java "declare-jarray-constructor"
       (trace-item "array=" id)
       (bind-values (_ iname)
@@ -527,7 +527,7 @@
 			 (ronly #t)
 			 (attributes '(extern))
 			 (scope 'static))))
-	    (with-access::Module mod (decls exports body)
+	    (with-access::BglModule mod (decls exports body)
 	       (set! body (cons expr body))
 	       (let ((name (symbol->string! cid)))
 		  (hashtable-put! decls name decl)))))))
@@ -535,7 +535,7 @@
 ;*---------------------------------------------------------------------*/
 ;*    declare-jarray-length ...                                        */
 ;*---------------------------------------------------------------------*/
-(define (declare-jarray-length id::symbol of::symbol mod::Module clause::pair)
+(define (declare-jarray-length id::symbol of::symbol mod::BglModule clause::pair)
    (with-trace 'module_extern-java "declare-jarray-length"
       (trace-item "array=" id)
       (bind-values (_ iname)
@@ -555,7 +555,7 @@
 			 (ronly #t)
 			 (attributes '(extern))
 			 (scope 'static))))
-	    (with-access::Module mod (decls exports body)
+	    (with-access::BglModule mod (decls exports body)
 	       (set! body (cons expr body))
 	       (let ((name (symbol->string! lid)))
 		  (hashtable-put! decls name decl)))))))
@@ -563,7 +563,7 @@
 ;*---------------------------------------------------------------------*/
 ;*    declare-jarray-accessors ...                                     */
 ;*---------------------------------------------------------------------*/
-(define (declare-jarray-accessors id::symbol of::symbol mod::Module clause::pair)
+(define (declare-jarray-accessors id::symbol of::symbol mod::BglModule clause::pair)
    (with-trace 'module_extern-java "declare-jarray-accessors"
       (trace-item "array=" id)
       (bind-values (_ iname)
@@ -599,7 +599,7 @@
 			  (ronly #t)
 			  (attributes '(extern))
 			  (scope 'static))))
-	    (with-access::Module mod (decls exports body)
+	    (with-access::BglModule mod (decls exports body)
 	       (set! body (cons* gexpr sexpr body))
 	       (let ((name (symbol->string! gid)))
 		  (hashtable-put! decls name gdecl))

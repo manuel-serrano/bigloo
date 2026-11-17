@@ -3,7 +3,7 @@
 ;*    -------------------------------------------------------------    */
 ;*    Author      :  manuel serrano                                    */
 ;*    Creation    :  Fri Sep 12 17:14:08 2025                          */
-;*    Last change :  Wed Oct 14 13:33:36 2026 (serrano)                */
+;*    Last change :  Tue Nov 17 15:05:23 2026 (serrano)                */
 ;*    Copyright   :  2025-26 manuel serrano                            */
 ;*    -------------------------------------------------------------    */
 ;*    Compilation of a Module5 clause.                                 */
@@ -57,16 +57,16 @@
 	   foreign_jtype)
 
    (export (module5-expand ::pair-nil)
-	   (module5-import-def ::Module ::Decl)
-	   (module5-ast! ::Module ::obj ::symbol)
-	   (module5-module-qualified-name-set! ::Module)
-	   (module5-main ::Module ::obj)
-	   (module5-imported-unit ::Module ::procedure ::obj)
-	   (module5-object-unit ::Module)
-	   (module5-imported-inline mod::Module ::obj)
-	   (module5-resolve-pragma! ::Module ::obj)
+	   (module5-import-def ::BglModule ::Decl)
+	   (module5-ast! ::BglModule ::obj ::symbol)
+	   (module5-module-qualified-name-set! ::BglModule)
+	   (module5-main ::BglModule ::obj)
+	   (module5-imported-unit ::BglModule ::procedure ::obj)
+	   (module5-object-unit ::BglModule)
+	   (module5-imported-inline mod::BglModule ::obj)
+	   (module5-resolve-pragma! ::BglModule ::obj)
 	   (module5-heap4-modules::pair-nil)
-	   (module5-init-xenv! xenv ::Module)))
+	   (module5-init-xenv! xenv ::BglModule)))
 
 ;*---------------------------------------------------------------------*/
 ;*    module5-expand ...                                               */
@@ -77,7 +77,7 @@
 ;*---------------------------------------------------------------------*/
 ;*    module5-import-def ...                                           */
 ;*---------------------------------------------------------------------*/
-(define (module5-import-def mod::Module decl::Decl)
+(define (module5-import-def mod::BglModule decl::Decl)
    (with-access::Decl decl ((dmod mod) def xid id expr)
       (if (eq? mod dmod)
 	  def
@@ -86,7 +86,7 @@
 ;*---------------------------------------------------------------------*/
 ;*    module5-ast! ...                                                 */
 ;*---------------------------------------------------------------------*/
-(define (module5-ast! mod::Module env mode::symbol)
+(define (module5-ast! mod::BglModule env mode::symbol)
    
    (define unsorted-classes '())
 
@@ -212,7 +212,7 @@
 	    (trace-item "id=" id " alias=" alias)
 	    (when (isa? decl Decl)
 	       (with-access::Decl decl (mod)
-		  (with-access::Module mod ((mid id))
+		  (with-access::BglModule mod ((mid id))
 		     (unless (find-global/module env id mid)
 			;; a class declared in the module being compiled
 			(let ((var (declare-global-svar! env id alias mid scope expr expr)))
@@ -378,8 +378,8 @@
       (with-access::Def def (decl)
 	 (if (isa? decl Decl)
 	     (with-access::Decl decl (mod)
-		(with-access::Module mod (id) id))
-	     (with-access::Module mod (id) id))))
+		(with-access::BglModule mod (id) id))
+	     (with-access::BglModule mod (id) id))))
    
    (define (split-local-definitions mid defs)
       (let ((types '())
@@ -405,7 +405,7 @@
 	 (hashtable-for-each 
 	    (lambda (k decl)
 	       (with-access::Decl decl (mod xid id alias def)
-		  (with-access::Module mod ((dmid id))
+		  (with-access::BglModule mod ((dmid id))
 		     (with-handler
 			(lambda (e)
 			   (tprint "SPLIT-IMPORTED-FAILED..." mid
@@ -485,7 +485,7 @@
       (with-access::Def d (decl id)
 	 (when (isa? decl Decl)
 	    (with-access::Decl decl (mod)
-	       (with-access::Module mod (heap)
+	       (with-access::BglModule mod (heap)
 		  (when (string? heap)
 		     (let ((lib (string->symbol (prefix (basename heap)))))
 			(global-library-set! g lib)))))))
@@ -494,7 +494,7 @@
    (define (find-jdef id types)
       (find (lambda (e) (eq? (vector-ref e 2) id)) types))
       
-   (define (declare-jdef! t::JDef mod::Module types::pair-nil)
+   (define (declare-jdef! t::JDef mod::BglModule types::pair-nil)
       (with-trace 'module_module5 "module5-ast!.declar-jdef!"
 	 (with-access::JDef t (id name super package expr decl scope abstract?)
 	    (with-access::Decl decl ((dmod mod) scope)
@@ -526,7 +526,7 @@
 		  (declare-type! id name 'C))))))
    
    (with-trace 'module_module5 "module5-ast!"
-      (with-access::Module mod (defs imports (mid id))
+      (with-access::BglModule mod (defs imports (mid id))
 	 (trace-item "mid=" mid)
 
 	 (bind-values (types classes others)
@@ -548,7 +548,7 @@
 		   (ic (map (lambda (def::KDef)
 			       (with-access::KDef def (decl id)
 				  (with-access::Decl decl (mod)
-				     (with-access::Module mod ((mid id))
+				     (with-access::BglModule mod ((mid id))
 					(vector def mid id 'import)))))
 			  iclasses))
 		   (cs (sort (lambda (ex ey)
@@ -586,7 +586,7 @@
 ;*---------------------------------------------------------------------*/
 ;*    module5-module-qualified-name-set! ...                           */
 ;*---------------------------------------------------------------------*/
-(define (module5-module-qualified-name-set! mod::Module)
+(define (module5-module-qualified-name-set! mod::BglModule)
    (with-trace 'module_module5 "module5-module-qualified-name-set!"
       (trace-item "mod=" (-> mod id))
       (trace-item "qn=" (-> mod qualified-name))
@@ -598,8 +598,8 @@
 ;*---------------------------------------------------------------------*/
 ;*    module5-main ...                                                 */
 ;*---------------------------------------------------------------------*/
-(define (module5-main mod::Module env)
-   (with-access::Module mod (main id)
+(define (module5-main mod::BglModule env)
+   (with-access::BglModule mod (main id)
       (when main
 	 (let ((v (find-global/module env main id)))
 	    (if v
@@ -626,12 +626,12 @@
 ;*---------------------------------------------------------------------*/
 ;*    module5-imported-unit ...                                        */
 ;*---------------------------------------------------------------------*/
-(define (module5-imported-unit mod::Module expand env)
+(define (module5-imported-unit mod::BglModule expand env)
 
-   (define (init-module! imod::Module path)
+   (define (init-module! imod::BglModule path)
       (with-trace 'module_module5 "init-module!"
 	 (trace-item "id=" (-> imod id))
-	 (with-access::Module imod (id checksum version expr)
+	 (with-access::BglModule imod (id checksum version expr)
 	    (module5-expand-and-resolve! imod module5-init-xenv!
 	       :heap-modules (module5-heap4-modules)
 	       :default-package (default-jvm-package)
@@ -645,13 +645,13 @@
 		(set! checksum (module-checksum expr '())))
 	    (let ((g (module5-declare-init! env
 			(module-initialization-id id) id)))
-	       (with-access::Module imod (heap)
+	       (with-access::BglModule imod (heap)
 		  (when (string? heap)
 		     (let ((lib (string->symbol (prefix (basename heap)))))
 			(global-library-set! g lib)))))
 	    `((@ module-initialization ,id) ,checksum ,path))))
 
-   (with-access::Module mod (inits path)
+   (with-access::BglModule mod (inits path)
       (with-trace 'module_module5 "module5-imported-unit"
 	 (trace-item "path=" path)
 	 (let ((body (map (lambda (m) (init-module! m path)) inits)))
@@ -668,8 +668,8 @@
 ;*---------------------------------------------------------------------*/
 ;*    module5-object-unit ...                                          */
 ;*---------------------------------------------------------------------*/
-(define (module5-object-unit mod::Module)
-   (with-access::Module mod (decls)
+(define (module5-object-unit mod::BglModule)
+   (with-access::BglModule mod (decls)
       (let* ((defs (sort (lambda (x y)
 			    (with-access::KDef x ((xdepth depth))
 			       (with-access::KDef y ((ydepth depth))
@@ -699,7 +699,7 @@
 ;*---------------------------------------------------------------------*/
 ;*    module5-env ...                                                  */
 ;*---------------------------------------------------------------------*/
-(define (module5-env mod::Module)
+(define (module5-env mod::BglModule)
    (with-trace 'module_module5 "module5-env"
       (trace-item (-> mod id))
       (let ((e (assq mod *module5-envs*)))
@@ -723,9 +723,9 @@
 ;*    Bind the imported inline in the current module environment       */
 ;*    but build the inline body in the imported module environment.    */
 ;*---------------------------------------------------------------------*/
-(define (module5-imported-inline mod::Module env)
+(define (module5-imported-inline mod::BglModule env)
    (with-trace 'module_module5 "module5-imported-inline"
-      (with-access::Module mod (imports)
+      (with-access::BglModule mod (imports)
 	 (hashtable-for-each 
 	    (lambda (k decl)
 	       (with-access::Decl decl (xid id (imod mod) alias attributes)
@@ -738,7 +738,7 @@
 			   (when (eq? kind 'inline)
 			      (trace-item "inline def=" id)
 			      (with-access::Decl decl ((imod mod))
-				 (with-access::Module imod ((mid id))
+				 (with-access::BglModule imod ((mid id))
 				    (bind-values (genv tenv)
 				       (module5-env imod)
 				       (trace-item "inline id=" id "@" mid)
@@ -772,8 +772,8 @@
 ;*    error/loc ...                                                    */
 ;*---------------------------------------------------------------------*/
 (define (error/loc mod msg obj container)
-   (let ((id (if (isa? mod Module)
-		 (with-access::Module mod (id) id)
+   (let ((id (if (isa? mod BglModule)
+		 (with-access::BglModule mod (id) id)
 		 "module5")))
       (match-case (cond
 		   ((epair? obj) (cer obj))
@@ -803,8 +803,8 @@
 ;*---------------------------------------------------------------------*/
 ;*    module5-resolve-pragma! ...                                      */
 ;*---------------------------------------------------------------------*/
-(define (module5-resolve-pragma! mod::Module env)
-   '''(with-access::Module mod (decls (mid id) (mexpr expr))
+(define (module5-resolve-pragma! mod::BglModule env)
+   '''(with-access::BglModule mod (decls (mid id) (mexpr expr))
       (hashtable-for-each 
 	 (lambda (k d)
 	    (with-access::Decl d ((dmod mod) id attributes scope def expr)
@@ -901,7 +901,7 @@
 
    (map (lambda (c)
 	   (let ((mi (cdr c)))
-	      (let ((m::Module (module5-parse mi (symbol->path (car c)))))
+	      (let ((m::BglModule (module5-parse mi (symbol->path (car c)))))
 		 (module5-expand-and-resolve! m module5-init-xenv!
 		    :default-package (default-jvm-package)
 		    :qualified-names (jvm-qualified-names))
@@ -1015,9 +1015,9 @@
    xenv)
 
 ;*---------------------------------------------------------------------*/
-;*    write-object ::Module ...                                        */
+;*    write-object ::BglModule ...                                     */
 ;*---------------------------------------------------------------------*/
-(define-method (write-object mod::Module #!optional (port::output-port (current-output-port)))
+(define-method (write-object mod::BglModule #!optional (port::output-port (current-output-port)))
    
    (define (loc expr)
       (if (epair? expr)
@@ -1037,7 +1037,7 @@
 	 (else
 	  expr)))
    
-   (with-access::Module mod (path id imports defs)
+   (with-access::BglModule mod (path id imports defs)
       (write
 	 `(module ,id
 	     (path ,path)

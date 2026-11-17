@@ -3,7 +3,7 @@
 ;*    -------------------------------------------------------------    */
 ;*    Author      :  manuel serrano                                    */
 ;*    Creation    :  Thu Jun 11 08:51:54 2026                          */
-;*    Last change :  Fri Nov  6 07:41:53 2026 (serrano)                */
+;*    Last change :  Tue Nov 17 15:07:13 2026 (serrano)                */
 ;*    Copyright   :  2026 manuel serrano                               */
 ;*    -------------------------------------------------------------    */
 ;*    Module5 extern plugins                                           */
@@ -54,7 +54,7 @@
 	   object_coercion
 	   foreign_jtype)
 
-   (export (module5-extern-plugin-preprocessor cmd::bstring file::bstring x mod::Module)
+   (export (module5-extern-plugin-preprocessor cmd::bstring file::bstring x mod::BglModule)
 	   (parse-ident id::symbol)
 	   (error/loc mod msg obj container)))
 	   
@@ -79,7 +79,7 @@
 ;*---------------------------------------------------------------------*/
 ;*    module5-extern-plugin-preprocessor ...                           */
 ;*---------------------------------------------------------------------*/
-(define (module5-extern-plugin-preprocessor cmd::bstring file::bstring x mod::Module)
+(define (module5-extern-plugin-preprocessor cmd::bstring file::bstring x mod::BglModule)
    (with-trace 'module_module5 "module5-extern-plugin-preprocessor"
       (trace-item "cmd=" cmd)
       (trace-item "file=" file)
@@ -145,8 +145,8 @@
 ;*    error/loc ...                                                    */
 ;*---------------------------------------------------------------------*/
 (define (error/loc mod msg obj container)
-   (let ((id (if (isa? mod Module)
-		 (with-access::Module mod (id) id)
+   (let ((id (if (isa? mod BglModule)
+		 (with-access::BglModule mod (id) id)
 		 "module5")))
       (match-case (cond
 		   ((epair? obj) (cer obj))

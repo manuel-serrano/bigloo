@@ -3,7 +3,7 @@
 ;*    -------------------------------------------------------------    */
 ;*    Author      :  manuel serrano                                    */
 ;*    Creation    :  Thu Jun 11 08:51:54 2026                          */
-;*    Last change :  Fri Jul 10 09:04:03 2026 (serrano)                */
+;*    Last change :  Tue Nov 17 15:05:53 2026 (serrano)                */
 ;*    Copyright   :  2026 manuel serrano                               */
 ;*    -------------------------------------------------------------    */
 ;*    Module5 extern plugins                                           */
@@ -55,19 +55,19 @@
 	   object_coercion
 	   foreign_jtype)
 
-   (export (module5-extern-plugin-c ::Module ::pair)
-	   (module4-extern-plugin-c ::Module ::pair)))
+   (export (module5-extern-plugin-c ::BglModule ::pair)
+	   (module4-extern-plugin-c ::BglModule ::pair)))
 
 ;*---------------------------------------------------------------------*/
 ;*    parse-extern-c-clause ...                                        */
 ;*---------------------------------------------------------------------*/
-(define (parse-extern-c-clause version::long clause mod::Module x::pair)
+(define (parse-extern-c-clause version::long clause mod::BglModule x::pair)
    
-   (define (parse-include string clause mod::Module)
+   (define (parse-include string clause mod::BglModule)
       (unless (member string *include-foreign*)
 	 (set! *include-foreign* (cons string *include-foreign*))))
    
-   (define (parse-function macro infix ident args name clause mod::Module)
+   (define (parse-function macro infix ident args name clause mod::BglModule)
       (bind-values (id type)
 	 (parse-ident ident)
 	 (cond
@@ -95,12 +95,12 @@
 			     (ronly #t)
 			     (scope 'extern)
 			     (def def))))
-		(with-access::Module mod (decls defs exports)
+		(with-access::BglModule mod (decls defs exports)
 		   (hashtable-put! exports (symbol->string! id) decl)
 		   (hashtable-put! decls (symbol->string! id) decl)
 		   (hashtable-put! defs (symbol->string! id) def)))))))
    
-   (define (parse-variable macro ident name clause mod::Module)
+   (define (parse-variable macro ident name clause mod::BglModule)
       (bind-values (id type)
 	 (parse-ident ident)
 	 (cond
@@ -128,12 +128,12 @@
 			     (ronly #f)
 			     (scope 'extern)
 			     (def def))))
-		(with-access::Module mod (decls defs exports)
+		(with-access::BglModule mod (decls defs exports)
 		   (hashtable-put! exports (symbol->string! id) decl)
 		   (hashtable-put! decls (symbol->string! id) decl)
 		   (hashtable-put! defs (symbol->string! id) def)))))))
    
-   (define (parse-type id affinity::symbol name clause mod::Module)
+   (define (parse-type id affinity::symbol name clause mod::BglModule)
 
       (define (add-affinity-coercion! from to c)
 	 (if (coercer? c)
@@ -189,7 +189,7 @@
 			 (ronly #t)
 			 (scope 'extern)
 			 (def def))))
-	    (with-access::Module mod (decls defs exports)
+	    (with-access::BglModule mod (decls defs exports)
 	       (hashtable-put! exports (symbol->string! id) decl)
 	       (hashtable-put! decls (symbol->string! id) decl)
 	       (hashtable-put! defs (symbol->string! id) def))
@@ -201,7 +201,7 @@
    (define (cigloo file x mod)
       (module5-extern-plugin-preprocessor "cigloo" file x mod))
 
-   (define (build-args args::pair-nil mod::Module clause)
+   (define (build-args args::pair-nil mod::BglModule clause)
       (let loop ((args args))
 	 (match-case args
 	    (()
@@ -311,7 +311,7 @@
 ;*---------------------------------------------------------------------*/
 ;*    module5-extern-plugin-c ...                                      */
 ;*---------------------------------------------------------------------*/
-(define (module5-extern-plugin-c mod::Module x::pair)
+(define (module5-extern-plugin-c mod::BglModule x::pair)
    (with-trace 'module_module5 "module5-extern-plugin-c"
       (trace-item "x=" x)
       (when (memq 'extern (backend-foreign-clause-support (the-backend)))
@@ -321,7 +321,7 @@
 ;*---------------------------------------------------------------------*/
 ;*    module4-extern-plugin-c ...                                      */
 ;*---------------------------------------------------------------------*/
-(define (module4-extern-plugin-c mod::Module x::pair)
+(define (module4-extern-plugin-c mod::BglModule x::pair)
    (when (memq 'extern (backend-foreign-clause-support (the-backend)))
       (for-each (lambda (c) (parse-extern-c-clause 4 c mod x)) (cdr x)))
    '())

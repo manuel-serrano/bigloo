@@ -3,7 +3,7 @@
 ;*    -------------------------------------------------------------    */
 ;*    Author      :  manuel serrano                                    */
 ;*    Creation    :  Thu Jun 11 08:51:54 2026                          */
-;*    Last change :  Sat Jul 25 19:22:29 2026 (serrano)                */
+;*    Last change :  Tue Nov 17 15:06:09 2026 (serrano)                */
 ;*    Copyright   :  2026 manuel serrano                               */
 ;*    -------------------------------------------------------------    */
 ;*    Module5 extern plugins                                           */
@@ -52,15 +52,15 @@
 	   object_coercion
 	   foreign_jtype)
 
-   (export (module5-extern-plugin-wasm ::Module ::pair)
-	   (wasm-finalizer-exports ::Module)))
+   (export (module5-extern-plugin-wasm ::BglModule ::pair)
+	   (wasm-finalizer-exports ::BglModule)))
 
 ;*---------------------------------------------------------------------*/
 ;*    module5-extern-plugin-wasm ...                                   */
 ;*---------------------------------------------------------------------*/
-(define (module5-extern-plugin-wasm mod::Module expr::pair)
+(define (module5-extern-plugin-wasm mod::BglModule expr::pair)
    
-   (define (parse-clause clause mod::Module)
+   (define (parse-clause clause mod::BglModule)
       (match-case clause
 	 ((export . ?exports)
 	  (set! *wasm-exports*
@@ -124,7 +124,7 @@
 ;*---------------------------------------------------------------------*/
 ;*    wasm-finalizer-exports ...                                       */
 ;*---------------------------------------------------------------------*/
-(define (wasm-finalizer-exports mod::Module)
+(define (wasm-finalizer-exports mod::BglModule)
    (for-each (lambda (e)
 		(let ((g (find-global (get-genv) (car e))))
 		   (if (global? g)

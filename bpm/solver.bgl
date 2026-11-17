@@ -3,7 +3,7 @@
 ;*    -------------------------------------------------------------    */
 ;*    Author      :  Manuel Serrano                                    */
 ;*    Creation    :  Mon Oct 12 09:14:11 2026                          */
-;*    Last change :  Tue Oct 13 13:25:50 2026 (serrano)                */
+;*    Last change :  Tue Nov 17 08:54:29 2026 (serrano)                */
 ;*    Copyright   :  2026 Manuel Serrano                               */
 ;*    -------------------------------------------------------------    */
 ;*    The dependencies solver.                                         */
@@ -39,7 +39,7 @@
    (with-trace 'solver "resolve-package-version"
       (trace-item "p=" p)
       (trace-item "pvs=" pvs)
-      (trace-item "env=" env)
+      (trace-item "env=" (trace-pv* env))
       (let ((e (assq p env)))
          (if (pair? e)
              (let ((pv (cdr e)))
@@ -62,7 +62,7 @@
 (define (resolve-package-version-dependencies pv::PackageVersion env::pair)
    (with-trace 'solver "resolve-package-version-dependencies"
       (trace-item "pv=" pv)
-      (trace-item "env=" env)
+      (trace-item "env=" (trace-pv* env))
       (let ((deps (filter-map (lambda (d::pair)
                                  (let ((q (db.find-package (car d))))
                                     (unless (assq q env)
@@ -70,24 +70,26 @@
                                                (cons q pv))
                                           (resolve-versions-flat q (cdr d))))))
                      pv.dependencies)))
-         (trace-item "deps=" deps)
+         (trace-item "deps=" (map trace-pv* deps))
          (if (null? deps)
              env
              (let loop ((product (cartesian-product deps)))
-                (trace-item "product=" product)
-                (if (null? product)
-                    #f
-                    (let liip ((d (car product))
-                               (env env))
-                       (if (null? d)
-                           env
-                           (let ((nenv (cons (car d) env)))
-                              (trace-item "car d=" (car d))
-                              (let ((r (resolve-package-version
-                                          (caar d) (list (cdar d)) nenv)))
-                                 (if (pair? r)
-                                     (liip (cdr d) nenv)
-                                     (loop (cdr product)))))))))))))
+                (with-trace 'solver "product"
+                   (trace-item "product=" (map trace-pv* product))
+                   (if (null? product)
+                       #f
+                       (with-trace 'solver "product.liip"
+                          (let liip ((d (car product))
+                                     (env env))
+                             (if (null? d)
+                                 env
+                                 (let ((nenv (cons (car d) env)))
+                                    (trace-item "p=" (trace-pv (car d)))
+                                    (let ((r (resolve-package-version
+                                                (caar d) (list (cdar d)) env)))
+                                       (if (pair? r)
+                                           (liip (cdr d) nenv)
+                                           (loop (cdr product)))))))))))))))
 
 ;*---------------------------------------------------------------------*/
 ;*    resolve-versions-flat ...                                        */
@@ -128,3 +130,17 @@
           (append-map (lambda (x)
                          (map (lambda (l) (cons x l)) subs))
              (car ls))))))
+
+;*---------------------------------------------------------------------*/
+;*    trace-pv ...                                                     */
+;*---------------------------------------------------------------------*/
+(define (trace-pv c::pair)
+   (let ((p::Package (car c))
+         (v::PackageVersion (cdr c)))
+      (format "~a/~a" p.name v.version)))
+
+;*---------------------------------------------------------------------*/
+;*    trace-pv* ...                                                    */
+;*---------------------------------------------------------------------*/
+(define (trace-pv* env)
+   (format "(~( ))" (map trace-pv env)))

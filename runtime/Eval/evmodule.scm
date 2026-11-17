@@ -3,7 +3,7 @@
 ;*    -------------------------------------------------------------    */
 ;*    Author      :  Manuel Serrano                                    */
 ;*    Creation    :  Tue Jan 17 09:40:04 2006                          */
-;*    Last change :  Tue Nov 10 07:02:31 2026 (serrano)                */
+;*    Last change :  Tue Nov 17 15:00:27 2026 (serrano)                */
 ;*    Copyright   :  2006-26 Manuel Serrano                            */
 ;*    -------------------------------------------------------------    */
 ;*    Eval module management                                           */
@@ -908,7 +908,7 @@
 
    (define (module5->evmodule! mod loc)
       (with-trace 'module5 "module5->evmodule"
-	 (with-access::Module mod (id path body heap)
+	 (with-access::BglModule mod (id path body heap)
 	    (trace-item "id=" id)
 	    (trace-item "path=" path)
 	    (let ((evm (eval-find-module id)))
@@ -937,25 +937,25 @@
                           (error/source-location id
                              "Cannot find module source" path loc)))))))))
    
-   (define (module5-inits! mod::Module loc)
+   (define (module5-inits! mod::BglModule loc)
       (with-trace 'module5 "module5-inits!"
-	 (with-access::Module mod (id inits)
+	 (with-access::BglModule mod (id inits)
 	    (trace-item "id=" id)
 	    (for-each (lambda (i) (module5->evmodule! i loc)) inits))))
 
    (define (eval-find-module5 mid loc)
       (let ((mod5 (module5-find-module-by-id mid)))
-         (when (isa? mod5 Module)
+         (when (isa? mod5 BglModule)
             (module5->evmodule! mod5 loc)
             #t)))
          
-   (define (module5-imports! mod::Module loc evmod)
+   (define (module5-imports! mod::BglModule loc evmod)
       (with-trace 'module5 "module5-imports!"
-	 (with-access::Module mod (id imports)
+	 (with-access::BglModule mod (id imports)
 	    (hashtable-for-each imports
 	       (lambda (key decl)
 		  (with-access::Decl decl (def alias id (imod mod))
-		     (with-access::Module imod ((mid id))
+		     (with-access::BglModule imod ((mid id))
 			(let ((ievmod (eval-find-module mid)))
 			   (cond
                               ((evmodule? ievmod)
@@ -986,7 +986,7 @@
 	 (module5-expand-and-resolve! mod (lambda (xenv mod) xenv))
 	 (module5-inits! mod loc)
 	 (module5-imports! mod loc evmod)
-	 (with-access::Module mod (body main classes id)
+	 (with-access::BglModule mod (body main classes id)
 	    (for-each (lambda (ci)
 			 (match-case (class-info-registration ci)
 			    ((?register (quote ?name) ?module

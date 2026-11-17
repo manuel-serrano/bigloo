@@ -3,7 +3,7 @@
 ;*    -------------------------------------------------------------    */
 ;*    Author      :  Manuel Serrano                                    */
 ;*    Creation    :  Tue Sep 23 09:51:35 2025                          */
-;*    Last change :  Tue Nov 10 07:11:15 2026 (serrano)                */
+;*    Last change :  Tue Nov 17 15:00:52 2026 (serrano)                */
 ;*    Copyright   :  2025-26 Manuel Serrano                            */
 ;*    -------------------------------------------------------------    */
 ;*    Tools for parsing and expanding classes                          */
@@ -61,18 +61,18 @@
 	    __pp_circle
 	    __evenv)
 
-   (export (parse-class::struct ::pair ::Module)
-	   (registration-expand::pair ::struct ::Module)
-	   (instantiate-expander::procedure ::struct ::Module)
-	   (duplicate-expander::procedure ::struct ::Module)
-	   (widen-expander::procedure ::struct ::Module)
-	   (with-access-expander::procedure ::struct ::Module)
-	   (co-instantiate-expander::procedure ::Module)))
+   (export (parse-class::struct ::pair ::BglModule)
+	   (registration-expand::pair ::struct ::BglModule)
+	   (instantiate-expander::procedure ::struct ::BglModule)
+	   (duplicate-expander::procedure ::struct ::BglModule)
+	   (widen-expander::procedure ::struct ::BglModule)
+	   (with-access-expander::procedure ::struct ::BglModule)
+	   (co-instantiate-expander::procedure ::BglModule)))
 
 ;*---------------------------------------------------------------------*/
 ;*    parse-class ...                                                  */
 ;*---------------------------------------------------------------------*/
-(define (parse-class x::pair mod::Module)
+(define (parse-class x::pair mod::BglModule)
    
    (define (class-kind? k)
       (or (eq? k 'define-class)
@@ -388,7 +388,7 @@
 ;*---------------------------------------------------------------------*/
 ;*    registration-expand ...                                          */
 ;*---------------------------------------------------------------------*/
-(define (registration-expand ci mod::Module)
+(define (registration-expand ci mod::BglModule)
    `((@ register-class! __object)
      ;; class id
      ',(class-info-id ci)
@@ -420,7 +420,7 @@
 ;*    Create an instantiate expander, suitable for the interpreter     */
 ;*    and the compiler. Called during the expansion of a module 5.     */
 ;*---------------------------------------------------------------------*/
-(define (instantiate-expander class-info mod::Module)
+(define (instantiate-expander class-info mod::BglModule)
    (lambda (x e)
       (let* ((args (cdr x))
 	     (o (gensym 'o))
@@ -484,7 +484,7 @@
 ;*    Create a duplicate expander, suitable for the interpreter        */
 ;*    and the compiler. Called during the expansion of a module 5.     */
 ;*---------------------------------------------------------------------*/
-(define (duplicate-expander class-info mod::Module)
+(define (duplicate-expander class-info mod::BglModule)
    (lambda (x e)
 
       (define (cast sym clazz)
@@ -546,7 +546,7 @@
 ;*    Create a widen expander suitable for the interpreter             */
 ;*    and the compiler. Called during the expansion of a module 5.     */
 ;*---------------------------------------------------------------------*/
-(define (widen-expander class-info mod::Module)
+(define (widen-expander class-info mod::BglModule)
    (lambda (x e)
 
       (define (cast sym clazz)
@@ -606,7 +606,7 @@
 ;*---------------------------------------------------------------------*/
 ;*    with-access-expander ...                                         */
 ;*---------------------------------------------------------------------*/
-(define (with-access-expander class-info mod::Module)
+(define (with-access-expander class-info mod::BglModule)
    (lambda (x e)
       (match-case x
 	 ((?w ?o (and (? list?) ?bindings) . ?body)
@@ -670,7 +670,7 @@
 ;*---------------------------------------------------------------------*/
 ;*    co-instantiate-expander ...                                      */
 ;*---------------------------------------------------------------------*/
-(define (co-instantiate-expander mod::Module)
+(define (co-instantiate-expander mod::BglModule)
 
    (define (instantiate-class op bdg)
       (bind-values (key klass)

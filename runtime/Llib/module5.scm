@@ -3,7 +3,7 @@
 ;*    -------------------------------------------------------------    */
 ;*    Author      :  manuel serrano                                    */
 ;*    Creation    :  Fri Sep 12 07:29:51 2025                          */
-;*    Last change :  Tue Nov 10 07:11:59 2026 (serrano)                */
+;*    Last change :  Tue Nov 17 14:58:43 2026 (serrano)                */
 ;*    Copyright   :  2025-26 manuel serrano                            */
 ;*    -------------------------------------------------------------    */
 ;*    module5 parser                                                   */
@@ -63,7 +63,7 @@
 	    
 	    __r5_control_features_6_4)
    
-   (export (class Module
+   (export (class BglModule
 	      ;; the symbol identifier
 	      (id::symbol read-only)
 	      ;; the file from which this module has been created
@@ -110,7 +110,7 @@
 	      ;; the variable alias
 	      (alias::symbol read-only)
 	      ;; the module of this declaration
-	      mod::Module
+	      mod::BglModule
 	      ;; information of the declaring module
 	      (modinfo (default #unspecified))
 	      ;; the definition associated with this declaration, only
@@ -186,18 +186,18 @@
 	   (module5-preload-cache! ::pair-nil)
 	   (module5-find-module-by-path ::bstring)
 	   (module5-find-module-by-id ::symbol)
-	   (module5-read::Module ::bstring #!key (lib-path '()) cache-dir (heap-suffix ".heap5") expand (stack '()))
-	   (module5-write-heap ::bstring ::Module)
-	   (module5-parse::Module ::pair-nil ::bstring #!key (lib-path '()) cache-dir (heap-suffix ".heap5") expand (stack '()) (plugins '()))
-	   (module5-import-all! ::Module ::Module)
-	   (module5-expand-and-resolve!::Module ::Module ::procedure #!key (heap-modules '()) (default-package #f) (qualified-names #f))
-	   (module5-checksum!::Module ::Module)
-	   (module5-get-decl::Decl ::Module ::symbol ::obj)
-	   (module5-get-decl*::Decl ::Module ::symbol ::obj)
-	   (module5-get-def::Def ::Module ::symbol ::obj)
-	   (module5-get-export-def ::Module ::symbol #!optional src)
-	   (module5-get-class ::Module ::symbol)
-	   (module5-get-native-class ::Module ::symbol)))
+	   (module5-read::BglModule ::bstring #!key (lib-path '()) cache-dir (heap-suffix ".heap5") expand (stack '()))
+	   (module5-write-heap ::bstring ::BglModule)
+	   (module5-parse::BglModule ::pair-nil ::bstring #!key (lib-path '()) cache-dir (heap-suffix ".heap5") expand (stack '()) (plugins '()))
+	   (module5-import-all! ::BglModule ::BglModule)
+	   (module5-expand-and-resolve!::BglModule ::BglModule ::procedure #!key (heap-modules '()) (default-package #f) (qualified-names #f))
+	   (module5-checksum!::BglModule ::BglModule)
+	   (module5-get-decl::Decl ::BglModule ::symbol ::obj)
+	   (module5-get-decl*::Decl ::BglModule ::symbol ::obj)
+	   (module5-get-def::Def ::BglModule ::symbol ::obj)
+	   (module5-get-export-def ::BglModule ::symbol #!optional src)
+	   (module5-get-class ::BglModule ::symbol)
+	   (module5-get-native-class ::BglModule ::symbol)))
 
 ;*---------------------------------------------------------------------*/
 ;*    *module-version* ...                                             */
@@ -296,7 +296,7 @@
 (define (module5-preload-cache! modules::pair-nil)
    (synchronize module-mutex
       (for-each (lambda (m)
-		   (with-access::Module m (path)
+		   (with-access::BglModule m (path)
 		      (hashtable-put! *modules-by-path* path m)))
 	 modules)))
 
@@ -408,8 +408,8 @@
 	 (synchronize module-mutex
 	    (let ((m (hashtable-get *modules-by-path* path)))
 	       (cond
-		  ((isa? m Module)
-		   (with-access::Module m (path)
+		  ((isa? m BglModule)
+		   (with-access::BglModule m (path)
 		      path))
 		  ((file-exists? path)
 		   (file-name-unix-canonicalize! path))
@@ -451,15 +451,15 @@
 ;*---------------------------------------------------------------------*/
 ;*    serialize ...                                                    */
 ;*---------------------------------------------------------------------*/
-(define (serialize mod::Module)
+(define (serialize mod::BglModule)
 
    (define (decls->list decls)
       (hashtable-map
 	 (lambda (k d::Decl)
 	    (with-access::Decl d (mod)
-	       (with-access::Module mod (path version id heap)
+	       (with-access::BglModule mod (path version id heap)
 		  (let ((decl::Decl (duplicate::Decl d
-				       (mod (class-nil Module))
+				       (mod (class-nil BglModule))
 				       (modinfo (cons (or heap version) path)))))
 		     (when (isa? (-> d def) Def)
 			(let ((def::Def (object-copy (-> d def))))
@@ -485,7 +485,7 @@
 	  (begin
 	     (module5-checksum! mod)
 	     ;; eval need to save the expanded body in the cache
-	     (duplicate::Module mod
+	     (duplicate::BglModule mod
 		(inits '())
 		(body '())
 		(decls #unspecified)
@@ -497,7 +497,7 @@
 ;*---------------------------------------------------------------------*/
 ;*    unserialize ...                                                  */
 ;*---------------------------------------------------------------------*/
-(define (unserialize mod::Module lib-path cache-dir hsuffix::bstring expand)
+(define (unserialize mod::BglModule lib-path cache-dir hsuffix::bstring expand)
 
    (define (cannot-find d::Decl path)
       (error (-> mod id)
@@ -529,7 +529,7 @@
 		   :heap-suffix hsuffix
 		   :expand expand)))
 	    ((?heap . ?path)
-	     (let* ((hmod::Module (module5-read-heap heap (-> d id) mod))
+	     (let* ((hmod::BglModule (module5-read-heap heap (-> d id) mod))
 		    (def::Def (module5-get-export-def hmod (-> d id) (-> d expr)))
 		    (decl::Decl (-> def decl)))
 		(set! (-> d mod) (-> decl mod))))
@@ -563,7 +563,7 @@
    (with-trace '__module5 "unserialize"
       (trace-item "mod=" (-> mod id))
       (trace-item "path=" (-> mod path))
-      (let ((m::Module (duplicate::Module mod
+      (let ((m::BglModule (duplicate::BglModule mod
 			  (exports (create-hashtable :size 32 :weak 'open-string))
 			  (imports (create-hashtable :size 32 :weak 'open-string))
 			  (decls (create-hashtable :size 32 :weak 'open-string))
@@ -624,7 +624,7 @@
 				   (file-modification-time apath)))
 			(let ((m (filecache-read cpath
 				    lib-path cache-dir hsuffix expand)))
-			   (with-access::Module m (classes exports decls defs)
+			   (with-access::BglModule m (classes exports decls defs)
 			      (trace-item "classes=" (hashtable-size classes))
 			      (trace-item "exports=" (hashtable-size exports))
 			      (trace-item "decls=" (typeof decls))
@@ -636,7 +636,7 @@
 ;*---------------------------------------------------------------------*/
 ;*    filecache-put! ...                                               */
 ;*---------------------------------------------------------------------*/
-(define (filecache-put! path mod::Module)
+(define (filecache-put! path mod::BglModule)
    (with-trace '__module5 "filecache-put!"
       (trace-item "path=" path)
       (when (string? (-> mod cache-dir))
@@ -677,7 +677,7 @@
 	 (trace-item "hsuffix=" hsuffix)
 	 (trace-item "stack=" stack)
 	 (when (hashtable-get *modules-by-path* path)
-	    (with-access::Module (hashtable-get *modules-by-path* path) (exports)
+	    (with-access::BglModule (hashtable-get *modules-by-path* path) (exports)
 	       (trace-item "exports=" (hashtable-map
 					 (lambda (k d::Decl)
 					    (cons (-> d id) (-> d xid)))
@@ -698,7 +698,7 @@
 ;*---------------------------------------------------------------------*/
 ;*    compare-modules ...                                              */
 ;*---------------------------------------------------------------------*/
-(define (compare-modules mr::Module mc::Module)
+(define (compare-modules mr::BglModule mc::BglModule)
    (tprint "CMP-MODULE " (-> mr id) " " (-> mc id))
    (let ((kr (sort string<=?
 		(hashtable-map (lambda (k d) k) (-> mr exports))))
@@ -809,7 +809,7 @@
 ;*---------------------------------------------------------------------*/
 ;*    module5-write-heap ...                                           */
 ;*---------------------------------------------------------------------*/
-(define (module5-write-heap path::bstring mod::Module)
+(define (module5-write-heap path::bstring mod::BglModule)
    (with-trace '__module5 "module5-write-heap"
       (trace-item "heap=" path)
       (trace-item "mod=" (-> mod id))
@@ -829,7 +829,7 @@
 ;*---------------------------------------------------------------------*/
 ;*    heap->module5 ...                                                */
 ;*---------------------------------------------------------------------*/
-(define (heap->module5::Module heap path expr mod)
+(define (heap->module5::BglModule heap path expr mod)
    (with-trace '__module5 "heap->module5"
       (trace-item "path=" path)
       (trace-item "expr=" expr)
@@ -851,11 +851,11 @@
 		(vector-ref-ur heap 2) (bigloo-config 'specific-version))
 	     path expr))
 	 (else
-	  (let ((mod::Module (vector-ref-ur heap 3)))
+	  (let ((mod::BglModule (vector-ref-ur heap 3)))
 	     (set! (-> mod heap) path)
 	     (hashtable-for-each
 		(lambda (key d::Decl)
-		   (let ((imod::Module (-> d mod)))
+		   (let ((imod::BglModule (-> d mod)))
                       (hashtable-put! *modules-by-id*
                          (symbol->string! imod.id) imod)
 		      (set! (-> imod heap) path)))
@@ -865,7 +865,7 @@
 ;*---------------------------------------------------------------------*/
 ;*    module5->heap ...                                                */
 ;*---------------------------------------------------------------------*/
-(define (module5->heap mod::Module)
+(define (module5->heap mod::BglModule)
    (vector *heap-signature*
       (bigloo-config 'release-number)
       (bigloo-config 'specific-version)
@@ -874,10 +874,10 @@
 ;*---------------------------------------------------------------------*/
 ;*    module5-parse ...                                                */
 ;*---------------------------------------------------------------------*/
-(define (module5-parse::Module exprs path::bstring #!key (lib-path '()) cache-dir expand (heap-suffix ".heap5") (stack '()) (plugins '()))
+(define (module5-parse::BglModule exprs path::bstring #!key (lib-path '()) cache-dir expand (heap-suffix ".heap5") (stack '()) (plugins '()))
 
    (define (parse5 id path clauses expr body)
-      (let ((mod (instantiate::Module
+      (let ((mod (instantiate::BglModule
 		    (id id)
 		    (path path)
 		    (expr expr)
@@ -886,7 +886,7 @@
 	 (hashtable-put! *modules-by-path* path mod)
 	 (let ((omod (hashtable-get *modules-by-id* (symbol->string id))))
 	    (if omod
-		(with-access::Module omod ((opath path))
+		(with-access::BglModule omod ((opath path))
 		   (warning/loc mod
 		      (format "Module \"~a\" has already been declared in file ~s"
 			 id opath)
@@ -897,11 +897,11 @@
 		      (module5-parse-clause c expr mod lib-path cache-dir heap-suffix expand stack))
 	    clauses)
 
-	 (with-access::Module mod (imports exports)
+	 (with-access::BglModule mod (imports exports)
 	    (trace-item "imports="
 	       (hashtable-map
 		  (lambda (k d::Decl)
-		     (let ((m::Module (-> d mod)))
+		     (let ((m::BglModule (-> d mod)))
 			(format "~a"
 			   (vector k
 			      alias: (-> d alias) id: (-> d id) mod: (-> m id)))))
@@ -909,22 +909,22 @@
 	    (trace-item "exports="
 	       (hashtable-map
 		  (lambda (k d::Decl)
-		     (let ((m::Module (-> d mod)))
+		     (let ((m::BglModule (-> d mod)))
 			(format "~a"
 			   (vector k
 			      alias: (-> d alias) id: (-> d id) mod: (-> m id)))))
                    exports)))
 	 
-	 (with-access::Module mod (inits libraries)
+	 (with-access::BglModule mod (inits libraries)
 	    (trace-item "libraries=" libraries)
 	    (set! inits (delete-duplicates! inits
 			   (lambda (x y)
-			      (with-access::Module x ((xid id))
-				 (with-access::Module y ((yid id))
+			      (with-access::BglModule x ((xid id))
+				 (with-access::BglModule y ((yid id))
 				    (eq? xid yid))))))
 	    ;; import all the hidden variables from all the imported modules
-	    (for-each (lambda (imod::Module)
-			 (with-access::Module imod (exports)
+	    (for-each (lambda (imod::BglModule)
+			 (with-access::BglModule imod (exports)
 			    (hashtable-for-each
 			       (lambda (key decl::Decl)
 				  (let ((b (-> decl id)))
@@ -959,7 +959,7 @@
 ;*---------------------------------------------------------------------*/
 ;*    import-decl! ...                                                 */
 ;*---------------------------------------------------------------------*/
-(define (import-decl!::Decl idecl::Decl id::symbol alias::symbol decl-id::symbol import-id::symbol mod::Module)
+(define (import-decl!::Decl idecl::Decl id::symbol alias::symbol decl-id::symbol import-id::symbol mod::BglModule)
    (let ((d (duplicate::Decl idecl
 	       (id id)
 	       (alias alias)
@@ -971,7 +971,7 @@
 ;*---------------------------------------------------------------------*/
 ;*    module5-parse-clause ...                                         */
 ;*---------------------------------------------------------------------*/
-(define (module5-parse-clause clause expr::pair mod::Module lib-path cache-dir hsuffix::bstring expand stack)
+(define (module5-parse-clause clause expr::pair mod::BglModule lib-path cache-dir hsuffix::bstring expand stack)
 
    (define (unbound-error path id clause)
       (error/loc mod (format "Can't find \"~a\" declaration in module" id)
@@ -981,7 +981,7 @@
       (error/loc mod (format "Variable \"~a\" is not exported by module" id)
 	 path clause))
 
-   (define (parse-import-binding b imod::Module expr::pair mod::Module expand)
+   (define (parse-import-binding b imod::BglModule expr::pair mod::BglModule expand)
       (match-case b
 	 ((? symbol?)
 	  (let ((idecl (hashtable-symbol-get (-> imod exports) b)))
@@ -996,7 +996,7 @@
 	 (else
 	  (error/loc mod "Illegal import binding" b clause))))
 
-   (define (parse-reexport-binding b imod::Module expr::pair mod::Module expand)
+   (define (parse-reexport-binding b imod::BglModule expr::pair mod::BglModule expand)
       (match-case b
 	 ((? symbol?)
 	  (let ((idecl (hashtable-symbol-get (-> imod exports) b)))
@@ -1025,7 +1025,7 @@
 	 (else
 	  (error/loc mod "Illegal reexport binding" b clause))))
    
-   (define (parse-reexport-all clause::pair expr::pair mod::Module expand stack)
+   (define (parse-reexport-all clause::pair expr::pair mod::BglModule expand stack)
       (with-trace '__module5 "parse-reexport-all"
 	 (trace-item "mod=" (-> mod id))
 	 (let* ((path (cadr clause))
@@ -1036,7 +1036,7 @@
 	       ((member rfrom stack)
 		(cycle-error mod "Cyclic module5 import" rfrom stack clause))
 	       (else
-		(let ((imod::Module (module5-read rfrom
+		(let ((imod::BglModule (module5-read rfrom
 				       :lib-path lib-path
 				       :cache-dir cache-dir
 				       :heap-suffix hsuffix
@@ -1055,7 +1055,7 @@
 		   (set! (-> mod inits)
 		      (append! (-> mod inits) (list imod)))))))))
    
-   (define (parse-reexport4-all clause::pair expr::pair mod::Module expand stack)
+   (define (parse-reexport4-all clause::pair expr::pair mod::BglModule expand stack)
       (let* ((path (cadr (cddr clause)))
 	     (rfrom (module5-resolve-path path (-> mod path)))
 	     (rest (map (lambda (p) (module5-resolve-path p (-> mod path)))
@@ -1068,7 +1068,7 @@
 	    ((member rfrom stack)
 	     (cycle-error mod "Cyclic module5 import" rfrom stack clause))
 	    (else
-	     (let ((imod::Module (module4-read rfrom
+	     (let ((imod::BglModule (module4-read rfrom
 				    :lib-path lib-path
 				    :cache-dir cache-dir
 				    :heap-suffix hsuffix
@@ -1087,7 +1087,7 @@
 		(set! (-> mod inits)
 		   (append! (-> mod inits) (list imod))))))))
    
-   (define (parse-reexport-some clause::pair expr::pair mod::Module expand stack)
+   (define (parse-reexport-some clause::pair expr::pair mod::BglModule expand stack)
       (with-trace '__module5 "parse-reexport-some"
 	 (trace-item "mod=" (-> mod id))
 	 (let* ((path (cadr clause))
@@ -1099,7 +1099,7 @@
 	       ((member rfrom stack)
 		(cycle-error mod "Cyclic module5 import" rfrom stack clause))
 	       (else
-		(let ((imod::Module (module5-read rfrom
+		(let ((imod::BglModule (module5-read rfrom
 				       :lib-path lib-path
 				       :cache-dir cache-dir
 				       :heap-suffix hsuffix
@@ -1120,7 +1120,7 @@
 		   (set! (-> mod inits)
 		      (append! (-> mod inits) (list imod)))))))))
    
-   (define (parse-import-init clause::pair expr::pair mod::Module expand stack)
+   (define (parse-import-init clause::pair expr::pair mod::BglModule expand stack)
       (let* ((path (cadr clause))
 	     (rfrom (module5-resolve-path path (-> mod path))))
 	 (cond
@@ -1129,7 +1129,7 @@
 	    ((member rfrom stack)
 	     (cycle-error mod "Cyclic module5 import" rfrom stack clause))
 	    (else
-	     (let ((imod::Module (module5-read rfrom
+	     (let ((imod::BglModule (module5-read rfrom
 				    :lib-path lib-path
 				    :cache-dir cache-dir
 				    :heap-suffix hsuffix
@@ -1137,7 +1137,7 @@
 				    :stack stack)))
 		(set! (-> mod inits) (append! (-> mod inits) (list imod))))))))
    
-   (define (parse-import-all id clause::pair expr::pair mod::Module expand stack)
+   (define (parse-import-all id clause::pair expr::pair mod::BglModule expand stack)
       (with-trace '__module5 "parse-import-all"
 	 (trace-item "mod=" (-> mod id))
 	 (let* ((path (cadr clause))
@@ -1148,7 +1148,7 @@
 	       ((member rfrom stack)
 		(cycle-error mod "Cyclic module5 import" rfrom stack clause))
 	       (else
-		(let ((imod::Module (module5-read rfrom
+		(let ((imod::BglModule (module5-read rfrom
 				       :lib-path lib-path
 				       :cache-dir cache-dir
 				       :heap-suffix hsuffix
@@ -1181,7 +1181,7 @@
 		   (set! (-> mod inits)
 		      (append! (-> mod inits) (list imod)))))))))
    
-   (define (parse-import-some clause::pair expr::pair mod::Module expand stack)
+   (define (parse-import-some clause::pair expr::pair mod::BglModule expand stack)
       (with-trace '__module5 "parse-import-some"
 	 (trace-item "mod=" (-> mod id))
 	 (let* ((path (cadr clause))
@@ -1194,7 +1194,7 @@
 	       ((member rfrom stack)
 		(cycle-error mod "Cyclic module5 import" rfrom stack clause))
 	       (else
-		(let ((imod::Module (module5-read rfrom
+		(let ((imod::BglModule (module5-read rfrom
 				       :lib-path lib-path
 				       :cache-dir cache-dir
 				       :heap-suffix hsuffix
@@ -1211,7 +1211,7 @@
 		   (set! (-> mod inits)
 		      (append! (-> mod inits) (list imod)))))))))
 
-   (define (parse-import4-all clause::pair expr::pair mod::Module expand stack)
+   (define (parse-import4-all clause::pair expr::pair mod::BglModule expand stack)
       (with-trace '__module5 "parse-import4-all"
 	 (trace-item "mod=" (-> mod id))
 	 (let* ((path (cadr (cddr clause)))
@@ -1223,7 +1223,7 @@
 	       ((member rfrom stack)
 		(cycle-error mod "Cyclic module5 import" rfrom stack clause))
 	       (else
-		(let ((imod::Module (module4-read rfrom
+		(let ((imod::BglModule (module4-read rfrom
 				       :lib-path lib-path
 				       :cache-dir cache-dir
 				       :heap-suffix hsuffix
@@ -1243,7 +1243,7 @@
 		   (set! (-> mod inits)
 		      (append! (-> mod inits) (list imod)))))))))
 
-   (define (parse-export clause expr::pair mod::Module expand)
+   (define (parse-export clause expr::pair mod::BglModule expand)
       (for-each-expr (lambda (expr src)
 			(match-case expr
 			   ((and ?id (? symbol?))
@@ -1268,10 +1268,10 @@
 			    (error/loc mod "Illegal export clause" clause expr))))
 	 (cdr clause)))
 
-   (define (parse-main id expr::pair mod::Module expand)
+   (define (parse-main id expr::pair mod::BglModule expand)
       (set! (-> mod main) id))
 
-   (define (parse-include clause expr::pair mod::Module expand)
+   (define (parse-include clause expr::pair mod::BglModule expand)
       (for-each (lambda (f)
 		   (cond
 		      ((not (string? f))
@@ -1289,16 +1289,16 @@
 		       (error/loc mod "Cannot find include file" f clause))))
 	 (cdr clause)))
 
-   (define (parse-cond-expand clause expr::pair mod::Module expand)
+   (define (parse-cond-expand clause expr::pair mod::BglModule expand)
       (let ((ec (expand clause)))
 	 (when (epair? ec)
 	    (module5-parse-clause ec expr mod lib-path cache-dir hsuffix expand stack))))
 
-   (define (parse-library-all id clause expr::pair mod::Module expand)
+   (define (parse-library-all id clause expr::pair mod::BglModule expand)
       (let* ((lib (cadr clause))
 	     (rlib (module5-resolve-library lib lib-path)))
 	 (if (string? rlib)
-	     (let ((lmod::Module (module5-read-library lib rlib clause mod hsuffix)))
+	     (let ((lmod::BglModule (module5-read-library lib rlib clause mod hsuffix)))
 		(hashtable-for-each 
 		   (lambda (k d::Decl)
 		      (let* ((alias (if id
@@ -1318,12 +1318,12 @@
 		   (cons (cons lib rlib) (-> mod libraries))))
 	     (error/loc mod "Cannot find library" lib clause))))
    
-   (define (parse-library-some clause expr::pair mod::Module expand)
+   (define (parse-library-some clause expr::pair mod::BglModule expand)
       (let* ((lib (cadr clause))
 	     (bindings (cddr clause))
 	     (rlib (module5-resolve-library lib lib-path)))
 	 (if (string? rlib)
-	     (let ((lmod::Module (module5-read-library lib rlib clause mod hsuffix)))
+	     (let ((lmod::BglModule (module5-read-library lib rlib clause mod hsuffix)))
 		(for-each (lambda (b)
 			     (parse-import-binding b lmod expr mod expand))
 		   bindings)
@@ -1335,7 +1335,7 @@
 		   (cons (cons lib rlib) (-> mod libraries))))
 	     (error/loc mod "Cannot find library" lib clause))))
 
-   (define (parse-extern clause expr::pair mod::Module expand)
+   (define (parse-extern clause expr::pair mod::BglModule expand)
       (let* ((name (cadr clause))
 	     (plugin (assoc name *extern-plugins*)))
 	 (if plugin
@@ -1406,7 +1406,7 @@
 ;*    previously loaded module. Used to restore the classes of         */
 ;*    a heap4 file (see comptime/Module/module5.scm).                  */
 ;*---------------------------------------------------------------------*/
-(define (module5-import-all! mod::Module imod::Module)
+(define (module5-import-all! mod::BglModule imod::BglModule)
    (hashtable-for-each
       (lambda (key d::Decl)
 	 (let* ((alias (-> d alias))
@@ -1422,7 +1422,7 @@
 ;*---------------------------------------------------------------------*/
 ;*    module-add-libraries! ...                                        */
 ;*---------------------------------------------------------------------*/
-(define (module-add-libraries! mod::Module libs::pair-nil)
+(define (module-add-libraries! mod::BglModule libs::pair-nil)
    (for-each (lambda (l)
 		(module5-read-library-init! (cdr l))
 		(unless (assq (car l) (-> mod libraries))
@@ -1432,8 +1432,8 @@
 ;*---------------------------------------------------------------------*/
 ;*    module5-qualified-name-set! ...                                  */
 ;*---------------------------------------------------------------------*/
-(define (module5-qualified-name-set! mod::Module default-package qualified-names)
-   (define (default-qualified-name mod::Module default-package::symbol)
+(define (module5-qualified-name-set! mod::BglModule default-package qualified-names)
+   (define (default-qualified-name mod::BglModule default-package::symbol)
       (let* ((n (prefix (basename (-> mod path))))
 	     (qn (format "~a.~a" default-package n)))
 	 (string->symbol qn)))
@@ -1456,7 +1456,7 @@
 ;*---------------------------------------------------------------------*/
 ;*    module5-expand-and-resolve! ...                                  */
 ;*---------------------------------------------------------------------*/
-(define (module5-expand-and-resolve! mod::Module init-xenv
+(define (module5-expand-and-resolve! mod::BglModule init-xenv
 	   #!key
 	   (heap-modules '())
 	   (default-package #f)
@@ -1484,7 +1484,7 @@
                 (-> mod exports)))
 	 (trace-item "heap-modules="
 	    (map (lambda (m)
-		    (with-access::Module m (id) id))
+		    (with-access::BglModule m (id) id))
 	       heap-modules))
 	 (set! (-> mod resolved) #t)
 	 ;; set the module qualified-name
@@ -1631,7 +1631,7 @@
 ;*---------------------------------------------------------------------*/
 ;*    module4-parse ...                                                */
 ;*---------------------------------------------------------------------*/
-(define (module4-parse::Module exprs path::bstring #!key (lib-path '()) cache-dir (heap-suffix ".heap5") expand (stack '()))
+(define (module4-parse::BglModule exprs path::bstring #!key (lib-path '()) cache-dir (heap-suffix ".heap5") expand (stack '()))
 
    (define (define-class? x)
       (match-case x
@@ -1642,7 +1642,7 @@
 	 (else #f)))
    
    (define (parse4 id path clauses expr body)
-      (let ((mod (instantiate::Module
+      (let ((mod (instantiate::BglModule
 		    (id id)
 		    (path path)
 		    (version 4)
@@ -1652,7 +1652,7 @@
 	 (hashtable-put! *modules-by-path* path mod)
 	 (let ((omod (module5-find-module-by-id id)))
 	    (if omod
-		(with-access::Module omod ((opath path))
+		(with-access::BglModule omod ((opath path))
 		   (warning/loc mod
 		      (format "Module \"~a\" has already been declared in file ~s"
 			 id opath)
@@ -1664,9 +1664,9 @@
 			  clauses))
 		(nclasses (filter define-class? nbody))
 		(others (filter (lambda (x) (not (define-class? x))) nbody)))
-	    (with-access::Module mod (body)
+	    (with-access::BglModule mod (body)
 	       (set! body (append! nclasses (append! others body)))))
-	 (with-access::Module mod (inits)
+	 (with-access::BglModule mod (inits)
 	    (set! inits (delete-duplicates! inits)))
 	 mod))
 
@@ -1686,7 +1686,7 @@
 ;*---------------------------------------------------------------------*/
 ;*    module4-parse-clause ...                                         */
 ;*---------------------------------------------------------------------*/
-(define (module4-parse-clause::pair-nil clause expr::pair mod::Module lib-path cache-dir hsuffix::bstring expand stack)
+(define (module4-parse-clause::pair-nil clause expr::pair mod::BglModule lib-path cache-dir hsuffix::bstring expand stack)
    
    (define (unbound-error path id clause)
       (error/loc mod (format "Cannot find declaration in module \"~a\"" path)
@@ -1777,7 +1777,7 @@
 	       (localize `(,kind ,@(cdr expr)) expr)))))
 
    (define (parse-import-all id path stack)
-      (let ((imod::Module (module4-read path
+      (let ((imod::BglModule (module4-read path
 			     :lib-path lib-path
 			     :cache-dir cache-dir
 			     :heap-suffix hsuffix
@@ -1801,7 +1801,7 @@
 	    (append! (-> mod inits) (list imod)))))
 
    (define (parse-import-some syms id path stack)
-      (let ((imod::Module (module4-read path
+      (let ((imod::BglModule (module4-read path
 			     :lib-path lib-path
 			     :cache-dir cache-dir
 			     :heap-suffix hsuffix
@@ -1825,7 +1825,7 @@
 	 (set! (-> mod inits)
 	    (append! (-> mod inits) (list imod)))))
    
-   (define (parse-import import expr::pair mod::Module expand stack)
+   (define (parse-import import expr::pair mod::BglModule expand stack)
       (match-case import
 	 ((and (? symbol?) ?id)
 	  (let ((path (module4-resolve-module-path mod id)))
@@ -1845,7 +1845,7 @@
 	 (else
 	  (tprint "parse-import (4) not implemented " import))))
 	  
-   (define (parse-static::pair-nil clause expr::pair mod::Module expand)
+   (define (parse-static::pair-nil clause expr::pair mod::BglModule expand)
       
       (define nbody '())
       
@@ -1875,7 +1875,7 @@
 
       (reverse! nbody))
 			   
-   (define (parse-export::pair-nil clause expr::pair mod::Module expand)
+   (define (parse-export::pair-nil clause expr::pair mod::BglModule expand)
       
       (define nbody '())
       
@@ -1938,7 +1938,7 @@
 
       (reverse! nbody))
    
-   (define (parse-include::pair-nil clause expr::pair mod::Module expand)
+   (define (parse-include::pair-nil clause expr::pair mod::BglModule expand)
       (append-map (lambda (f)
 		     (cond
 			((not (string? f))
@@ -1970,7 +1970,7 @@
 	     (module4-parse-clause ec expr mod lib-path cache-dir hsuffix expand stack)
 	     '())))
 
-   (define (parse-library-all id clause expr::pair mod::Module expand)
+   (define (parse-library-all id clause expr::pair mod::BglModule expand)
       (with-trace '__module5 "parse-library-all"
 	 (trace-item "id=" id)
 	 (trace-item "clause=" clause)
@@ -1978,7 +1978,7 @@
 	 (let* ((lib (cadr clause))
 		(rlib (module5-resolve-library lib lib-path)))
 	    (if (string? rlib)
-		(let ((lmod::Module (module5-read-library lib rlib clause mod hsuffix)))
+		(let ((lmod::BglModule (module5-read-library lib rlib clause mod hsuffix)))
 		   (hashtable-for-each
 		      (lambda (k d::Decl)
 			 (let* ((alias (if id
@@ -2045,7 +2045,7 @@
 ;*    module4 path are relative to the direction from where the        */
 ;*    compiler is invoked, as are module4 .afile files.                */
 ;*---------------------------------------------------------------------*/
-(define (module4-resolve-module-path mod::Module ident::symbol)
+(define (module4-resolve-module-path mod::BglModule ident::symbol)
    
    (define (fallback dir ident)
       (any (lambda (suffix)
@@ -2090,10 +2090,10 @@
 ;*---------------------------------------------------------------------*/
 ;*    check-unbounds ...                                               */
 ;*---------------------------------------------------------------------*/
-(define (check-unbounds mod::Module)
+(define (check-unbounds mod::BglModule)
    (with-trace '__module5 "check-unbounds"
       (trace-item "mod=" (-> mod id))
-      (with-access::Module mod (decls (mid id) defs)
+      (with-access::BglModule mod (decls (mid id) defs)
 	 (let ((unbounds '()))
 	    (hashtable-for-each
 	       (lambda (k d)
@@ -2151,7 +2151,7 @@
 	     (loop (cdr attrs))))))
    
    (define (module-define! mod kind::symbol id::symbol type src)
-      (with-access::Module mod (defs decls)
+      (with-access::BglModule mod (defs decls)
 	 (let* ((name (symbol->string! id))
 		(old (hashtable-get defs name))
 		(decl (hashtable-get decls name)))
@@ -2192,7 +2192,7 @@
 				(set! ddecl decl))))))
 		   def)))))
 
-   (define (collect-define! mod::Module expr)
+   (define (collect-define! mod::BglModule expr)
       (trace-item "collect-define! expr=" expr)
       (match-case expr
 	 ((define (and (? symbol?) ?id) . ?-)
@@ -2227,7 +2227,7 @@
 ;*    Export automatically global variables referenced in inline       */
 ;*    function bodies and class ctor and init values.                  */
 ;*---------------------------------------------------------------------*/
-(define (auto-export-hidden! mod::Module)
+(define (auto-export-hidden! mod::BglModule)
    
    (define (args*->frame args src)
       (let loop ((args args)
@@ -2250,20 +2250,20 @@
 	    (else
 	     (error/loc mod "Illegal formal parameter" (car args) src)))))
    
-   (define (find-decl id mod::Module)
+   (define (find-decl id mod::BglModule)
       ;; find the declaration of g in mod, might return false
       (hashtable-get (-> mod decls) (symbol->string! id)))
    
-   (define (find-def id mod::Module)
+   (define (find-def id mod::BglModule)
       ;; find the definition of g in mod, might return false
       (hashtable-get (-> mod defs) (symbol->string! id)))
    
-   (define (free-global!::pair-nil expr::symbol mod::Module globals src)
+   (define (free-global!::pair-nil expr::symbol mod::BglModule globals src)
       (cond
 	 ((find-decl expr mod)
 	  =>
 	  (lambda (decl::Decl)
-	     (let ((mod::Module (-> decl mod)))
+	     (let ((mod::BglModule (-> decl mod)))
 		(unless (eq? (-> decl scope) 'extern)
 		   (trace-item "@decl id=" (-> decl id) " scope=" (-> decl scope))
 		   (set-car! src
@@ -2303,7 +2303,7 @@
 	  '())
 	 ((@ ?id ?mod)
 	  (let ((mod (module5-find-module-by-id mod)))
-	     (if (isa? mod Module)
+	     (if (isa? mod BglModule)
 		 (free-global! id mod globals src)
 		 globals)))
 	 ((-> ?e . ?rest)
@@ -2408,7 +2408,7 @@
 	 (else
 	  '())))
    
-   (define (export-hidden! d::Decl mod::Module)
+   (define (export-hidden! d::Decl mod::BglModule)
       (set! (-> d scope) 'export)
       (set! (-> d attributes) (cons 'hidden (-> d attributes)))
       (hashtable-symbol-put! (-> mod exports) (-> d id) d))
@@ -2472,7 +2472,7 @@
 ;*---------------------------------------------------------------------*/
 ;*    collect-classes! ...                                             */
 ;*---------------------------------------------------------------------*/
-(define (collect-classes! mod::Module)
+(define (collect-classes! mod::BglModule)
 
    (define (klass-def name::bstring ci)
       (let ((id (string->symbol name)))
@@ -2513,7 +2513,7 @@
       
    (hashtable-for-each
       (lambda (k ci)
-	 (with-access::Module mod (defs decls)
+	 (with-access::BglModule mod (defs decls)
 	    (let* ((name (symbol->string! (class-info-id ci)))
 		   (alias (or (hashtable-get talias name) name))
 		   (old (hashtable-get defs alias))
@@ -2552,7 +2552,7 @@
 ;*---------------------------------------------------------------------*/
 ;*    ronly! ...                                                       */
 ;*---------------------------------------------------------------------*/
-(define (ronly! mod::Module)
+(define (ronly! mod::BglModule)
 
    (define (args-id args)
       (cond
@@ -2668,7 +2668,7 @@
 	    (else
 	     (ronly-exprs! expr env defs)))))
 	 
-   (with-access::Module mod (body defs)
+   (with-access::BglModule mod (body defs)
       (for-each (lambda (expr)
 		   (ronly-expr! expr '() defs))
 	 body)
@@ -2687,7 +2687,7 @@
 ;*---------------------------------------------------------------------*/
 ;*    module5-checksum ...                                             */
 ;*---------------------------------------------------------------------*/
-(define (module5-checksum! mod::Module)
+(define (module5-checksum! mod::BglModule)
    
    (define (add-hash n checksum)
       (bit-and #xffffff (+fx n checksum)))
@@ -2707,7 +2707,7 @@
 	 ((variable) 8739284)
 	 (else 3493)))
    
-   (with-access::Module mod (defs decls checksum)
+   (with-access::BglModule mod (defs decls checksum)
       (when (<fx checksum 0)
 	 (let ((cs 0))
 	    (hashtable-for-each
@@ -2729,8 +2729,8 @@
 ;*    error/loc ...                                                    */
 ;*---------------------------------------------------------------------*/
 (define (error/loc mod msg obj container)
-   (let ((id (if (isa? mod Module)
-		 (with-access::Module mod (id) id)
+   (let ((id (if (isa? mod BglModule)
+		 (with-access::BglModule mod (id) id)
 		 "module5")))
       (match-case (cond
 		   ((epair? obj) (cer obj))
@@ -2743,8 +2743,8 @@
 ;*    warning/loc ...                                                  */
 ;*---------------------------------------------------------------------*/
 (define (warning/loc mod msg obj container)
-   (let ((id (if (isa? mod Module)
-		 (with-access::Module mod (id) id)
+   (let ((id (if (isa? mod BglModule)
+		 (with-access::BglModule mod (id) id)
 		 "module5")))
       (match-case (cond
 		   ((epair? obj) (cer obj))
@@ -2765,8 +2765,8 @@
 ;*---------------------------------------------------------------------*/
 ;*    module5-get-decl ...                                             */
 ;*---------------------------------------------------------------------*/
-(define (module5-get-decl mod::Module id src)
-   (with-access::Module mod (decls (mid id))
+(define (module5-get-decl mod::BglModule id src)
+   (with-access::BglModule mod (decls (mid id))
       (let ((decl (hashtable-get decls (symbol->string! id))))
 	 (if (isa? decl Decl)
 	     decl
@@ -2777,8 +2777,8 @@
 ;*    -------------------------------------------------------------    */
 ;*    May return a local or imported declaration.                      */
 ;*---------------------------------------------------------------------*/
-(define (module5-get-decl* mod::Module id src)
-   (with-access::Module mod (decls imports defs (mid id))
+(define (module5-get-decl* mod::BglModule id src)
+   (with-access::BglModule mod (decls imports defs (mid id))
       (let ((decl (hashtable-get decls (symbol->string! id))))
 	 (if (isa? decl Decl)
 	     decl
@@ -2796,8 +2796,8 @@
 ;*---------------------------------------------------------------------*/
 ;*    module5-get-def ...                                              */
 ;*---------------------------------------------------------------------*/
-(define (module5-get-def mod::Module id src)
-   (with-access::Module mod (defs decls (mid id) resolved)
+(define (module5-get-def mod::BglModule id src)
+   (with-access::BglModule mod (defs decls (mid id) resolved)
       (unless resolved
 	 (error/loc mod "Module definitions not resolved yet" id #f))
       (let ((def (hashtable-get defs (symbol->string! id))))
@@ -2808,8 +2808,8 @@
 ;*---------------------------------------------------------------------*/
 ;*    module5-get-export-def ...                                       */
 ;*---------------------------------------------------------------------*/
-(define (module5-get-export-def mod::Module id #!optional src)
-   (with-access::Module mod (exports (mid id) resolved defs decls)
+(define (module5-get-export-def mod::BglModule id #!optional src)
+   (with-access::BglModule mod (exports (mid id) resolved defs decls)
       (if resolved
 	  (let ((decl (hashtable-get exports (symbol->string! id))))
 	     (if (isa? decl Decl)
@@ -2825,7 +2825,7 @@
 ;*---------------------------------------------------------------------*/
 ;*    define-class-expander ...                                        */
 ;*---------------------------------------------------------------------*/
-(define (define-class-expander mod::Module xenv)
+(define (define-class-expander mod::BglModule xenv)
 
    (define (append-properties sp cp)
       ;; Same as append but for virtual property. If a virtual property
@@ -2905,7 +2905,7 @@
 ;*---------------------------------------------------------------------*/
 ;*    install-class-expanders ...                                      */
 ;*---------------------------------------------------------------------*/
-(define (install-class-expanders ci xenv mod::Module)
+(define (install-class-expanders ci xenv mod::BglModule)
    (with-trace '__module5 "install-class-expanders"
       (trace-item "ci=" (class-info-id ci))
       #;(let ((d (hashtable-get (-> mod imports)
@@ -2932,7 +2932,7 @@
 ;*---------------------------------------------------------------------*/
 ;*    include-expander ...                                             */
 ;*---------------------------------------------------------------------*/
-(define (include-expander mod::Module)
+(define (include-expander mod::BglModule)
    (lambda (x e)
       (match-case x
 	 ((include ?path)
@@ -2952,7 +2952,7 @@
 ;*---------------------------------------------------------------------*/
 ;*    module5-get-class ...                                            */
 ;*---------------------------------------------------------------------*/
-(define (module5-get-class mod::Module id::symbol)
+(define (module5-get-class mod::BglModule id::symbol)
    (hashtable-get (-> mod classes) (symbol->string! id)))
 
 ;*---------------------------------------------------------------------*/
@@ -2962,7 +2962,7 @@
 ;*    and that are never explicitly imported by the module. For        */
 ;*    instance there are the "object" or "&execption" classes.         */
 ;*---------------------------------------------------------------------*/
-(define (module5-get-native-class mod::Module id::symbol)
+(define (module5-get-native-class mod::BglModule id::symbol)
    
    (define (native-prop-info f)
       (prop-info (class-field-name f)
@@ -3034,7 +3034,7 @@
 ;*---------------------------------------------------------------------*/
 ;*    module5-bind-class! ...                                          */
 ;*---------------------------------------------------------------------*/
-(define (module5-bind-class! mod::Module id::symbol ci)
+(define (module5-bind-class! mod::BglModule id::symbol ci)
    (with-trace '__module5 "module5-bind-class!"
       (trace-item "class=" id " module=" (-> mod id))
       (hashtable-put! (-> mod classes) (symbol->string! id) ci)))
