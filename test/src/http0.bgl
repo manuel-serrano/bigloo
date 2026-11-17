@@ -3,7 +3,7 @@
 ;*    -------------------------------------------------------------    */
 ;*    Author      :  manuel serrano                                    */
 ;*    Creation    :  Fri Nov  6 09:06:15 2026                          */
-;*    Last change :  Sun Nov 15 06:35:21 2026 (serrano)                */
+;*    Last change :  Mon Nov 16 07:49:53 2026 (serrano)                */
 ;*    Copyright   :  2026 manuel serrano                               */
 ;*    -------------------------------------------------------------    */
 ;*    Testing HTTP servers                                             */
@@ -57,7 +57,9 @@
           (sock (http-client socket (make-file-path (pwd) path)))
           (ip (socket-input sock))
           (op (socket-output sock)))
-      (read-string (http-parse-response ip op parser))))
+      (let ((r (read-string (http-parse-response ip op parser))))
+         (socket-close sock)
+         r)))
 
 ;*---------------------------------------------------------------------*/
 ;*    tests                                                            */

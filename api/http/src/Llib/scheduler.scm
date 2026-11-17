@@ -3,7 +3,7 @@
 ;*    -------------------------------------------------------------    */
 ;*    Author      :  Manuel Serrano                                    */
 ;*    Creation    :  Fri Feb 22 11:19:21 2008                          */
-;*    Last change :  Sun Nov 15 06:23:59 2026 (serrano)                */
+;*    Last change :  Mon Nov 16 08:43:37 2026 (serrano)                */
 ;*    Copyright   :  2008-26 Manuel Serrano                            */
 ;*    -------------------------------------------------------------    */
 ;*    Specification of the various http schedulers                     */
@@ -266,34 +266,36 @@
 ;*    scheduler-error-handler ...                                      */
 ;*---------------------------------------------------------------------*/
 (define (scheduler-error-handler e t)
-   (with-access::scdthread t (onerror error-args-length error-args)
-      (if (procedure? onerror)
-	  (let ((onerr onerror))
-	     (set! onerror #f)
-	     (case error-args-length
-		((0)
-		 (onerr e))
-		((1)
-		 (onerr e
-		    (vector-ref error-args 0)))
-		((2)
-		 (onerr e
-		    (vector-ref error-args 0)
-		    (vector-ref error-args 1)))
-		((3)
-		 (onerr e
-		    (vector-ref error-args 0)
-		    (vector-ref error-args 1)
-		    (vector-ref error-args 2)))
-                ((4)
-		 (onerr e
-		    (vector-ref error-args 0)
-		    (vector-ref error-args 1)
-		    (vector-ref error-args 2)
-                    (vector-ref error-args 3)))
-		(else
-		 (onerr e))))
-	  (scheduler-default-handler e))))
+   (with-access::scdthread t (onerror error-args-length error-args scheduler)
+      (with-access::http-scheduler scheduler (abort)
+         (when (=fx abort 0)
+            (if (procedure? onerror)
+                (let ((onerr onerror))
+                   (set! onerror #f)
+                   (case error-args-length
+                      ((0)
+                       (onerr e))
+                      ((1)
+                       (onerr e
+                          (vector-ref error-args 0)))
+                      ((2)
+                       (onerr e
+                          (vector-ref error-args 0)
+                          (vector-ref error-args 1)))
+                      ((3)
+                       (onerr e
+                          (vector-ref error-args 0)
+                          (vector-ref error-args 1)
+                          (vector-ref error-args 2)))
+                      ((4)
+                       (onerr e
+                          (vector-ref error-args 0)
+                          (vector-ref error-args 1)
+                          (vector-ref error-args 2)
+                          (vector-ref error-args 3)))
+                      (else
+                       (onerr e))))
+                (scheduler-default-handler e))))))
 
 ;*---------------------------------------------------------------------*/
 ;*    make-scheduler-error-handler ...                                 */

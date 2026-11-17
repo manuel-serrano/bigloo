@@ -3,7 +3,7 @@
 ;*    -------------------------------------------------------------    */
 ;*    Author      :  Manuel Serrano                                    */
 ;*    Creation    :  Tue Sep 29 07:54:32 2026                          */
-;*    Last change :  Sun Nov 15 06:43:50 2026 (serrano)                */
+;*    Last change :  Mon Nov 16 06:38:03 2026 (serrano)                */
 ;*    Copyright   :  2026 Manuel Serrano                               */
 ;*    -------------------------------------------------------------    */
 ;*    Project commands                                                 */
@@ -40,15 +40,22 @@
       (utils.error "project init" msg obj))
    
    (define qpath (file-name-unix-canonicalize path))
+
+   (let ((pkgd (make-file-name qpath "pkg"))
+         (pkgf (make-file-name qpath "package.sexp")))
+      (when (or (file-exists? pkgf) (directory? pkgd))
+         (cond
+            (force
+             (delete-directories pkgd)
+             (delete-file pkgf))
+            ((directory? pkgd)
+             (err "Directory exists" pkgd))
+            (else
+             (err "File exists" pkgf)))))
+
+   (unless (directory? qpath)
+      (make-directories qpath))
    
-   (when (file-exists? qpath)
-      (if force
-          (if (directory? qpath)
-              (delete-directories qpath)
-              (delete-file qpath))
-          (err "File exists" qpath)))
-   
-   (make-directories qpath)
    (unless (directory? qpath)
       (err "Cannot create directory" path))
    
@@ -67,11 +74,12 @@
 
    (define (init-makefile)
       (let ((makefile (make-file-path qpath "Makefile")))
-         (call-with-output-file makefile
-            (lambda (op)
-               (display (pregexp-replace* "@PKG@"
-                           (template "Makefile") pkg)
-                  op)))))
+         (unless (file-exists? makefile)
+            (call-with-output-file makefile
+               (lambda (op)
+                  (display (pregexp-replace* "@PKG@"
+                              (template "Makefile") pkg)
+                     op))))))
    
    (define (init-test)
       (let ((tdir (make-file-name qpath "test")))
@@ -80,18 +88,20 @@
             (err "Cannot create directory" tdir))
          
          (let ((makefile (make-file-path qpath "test" "Makefile")))
-            (call-with-output-file makefile
-               (lambda (op)
-                  (display (pregexp-replace* "@PKG@"
-                              (template "test/Makefile") pkg)
-                     op))))
+            (unless (file-exists? makefile)
+               (call-with-output-file makefile
+                  (lambda (op)
+                     (display (pregexp-replace* "@PKG@"
+                                 (template "test/Makefile") pkg)
+                        op)))))
          
          (let ((test (make-file-path qpath "test" "test.bgl")))
-            (call-with-output-file test
-               (lambda (op)
-                  (display (pregexp-replace* "@PKG@"
-                              (template "test/test.bgl") pkg)
-                     op))))))
+            (unless (file-exists? test)
+               (call-with-output-file test
+                  (lambda (op)
+                     (display (pregexp-replace* "@PKG@"
+                                 (template "test/test.bgl") pkg)
+                        op)))))))
    
    (let ((pkgdir (make-file-name qpath "pkg")))
       (make-directory pkgdir)
@@ -104,10 +114,11 @@
          (err "Cannot create directory" odir)))
    
    (let ((pkgsexp (make-file-name qpath "package.sexp")))
-      (call-with-output-file pkgsexp
-         (lambda (op)
-            (display (pregexp-replace* "@PKG@" (template "package.sexp") pkg)
-               op)))
+      (unless (file-exists? pkgsexp)
+         (call-with-output-file pkgsexp
+            (lambda (op)
+               (display (pregexp-replace* "@PKG@" (template "package.sexp") pkg)
+                  op))))
       
       (unless (file-exists? pkgsexp)
          (err "Cannot create package.sexp file" pkgsexp)))
@@ -197,7 +208,7 @@
             (let ((file (make-file-name base "package.sexp")))
                (let* ((sexp (call-with-input-file file read))
                       (version (utils.plist-get sexp :version "1.0.0")))
-                  (rename-file base (format "~-~a" base version))))))))
+                  (rename-file base (format "~a-~a" base version))))))))
 
 ;*---------------------------------------------------------------------*/
 ;*    install-dependencies ...                                         */

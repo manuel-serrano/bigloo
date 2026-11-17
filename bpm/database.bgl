@@ -3,7 +3,7 @@
 ;*    -------------------------------------------------------------    */
 ;*    Author      :  Manuel Serrano                                    */
 ;*    Creation    :  Wed Jul  8 11:52:43 2026                          */
-;*    Last change :  Sat Nov 14 08:46:37 2026 (serrano)                */
+;*    Last change :  Mon Nov 16 06:31:29 2026 (serrano)                */
 ;*    Copyright   :  2026 Manuel Serrano                               */
 ;*    -------------------------------------------------------------    */
 ;*    npm database                                                     */
@@ -217,12 +217,11 @@
                    (display (utils.color 'package p.name))
                    (if (<fx config.verbose 1)
                        (if (>fx (string-length p.description) 0)
-                           (print " - " p.description)
+                           (print " " v0.version " - " p.description)
                            (newline))
                        (begin
-                          (print " " v0.version)
                           (when (>fx (string-length p.description) 0)
-                             (print "  " p.description))
+                             (print " - " p.description))
                           (when (>=fx config.verbose 1)
                              (for-each (lambda (pv::PackageVersion)
                                           (print "  version: " pv.version)
@@ -240,9 +239,9 @@
                                                            (utils.color 'arg
                                                               (car d))
                                                            (cadr d)))
-                                                   pv.dependencies))))
-                                p.versions))
-                          (newline)))))
+                                                   pv.dependencies)))
+                                          (newline))
+                                (reverse p.versions)))))))
       (sort (lambda (p::Package q::Package)
                (string<=? p.name q.name))
          (hashtable->list db.packages))))

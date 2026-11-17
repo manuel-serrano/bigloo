@@ -3,7 +3,7 @@
 ;*    -------------------------------------------------------------    */
 ;*    Author      :  Manuel Serrano                                    */
 ;*    Creation    :  Tue Feb 26 07:03:15 2008                          */
-;*    Last change :  Sun Nov 15 09:15:05 2026 (serrano)                */
+;*    Last change :  Tue Nov 17 06:31:27 2026 (serrano)                */
 ;*    Copyright   :  2008-26 Manuel Serrano                            */
 ;*    -------------------------------------------------------------    */
 ;*    Pool scheduler                                                   */
@@ -35,7 +35,8 @@
 	       (condv::condvar read-only (default (make-condition-variable)))
 	       (nfree::int (default 0))
 	       (free::pair-nil (default '()))
-	       (naccept::int (default 0)))))
+	       (naccept::int (default 0))
+               (kthread (default #unspecified)))))
 
 ;*---------------------------------------------------------------------*/
 ;*    scheduler-init! ::http-pool-scheduler ...                        */
@@ -43,9 +44,7 @@
 (define-method (scheduler-init! scd::http-pool-scheduler)
    (with-access::http-pool-scheduler scd (size free nfree)
       (let ((sz (if (<=fx size 0) 6 size)))
-         (set! free (map! (lambda (i)
-                             (make-pool-thread scd (=fx i sz)))
-                       (iota sz 1)))
+         (set! free (map! (lambda (i) (make-pool-thread scd)) (iota sz 1)))
          (set! nfree sz)
          scd)))
 
@@ -136,14 +135,10 @@
 ;*---------------------------------------------------------------------*/
 ;*    make-pool-thread ...                                             */
 ;*---------------------------------------------------------------------*/
-(define (make-pool-thread scd joinable::bool)
+(define (make-pool-thread scd)
    (letrec ((t (instantiate::scdthread
 		  (name (gensym 'pool-scheduler))
 		  (scheduler scd)
 		  (body (lambda () (pool-thread-body t))))))
-      (if joinable
-          (thread-start-joinable! t)
-          (thread-start! t))
+      (thread-start! t)
       t))
-		   
-		   
