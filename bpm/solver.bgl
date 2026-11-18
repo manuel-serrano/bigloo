@@ -3,7 +3,7 @@
 ;*    -------------------------------------------------------------    */
 ;*    Author      :  Manuel Serrano                                    */
 ;*    Creation    :  Mon Oct 12 09:14:11 2026                          */
-;*    Last change :  Tue Nov 17 08:54:29 2026 (serrano)                */
+;*    Last change :  Wed Nov 18 07:14:50 2026 (serrano)                */
 ;*    Copyright   :  2026 Manuel Serrano                               */
 ;*    -------------------------------------------------------------    */
 ;*    The dependencies solver.                                         */
@@ -20,7 +20,7 @@
    (export resolve-package))
 
 ;*---------------------------------------------------------------------*/
-;*    resolve-package-version ...                                      */
+;*    resolve-package ...                                              */
 ;*---------------------------------------------------------------------*/
 (define (resolve-package p::Package versions)
    (with-trace 'solver "resolve-package"
@@ -83,13 +83,11 @@
                                      (env env))
                              (if (null? d)
                                  env
-                                 (let ((nenv (cons (car d) env)))
-                                    (trace-item "p=" (trace-pv (car d)))
-                                    (let ((r (resolve-package-version
-                                                (caar d) (list (cdar d)) env)))
-                                       (if (pair? r)
-                                           (liip (cdr d) nenv)
-                                           (loop (cdr product)))))))))))))))
+                                 (let ((r (resolve-package-version
+                                             (caar d) (list (cdar d)) env)))
+                                    (if (pair? r)
+                                        (liip (cdr d) r)
+                                        (loop (cdr product))))))))))))))
 
 ;*---------------------------------------------------------------------*/
 ;*    resolve-versions-flat ...                                        */

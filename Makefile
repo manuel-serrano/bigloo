@@ -3,7 +3,7 @@
 #*    -------------------------------------------------------------    */
 #*    Author      :  Manuel Serrano                                    */
 #*    Creation    :  Wed Jan 14 13:40:15 1998                          */
-#*    Last change :  Thu Nov 12 19:28:57 2026 (serrano)                */
+#*    Last change :  Tue Nov 17 18:01:31 2026 (serrano)                */
 #*    Copyright   :  1998-2026 Manuel Serrano, see LICENSE file        */
 #*    -------------------------------------------------------------    */
 #*    This Makefile *requires* GNU-Make.                               */
@@ -733,7 +733,7 @@ install-doc-source:
 
 install-sans-docs: install-progs install-apis
 
-install-progs: install-devel install-libs install-jigloo install-pbm install-bgli
+install-progs: install-devel install-libs install-jigloo install-bpm install-bgli
 
 install-devel: install-dirs
 	$(MAKE) -C comptime install
