@@ -3,7 +3,7 @@
 ;*    -------------------------------------------------------------    */
 ;*    Author      :  manuel serrano                                    */
 ;*    Creation    :  Mon Apr 27 17:49:14 2026                          */
-;*    Last change :  Thu Aug 27 17:48:45 2026 (serrano)                */
+;*    Last change :  Thu Nov 19 07:50:45 2026 (serrano)                */
 ;*    Copyright   :  2026 manuel serrano                               */
 ;*    -------------------------------------------------------------    */
 ;*    Testing Objects and Classes                                      */
@@ -149,6 +149,32 @@
       (with-access::Point p2 (x y)
          (+ x y)))
    :result 11)
+
+(define-test duplicate
+   (let ((p (instantiate::Point3d (x 100))))
+      (with-access::Point3d p (x)
+         (let ((p2 (duplicate::Point p (x x) (y 10))))
+            (with-access::Point p2 (x y)
+               (+ x y)))))
+   :result 110)
+
+(define-test duplicate
+   (let ((p (instantiate::Point3d (x 1000))))
+      (with-access::Point3d p ((xx x))
+         (let ((p2 (duplicate::Point p (x xx) (y 10))))
+            (with-access::Point p2 (x y)
+               (+ x y)))))
+   :result 1010)
+
+(define-macro (dup-macro x)
+   `(+fx ,x 10000))
+
+(define-test duplicate
+   (let ((p (instantiate::Point3d (x 1000))))
+      (let ((p2 (duplicate::Point p (x (dup-macro 10)) (y 10))))
+         (with-access::Point p2 (x y)
+            (+ x y))))
+   :result 10020)
 
 (define-test ctor
    (>fx point-cnt 5)

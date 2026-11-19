@@ -3,7 +3,7 @@
 ;*    -------------------------------------------------------------    */
 ;*    Author      :  manuel serrano                                    */
 ;*    Creation    :  Fri Sep 12 07:29:51 2025                          */
-;*    Last change :  Tue Nov 17 14:58:43 2026 (serrano)                */
+;*    Last change :  Thu Nov 19 06:53:21 2026 (serrano)                */
 ;*    Copyright   :  2025-26 manuel serrano                            */
 ;*    -------------------------------------------------------------    */
 ;*    module5 parser                                                   */
@@ -2593,6 +2593,8 @@
    (define (ronly-expr! expr env defs)
       (when (pair? expr)
 	 (match-case expr
+            ((quote . ?-)
+             #unspecified)
 	    ((set! (and (? symbol?) ?id) . ?val)
 	     (ronly-expr! val env defs)
 	     (let ((def (hashtable-get defs (symbol->string! id))))
@@ -2665,6 +2667,9 @@
 	    (((or let let* letrec letrec*) ?bindings . ?exprs)
 	     (let ((nenv (append (bindings-id bindings) env)))
 		(ronly-exprs! exprs nenv defs)))
+            ((case ?expr . ?clauses)
+             (ronly-exprs! expr env defs)
+             (for-each (lambda (c) (ronly-exprs! (cdr c) env defs)) clauses))
 	    (else
 	     (ronly-exprs! expr env defs)))))
 	 

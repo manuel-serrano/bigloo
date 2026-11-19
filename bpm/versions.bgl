@@ -3,7 +3,7 @@
 ;*    -------------------------------------------------------------    */
 ;*    Author      :  Manuel Serrano                                    */
 ;*    Creation    :  Fri Oct  2 08:48:41 2026                          */
-;*    Last change :  Tue Oct 13 12:13:27 2026 (serrano)                */
+;*    Last change :  Thu Nov 19 05:49:59 2026 (serrano)                */
 ;*    Copyright   :  2026 Manuel Serrano                               */
 ;*    -------------------------------------------------------------    */
 ;*    Dealing with versions                                            */
@@ -44,8 +44,8 @@
 ;*---------------------------------------------------------------------*/
 (define (compile::procedure vexpr::bstring #!optional loc)
    (cond
-      ((string=? vexpr "*")
-       (lambda (v::bstring) #t))
+      ((or (string=? vexpr "*") (string=? vexpr "x")
+       (lambda (v::bstring) #t)))
       ((check.version? vexpr)
        (lambda (v::bstring)
           (string=? v vexpr)))

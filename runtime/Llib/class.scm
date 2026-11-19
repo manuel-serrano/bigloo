@@ -3,7 +3,7 @@
 ;*    -------------------------------------------------------------    */
 ;*    Author      :  Manuel Serrano                                    */
 ;*    Creation    :  Tue Sep 23 09:51:35 2025                          */
-;*    Last change :  Tue Nov 17 15:00:52 2026 (serrano)                */
+;*    Last change :  Thu Nov 19 07:27:56 2026 (serrano)                */
 ;*    Copyright   :  2025-26 Manuel Serrano                            */
 ;*    -------------------------------------------------------------    */
 ;*    Tools for parsing and expanding classes                          */
@@ -287,8 +287,8 @@
       ((eq? ty 'bignum) #z0)
       ((memq ty '(real double float)) 0.0)
       ((eq? ty 'bchar) #\_)
-      ((memq ty '(nil pair pair-nil)) ''())
-      ((eq? ty 'pair) '(econs #f #f))
+      ((memq ty '(nil pair-nil)) ''())
+      ((eq? ty 'pair) '(cons #f #f))
       ((eq? ty 'epair) '(econs #f #f #f))
       ((eq? ty 'bstring) "")
       ((eq? ty 'symbol) ''_)
