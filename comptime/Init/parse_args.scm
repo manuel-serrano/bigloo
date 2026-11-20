@@ -3,7 +3,7 @@
 ;*    -------------------------------------------------------------    */
 ;*    Author      :  Manuel Serrano                                    */
 ;*    Creation    :  Sun Aug  7 11:47:46 1994                          */
-;*    Last change :  Mon Oct 26 11:15:14 2026 (serrano)                */
+;*    Last change :  Fri Nov 20 07:43:40 2026 (serrano)                */
 ;*    Copyright   :  1992-2026 Manuel Serrano, see LICENSE file        */
 ;*    -------------------------------------------------------------    */
 ;*    The command line arguments parsing                               */
@@ -1191,6 +1191,7 @@
       (("-fread-internal-src" (help "Read source only from binary interned file"))
        (set! *reader* 'intern-src))
       (("-fread-internal-src-file-name" ?name (help "Set fake source file name"))
+       (set! *src-internal-file* name)
        (when (eq? (car *src-files*) 'stdin)
 	  (set! *src-files* (cons (string->symbol name) (cdr *src-files*)))))
       (("-fread-plain" (help "Read source from plain text file"))

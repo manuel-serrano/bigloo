@@ -3,7 +3,7 @@
 ;*    -------------------------------------------------------------    */
 ;*    Author      :  Manuel Serrano                                    */
 ;*    Creation    :  Tue Oct  3 12:44:17 1995                          */
-;*    Last change :  Wed Nov  4 10:01:55 2026 (serrano)                */
+;*    Last change :  Fri Nov 20 07:43:02 2026 (serrano)                */
 ;*    Copyright   :  1995-2026 Manuel Serrano, see LICENSE file        */
 ;*    -------------------------------------------------------------    */
 ;*    Global control of the compiler                                   */
@@ -192,6 +192,7 @@
 	    *qualified-type-file*
 	    *qualified-type-file-default*
 	    *src-files*
+            *src-internal-file*
 	    *o-files*          
 	    *c-files*          
 	    *with-files*
@@ -393,8 +394,11 @@
 ;*---------------------------------------------------------------------*/
 ;; the source files
 (param-define *src-files*
-	      "The sources files"
-	      '())
+   "The sources files"
+   '())
+(param-define *src-internal-file*
+   "The fake name of the source file when compiling from stdin"
+   #f)
 (define *tmp-dest* #f)
 ;; the target name
 (param-define *dest*

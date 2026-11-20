@@ -1555,6 +1555,7 @@ if [ "$action" != "bigloo_config_el" ]; then
   browser_is_enabled=no
   http_is_enabled=no
   webdav_is_enabled=no
+  web_is_enabled=no
   async_is_enabled=no
   
   for a in $apis; do
@@ -1572,6 +1573,7 @@ if [ "$action" != "bigloo_config_el" ]; then
       libbacktrace) libbacktrace_is_enabled="yes";;
       browser) browser_is_enabled="yes";;
       http) http_is_enabled="yes";;
+      web) web_is_enabled="yes";;
       webdav) webdav_is_enabled="yes";;
       async) async_is_enabled="yes";;
     esac
@@ -1613,15 +1615,15 @@ fi
 #*---------------------------------------------------------------------*/
 #*    checking autoconf, automake, and libtool                         */
 #*---------------------------------------------------------------------*/
-if [ $libuv_is_enable = "yes" ] ;then
-  check_autoconf = true;
+if [ $libuv_is_enabled = "yes" ] ;then
+  check_autoconf=true;
 fi
 
-if [ $unistring != "no" -a $customunistring = "yes" ]; then
-  check_autoconf = true;
+if [ "$unistring " != "no " -a "$customunistring " = "yes " ]; then
+  check_autoconf=true;
 fi
 
-if [ check_autoconf = true ]; then
+if [ "$check_autoconf " = "true " ]; then
   autoconf --version 2> /dev/null > /dev/null
 
   if [ $? = "1" ]; then

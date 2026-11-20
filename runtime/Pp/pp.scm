@@ -3,7 +3,7 @@
 ;*    -------------------------------------------------------------    */
 ;*    Author      :  Manuel Serrano                                    */
 ;*    Creation    :  Sat Nov 27 14:10:31 1993                          */
-;*    Last change :  Thu Nov  5 08:53:10 2026 (serrano)                */
+;*    Last change :  Fri Nov 20 07:13:54 2026 (serrano)                */
 ;*    -------------------------------------------------------------    */
 ;*    Le pretty-printer de Marc Feeley.                                */
 ;*=====================================================================*/
@@ -62,7 +62,8 @@
 ;*    pp ...                                                           */
 ;*---------------------------------------------------------------------*/
 (define (pp exp #!optional (port::output-port (current-output-port)) #!key (width::long 80) (case-sensitivity::symbol 'respect))
-   (generic-write exp #f width case-sensitivity (lambda (s) (display s port) #t))
+   (generic-write exp #f width case-sensitivity
+      (lambda (s) (display s port) #t))
    #unspecified)
 
 ;; les prefix des vecteurs
@@ -248,13 +249,15 @@
       (define (indent to col)
          (and col
               (if (<fx to col)
-                  (and (out (make-string 1 #\newline) col) (spaces to 0))
+                  (and (out "\n" col) (spaces to 0))
                   (spaces (-fx to col) col))))
       
       (define (pr obj col extra pp-pair)
-         (if (or (pair? obj) (vector? obj)) ; may have to split on multiple lines
+         (if (or (pair? obj) (vector? obj))
+             ;; may have to split on multiple lines
              (let ((result '())
-                   (left (min (+fx (-fx (-fx width col) extra) 1) max-expr-width)))
+                   (left (min (+fx (-fx (-fx width col) extra) 1)
+                            max-expr-width)))
                 (generic-write obj display? #f case-sensitivity
                    (lambda (str)
                       (set! result (cons str result))
@@ -370,12 +373,10 @@
          (pp-defun-form l col extra pp-expr))
       
       (define (pp-define expr col extra)
-         (pp-general expr col extra #f pp-expr-list #f pp-expr)
-         (out #"\n" 0))
+         (pp-general expr col extra #f pp-expr-list #f pp-expr))
       
       (define (pp-defun expr col extra)
-         (pp-general expr col extra #t pp-expr-defun #f pp-expr)
-         (out #"\n" 0))
+         (pp-general expr col extra #t pp-expr-defun #f pp-expr))
       
       ; (item1 item2
       ;     item3
@@ -456,7 +457,7 @@
       (pr obj col 0 pp-expr))
    
    (if width
-       (out (make-string 1 #\newline) (pp obj 0))
+       (out "\n" (pp obj 0))
        (wr obj 0)))
 
 ; (reverse-string-append l) = (apply string-append (reverse l))
@@ -485,7 +486,8 @@
 
 (define (object->string obj)
   (let ((result '()))
-    (generic-write obj #f #f 'respect (lambda (str) (set! result (cons str result)) #t))
+    (generic-write obj #f #f 'respect
+       (lambda (str) (set! result (cons str result)) #t))
     (reverse-string-append result)))
 
 ; (object->limited-string obj limit) returns a string containing the first
@@ -512,12 +514,14 @@
 
 (define (pretty-print obj . opt)
   (let ((port (if (pair? opt) (car opt) (current-output-port))))
-    (generic-write obj #f 79 'respect (lambda (s) (display s port) #t))))
+    (generic-write obj #f 79 'respect
+       (lambda (s) (display s port) #t))))
 
 ; (pretty-print-to-string obj) returns a string with the pretty-printed
 ; textual representation of 'obj'.
 
 (define (pretty-print-to-string obj)
   (let ((result '()))
-    (generic-write obj #f 79 'respect (lambda (str) (set! result (cons str result)) #t))
+    (generic-write obj #f 79 'respect
+       (lambda (str) (set! result (cons str result)) #t))
     (reverse-string-append result)))

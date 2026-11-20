@@ -3,7 +3,7 @@
 ;*    -------------------------------------------------------------    */
 ;*    Author      :  Manuel Serrano                                    */
 ;*    Creation    :  Sat Apr 29 09:51:32 1995                          */
-;*    Last change :  Mon Jun  8 08:55:27 2026 (serrano)                */
+;*    Last change :  Thu Nov 19 18:25:09 2026 (serrano)                */
 ;*    Copyright   :  1995-2026 Manuel Serrano, see LICENSE file        */
 ;*    -------------------------------------------------------------    */
 ;*    The C compilation                                                */
@@ -85,7 +85,9 @@
 		     " "
 		     obj
 		     " -I. "
-		     (format "-I~a " (dirname (car *src-files*)))
+                     (if (string? (car *src-files*))
+                         (format "-I~a " (dirname (car *src-files*)))
+                         "")
 		     (let loop ((path *lib-dir*))
 			(cond
 			   ((null? path)

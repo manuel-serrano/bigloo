@@ -1,9 +1,9 @@
 ;*=====================================================================*/
-;*    serrano/prgm/project/bigloo/wasm/comptime/BackEnd/c_emit.scm     */
+;*    .../prgm/project/bigloo/5.0.x/comptime/BackEnd/c_emit.scm        */
 ;*    -------------------------------------------------------------    */
 ;*    Author      :  Manuel Serrano                                    */
 ;*    Creation    :  Thu Mar 16 18:14:47 1995                          */
-;*    Last change :  Mon Feb  2 11:24:28 2026 (serrano)                */
+;*    Last change :  Fri Nov 20 07:32:20 2026 (serrano)                */
 ;*    Copyright   :  1995-2026 Manuel Serrano, see LICENSE file        */
 ;*    -------------------------------------------------------------    */
 ;*    The emission of the C code                                       */
@@ -43,7 +43,7 @@
 ;*    *dest-prefix* ...                                                */
 ;*---------------------------------------------------------------------*/
 (define *dest-prefix* #f)
-(define *c-port*      #f)
+(define *c-port* #f)
 
 ;*---------------------------------------------------------------------*/
 ;*    start-emission! ...                                              */
@@ -59,6 +59,8 @@
 		      (prefix *dest*))
 		     ((and (string? *dest*) (eq? *pass* 'so))
 		      (prefix *dest*))
+                     ((string? *src-internal-file*)
+                      (prefix *src-internal-file*))
 		     (else
 		      #f))))
       (if (or (eq? *dest* '--to-stdout) (not (string? prefix)))
