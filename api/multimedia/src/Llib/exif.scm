@@ -3,7 +3,7 @@
 ;*    -------------------------------------------------------------    */
 ;*    Author      :  Manuel Serrano                                    */
 ;*    Creation    :  Thu Apr 29 05:30:36 2004                          */
-;*    Last change :  Sat Oct 10 16:24:54 2026 (serrano)                */
+;*    Last change :  Sun Nov 22 14:13:40 2026 (serrano)                */
 ;*    Copyright   :  2004-26 Manuel Serrano                            */
 ;*    -------------------------------------------------------------    */
 ;*    Jpeg Exif information                                            */
@@ -131,6 +131,7 @@
 	   (jpeg-exif-mmap::exif ::mmap #!key (xmp::bool #f))
            
 	   (parse-exif-date::date ::bstring)
+           (date->exif-date::bstring ::date)
 
            (jpeg-exif-update! ::bstring ::exif)
            (jpeg-exif-mmap-update! ::mmap ::exif)

@@ -3,7 +3,7 @@
 /*    -------------------------------------------------------------    */
 /*    Author      :  Manuel Serrano                                    */
 /*    Creation    :  Sat Dec  9 11:49:41 2000                          */
-/*    Last change :  Sat Nov  7 06:57:09 2026 (serrano)                */
+/*    Last change :  Sat Nov 21 11:18:26 2026 (serrano)                */
 /*    Copyright   :  2000-26 Manuel Serrano                            */
 /*    -------------------------------------------------------------    */
 /*    Bigloo JVM input pipe ports.                                     */
@@ -84,57 +84,6 @@ public class input_pipe_port extends input_port {
 	 return false;
       }
    }
-
-/*    // rgc_fill_buffer                                               */
-/*    public boolean rgc_fill_buffer() throws IOException {            */
-/*       final int bufsize = this.buffer.length;                       */
-/*       int bufpose = this.bufpos;                                    */
-/*       final int matchstart = this.matchstart;                       */
-/*       final byte[] buffer = this.buffer;                            */
-/*                                                                     */
-/*       if (0 < matchstart) {                                         */
-/* 	 // we shift the buffer left and we fill the buffer *}         */
-/* 	 final int movesize = bufpose-matchstart;                      */
-/*                                                                     */
-/* 	 for (int i = 0 ; i < movesize ; ++i)                          */
-/* 	    buffer[i] = buffer[matchstart+i];                          */
-/*                                                                     */
-/* 	 bufpose -= matchstart;                                        */
-/* 	 this.matchstart = 0;                                          */
-/* 	 this.matchstop -= matchstart;                                 */
-/* 	 this.forward -= matchstart;                                   */
-/* 	 this.lastchar = buffer[matchstart-1];                         */
-/*                                                                     */
-/* 	 return rgc_size_fill_file_buffer(bufpose, bufsize-bufpose);   */
-/*       }                                                             */
-/*                                                                     */
-/*       if (bufpose < bufsize)                                        */
-/* 	 return rgc_size_fill_file_buffer(bufpose, bufsize-bufpose);   */
-/*                                                                     */
-/*       // we current token is too large for the buffer *}            */
-/*       // we have to enlarge it.                       *}            */
-/*       rgc_double_buffer();                                          */
-/*                                                                     */
-/*       return rgc_fill_buffer();                                     */
-/*    }                                                                */
-/*                                                                     */
-/*    final boolean rgc_size_fill_file_buffer(int bufpose, final int size) */
-/*       throws IOException {                                          */
-/*       final int nbread = in.read(buffer, bufpose, size);            */
-/*                                                                     */
-/*       if (nbread == -1)                                             */
-/* 	 eof = true;                                                   */
-/*       else                                                          */
-/* 	 bufpose += nbread;                                            */
-/*                                                                     */
-/*       this.bufpos = bufpose;                                        */
-/*                                                                     */
-/*       if (0 < bufpose) {                                            */
-/* 	 return true;                                                  */
-/*       }                                                             */
-/*                                                                     */
-/*       return false;                                                 */
-/*    }                                                                */
 
    // sysread
    public int sysread(byte[] buf, int bufpos, int size) {

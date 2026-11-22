@@ -70,6 +70,9 @@ in an jpeg exif metadata.
 ### jpeg-exif-mmap-reset! ###
 As `jpeg-exif-reset!` but for [memory mapped area](./mmap.html).
 
+### date->exif-date ###
+Converts a date object into a exif string date representation.
+
 Jpeg
 ----
 

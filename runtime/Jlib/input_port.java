@@ -3,7 +3,7 @@
 /*    -------------------------------------------------------------    */
 /*    Author      :  Manuel Serrano                                    */
 /*    Creation    :  Thu Apr 30 08:19:05 2026                          */
-/*    Last change :  Sat Nov  7 05:40:23 2026 (serrano)                */
+/*    Last change :  Sat Nov 21 10:57:10 2026 (serrano)                */
 /*    Copyright   :  2026 Manuel Serrano                               */
 /*    -------------------------------------------------------------    */
 /*    Java input ports.                                                */
@@ -46,23 +46,6 @@ public abstract class input_port extends obj {
    public boolean reset_eof() {
       return false;
    }
-
-/*    public abstract boolean rgc_fill_buffer() throws IOException;    */
-/*                                                                     */
-/*    final void rgc_enlarge_buffer_size(int nsize) {                  */
-/*       final int bufsize= this.buffer.length;                        */
-/*                                                                     */
-/*       if (nsize < bufsize) return;                                  */
-/*                                                                     */
-/*       final byte[] obuffer= buffer;                                 */
-/*       final byte[] nbuffer= new byte[nsize];                        */
-/*                                                                     */
-/*       for (int i= 0 ; i < bufsize ; ++i) {                          */
-/* 	 nbuffer[i]= obuffer[i];                                       */
-/*       }                                                             */
-/*       buffer= nbuffer;                                              */
-/*                                                                     */
-/*    }                                                                */
 
    Object bgl_input_port_seek(final int pos) throws IOException {
       return bigloo.foreign.BFALSE;

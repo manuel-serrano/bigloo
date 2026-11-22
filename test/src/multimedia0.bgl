@@ -3,7 +3,7 @@
 ;*    -------------------------------------------------------------    */
 ;*    Author      :  Manuel Serrano                                    */
 ;*    Creation    :  Mon Aug 24 23:47:58 2026                          */
-;*    Last change :  Thu Oct  8 09:08:14 2026 (serrano)                */
+;*    Last change :  Sun Nov 22 14:15:45 2026 (serrano)                */
 ;*    Copyright   :  2026 Manuel Serrano                               */
 ;*    -------------------------------------------------------------    */
 ;*    Testing the multimedia library.                                  */
@@ -87,6 +87,11 @@
          ex.comment))
    :cond-expand (library multimedia)
    :result "")
+
+(define-test date->exif-date
+   (date->exif-date
+      (make-date :year 2026 :month 11 :day 22 :hour 14 :min 15 :sec 3))
+   :result "2026:11:22 14:15:03")
 
 (define-test jpeg-parse-dimensions
    (bind-values (width height)

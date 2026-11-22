@@ -3,7 +3,7 @@
 /*    -------------------------------------------------------------    */
 /*    Author      :  Manuel Serrano                                    */
 /*    Creation    :  Sat Nov  7 05:51:29 2026                          */
-/*    Last change :                                                    */
+/*    Last change :  Sat Nov 21 10:56:11 2026 (serrano)                */
 /*    Copyright   :  2026 Manuel Serrano                               */
 /*    -------------------------------------------------------------    */
 /*    input file implementation                                        */
@@ -65,53 +65,6 @@ public class input_file_port extends input_port {
          return -1;
       }
    }
-      
-/*    // rgc_fillsize_buffer                                           */
-/*    final boolean rgc_size_fill_file_buffer(int bufpose, final int  size) */
-/*       throws IOException {                                          */
-/*       final int nbread = in.read(buffer, bufpose, size);            */
-/*                                                                     */
-/*       if (nbread == -1) {                                           */
-/*          eof = true;                                                */
-/*       } else {                                                      */
-/*          bufpose += nbread;                                         */
-/*       }                                                             */
-/*                                                                     */
-/*       this.bufpos = bufpose;                                        */
-/*                                                                     */
-/*       if (nbread <= 0) {                                            */
-/*          return false;                                              */
-/*       } else {                                                      */
-/*          return true;                                               */
-/*       }                                                             */
-/*    }                                                                */
-/*                                                                     */
-/*    // rgc_fill_buffer                                               */
-/*    public boolean rgc_fill_buffer() throws IOException {            */
-/*       final byte[] buf = this.buffer;                               */
-/*       final int bufsize = buf.length;                               */
-/*       final int matchstart = this.matchstart;                       */
-/*                                                                     */
-/*       if (bufpos < bufsize) {                                       */
-/*          return rgc_fillsize_buffer(buf, bufpos, bufsize - bufps);  */
-/*       } else                                                        */
-/*          if (matchstart > 0) {                                      */
-/*             rgc_shift_buffer();                                     */
-/*             // we shift the buffer left and we fill the buffer *}   */
-/*             final int movesize = bufpos - matchstart;               */
-/*                                                                     */
-/*             for (int i= 0 ; i < movesize ; ++i)                     */
-/*                buffer[i] = buffer[matchstart+i];                    */
-/*                                                                     */
-/*             bufpos -= matchstart;                                   */
-/*             this.matchstart = 0;                                    */
-/*             this.matchstop -= matchstart;                           */
-/*             this.forward -= matchstart;                             */
-/*             this.lastchar = buffer[matchstart-1];                   */
-/*                                                                     */
-/*             return rgc_size_fill_file_buffer(bufpos, bufsize-bufpos); */
-/*          }                                                          */
-/*    }                                                                */
 
    // bgl_input_port_seek
    Object bgl_input_port_seek(final int  pos) throws IOException {
