@@ -3,7 +3,7 @@
 ;*    -------------------------------------------------------------    */
 ;*    Author      :  Manuel Serrano                                    */
 ;*    Creation    :  Wed Dec 28 14:56:58 1994                          */
-;*    Last change :  Wed Oct 14 13:49:26 2026 (serrano)                */
+;*    Last change :  Mon Nov 23 16:22:48 2026 (serrano)                */
 ;*    Copyright   :  1994-2026 Manuel Serrano, see LICENSE file        */
 ;*    -------------------------------------------------------------    */
 ;*    The macro expanser inspired by:                                  */
@@ -102,7 +102,7 @@
    (let ((new-id (map (lambda (a) (fast-id-of-id a loc)) new))
 	 (old-lexical-stack *lexical-stack*))
       (set! *lexical-stack*
-	    (append (map (lambda (o) (cons o mark)) new-id) *lexical-stack*))
+         (append (map (lambda (o) (cons o mark)) new-id) *lexical-stack*))
       (let ((res (bind-exit (escape)
 		    (with-exception-handler
 		       (lambda (e)

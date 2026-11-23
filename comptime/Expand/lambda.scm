@@ -3,7 +3,7 @@
 ;*    -------------------------------------------------------------    */
 ;*    Author      :  Manuel Serrano                                    */
 ;*    Creation    :  Wed Dec 28 15:44:53 1994                          */
-;*    Last change :  Thu Sep 17 10:46:16 2026 (serrano)                */
+;*    Last change :  Mon Nov 23 16:22:17 2026 (serrano)                */
 ;*    Copyright   :  1994-2026 Manuel Serrano, see LICENSE file        */
 ;*    -------------------------------------------------------------    */
 ;*    The lambda macro-expansion.                                      */
@@ -59,13 +59,15 @@
       (set! internal-definition? #t)
       (let ((res (match-case x
 		    ((?lam ?args . (and ?body (not ())))
-		     (with-lexical (args*->args-list args)
-				   '_
-				   (find-location x)
-				   (lambda ()
-				      (let ((e (internal-begin-expander e)))
-					 `(,lam ,(expand-args args e)
-					     ,(e (expand-progn body) e))))))
+                     (let ((ebdgs (args*->args-list args)))
+                        (with-lexical ebdgs
+                           '_
+                           (find-location x)
+                           (lambda ()
+                              (let ((e (internal-begin-expander e)))
+                                 `(,lam ,(expand-args args e)
+                                     ,(%with-lexical ebdgs
+                                         (expand-progn body) e #f)))))))
 		    (else
 		     (error #f "Illegal `lambda' form" x)))))
 	 (set! internal-definition? old-internal)
