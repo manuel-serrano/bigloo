@@ -3,7 +3,7 @@
 ;*    -------------------------------------------------------------    */
 ;*    Author      :  manuel serrano                                    */
 ;*    Creation    :  Fri Sep 12 17:14:08 2025                          */
-;*    Last change :  Tue Nov 17 15:05:23 2026 (serrano)                */
+;*    Last change :  Mon Nov 23 08:02:35 2026 (serrano)                */
 ;*    Copyright   :  2025-26 manuel serrano                            */
 ;*    -------------------------------------------------------------    */
 ;*    Compilation of a Module5 clause.                                 */
@@ -211,11 +211,15 @@
 	 (with-access::KDef def (expr id decl super ctor kkind properties)
 	    (trace-item "id=" id " alias=" alias)
 	    (when (isa? decl Decl)
-	       (with-access::Decl decl (mod)
-		  (with-access::BglModule mod ((mid id))
+	       (with-access::Decl decl ((dmod mod) (dscope scope))
+		  (with-access::BglModule dmod ((mid id))
 		     (unless (find-global/module env id mid)
-			;; a class declared in the module being compiled
-			(let ((var (declare-global-svar! env id alias mid scope expr expr)))
+			(let* ((alias (if (and (eq? dscope 'static) (not (eq? dmod mod)))
+                                          ;; static classes must be imported as regular exported
+                                          ;; classes but they must be invisible in the client
+                                          (gensym (symbol-append '| hidden | id))
+                                          alias))
+                              (var (declare-global-svar! env id alias mid scope expr expr)))
 			   (global-type-set! var (find-type/expr 'class expr))
 			   (global-set-read-only! var)
 			   (def-library-set! def var)
