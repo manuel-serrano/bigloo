@@ -3,7 +3,7 @@
 ;*    -------------------------------------------------------------    */
 ;*    Author      :  manuel serrano                                    */
 ;*    Creation    :  Fri Sep 12 17:14:08 2025                          */
-;*    Last change :  Mon Nov 23 08:02:35 2026 (serrano)                */
+;*    Last change :  Mon Nov 23 16:09:23 2026 (serrano)                */
 ;*    Copyright   :  2025-26 manuel serrano                            */
 ;*    -------------------------------------------------------------    */
 ;*    Compilation of a Module5 clause.                                 */
@@ -952,29 +952,31 @@
    (define (let+-expand x e)
       (match-case x
 	 ((?klet (and ?bs (? list?)) . ?body)
-	  (localize x
-	     `(,klet
-	       ,(map (lambda (b)
-			 (match-case b
-			    ((?var ?val)
-			     (localize b `(,var ,(e val e))))
-			    ((? symbol?)
-			     (localize bs `(,b #unspecified)))
-			    (else
-			     (error/loc mod "Illegal let binding" b x))))
-		    bs)
-	       ,@(map (lambda (b) (e b e)) body))))
+          (let* ((bdgs (map (lambda (b)
+                               (match-case b
+                                  ((?var ?val)
+                                   (localize b `(,var ,(e val e))))
+                                  ((? symbol?)
+                                   (localize bs `(,b #unspecified)))
+                                  (else
+                                   (error/loc mod "Illegal let binding" b x))))
+                          bs))
+                 (ebdgs (map car bdgs)))
+             (localize x
+                `(,klet ,bdgs
+                    ,@(map (lambda (b) (%with-lexical ebdgs b e #f)) body)))))
 	 ((let (and (? symbol?) ?id) (and ?bs (? list?)) . ?body)
-	  (localize x
-	     `(let ,id
-		 ,(map (lambda (b)
-			  (match-case b
-			     ((?var ?val)
-			      (localize b `(,var ,(e val e))))
-			     (else
-			      (error/loc mod "Illegal let binding" b x))))
-		     bs)
-		 ,@(map (lambda (b) (e b e)) body))))
+          (let* ((bdgs (map (lambda (b)
+                               (match-case b
+                                  ((?var ?val)
+                                   (localize b `(,var ,(e val e))))
+                                  (else
+                                   (error/loc mod "Illegal let binding" b x))))
+                          bs))
+                 (ebdgs (cons id (map car bdgs))))
+             (localize x
+                `(let ,id ,bdgs
+                      ,@(map (lambda (b) (%with-lexical ebdgs b e #f)) body)))))
 	 (else
 	  (error/loc mod "Illegal form" x x))))
 

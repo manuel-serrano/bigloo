@@ -3,7 +3,7 @@
 ;*    -------------------------------------------------------------    */
 ;*    Author      :  manuel serrano                                    */
 ;*    Creation    :  Mon Apr 27 17:49:14 2026                          */
-;*    Last change :  Thu Nov 19 07:50:45 2026 (serrano)                */
+;*    Last change :  Mon Nov 23 15:49:10 2026 (serrano)                */
 ;*    Copyright   :  2026 manuel serrano                               */
 ;*    -------------------------------------------------------------    */
 ;*    Testing Objects and Classes                                      */
@@ -96,6 +96,14 @@
             (set! y1 (- y1 y))
             (+ x y1))))
    :result -1)
+
+(define-test with-access
+   (let ((o1 (instantiate::Point (x 27) (y 3))))
+      (with-access::Point o1 (x)
+         (let ((x x))
+            (set! x 3))
+         x))
+   :result 27)
 
 (define-test ->
    (let ((o::Point3d (instantiate::Point3d (z 30))))
