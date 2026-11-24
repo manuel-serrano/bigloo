@@ -3,7 +3,7 @@
 ;*    -------------------------------------------------------------    */
 ;*    Author      :  Manuel Serrano                                    */
 ;*    Creation    :  Mon Feb  6 13:51:36 1995                          */
-;*    Last change :  Sat Jun 13 08:24:24 2026 (serrano)                */
+;*    Last change :  Tue Nov 24 11:05:37 2026 (serrano)                */
 ;*    Copyright   :  1995-2026 Manuel Serrano, see LICENSE file        */
 ;*    -------------------------------------------------------------    */
 ;*    The constant allocations.                                        */
@@ -225,13 +225,13 @@
 (define (make-cnst-table-ref offset type loc)
    (instantiate::cast
       (loc loc)
-      (type (strict-node-type type (get-default-type)))
+      (type type)
       (arg (instantiate::app
 	      (loc loc)
 	      (type *obj*)
 	      (fun (instantiate::ref
 		      (loc loc)
-		      (type (strict-node-type (get-default-type) (variable-type *cnst-table-ref*)))
+		      (type (get-default-type))
 		      (variable *cnst-table-ref*)))
 	      (args (list (instantiate::literal
 			     (loc loc)
@@ -278,7 +278,7 @@
 			     (srfi0 (backend-srfi0 (the-backend)))
 			     (format (format "string:~a" string)))
 			  variable
-			  (strict-node-type *bstring* *obj*)
+			  *bstring*
 			  #f)))))
 	 ref))
 	  
@@ -316,7 +316,7 @@
 			       (variable *string->ucs2string*)))
 		       (args (list vs)))
 		    var
-		    (strict-node-type *ucs2string* *obj*)
+		    *ucs2string*
 		    #f)))
 	 (instantiate::ref
 	    (loc loc)
@@ -335,7 +335,7 @@
 	  (if (eq? *init-mode* 'lib)
 	      (instantiate::ref
 		 (loc loc)
-		 (type (strict-node-type *ucs2string* (get-default-type)))
+		 (type *ucs2string*)
 		 (variable (cnst-info-offset old)))
 	      (make-cnst-table-ref (cnst-info-offset old) *ucs2string* loc)))
 	 ((or (eq? *init-mode* 'lib)
@@ -368,7 +368,7 @@
 			       (variable *bstring->symbol*)))
 		       (args (list vs)))
 		    var
-		    (strict-node-type *symbol* *obj*)
+		    *symbol*
 		    #f)))
 	 (instantiate::ref
 	    (loc loc)
@@ -432,7 +432,7 @@
 			       (variable *bstring->keyword*)))
 		       (args (list vs)))
 		    var
-		    (strict-node-type *keyword* *obj*)
+		    *keyword*
 		    #f)))
 	 (instantiate::ref
 	    (loc loc)
@@ -484,14 +484,12 @@
 	     ((variable? (cnst-info-offset (cdr old)))
 	      (instantiate::ref
 		 (loc loc)
-		 (type (strict-node-type
-			*bignum* (variable-type (cnst-info-offset (cdr old)))))
+		 (type *bignum*)
 		 (variable (cnst-info-offset (cdr old)))))
 	     ((eq? *init-mode* 'lib)
 	      (instantiate::ref
 		 (loc loc)
-		 (type (strict-node-type
-			*bignum* (variable-type (cnst-info-offset (cdr old)))))
+		 (type *bignum*)
 		 (variable (cnst-info-offset (cdr old)))))
 	     (else
 	      (make-cnst-table-ref (cnst-info-offset (cdr old)) *bignum* loc))))
@@ -853,12 +851,12 @@
 	    ((null? pair)
 	     (instantiate::literal
 		(loc loc)
-		(type (strict-node-type (get-type-atom '()) *bnil*))
+		(type (get-type-atom '()))
 		(value '())))
 	    ((not (pair? pair))
 	     (cnst! (instantiate::kwote
 		       (loc loc)
-		       (type (strict-node-type (get-type-kwote pair) *pair*))
+		       (type (get-type-kwote pair))
 		       (value pair))))
 	    (else
 	     (instantiate::app
@@ -870,9 +868,7 @@
 			(variable *cons*)))
 		(args (list (cnst! (instantiate::kwote
 				      (loc loc)
-				      (type (strict-node-type
-					       (get-type-kwote (car pair))
-					       (get-default-type)))
+				      (type (get-type-kwote (car pair)))
 				      (value (car pair))))
 			 (loop (cdr pair)))))))))
 
@@ -886,7 +882,7 @@
 	 (add-cnst-sexp1!
 	    `(set! (@ ,(global-id var) ,(global-module var))
 		,(coerce! (cnst-list pair) var
-		    (strict-node-type *pair* *obj*) #f)))
+		    *pair* #f)))
 	 (instantiate::ref
 	    (loc loc)
 	    (type (variable-type var))
@@ -914,8 +910,7 @@
 	  (if (eq? *init-mode* 'lib)
 	      (instantiate::ref
 		 (loc loc)
-		 (type (strict-node-type
-			*pair* (variable-type (cnst-info-offset old))))
+		 (type *pair*)
 		 (variable (cnst-info-offset old)))
 	      (make-cnst-table-ref (cnst-info-offset old) *pair* loc)))
 	 ((eq? *init-mode* 'lib)
@@ -935,7 +930,7 @@
 	      (l (vector->list vec)))
 	   (instantiate::let-var
 	      (loc loc)
-	      (type (strict-node-type *vector* *obj*))
+	      (type *vector*)
 	      (bindings
 	       (list (cons
 		      var
@@ -949,8 +944,7 @@
 			 (args (list
 				(instantiate::kwote
 				   (loc loc)
-				   (type (strict-node-type
-					  (get-type-kwote l) *obj*))
+				   (type (get-type-kwote l))
 				   (value l))))))))
 	      (body (let ((var-body (instantiate::ref
 				       (loc loc)
@@ -977,14 +971,12 @@
 					     (variable var))
 					  (instantiate::literal
 					     (loc loc)
-					     (type (strict-node-type
-						    (get-type-atom (vector-tag vec))
-						    *obj*))
+					     (type (get-type-atom (vector-tag vec)))
 					     (value (vector-tag vec))))))
 				var-body)))
 			   var-body)))))
 	#unspecified
-	(strict-node-type *vector* *obj*)
+	*vector*
 	#f)))
    
    (define (read-alloc-vector)
@@ -1007,7 +999,7 @@
 		,(cnst-vector-node)))
 	 (instantiate::ref
 	    (loc loc)
-	    (type (strict-node-type *vector* (variable-type var)))
+	    (type *vector*)
 	    (variable var))))
    
    (let ((old (and *shared-cnst?*
@@ -1024,8 +1016,7 @@
 	  (if (eq? *init-mode* 'lib)
 	      (instantiate::ref
 		 (loc loc)
-		 (type (strict-node-type
-			  *vector* (variable-type (cnst-info-offset old))))
+		 (type *vector*)
 		 (variable (cnst-info-offset old)))
 	      (make-cnst-table-ref (cnst-info-offset old) *vector* loc)))
 	 ((eq? *init-mode* 'lib)
@@ -1063,7 +1054,7 @@
 		 (l (vector->list vec)))
 	      (instantiate::let-var
 		 (loc loc)
-		 (type (strict-node-type vec-type *obj*))
+		 (type vec-type)
 		 (bindings
 		  (list (cons
 			 var
@@ -1077,15 +1068,14 @@
 			    (args (list
 				   (instantiate::kwote
 				      (loc loc)
-				      (type (strict-node-type
-					     (get-type-kwote l) *obj*))
+				      (type (get-type-kwote l))
 				      (value l))))))))
 		 (body (instantiate::ref
 			  (loc loc)
 			  (type vec-type)
 			  (variable var)))))
 	   #unspecified
-	   (strict-node-type vec-type *obj*)
+	   vec-type
 	   #f)))
       
       (define (read-alloc-vector)
@@ -1127,8 +1117,7 @@
 	     (if (eq? *init-mode* 'lib)
 		 (instantiate::ref
 		    (loc loc)
-		    (type (strict-node-type
-			   vec-type (variable-type (cnst-info-offset old))))
+		    (type vec-type)
 		    (variable (cnst-info-offset old)))
 		 (make-cnst-table-ref (cnst-info-offset old) vec-type loc)))
 	    ((eq? *init-mode* 'lib)
@@ -1159,8 +1148,7 @@
 	 (let* ((id  (type-id (a-tvector-type tvec)))
 		(aid (cnst! (instantiate::kwote
 			       (loc loc)
-			       (type (strict-node-type
-				      (get-type-kwote id) (get-default-type)))
+			       (type (get-type-kwote id))
 			       (value id)))))
 	    ;; we first need to compile the symbol holding the identifier
 	    ;; because this compilation modifies the *global-sexp*
@@ -1196,7 +1184,7 @@
 	      (l (struct->list struct)))
 	   (instantiate::let-var
 	      (loc loc)
-	      (type (strict-node-type *struct* *obj*))
+	      (type *struct*)
 	      (bindings
 	       (list (cons
 		      var
@@ -1210,15 +1198,14 @@
 			 (args (list
 				(instantiate::kwote
 				   (loc loc)
-				   (type (strict-node-type
-					  (get-type-kwote l) *obj*))
+				   (type (get-type-kwote l))
 				   (value l))))))))
 	      (body (instantiate::ref
 		       (loc loc)
 		       (type (variable-type var))
 		       (variable var)))))
 	#unspecified
-	(strict-node-type *struct* *obj*)
+	*struct*
 	#f)))
    (define (read-alloc-struct)
       (let ((offset *cnst-offset*))

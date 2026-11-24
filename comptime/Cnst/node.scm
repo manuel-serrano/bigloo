@@ -3,7 +3,7 @@
 ;*    -------------------------------------------------------------    */
 ;*    Author      :  Manuel Serrano                                    */
 ;*    Creation    :  Mon Feb  6 14:08:40 1995                          */
-;*    Last change :  Thu Jun  4 10:17:27 2026 (serrano)                */
+;*    Last change :  Tue Nov 24 11:05:36 2026 (serrano)                */
 ;*    Copyright   :  1995-2026 Manuel Serrano, see LICENSE file        */
 ;*    -------------------------------------------------------------    */
 ;*    The constant compilation (of the kwoted forms and                */
@@ -98,13 +98,13 @@
 	      (uint64? value))
 	  (instantiate::literal
 	     (loc loc)
-	     (type (strict-node-type (get-type-atom value) type))
+	     (type (get-type-atom value))
 	     (value value)))
 	 ((bignum? value)
 	  (or (cnst-alloc-bignum value loc)
 	      (instantiate::literal
 		 (loc loc)
-		 (type (strict-node-type (get-type-atom value) type))
+		 (type (get-type-atom value))
 		 (value value))))
 	 ((struct? value)
 	  (cnst-alloc-struct value loc))

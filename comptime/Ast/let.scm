@@ -1,9 +1,9 @@
 ;*=====================================================================*/
-;*    serrano/prgm/project/bigloo/5.0.x/comptime/Ast/let.scm           */
+;*    serrano/prgm/project/bigloo/5.0.x/ast_let.scm                    */
 ;*    -------------------------------------------------------------    */
 ;*    Author      :  Manuel Serrano                                    */
 ;*    Creation    :  Sun Jan  1 11:37:29 1995                          */
-;*    Last change :  Mon Oct 20 13:00:33 2025 (serrano)                */
+;*    Last change :  Tue Nov 24 10:49:12 2026 (serrano)                */
 ;*    -------------------------------------------------------------    */
 ;*    The `let->ast' translator                                        */
 ;*=====================================================================*/
@@ -56,123 +56,103 @@
 ;*    let->node ...                                                    */
 ;*---------------------------------------------------------------------*/
 (define (let->node exp stack oloc site genv)
-   (trace (ast 3)
-      "*** LET *******: " (shape exp) #\Newline
-      "            loc: " (find-location/loc exp #f) #\Newline
-      "        old-loc: " oloc #\Newline
-      "           body: " (match-case exp
-			     ((?- ?- . ?body)
-			      (find-location/loc body #f))
-			     (else
-			      '???))
-      #\Newline)
-   (match-case exp
-      ((?- () . ?body)
-       ;; we don't remove explicit user let.
-       (let* ((nloc (find-location/loc exp oloc))
-	      (bloc (if (pair? body)
-			(find-location/loc (car body) nloc)
-			nloc))
-	      (body (sexp->node (normalize-progn body) stack bloc 'value genv)))
-	  (trace (ast 3)
-	     "make-empty-let: " (shape exp) #\Newline
-	     "bloc: " bloc #\Newline
-	     "nloc: " nloc #\Newline)
-	  (instantiate::let-var
-	     (loc nloc)
-	     (type (strict-node-type *_* (node-type body)))
-	     (bindings '())
-	     (body body)
-	     (removable? (backend-remove-empty-let (the-backend))))))
-      ((?- ?bindings . ?-)
-       (if (or (not (or (pair? bindings) (null? bindings)))
-	       (let loop ((bindings bindings))
-		  (if (null? bindings)
-		      #f
-		      (let ((binding (car bindings)))
-			 (match-case binding
-			    ((?- ?-)
-			     (loop (cdr bindings)))
-			    (else
-			     #t))))))
-	   (error-sexp->node
-	      (string-append "Illegal `" (symbol->string (car exp)) "' form")
-	      exp
-	      (find-location/loc exp oloc)
-	      genv)
-	   (make-smart-generic-let
-	      (car exp)
-	      (make-generic-let exp stack oloc site genv)
-	      site
-	      genv)))
-      (else
-       (error-sexp->node
-	  (string-append "Illegal `" (symbol->string (car exp)) "' form")
-	  exp
-	  (find-location/loc exp oloc)
-	  genv))))
+   (with-trace 'ast_let "let->node"
+      (trace-item "exp=" (typeof exp))
+      (trace-item "loc=" (find-location/loc exp #f))
+      (trace-item "oloc=" oloc)
+      (match-case exp
+         ((?- () . ?body)
+          ;; don't remove explicit user let
+          (let* ((nloc (find-location/loc exp oloc))
+                 (bloc (if (pair? body)
+                           (find-location/loc (car body) nloc)
+                           nloc))
+                 (body (sexp->node (normalize-progn body)
+                          stack bloc 'value genv)))
+             (trace-item "bloc=" bloc)
+             (trace-item "nloc=" nloc)
+             (instantiate::let-var
+                (loc nloc)
+                (type *_*)
+                (bindings '())
+                (body body)
+                (removable? (backend-remove-empty-let (the-backend))))))
+         ((?- ?bindings . ?-)
+          (if (or (not (or (pair? bindings) (null? bindings)))
+                  (let loop ((bindings bindings))
+                     (if (null? bindings)
+                         #f
+                         (let ((binding (car bindings)))
+                            (match-case binding
+                               ((?- ?-)
+                                (loop (cdr bindings)))
+                               (else
+                                #t))))))
+              (error-sexp->node (format "Illegal \"~a\" form" (car exp))
+                 exp (find-location/loc exp oloc) genv)
+              (make-smart-generic-let (car exp)
+                 (make-generic-let exp stack oloc site genv) site genv)))
+         (else
+          (error-sexp->node (format "Illegal \"~a\" form" (car exp))
+             exp (find-location/loc exp oloc) genv)))))
 
 ;*---------------------------------------------------------------------*/
 ;*    make-generic-let ...                                             */
 ;*---------------------------------------------------------------------*/
 (define (make-generic-let exp stack oloc site genv)
-   (let* ((bindings (cadr exp))
-	  (loc (find-location/loc exp oloc))
-	  (bloc (if (pair? (cddr exp))
-		    (find-location/loc (caddr exp) #f)
-		    #f))
-	  (bloc-exp (if (pair? (cddr exp))
-			(caddr exp)
-			#f))
-	  (body (normalize-progn (cddr exp)))
-	  (loc-bis (find-location/loc body loc))
-	  (nloc (if (location? bloc)
-		    bloc
-		    loc))
-	  (frame (map (lambda (binding)
-			 (let* ((var-id (parse-id (car binding) nloc))
-				(id (car var-id))
-				(ty (cdr var-id)))
-			    (if (user-symbol? id)
-				(make-user-local-svar id ty)
-				(make-local-svar id ty))))
-		    bindings))
-	  (new-stack (append frame stack)))
-      (trace (ast 3)
-	 "make-generic-let: " (shape exp) #\Newline
-	 "loc: " loc #\Newline
-	 "bloc: " bloc " [exp: " (shape bloc-exp) "]" #\Newline
-	 "loc-bis: " loc-bis #\Newline
-	 "nloc: " nloc #\Newline)
-      (let* ((body (sexp->node body new-stack nloc 'value genv))
-	     (bstack (if (or (eq? (car exp) 'let) (let-sym? (car exp)))
-			 stack
-			 new-stack))
-	     (bindings (map (lambda (binding var)
-			       (cons var
-				  (sexp->node
-				     (normalize-progn (cdr binding))
-				     bstack
-				     (find-location/loc binding nloc)
-				     'value genv)))
-			  bindings
-			  frame))
-	     (loc (let ((loc (find-location/loc
-				exp 
-				(if (pair? bindings)
-				    (node-loc (cdr (car bindings)))
-				    (node-loc body)))))
-		     (if (location? loc)
-			 loc
-			 oloc)))
-	     (node (instantiate::let-var
-		      (loc loc)
-		      (type *_*)
-		      (bindings bindings)
-		      (body body))))
-	 (occur-node! node)
-	 (node-remove! node)
-	 node)))
+   (with-trace 'ast_let "make-generic-let"
+      (trace-item "exp=" (typeof exp))
+      (let* ((bindings (cadr exp))
+             (loc (find-location/loc exp oloc))
+             (bloc (if (pair? (cddr exp))
+                       (find-location/loc (caddr exp) #f)
+                       #f))
+             (bloc-exp (if (pair? (cddr exp))
+                           (caddr exp)
+                           #f))
+             (body (normalize-progn (cddr exp)))
+             (loc-bis (find-location/loc body loc))
+             (nloc (if (location? bloc)
+                       bloc
+                       loc))
+             (frame (map (lambda (binding)
+                            (let* ((var-id (parse-id (car binding) nloc))
+                                   (id (car var-id))
+                                   (ty (cdr var-id)))
+                               (if (user-symbol? id)
+                                   (make-user-local-svar id ty)
+                                   (make-local-svar id ty))))
+                       bindings))
+             (new-stack (append frame stack)))
+         (let* ((body (sexp->node body new-stack nloc 'value genv))
+                (bstack (if (or (eq? (car exp) 'let) (let-sym? (car exp)))
+                            stack
+                            new-stack))
+                (bindings (map (lambda (binding var)
+                                  (cons var
+                                     (sexp->node
+                                        (normalize-progn (cdr binding))
+                                        bstack
+                                        (find-location/loc binding nloc)
+                                        'value genv)))
+                             bindings
+                             frame))
+                (loc (let ((loc (find-location/loc
+                                   exp 
+                                   (if (pair? bindings)
+                                       (node-loc (cdr (car bindings)))
+                                       (node-loc body)))))
+                        (if (location? loc)
+                            loc
+                            oloc)))
+                (node (instantiate::let-var
+                         (loc loc)
+                         (type *_*)
+                         (bindings bindings)
+                         (body body))))
+            (occur-node! node)
+            (node-remove! node)
+            node))))
 
 ;*---------------------------------------------------------------------*/
 ;*    make-smart-generic-let ...                                       */
@@ -187,74 +167,69 @@
 ;*    (labels ((f args body)) (let (...) ...))                         */
 ;*---------------------------------------------------------------------*/
 (define (make-smart-generic-let let/letrec node-let site genv)
-   
-   
-   (let loop ((bindings (let-var-bindings node-let))
-	      (fun '())
-	      (value '()))
-      (if (null? bindings)
-	  (begin
-	     (trace (ast 3)
-		"make-smart-generic-let: " (shape node-let) #\Newline
-		"    fun: " (length fun) #\Newline
-		"    values: " (length value) #\Newline)
-	     (cond
-		((null? fun)
-		 (let ((vars (map car (let-var-bindings node-let))))
-		    (let-or-letrec let/letrec node-let vars genv)))
-		((null? value)
-		 (let->labels fun (let-var-body node-let) site genv))
-		(else
-		 (let ((vars (map car (let-var-bindings node-let))))
-		    ;; first we ajust let-var bindings
-		    (let-var-bindings-set! node-let (reverse! value))
-		    ;; then, we send the let form to the `let-or-letrec'
-		    ;; function
-		    (let* ((nlet (let-or-letrec let/letrec node-let vars genv))
-			   (nbody (let->labels fun (let-var-body nlet) site genv)))
-		       (with-access::let-var nlet (body type)
-			  (set! body nbody)
-			  (set! type (strict-node-type *_* type)))
-		       nlet)))))
-	  (let* ((binding (car bindings))
-		 (var (car binding))
-		 (sexp (cdr binding)))
-	     (if (let-fun? sexp)
-		 (let* ((locals (let-fun-locals sexp))
-			(body (let-fun-body sexp)))
-		    (if (or (null? locals) (not (null? (cdr locals))))
-			;; several functions are introduced by the let-fun
-			;; construction or, the body of the construction
-			;; include several forms. We skip ...
-			(loop (cdr bindings)
-			   fun
-			   (cons (car bindings) value))
-			(if (var? body)
-			    (let ((res (var-variable body))
-				  (aux (car locals)))
-			       (if (or (not (eq? res aux))
-				       ;; the result of the labels
-				       ;; construction is not the
-				       ;; introduced variable.
-				       (eq? (local-access var) 'write)
-				       (not (or
-					     (eq? (local-type var) *procedure*)
-					     (eq? (local-type var) *_*)
-					     (eq? (local-type var) *obj*))))
-				   ;; the variable is mutated, skip it
-				   (loop (cdr bindings)
-				      fun
-				      (cons (car bindings) value))
-				   ;; yes, we have found one
-				   (loop (cdr bindings)
-				      (cons (car bindings) fun)
-				      value)))
-			    (loop (cdr bindings)
-			       fun
-			       (cons (car bindings) value)))))
-		 (loop (cdr bindings)
-		    fun
-		    (cons (car bindings) value)))))))
+   (with-trace 'ast_let "make-smart-generic-let"
+      (trace-item "node-let=" (typeof node-let))
+      (let loop ((bindings (let-var-bindings node-let))
+                 (fun '())
+                 (value '()))
+         (if (null? bindings)
+             (cond
+                ((null? fun)
+                 (let ((vars (map car (let-var-bindings node-let))))
+                    (let-or-letrec let/letrec node-let vars genv)))
+                ((null? value)
+                 (let->labels fun (let-var-body node-let) site genv))
+                (else
+                 (let ((vars (map car (let-var-bindings node-let))))
+                    ;; first we ajust let-var bindings
+                    (let-var-bindings-set! node-let (reverse! value))
+                    ;; then, we send the let form to the `let-or-letrec'
+                    ;; function
+                    (let* ((nlet (let-or-letrec let/letrec node-let vars genv))
+                           (nbody (let->labels fun (let-var-body nlet) site genv)))
+                       (with-access::let-var nlet (body type)
+                          (set! body nbody)
+                          (set! type *_*))
+                       nlet))))
+             (let* ((binding (car bindings))
+                    (var (car binding))
+                    (sexp (cdr binding)))
+                (if (let-fun? sexp)
+                    (let* ((locals (let-fun-locals sexp))
+                           (body (let-fun-body sexp)))
+                       (if (or (null? locals) (not (null? (cdr locals))))
+                           ;; several functions are introduced by the let-fun
+                           ;; construction or, the body of the construction
+                           ;; include several forms. We skip ...
+                           (loop (cdr bindings)
+                              fun
+                              (cons (car bindings) value))
+                           (if (var? body)
+                               (let ((res (var-variable body))
+                                     (aux (car locals)))
+                                  (if (or (not (eq? res aux))
+                                          ;; the result of the labels
+                                          ;; construction is not the
+                                          ;; introduced variable.
+                                          (eq? (local-access var) 'write)
+                                          (not (or
+                                                (eq? (local-type var) *procedure*)
+                                                (eq? (local-type var) *_*)
+                                                (eq? (local-type var) *obj*))))
+                                      ;; the variable is mutated, skip it
+                                      (loop (cdr bindings)
+                                         fun
+                                         (cons (car bindings) value))
+                                      ;; yes, we have found one
+                                      (loop (cdr bindings)
+                                         (cons (car bindings) fun)
+                                         value)))
+                               (loop (cdr bindings)
+                                  fun
+                                  (cons (car bindings) value)))))
+                    (loop (cdr bindings)
+                       fun
+                       (cons (car bindings) value))))))))
 	      
 ;*---------------------------------------------------------------------*/
 ;*    let-or-letrec ...                                                */
@@ -443,7 +418,7 @@
 				(nodes nsequence)))
 			(letb (instantiate::let-var
 				 (loc (node-loc node-let))
-				 (type (strict-node-type *_* (node-type node-let)))
+				 (type *_*)
 				 (bindings nbindings)
 				 (body seq)
 				 (removable? #t))))
@@ -861,7 +836,7 @@
    
    (define (stage8-old ebindings body)
       ;; a true letrec*
-      (with-trace 'letrec* "letrec*/stage8"
+      (with-trace 'ast_let "letrec*/stage8"
 	 (trace-item "bindings="
 	    (map (lambda (b) (shape (ebinding-var b))) ebindings))
 	 (let ((sexp `(let ,(map (lambda (b)
@@ -877,7 +852,7 @@
    
    (define (stage8 ebindings body)
       ;; a true letrec*
-      (with-trace 'letrec* "letrec*/stage8"
+      (with-trace 'ast_let "letrec*/stage8"
 	 (trace-item "bindings="
 	    (map (lambda (b) (shape (ebinding-var b))) ebindings))
 	 (trace-item "let.bindings="
@@ -911,7 +886,7 @@
    (define (stage7 ebindings body)
       ;; if the last binding is not a function and if it is not typed,
       ;; bind it to unspecified at the beginning of the letrec*
-      (with-trace 'letrec* "letrec*/stage7"
+      (with-trace 'ast_let "letrec*/stage7"
 	 (let* ((last (car (last-pair ebindings)))
 		(t (type-of-id (car (ebinding-binding last))
 		      (find-location (ebinding-binding last)))))
@@ -935,7 +910,7 @@
       ;; move downward tail bindings that never appear in head bindings
       
       (define (split ebindings)
-	 (with-trace 'letrec* "letrec*/stage6/split"
+	 (with-trace 'ast_let "letrec*/stage6/split"
 	    (let loop ((ebindings (reverse ebindings))
 		       (rec*-bindings '())
 		       (let-bindings '()))
@@ -964,7 +939,7 @@
 		   (values (append (reverse ebindings) rec*-bindings)
 		      let-bindings))))))
       
-      (with-trace 'letrec* "letrec*/stage6"
+      (with-trace 'ast_let "letrec*/stage6"
 	 (split-tail-letrec ebindings body split stage7)))
    
    (define (stage5 ebindings body)
@@ -973,7 +948,7 @@
       (define (split ebindings)
 	 ;; try to partition the bindings putting variables first
 	 ;; and functions second
-	 (with-trace 'letrec* "letrec*/stage5/split"
+	 (with-trace 'ast_let "letrec*/stage5/split"
 	    (let loop ((l ebindings)
 		       (vbindings '())
 		       (fbindings '()))
@@ -994,7 +969,7 @@
 		  (else
 		   (loop (cdr l) (cons (car l) vbindings) fbindings))))))
       
-      (with-trace 'letrec* "letrec*/stage5"
+      (with-trace 'ast_let "letrec*/stage5"
 	 (cond
 	    ((null? ebindings)
 	     (sexp->node body stack loc site genv))
@@ -1020,7 +995,7 @@
       ;; variables
       
       (define (split ebindings)
-	 (with-trace 'letrec* "letrec*/stage4/split"
+	 (with-trace 'ast_let "letrec*/stage4/split"
 	    (let loop ((ebindings ebindings)
 		       (let*-bindings '()))
 	       (cond
@@ -1036,7 +1011,7 @@
 		   (values (reverse! let*-bindings) ebindings))
 		  (else
 		   (loop (cdr ebindings) (cons (car ebindings) let*-bindings)))))))
-      (with-trace 'letrec* "letrec*/stage4"
+      (with-trace 'ast_let "letrec*/stage4"
 	 (split-head-let* ebindings body split stage5)))
    
    (define (stage3 ebindings body)
@@ -1044,7 +1019,7 @@
       ;; that do not refer to any locally introduced variables
       
       (define (split ebindings)
-	 (with-trace 'letrec* "letrec*/stage3/split"
+	 (with-trace 'ast_let "letrec*/stage3/split"
 	    (let loop ((ebindings ebindings)
 		       (fun-bindings '())
 		       (rec*-bindings '()))
@@ -1069,14 +1044,14 @@
 		   (values (reverse! fun-bindings)
 		      (append (reverse! rec*-bindings) ebindings)))))))
       
-      (with-trace 'letrec* "letrec*/stage3"
+      (with-trace 'ast_let "letrec*/stage3"
 	 (split-head-letrec ebindings body split stage4)))
    
    (define (stage2 ebindings body)
       ;; collect all first bound immutable values to move them up front
       
       (define (split ebindings)
-	 (with-trace 'letrec* "letrec*/stage2/split"
+	 (with-trace 'ast_let "letrec*/stage2/split"
 	    (let loop ((ebindings ebindings)
 		       (val-bindings '())
 		       (rec*-bindings '()))
@@ -1105,7 +1080,7 @@
 		   (values (reverse! val-bindings)
 		      (append (reverse! rec*-bindings) ebindings)))))))
       
-      (with-trace 'letrec* "letrec*/stage2"
+      (with-trace 'ast_let "letrec*/stage2"
 	 (split-head-letrec ebindings body split stage3)))
    
    (define (stage1 ebindings body)
@@ -1113,7 +1088,7 @@
       ;; into a new let block
       
       (define (split ebindings)
-	 (with-trace 'letrec* "letrec*/stage1/split"
+	 (with-trace 'ast_let "letrec*/stage1/split"
 	    (let loop ((rebindings (reverse ebindings))
 		       (let*-bindings '()))
 	       (cond
@@ -1137,7 +1112,7 @@
 		      (map (lambda (b) (shape (ebinding-var b))) let*-bindings))
 		   (values (reverse rebindings) let*-bindings))))))
       
-      (with-trace 'letrec* "letrec*/stage1"
+      (with-trace 'ast_let "letrec*/stage1"
 	 (split-tail-let* ebindings body split stage2)))
    
    (define (stage0 ebindings body)
@@ -1161,7 +1136,7 @@
 		   rec-bindings
 		   (cons (car ebindings) rec*-bindings))))))
       
-      (with-trace 'letrec* "letrec*/stage0"
+      (with-trace 'ast_let "letrec*/stage0"
 	 (split-head-letrec ebindings body split stage1)))
    
    (define (decompose-letrec* bindings body)
@@ -1196,7 +1171,7 @@
 	 (else
 	  #f)))
    
-   (with-trace 'letrec* "letrec*"
+   (with-trace 'ast_let "letrec*"
       (match-case sexp
 	 ((letrec* () . ?body)
 	  ;; not a real letrec*

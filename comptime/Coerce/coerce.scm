@@ -3,7 +3,7 @@
 ;*    -------------------------------------------------------------    */
 ;*    Author      :  Manuel Serrano                                    */
 ;*    Creation    :  Thu Jan 19 09:57:49 1995                          */
-;*    Last change :  Thu Sep 10 16:07:07 2026 (serrano)                */
+;*    Last change :  Tue Nov 24 11:05:51 2026 (serrano)                */
 ;*    Copyright   :  1995-2026 Manuel Serrano, see LICENSE file        */
 ;*    -------------------------------------------------------------    */
 ;*    Introduce implicity type coercions                               */
@@ -128,7 +128,7 @@
 	       (if (null? (cdr nodes))
 		   (begin
 		      (set-car! nodes (coerce! n caller to s))
-		      (set! type (strict-node-type to type))
+		      (set! type to)
 		      node)
 		   (begin
 		      (set-car! nodes (coerce! n caller (get-type n #f) s))
@@ -142,7 +142,7 @@
       (set! mutex (coerce! mutex caller *mutex* safe))
       (set! prelock (coerce! prelock caller *pair-nil* safe))
       (set! body (coerce! body caller to safe))
-      (set! type (strict-node-type to type))
+      (set! type to)
       node))
 
 ;*---------------------------------------------------------------------*/
@@ -476,7 +476,7 @@
       (inc-ppmarge!)
       (for-each (lambda (f) (coerce-function! f (not *unsafe-type*))) locals)
       (set! body (coerce! body caller to safe))
-      (set! type (strict-node-type (node-type body) type))
+      (set! type (node-type body))
       (dec-ppmarge!)
       node))
  
@@ -496,7 +496,7 @@
 			    (local-type (car binding)) safe)))
 	    bindings)
 	 (set! body (coerce! body caller to safe))
-	 (set! type (strict-node-type (node-type body) type))
+	 (set! type (node-type body))
 	 (dec-ppmarge!)
 	 (trace-item "type=" (shape type))
 	 node)))

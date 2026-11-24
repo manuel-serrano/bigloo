@@ -3,7 +3,7 @@
 ;*    -------------------------------------------------------------    */
 ;*    Author      :  Manuel Serrano                                    */
 ;*    Creation    :  Thu Jan 19 10:19:33 1995                          */
-;*    Last change :  Tue Sep 22 17:55:06 2026 (serrano)                */
+;*    Last change :  Tue Nov 24 11:05:47 2026 (serrano)                */
 ;*    Copyright   :  1995-2026 Manuel Serrano, see LICENSE file        */
 ;*    -------------------------------------------------------------    */
 ;*    The convertion. The coercion and type checks are generated       */
@@ -384,7 +384,7 @@
 	 (let* ((var (car (car (let-var-bindings lnode))))
 		(ref (instantiate::ref
 			(loc loc)
-			(type (strict-node-type to from))
+			(type to)
 			(variable var)))
 		(coerce-app (do-convert coerce-op ref from to))
 		(condn (skip-let-var lnode)))

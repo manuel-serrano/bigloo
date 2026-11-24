@@ -3,7 +3,7 @@
 ;*    -------------------------------------------------------------    */
 ;*    Author      :  Manuel Serrano                                    */
 ;*    Creation    :  Fri Jan 20 17:21:26 1995                          */
-;*    Last change :  Wed Nov  4 13:58:54 2026 (serrano)                */
+;*    Last change :  Tue Nov 24 11:05:56 2026 (serrano)                */
 ;*    Copyright   :  1995-2026 Manuel Serrano, see LICENSE file        */
 ;*    -------------------------------------------------------------    */
 ;*    The `apply' coercion                                            */
@@ -56,7 +56,7 @@
 						(variable fun)))
 		       (instantiate::let-var
 			  (loc (node-loc node))
-			  (type (strict-node-type to (node-type node)))
+			  (type to)
 			  (bindings (list (cons fun c-fun)))
 			  (body (convert! node *obj* to safe))))))
 	     (let* ((fun (make-local-svar 'fun *procedure*))
@@ -82,7 +82,7 @@
 			     to))
 		    (lnode (instantiate::let-var
 			      (loc loc)
-			      (type (strict-node-type (node-type body) *obj*))
+			      (type (node-type body))
 			      (bindings (list (cons fun c-fun)
 					   (cons val (app-ly-arg node))))
 			      (body body))))
@@ -93,8 +93,7 @@
 					 (variable fun)))
 		(app-ly-arg-set! node (instantiate::ref
 					 (loc loc)
-					 (type (strict-node-type
-						  (variable-type val) *obj*))
+					 (type (variable-type val))
 					 (variable val)))
 		lnode)))))
 

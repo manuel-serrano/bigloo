@@ -3,7 +3,7 @@
 ;*    -------------------------------------------------------------    */
 ;*    Author      :  Manuel Serrano                                    */
 ;*    Creation    :  Fri Jan 20 17:21:26 1995                          */
-;*    Last change :  Sat Jun 13 08:23:38 2026 (serrano)                */
+;*    Last change :  Tue Nov 24 11:05:43 2026 (serrano)                */
 ;*    Copyright   :  1995-2026 Manuel Serrano, see LICENSE file        */
 ;*    -------------------------------------------------------------    */
 ;*    The `funcall' coercion                                           */
@@ -80,7 +80,7 @@
 				   (symbol-append a-len '::int)))
 			(lnode  (instantiate::let-var
 				   (loc loc)
-				   (type (strict-node-type to nty))
+				   (type to)
 				   (bindings (list (cons fun c-fun)))
 				   (body (top-level-sexp->node
 					    `(let ((,a-tlen ,len))
@@ -96,8 +96,7 @@
 		    (funcall-fun-set! node
 		       (instantiate::ref
 			  (loc loc)
-			  (type (strict-node-type
-				   (variable-type fun) *obj*))
+			  (type (variable-type fun))
 			  (variable fun)))
 		    (lvtype-node! lnode)
 		    lnode)))))))
