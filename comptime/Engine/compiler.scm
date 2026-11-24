@@ -3,7 +3,7 @@
 ;*    -------------------------------------------------------------    */
 ;*    Author      :  Manuel Serrano                                    */
 ;*    Creation    :  Fri May 31 08:22:54 1996                          */
-;*    Last change :  Tue Nov 17 15:06:27 2026 (serrano)                */
+;*    Last change :  Tue Nov 24 08:12:19 2026 (serrano)                */
 ;*    Copyright   :  1996-2026 Manuel Serrano, see LICENSE file        */
 ;*    -------------------------------------------------------------    */
 ;*    The compiler driver                                              */
@@ -80,6 +80,7 @@
 	    cfa_pair
 	    integrate_walk
 	    tailc_walk
+	    flx_walk
 	    fxop_walk
 	    flop_walk
 	    prebox_walk
@@ -398,7 +399,14 @@
 	 (stop-on-pass 'abound (lambda () (write-ast ast)))
 	 (check-sharing "abound" ast)
 	 (check-type "abound" ast #t #f)
-	 
+
+         ;; arithmetic specialization optimization
+         (when *optim-generic-arithmetic?*
+	    (set! ast (profile fxop (flx-walk! ast)))
+	    (stop-on-pass 'flx (lambda () (write-ast ast)))
+	    (check-sharing "flx" ast)
+	    (check-type "flx" ast #t #f))
+         
 	 ;; fast flonum optimization
 	 (when *optim-fastfl?*
 	    (set! ast (profile fastfl (fastfl-walk! ast)))
@@ -406,7 +414,8 @@
 	    (check-sharing "fastfl" ast)
 	    (check-type "fastfl" ast #t #t))
 	 
-	 (set! ast (profile coerce (coerce-walk! ast)))
+         ;; type conversion
+         (set! ast (profile coerce (coerce-walk! ast)))
 	 (stop-on-pass 'coerce (lambda () (write-pass-result ast)))
 	 (check-sharing "coerce" ast)
 	 (check-type "coerce" ast #t #t)

@@ -3,7 +3,7 @@
 #*    -------------------------------------------------------------    */
 #*    Author      :  Manuel Serrano                                    */
 #*    Creation    :  Wed Jan 14 08:29:03 1998                          */
-#*    Last change :  Thu Nov 12 18:45:18 2026 (serrano)                */
+#*    Last change :  Tue Nov 24 08:10:38 2026 (serrano)                */
 #*    Copyright   :  1998-2026 Manuel Serrano, see LICENSE file        */
 #*    -------------------------------------------------------------    */
 #*    The Makefile to build the compiler part of Bigloo (bootstrap).   */
@@ -376,6 +376,11 @@ PEEPHOLE_FILE	= walk
 
 PEEPHOLE_OBJ 	= $(PEEPHOLE_FILE:%=Peephole/%.o)
 
+#*--- flx -------------------------------------------------------------*/
+FLX_FILE	= walk
+
+FLX_OBJ		= $(FLX_FILE:%=Flx/%.o)
+
 #*---------------------------------------------------------------------*/
 #*    The object files                                                 */
 #*---------------------------------------------------------------------*/
@@ -383,17 +388,17 @@ O_OBJECTS_NOIJ  = $(ENGINE_OBJ) $(WRITE_OBJ) $(READ_OBJ) \
                   $(AST_OBJ) $(BETA_OBJ) $(CC_OBJ) $(FOREIGN_OBJ) \
                   $(HEAP_OBJ) $(MODULE_OBJ) $(TYPE_OBJ) $(EXPAND_OBJ) \
                   $(INLINE_OBJ) $(BIVALUE_OBJ) $(USER_OBJ) $(HGEN_OBJ) \
-                  $(FXOP_OBJ) $(FLOP_OBJ) $(COERCE_OBJ) $(DATAFLOW_OBJ) \
+                  $(FXOP_OBJ)  $(FLOP_OBJ) $(COERCE_OBJ) $(DATAFLOW_OBJ) \
                   $(INITFLOW_OBJ) $(GLOBALIZE_OBJ) $(CNST_OBJ) $(CFA_OBJ) \
                   $(INTEGRATE_OBJ) $(TAILC_OBJ) $(CGEN_OBJ) $(TVECTOR_OBJ) \
                   $(TSTRUCT_OBJ) $(TRACE_OBJ) $(CALLCC_OBJ) $(EVAL_OBJ) \
                   $(LIFEXT_OBJ) $(FAIL_OBJ) $(REDUCE_OBJ) $(EFFECT_OBJ) \
                   $(OBJECT_OBJ) $(TOOLS_OBJ) $(BDB_OBJ) $(PROF_OBJ) \
                   $(ABOUND_OBJ) $(JAS_OBJ) $(BACKEND_OBJ) $(SAW_OBJ) \
-                  $(SAW_C_OBJ) $(SAW_WASM_OBJ) $(SAW_JVM_OBJ) $(SAW_BBV_OBJ) $(SYNC_OBJ) \
-                  $(ISA_OBJ) $(RETURN_OBJ) $(STACKABLE_OBJ) $(UNCELL_OBJ) \
-                  $(NUMS_OBJ) $(FASTFL_OBJ) $(LIVENESS_OBJ) $(PREBOX_OBJ) \
-                  $(PEEPHOLE_OBJ)
+                  $(SAW_C_OBJ) $(SAW_WASM_OBJ) $(SAW_JVM_OBJ) $(SAW_BBV_OBJ) \
+                  $(SYNC_OBJ) $(ISA_OBJ) $(RETURN_OBJ) $(STACKABLE_OBJ) \
+                  $(UNCELL_OBJ) $(NUMS_OBJ) $(FASTFL_OBJ) $(LIVENESS_OBJ) \
+                  $(PREBOX_OBJ) $(PEEPHOLE_OBJ) $(FLX_OBJ)
 
 O_OBJECTS_NOINIT=$(O_OBJECTS_NOIJ)
 

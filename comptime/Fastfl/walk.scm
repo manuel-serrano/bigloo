@@ -1,10 +1,10 @@
 ;*=====================================================================*/
-;*    serrano/prgm/project/bigloo/wasm/comptime/Fastfl/walk.scm        */
+;*    serrano/prgm/project/bigloo/5.0.x/comptime/Fastfl/walk.scm       */
 ;*    -------------------------------------------------------------    */
 ;*    Author      :  Manuel Serrano                                    */
 ;*    Creation    :  Tue Sep  7 05:11:17 2010                          */
-;*    Last change :  Mon Oct 20 09:15:02 2025 (serrano)                */
-;*    Copyright   :  2010-25 Manuel Serrano                            */
+;*    Last change :  Tue Nov 24 09:02:17 2026 (serrano)                */
+;*    Copyright   :  2010-26 Manuel Serrano                            */
 ;*    -------------------------------------------------------------    */
 ;*    Optimize fast flonum operations by removing useless conversions  */
 ;*    and type tests.                                                  */
@@ -43,7 +43,7 @@
 ;*    fastfl-walk! ...                                                 */
 ;*---------------------------------------------------------------------*/
 (define (fastfl-walk! globals)
-   (pass-prelude "fastfl" init-fastfl-cache!) 
+   (pass-prelude "Fastfl" init-fastfl-cache!) 
    (for-each fastfl-fun! globals)
    (pass-postlude globals clear-fastfl-cache!))
 

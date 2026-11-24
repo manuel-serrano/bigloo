@@ -3,7 +3,7 @@
 ;*    -------------------------------------------------------------    */
 ;*    Author      :  Manuel Serrano                                    */
 ;*    Creation    :  Sun Aug  7 11:47:46 1994                          */
-;*    Last change :  Fri Nov 20 07:43:40 2026 (serrano)                */
+;*    Last change :  Tue Nov 24 08:12:10 2026 (serrano)                */
 ;*    Copyright   :  1992-2026 Manuel Serrano, see LICENSE file        */
 ;*    -------------------------------------------------------------    */
 ;*    The command line arguments parsing                               */
@@ -462,6 +462,9 @@
       ;; optimization
       (("-O?opt" (help "-O[0..6]" "Optimization modes"))
        (parse-optim-args opt))
+      ;; generic arithmetic optimization
+      (("-fflx" (help "Enable generic optimization"))
+       (set! *optim-generic-arithmetic?* #t))
       ;; fixnum arithmetic tagging
       (("-ftagged-fxop" (help "Enable tagged fix-ops optimization"))
        (set! *optim-tagged-fxop?* #t))
@@ -1071,6 +1074,8 @@
        (set! *pass* 'user))
       (("-fxop" (help "Stop after the fx-ops optimization"))
        (set! *pass* 'fxop))
+      (("-flx" (help "Stop after the arithmetic specialization optimization"))
+       (set! *pass* 'flx))
       (("-flop" (help "Stop after the flonum specialization optimization"))
        (set! *pass* 'flop))
       (("-prebox" (help "Stop after the prebox optimization"))
@@ -1486,6 +1491,7 @@
 	   (set! *optim-stackable?* #t)
 	   (set! *optim-nums?* #t)
 	   (set! *optim-fastfl?* #t)
+           (set! *optim-generic-arithmetic?* #t)
 	   (set! *optim*
 	      (-fx (char->integer (string-ref string 0)) (char->integer #\0))))
 	  (else

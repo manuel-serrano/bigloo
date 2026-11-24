@@ -3,7 +3,7 @@
 ;*    -------------------------------------------------------------    */
 ;*    Author      :  Manuel Serrano                                    */
 ;*    Creation    :  Tue Oct  3 12:44:17 1995                          */
-;*    Last change :  Fri Nov 20 07:43:02 2026 (serrano)                */
+;*    Last change :  Tue Nov 24 08:14:10 2026 (serrano)                */
 ;*    Copyright   :  1995-2026 Manuel Serrano, see LICENSE file        */
 ;*    -------------------------------------------------------------    */
 ;*    Global control of the compiler                                   */
@@ -94,6 +94,7 @@
 	    *optim-return?*
 	    *optim-return-goto?*
 	    *optim-tagged-fxop?*
+	    *optim-generic-arithmetic?*
 	    *optim-prebox?*
 	    *optim-specialize-flonum?*
 	    *optim-stackable?*
@@ -1031,6 +1032,9 @@
    #f)
 (param-define *optim-tagged-fxop?*
    "Optimize tagged fixnum operations"
+   #f)
+(param-define *optim-generic-arithmetic?*
+   "Optimize generic arithmetic"
    #f)
 (param-define *optim-prebox?*
    "Optimize box/unbox operations"
