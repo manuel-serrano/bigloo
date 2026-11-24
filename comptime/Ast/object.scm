@@ -3,7 +3,7 @@
 ;*    -------------------------------------------------------------    */
 ;*    Author      :  Manuel Serrano                                    */
 ;*    Creation    :  Thu Nov  3 10:23:30 2011                          */
-;*    Last change :  Thu Sep 10 16:49:57 2026 (serrano)                */
+;*    Last change :  Tue Nov 24 07:40:22 2026 (serrano)                */
 ;*    Last change :  Sun Apr 12 18:55:04 2026 (serrano)                */
 ;*    Copyright   :  2011-26 Manuel Serrano                            */
 ;*    -------------------------------------------------------------    */
@@ -96,11 +96,21 @@
 	 ((null? slots)
 	  node)
 	 ((not (or (tclass? klass) (jclass? klass) (wclass? klass)))
-	  (error-sexp->node
-	     (format "Static type \"::~a\" is not a class"
-		(pp-type-name (type-id klass)))
-	     id
-	     (or (node-loc node) loc) genv))
+          (cond
+             ((and (eq? klass *vector*) (eq? (car slots) 'length))
+              (let* ((nx `((@ vector-length __r4_vectors_6_8) ,node))
+                     (nx (econs (car nx) (cdr nx) loc)))
+                 (sexp->node nx stack loc site genv)))
+             ((and (eq? klass *bstring*) (eq? (car slots) 'length))
+              (let* ((nx `((@ string-length __r4_strings_6_7) ,node))
+                     (nx (econs (car nx) (cdr nx) loc)))
+                 (sexp->node nx stack loc site genv)))
+             (else
+              (error-sexp->node
+                 (format "Static type \"::~a\" is not a class"
+                    (pp-type-name (type-id klass)))
+                 id
+                 (or (node-loc node) loc) genv))))
 	 (else
 	  (let ((slot (find-class-slot klass (car slots))))
 	     (if (not slot)
@@ -149,11 +159,21 @@
 	    ((null? slots)
 	     node)
 	    ((not (or (tclass? klass) (jclass? klass) (wclass? klass)))
-	     (error-sexp->node
-		(format "Static type (~a) is not a class"
-		   (pp-type-name (type-id klass)))
-		exp
-		(or (node-loc node) loc) genv))
+             (cond
+                ((and (eq? klass *vector*) (eq? (car slots) 'length))
+                 (let ((nx (localize exp
+                              `((@ vector-length __r4_vectors_6_8) ,node))))
+                    (sexp->node nx stack loc site genv)))
+                ((and (eq? klass *bstring*) (eq? (car slots) 'length))
+                 (let ((nx (localize exp
+                              `((@ string-length __r4_strings_6_7) ,node))))
+                    (sexp->node nx stack loc site genv)))
+                (else
+                 (error-sexp->node
+                    (format "Static type (~a) is not a class"
+                       (pp-type-name (type-id klass)))
+                    exp
+                    (or (node-loc node) loc) genv))))
 	    (else
 	     (let ((slot (find-class-slot klass (car slots))))
 		(if (not slot)

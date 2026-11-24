@@ -3,7 +3,7 @@
 ;*    -------------------------------------------------------------    */
 ;*    Author      :  manuel serrano                                    */
 ;*    Creation    :  Mon Apr 13 12:18:58 2026                          */
-;*    Last change :  Thu Nov  5 15:45:46 2026 (serrano)                */
+;*    Last change :  Tue Nov 24 07:50:58 2026 (serrano)                */
 ;*    Copyright   :  2026 manuel serrano                               */
 ;*    -------------------------------------------------------------    */
 ;*    Testing strings                                                  */
@@ -167,6 +167,8 @@
 			   (string=? s #"\000\001\000"))
    :result #f)
 (define-test string-length (string-length "12345")
+   :result 5)
+(define-test string-length (let ((s::bstring "12345")) s.length)
    :result 5)
 (define-test equal? (equal? "toto n'est pas content" "toto est content")
    :result #f)

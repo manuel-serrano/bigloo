@@ -3,7 +3,7 @@
 ;*    -------------------------------------------------------------    */
 ;*    Author      :  manuel serrano                                    */
 ;*    Creation    :  Tue Apr 14 08:32:16 2026                          */
-;*    Last change :  Tue Jun 23 06:24:09 2026 (serrano)                */
+;*    Last change :  Tue Nov 24 07:50:34 2026 (serrano)                */
 ;*    Copyright   :  2026 manuel serrano                               */
 ;*    -------------------------------------------------------------    */
 ;*    Testing vector functions                                         */
@@ -54,6 +54,8 @@
 (define-test vector-length (vector-length '#(1 2 3 4 5))
    :result 5)
 (define-test vector-length (vector-length (make-vector 5 'toto))
+   :result 5)
+(define-test vector-length (let ((v::vector (make-vector 5 'toto))) v.length)
    :result 5)
 (define-test make-vector
    (let ((v (make-vector 3 '())))

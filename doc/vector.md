@@ -65,6 +65,10 @@ Getters and setters
 
 Returns the size of the `vector`.
 
+Vector size can also be accessed using the dot-notation
+`.length` for expressions that are explicitly typed `::vector`.
+
+
 ### vector-ref ###
 
 Returns the character at position `k` in `vector`. If the argument 

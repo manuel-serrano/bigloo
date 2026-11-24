@@ -3,7 +3,7 @@
 ;*    -------------------------------------------------------------    */
 ;*    Author      :  Bernard Serpette                                  */
 ;*    Creation    :  Fri Jul  2 10:01:28 2010                          */
-;*    Last change :  Sat Oct 24 14:40:13 2026 (serrano)                */
+;*    Last change :  Tue Nov 24 07:31:41 2026 (serrano)                */
 ;*    Copyright   :  2010-26 Manuel Serrano                            */
 ;*    -------------------------------------------------------------    */
 ;*    New Bigloo interpreter                                           */
@@ -202,12 +202,12 @@
 ;*---------------------------------------------------------------------*/
 (define (conv-field-ref e locals globals tail? where loc top?)
    (let* ((l (cdr e))
-	   (v (conv-var (car l) locals)))
+          (v (conv-var (car l) locals)))
       (if (isa? v ev_var)
 	  (with-access::ev_var v (type name)
 	     (let loop ((node v)
-			 (klass (class-exists type))
-			 (fields (cdr l)))
+                        (klass (class-exists type))
+                        (fields (cdr l)))
 		(cond
 		   ((null? fields)
 		    node)
@@ -215,7 +215,7 @@
 		    (let ((field (find-class-field klass (car fields))))
 		       (if (class-field? field)
 			   (let ((node (make-class-field-ref
-					   field node loc tail?))
+                                          field node loc tail?))
 				 (ty (class-field-type field)))
 			      (loop node
 				 (cond
@@ -226,6 +226,18 @@
 			      (format "Class \"~a\" has no field \"~a\"" type (car fields))
 			      e
 			      loc))))
+                   ((and (eq? type 'vector) (eq? (car fields) 'length))
+                    (instantiate::ev_app
+                       (loc loc)
+                       (fun (instantiate::ev_litt (value vector-length)))
+                       (args (list v))
+                       (tail? tail?)))
+                   ((and (eq? type 'string) (eq? (car fields) 'length))
+                    (instantiate::ev_app
+                       (loc loc)
+                       (fun (instantiate::ev_litt (value string-length)))
+                       (args (list v))
+                       (tail? tail?)))
 		   (else
 		    (error/source-location (or type name)
 		       "Static type not a class" e  loc)))))

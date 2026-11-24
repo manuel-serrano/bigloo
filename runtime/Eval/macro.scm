@@ -3,7 +3,7 @@
 ;*    -------------------------------------------------------------    */
 ;*    Author      :  Manuel Serrano                                    */
 ;*    Creation    :  Thu Nov  3 08:59:04 1994                          */
-;*    Last change :  Fri Sep 11 10:42:23 2026 (serrano)                */
+;*    Last change :  Tue Nov 24 07:21:42 2026 (serrano)                */
 ;*    -------------------------------------------------------------    */
 ;*    La manipulation des macros (de l'interprete et du compilateur).  */
 ;*=====================================================================*/
@@ -165,7 +165,7 @@
 ;*    Install an expander that when first used computes its            */
 ;*    expander. This is used when expanding module5 to avoid           */
 ;*    computing the expander of all classes that might even not being  */
-;*    by the modules. (see ../Llib/module5.scm).                        *
+;*    used by the modules. (see ../Llib/module5.scm).                  */
 ;*---------------------------------------------------------------------*/
 (define (install-module5-lazy-expander env id k make-expander)
    (let ((lexpander (lambda (x e)

@@ -212,6 +212,8 @@ String Getters and Setters
 
 Returns the size of the `string`.
 
+String length can also be accessed using the dot-notation
+`.length` for expressions that are explicitly typed `::bstring`.
 
 ### string-ref ###
 
