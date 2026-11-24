@@ -3,7 +3,7 @@
 ;*    -------------------------------------------------------------    */
 ;*    Author      :  Manuel Serrano                                    */
 ;*    Creation    :  Thu Jul 13 10:29:17 1995                          */
-;*    Last change :  Sat Jun 13 08:24:59 2026 (serrano)                */
+;*    Last change :  Tue Nov 24 15:55:33 2026 (serrano)                */
 ;*    Copyright   :  1995-2026 Manuel Serrano, see LICENSE file        */
 ;*    -------------------------------------------------------------    */
 ;*    The reduction of type checks.                                    */
@@ -325,7 +325,7 @@
    
    (define (check-type node typec typea)
       (with-access::app node (loc)
-	 (let ((type  (get-type node #f)))
+	 (let ((typ (get-type node #f)))
 	    (cond
 	       ((type-less-specific? typec typea)
 		(set! *type-checks-removed* (+fx 1 *type-checks-removed*))
@@ -335,9 +335,7 @@
 					(loc loc)
 					(type *bool*)
 					(value #t))
-			       #unspecified
-			       type
-			       #f)))
+			       #unspecified typ #f)))
 		   node))
 	       ((type-check-disjoint? typec typea)
 		(set! *type-checks-removed* (+fx 1 *type-checks-removed*))
@@ -350,9 +348,7 @@
 					(loc loc)
 					(type *bool*)
 					(value #f))
-			       #unspecified
-			       type
-			       #f)))
+			       #unspecified typ #f)))
 		   node))
 	       (else
 		(set! *type-checks-remaining* (+fx 1 *type-checks-remaining*))
@@ -360,7 +356,7 @@
 
    (with-access::app node (fun args)
       (node-typec*! args)
-      (let* ((var   (var-variable fun))
+      (let* ((var (var-variable fun))
 	     (typec (fun-predicate-of (variable-value var))))
 	 (cond
 	    ((and (pair? args)

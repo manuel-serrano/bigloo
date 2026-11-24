@@ -3,7 +3,7 @@
 ;*    -------------------------------------------------------------    */
 ;*    Author      :  Manuel Serrano                                    */
 ;*    Creation    :  Wed Jan 18 11:28:43 1995                          */
-;*    Last change :  Sun Sep 13 06:12:41 2026 (serrano)                */
+;*    Last change :  Tue Nov 24 16:19:08 2026 (serrano)                */
 ;*    Copyright   :  1995-2026 Manuel Serrano, see LICENSE file        */
 ;*    -------------------------------------------------------------    */
 ;*    A small type cache to avoid to many lookup in Tenv.              */
@@ -47,6 +47,7 @@
 	   *bool*
 	   *bbool*
 	   *real*
+	   *float*
 	   *breal*
 	   *bignum*
 	   *char*
@@ -130,6 +131,7 @@
    (set! *bool* (use-type! 'bool #f))
    (set! *bbool* (use-type! 'bbool #f))
    (set! *real* (use-type! 'double #f))
+   (set! *float* (use-type! 'float #f))
    (set! *breal* (use-type! 'real #f))
    (set! *bignum* (use-type! 'bignum #f))
    (set! *char* (use-type! 'uchar #f))
@@ -215,6 +217,7 @@
 (define *bool* 'no-type-yet)
 (define *bbool* 'no-type-yet)
 (define *real* 'no-type-yet)
+(define *float* 'no-type-yet)
 (define *breal* 'no-type-yet)
 (define *bignum* 'no-type-yet)
 (define *char* 'no-type-yet)
@@ -325,6 +328,7 @@
       ((eq? type *uint64*) *buint64*)
       ((eq? type *bool*) *bbool*)
       ((eq? type *real*) *breal*)
+;;;       ((eq? type *float*) *breal*)
       ((eq? type *char*) *bchar*)
       ((eq? type *string*) *bstring*)
       (else *obj*)))
