@@ -1,9 +1,9 @@
 ;*=====================================================================*/
-;*    serrano/prgm/project/bigloo/5.0a/comptime/Trace/walk.scm         */
+;*    serrano/prgm/project/bigloo/5.0.x/comptime/Trace/walk.scm        */
 ;*    -------------------------------------------------------------    */
 ;*    Author      :  Manuel Serrano                                    */
 ;*    Creation    :  Thu Apr 13 13:53:58 1995                          */
-;*    Last change :  Wed Apr  8 07:53:54 2026 (serrano)                */
+;*    Last change :  Tue Nov 24 09:59:40 2026 (serrano)                */
 ;*    Copyright   :  1995-2026 Manuel Serrano, see LICENSE file        */
 ;*    -------------------------------------------------------------    */
 ;*    The introduction of trace in debugging mode.                     */
@@ -105,7 +105,6 @@
 			    (trace-node body stack (-fx level 1))
 			    (trace-node body (cons var stack) (-fx level 1)))
 			body))
-		;;(t (strict-node-type (node-type body) (variable-type var)))
 		(t (variable-type var))
 		(id (trace-id var))
 		(nbody (make-traced-node bd t id lloc stack)))
@@ -384,7 +383,6 @@
    (if (isloop? node)
        (with-access::let-fun node (body locals loc)
 	  (let* ((var (car locals))
-		 ;;(t (strict-node-type (node-type body) (variable-type var)))
 		 (t (variable-type var))
 		 (id (trace-id var)))
 	     (set! body (make-traced-node body t id loc '())))
@@ -491,10 +489,9 @@
 			     (var? value)
 			     (kwote? value)
 			     (pragma? value))))
-	    (let* (;;(t (strict-node-type (node-type value) (global-type variable)))
-		   (t (global-type variable))
-		   (trace (make-traced-node value t (trace-id variable) loc '())))
-	       (set! value trace)))))
+	    (let* ((t (global-type variable))
+		   (trc (make-traced-node value t (trace-id variable) loc '())))
+	       (set! value trc)))))
    node)
 
 ;*---------------------------------------------------------------------*/

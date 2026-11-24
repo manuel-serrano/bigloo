@@ -1,10 +1,10 @@
 ;*=====================================================================*/
-;*    .../prgm/project/bigloo/wasm/comptime/Globalize/loc2glo.scm      */
+;*    .../prgm/project/bigloo/5.0.x/comptime/Globalize/loc2glo.scm     */
 ;*    -------------------------------------------------------------    */
 ;*    Author      :  Manuel Serrano                                    */
 ;*    Creation    :  Fri Jan 27 11:39:39 1995                          */
-;*    Last change :  Mon Oct 20 14:08:46 2025 (serrano)                */
-;*    Copyright   :  1995-2025 Manuel Serrano, see LICENSE file        */
+;*    Last change :  Tue Nov 24 10:02:01 2026 (serrano)                */
+;*    Copyright   :  1995-2026 Manuel Serrano, see LICENSE file        */
 ;*    -------------------------------------------------------------    */
 ;*    The `local' -> `global' transformation.                          */
 ;*=====================================================================*/
@@ -155,7 +155,7 @@
       (sfun-body-set! (local-value local) body)
       (instantiate::let-var
 	 (loc loc)
-	 (type (strict-node-type (variable-type local) *_*))
+	 (type (variable-type local))
 	 (bindings (let loop ((kaptured kaptured)
 			      (num  0)
 			      (res  '()))
@@ -170,21 +170,19 @@
 				      res)))))
 	 (body (instantiate::let-fun
 		  (loc loc)
-		  (type (strict-node-type (variable-type local) *_*))
+		  (type (variable-type local))
 		  (locals (list local))
 		  (body (instantiate::app
 			   (loc loc)
-			   (type (strict-node-type (variable-type local) *_*))
+			   (type (variable-type local))
 			   (fun (instantiate::ref
 				   (loc loc)
-				   (type (strict-node-type
-					  (variable-type local) *_*))
+				   (type (variable-type local))
 				   (variable local)))
 			   (args (map (lambda (v)
 					 (instantiate::ref
 					    (loc loc)
-					    (type (strict-node-type
-						   (variable-type v) *_*))
+					    (type (variable-type v))
 					    (variable v)))
 				      args)))))))))
 					    

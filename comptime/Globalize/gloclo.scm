@@ -1,10 +1,10 @@
 ;*=====================================================================*/
-;*    .../prgm/project/bigloo/wasm/comptime/Globalize/gloclo.scm       */
+;*    .../prgm/project/bigloo/5.0.x/comptime/Globalize/gloclo.scm      */
 ;*    -------------------------------------------------------------    */
 ;*    Author      :  Manuel Serrano                                    */
 ;*    Creation    :  Fri Feb  3 09:56:11 1995                          */
-;*    Last change :  Mon Oct 20 09:16:10 2025 (serrano)                */
-;*    Copyright   :  1995-2025 Manuel Serrano, see LICENSE file        */
+;*    Last change :  Tue Nov 24 10:01:59 2026 (serrano)                */
+;*    Copyright   :  1995-2026 Manuel Serrano, see LICENSE file        */
 ;*    -------------------------------------------------------------    */
 ;*    The global closure creation                                      */
 ;*=====================================================================*/
@@ -130,10 +130,10 @@
 (define (make-noopt-body loc global new-args)
    (instantiate::app
       (loc loc)
-      (type (strict-node-type (global-type global) *obj*))
+      (type (global-type global))
       (fun (instantiate::ref
 	      (loc loc)
-	      (type (strict-node-type (global-type global) *_*))
+	      (type (global-type global))
 	      (variable global)))
       ;; we have to ignore the addition environment
       ;; parameters, so we just take the cdr of the
@@ -141,7 +141,7 @@
       (args (map (lambda (v)
 		    (instantiate::ref
 		       (loc loc)
-		       (type (strict-node-type (variable-type v) *obj*))
+		       (type (variable-type v))
 		       (variable v)))
 		 new-args))))
 
