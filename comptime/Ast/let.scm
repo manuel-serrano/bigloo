@@ -1,9 +1,9 @@
 ;*=====================================================================*/
-;*    serrano/prgm/project/bigloo/5.0.x/ast_let.scm                    */
+;*    serrano/prgm/project/bigloo/5.0.x/comptime/Ast/let.scm           */
 ;*    -------------------------------------------------------------    */
 ;*    Author      :  Manuel Serrano                                    */
 ;*    Creation    :  Sun Jan  1 11:37:29 1995                          */
-;*    Last change :  Tue Nov 24 10:49:12 2026 (serrano)                */
+;*    Last change :  Tue Nov 24 11:29:31 2026 (serrano)                */
 ;*    -------------------------------------------------------------    */
 ;*    The `let->ast' translator                                        */
 ;*=====================================================================*/
@@ -73,7 +73,7 @@
              (trace-item "nloc=" nloc)
              (instantiate::let-var
                 (loc nloc)
-                (type *_*)
+                (type (node-type body))
                 (bindings '())
                 (body body)
                 (removable? (backend-remove-empty-let (the-backend))))))
@@ -147,7 +147,7 @@
                             oloc)))
                 (node (instantiate::let-var
                          (loc loc)
-                         (type *_*)
+                         (type (node-type body))
                          (bindings bindings)
                          (body body))))
             (occur-node! node)
@@ -414,11 +414,11 @@
 				 *unspec*))
 			(seq (instantiate::sequence
 				(loc (node-loc seq))
-				(type *_*)
+				(type (node-type (car (last-pair nsequence))))
 				(nodes nsequence)))
 			(letb (instantiate::let-var
 				 (loc (node-loc node-let))
-				 (type *_*)
+				 (type (node-type seq))
 				 (bindings nbindings)
 				 (body seq)
 				 (removable? #t))))
