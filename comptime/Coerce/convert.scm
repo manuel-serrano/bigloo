@@ -3,7 +3,7 @@
 ;*    -------------------------------------------------------------    */
 ;*    Author      :  Manuel Serrano                                    */
 ;*    Creation    :  Thu Jan 19 10:19:33 1995                          */
-;*    Last change :  Tue Nov 24 11:05:47 2026 (serrano)                */
+;*    Last change :  Tue Nov 24 13:17:16 2026 (serrano)                */
 ;*    Copyright   :  1995-2026 Manuel Serrano, see LICENSE file        */
 ;*    -------------------------------------------------------------    */
 ;*    The convertion. The coercion and type checks are generated       */
@@ -365,20 +365,21 @@
       (trace-item "to=" (shape to))
       (let* ((aux (mark-symbol-non-user! (gensym 'conv)))
 	     (loc (node-loc node))
-	     (lnode (top-level-sexp->node
-		       ;; we coerce all checked object into `obj' because
-		       ;; all the predicate are only defined under this
-		       ;; type and sometimes `super-class' object' have to
-		       ;; be checked and they are not of obj type (but of
-		       ;; a compatible type).
-		       `(let ((,(mark-symbol-non-user!
-				   (make-typed-ident aux (type-id from)))
-			       #unspecified))
-			   (if (,check-op ,aux)
-			       ,aux
-			       ,(runtime-type-error/id loc (type-id to) aux)))
-		       loc (get-genv))))
+             (expr `(let ((,(mark-symbol-non-user!
+                               (make-typed-ident aux (type-id from)))
+                           ,node))
+                           ;;#unspecified))
+                       (if (,check-op ,aux)
+                           ,aux
+                           ,(runtime-type-error/id loc (type-id to) aux))))
+             ;; coerce all checked object into `obj' because
+             ;; all the predicate are only defined under this
+             ;; type and sometimes `super-class' object' have to
+             ;; be checked and they are not of obj type (but of
+             ;; a compatible type).
+	     (lnode (top-level-sexp->node expr loc (get-genv))))
 	 (trace-item "aux=" aux)
+         ;;(tprint "LNODE=" expr)
 	 (increment-stat-check! from to loc)
 	 (spread-side-effect! lnode)
 	 (let* ((var (car (car (let-var-bindings lnode))))
@@ -388,14 +389,18 @@
 			(variable var)))
 		(coerce-app (do-convert coerce-op ref from to))
 		(condn (skip-let-var lnode)))
-	    ;; we set the local variable type
+	    ;; set the local variable type
 	    (local-type-set! var from)
 	    ;; and the local variable value
-	    (set-cdr! (car (let-var-bindings lnode)) node)
+	    ;;(set-cdr! (car (let-var-bindings lnode)) node)
 	    (node-type-set! node from)
 	    ;; FIXME
 	    (node-type-set! lnode to)
+            (node-type-set! (let-var-body lnode) to)
 	    (node-type-set! condn to)
+            ;;(tprint "LNODE=" (shape lnode))
+            ;;(tprint "LNODE.bdy=" (shape (let-var-body lnode)))
+            ;;(tprint "to=" (shape to))
 	    (conditional-true-set! condn coerce-app)
 	    (conditional-false-set! condn
 	       (coerce! (conditional-false condn) #unspecified to #f))
@@ -423,20 +428,27 @@
       (let* ((loc (node-loc node))
 	     (tmp (gensym 'tmp))
 	     (ttmp (mark-symbol-non-user! (symbol-append tmp '::obj)))
-	     (lnode (top-level-sexp->node
-		       `(let ((,ttmp #unspecified))
-			   (if (,check-op ,tmp)
-			       ,node
-			       ,(runtime-type-error loc (type-id to)
-				   (duplicate::ref node))))
-		       loc (get-genv))))
+             (expr `(let ((,ttmp ,(cast-obj-if-needed node)))
+                       (if (,check-op ,tmp)
+                           ,(instantiate::cast
+                              (loc (node-loc node))
+                              (type to)
+                              (arg node))
+                           ,(instantiate::cast
+                              (loc (node-loc node))
+                              (type to)
+                              (arg (runtime-type-error loc (type-id to)
+                                      (duplicate::ref node)))))))
+	     (lnode (top-level-sexp->node expr loc (get-genv))))
+         ;;(tprint "REF.CLNODE=" (shape to) " " expr)
 	 (increment-stat-check! from to loc)
 	 (spread-side-effect! lnode)
 	 (with-access::ref node ((var variable))
 	    (let ((condn (skip-let-var lnode))
 		  (binding (car (let-var-bindings lnode))))
-	       ;; set the value of the temp variable
-	       (set-cdr! binding (cast-obj-if-needed node))
+;;; 	       ;; set the value of the temp variable
+;;; 	       (set-cdr! binding (cast-obj-if-needed node))
+               (node-type-set! lnode to)
 	       (values lnode condn (duplicate::ref node))))))
 
    (define (node-check from to check-op node::node)
@@ -448,6 +460,7 @@
 		     (type from))))
 	 (bind-values (lnode cnode rnode)
 	    (ref-check from to check-op ref)
+            ;;(tprint "CHECK.LNODE=" (shape lnode))
 	    (values (instantiate::let-var
 		       (loc loc)
 		       (type to)
@@ -461,6 +474,7 @@
       (trace-item "from=" (shape from))
       (trace-item "to=" (shape to))
 
+      ;;(tprint "MAKE-ONE-CLASS " (shape node) " from=" (shape from) " to=" (shape to))
       (if (and (tclass? to) (type-subclass? from to))
 	  (do-convert coerce-op node from to)
 	  (bind-values (lnode cnode rnode)
@@ -473,7 +487,9 @@
 		   (set! type to)
 		   (set! true capp)
 		   (set! false fnode)
-		   (lvtype-node! lnode)
+                   ;; (tprint "LNODE=" (shape lnode))
+                   ;; (tprint "TO=" (shape to))
+                   (lvtype-node! lnode)
 		   lnode))))))
 
 ;*---------------------------------------------------------------------*/

@@ -3,7 +3,7 @@
 ;*    -------------------------------------------------------------    */
 ;*    Author      :  Manuel Serrano                                    */
 ;*    Creation    :  Thu Dec 28 17:38:10 2000                          */
-;*    Last change :  Fri May 15 09:10:45 2026 (serrano)                */
+;*    Last change :  Tue Nov 24 13:09:35 2026 (serrano)                */
 ;*    Copyright   :  2000-26 Manuel Serrano                            */
 ;*    -------------------------------------------------------------    */
 ;*    This module implements a simple self debug module. It reports on */
@@ -235,8 +235,11 @@
    (with-access::let-var node (type bindings body)
       (for-each (lambda (b) (check-node-type (cdr b))) bindings)
       (check-node-type body)
-      (unless (subtype? (node-type body) type)
-	 (err node type (node-type body)))))
+      (unless (subtype? (get-type body #t) type)
+         (tprint "type=" (shape type) " body.type=" (shape (get-type body #t)))
+         (tprint "let-var=" (shape node))
+         (tprint "body=" (shape body))
+	 (err node (get-type body #t) type))))
 
 ;*---------------------------------------------------------------------*/
 ;*    check-node-type ::set-ex-it ...                                  */

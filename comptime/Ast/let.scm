@@ -3,7 +3,7 @@
 ;*    -------------------------------------------------------------    */
 ;*    Author      :  Manuel Serrano                                    */
 ;*    Creation    :  Sun Jan  1 11:37:29 1995                          */
-;*    Last change :  Tue Nov 24 11:29:31 2026 (serrano)                */
+;*    Last change :  Tue Nov 24 13:01:51 2026 (serrano)                */
 ;*    -------------------------------------------------------------    */
 ;*    The `let->ast' translator                                        */
 ;*=====================================================================*/
@@ -16,6 +16,7 @@
 	    "Tools/trace.sch"
 	    "Tools/location.sch")
    (import  type_cache
+            type_typeof
 	    tools_progn
 	    tools_shape
 	    tools_location
@@ -57,9 +58,7 @@
 ;*---------------------------------------------------------------------*/
 (define (let->node exp stack oloc site genv)
    (with-trace 'ast_let "let->node"
-      (trace-item "exp=" (typeof exp))
-      (trace-item "loc=" (find-location/loc exp #f))
-      (trace-item "oloc=" oloc)
+      (trace-item "exp=" exp)
       (match-case exp
          ((?- () . ?body)
           ;; don't remove explicit user let
@@ -69,11 +68,9 @@
                            nloc))
                  (body (sexp->node (normalize-progn body)
                           stack bloc 'value genv)))
-             (trace-item "bloc=" bloc)
-             (trace-item "nloc=" nloc)
              (instantiate::let-var
                 (loc nloc)
-                (type (node-type body))
+                (type (get-type body #t))
                 (bindings '())
                 (body body)
                 (removable? (backend-remove-empty-let (the-backend))))))
@@ -101,24 +98,19 @@
 ;*---------------------------------------------------------------------*/
 (define (make-generic-let exp stack oloc site genv)
    (with-trace 'ast_let "make-generic-let"
-      (trace-item "exp=" (typeof exp))
+      (trace-item "exp=" exp)
       (let* ((bindings (cadr exp))
              (loc (find-location/loc exp oloc))
-             (bloc (if (pair? (cddr exp))
-                       (find-location/loc (caddr exp) #f)
-                       #f))
-             (bloc-exp (if (pair? (cddr exp))
-                           (caddr exp)
-                           #f))
+             (bloc (when (pair? (cddr exp)) (find-location/loc (caddr exp) #f)))
+             (bloc-exp (if (pair? (cddr exp)) (caddr exp) #f))
              (body (normalize-progn (cddr exp)))
              (loc-bis (find-location/loc body loc))
-             (nloc (if (location? bloc)
-                       bloc
-                       loc))
+             (nloc (if (location? bloc) bloc loc))
              (frame (map (lambda (binding)
                             (let* ((var-id (parse-id (car binding) nloc))
                                    (id (car var-id))
                                    (ty (cdr var-id)))
+                               (trace-item "var=" id " " (shape ty))
                                (if (user-symbol? id)
                                    (make-user-local-svar id ty)
                                    (make-local-svar id ty))))
@@ -129,12 +121,12 @@
                             stack
                             new-stack))
                 (bindings (map (lambda (binding var)
-                                  (cons var
-                                     (sexp->node
-                                        (normalize-progn (cdr binding))
-                                        bstack
-                                        (find-location/loc binding nloc)
-                                        'value genv)))
+                                  (let ((val (sexp->node
+                                                (normalize-progn (cdr binding))
+                                                bstack
+                                                (find-location/loc binding nloc)
+                                                'value genv)))
+                                     (cons var val)))
                              bindings
                              frame))
                 (loc (let ((loc (find-location/loc
@@ -142,14 +134,14 @@
                                    (if (pair? bindings)
                                        (node-loc (cdr (car bindings)))
                                        (node-loc body)))))
-                        (if (location? loc)
-                            loc
-                            oloc)))
+                        (if (location? loc) loc oloc)))
                 (node (instantiate::let-var
                          (loc loc)
-                         (type (node-type body))
+                         (type (get-type body #t))
                          (bindings bindings)
                          (body body))))
+            (trace-item "body=" (shape body))
+            (trace-item "node=" (shape node))
             (occur-node! node)
             (node-remove! node)
             node))))
@@ -189,7 +181,7 @@
                            (nbody (let->labels fun (let-var-body nlet) site genv)))
                        (with-access::let-var nlet (body type)
                           (set! body nbody)
-                          (set! type *_*))
+                          (set! type (get-type body #f)))
                        nlet))))
              (let* ((binding (car bindings))
                     (var (car binding))
@@ -418,7 +410,7 @@
 				(nodes nsequence)))
 			(letb (instantiate::let-var
 				 (loc (node-loc node-let))
-				 (type (node-type seq))
+				 (type (get-type seq #t))
 				 (bindings nbindings)
 				 (body seq)
 				 (removable? #t))))

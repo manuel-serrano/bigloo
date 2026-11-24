@@ -3,7 +3,7 @@
 ;*    -------------------------------------------------------------    */
 ;*    Author      :  Manuel Serrano                                    */
 ;*    Creation    :  Fri May 31 08:22:54 1996                          */
-;*    Last change :  Tue Nov 24 08:12:19 2026 (serrano)                */
+;*    Last change :  Tue Nov 24 13:43:55 2026 (serrano)                */
 ;*    Copyright   :  1996-2026 Manuel Serrano, see LICENSE file        */
 ;*    -------------------------------------------------------------    */
 ;*    The compiler driver                                              */
@@ -378,6 +378,7 @@
 	 (when (or *global-tail-call?*
 		   (backend-require-tailc (the-backend)))
 	    (set! ast (profile integ (tailc-walk! ast)))
+            (stop-on-pass 'tailc (lambda () (write-ast ast)))
 	    (check-sharing "tailc" ast)
 	    (check-type "tailc" ast #t #f))
 	 (stop-on-pass 'tailc (lambda () (write-ast ast)))
@@ -385,6 +386,7 @@
 	 ;; the reduction transformation for improving error detections
 	 (when *optim-dataflow-for-errors?*
 	    (set! ast (profile reduce- (reduce-walk! ast "Reduce-" #t)))
+            (stop-on-pass 'reduce- (lambda () (write-ast ast)))
 	    (check-sharing "reduce-" ast)
 	    (check-type "reduce-" ast #t #f))
 	 (stop-on-pass 'reduce- (lambda () (write-ast ast)))

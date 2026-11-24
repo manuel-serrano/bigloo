@@ -3,7 +3,7 @@
 ;*    -------------------------------------------------------------    */
 ;*    Author      :  Manuel Serrano                                    */
 ;*    Creation    :  Fri Jun 21 09:34:48 1996                          */
-;*    Last change :  Thu Sep 10 10:17:24 2026 (serrano)                */
+;*    Last change :  Tue Nov 24 11:56:05 2026 (serrano)                */
 ;*    -------------------------------------------------------------    */
 ;*    The application compilation                                      */
 ;*=====================================================================*/
@@ -167,14 +167,13 @@
 		    (let ((old-fun (car exp))
 			  (make-the-app (lambda (fun)
 					   (if (pair? bindings)
-					       `(,(let-sym) ,(reverse! bindings)
-							    (,fun ,@(reverse! new-args)))
-					       `(,fun ,@(reverse! new-args))))))
+					       `(,(let-sym) ,(reverse bindings)
+							    (,fun ,@(reverse new-args)))
+					       `(,fun ,@(reverse new-args))))))
 		       (if (var? fun)
-			   (begin
-			      (let ((node (sexp->node (make-the-app fun)
-					     stack loc site genv)))
-				 (clean-user-node! node)))
+                           (let ((node (sexp->node (make-the-app fun)
+                                          stack loc site genv)))
+                              (clean-user-node! node))
 			   (let* ((new-fun (mark-symbol-non-user! (gensym 'fun)))
 				  (lexp `(,(let-sym)
 					  ((,new-fun
@@ -399,7 +398,7 @@
 			     (body (loop (cdr keys) '() nenv nstack)))
 			 (instantiate::let-var
 			    (loc loc)
-			    (type *_*)
+			    (type (get-type body #t))
 			    (bindings (list (cons var val)))
 			    (body body))))
 		     ((eq? (fast-id-of-id (caar keys) loc) (caar vals))
@@ -411,7 +410,7 @@
 			     (body (loop (cdr keys) (cdr vals) nenv nstack)))
 			 (instantiate::let-var
 			    (loc loc)
-			    (type *_*)
+			    (type (get-type body #t))
 			    (bindings (list (cons var val)))
 			    (body body))))
 		     (else
@@ -423,7 +422,7 @@
 			     (body (loop (cdr keys) vals nenv nstack)))
 			 (instantiate::let-var
 			    (loc loc)
-			    (type *_*)
+			    (type (get-type body #t))
 			    (bindings (list (cons var val)))
 			    (body body)))))))
 	    (if (any (lambda (v)
