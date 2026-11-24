@@ -3,7 +3,7 @@
 ;*    -------------------------------------------------------------    */
 ;*    Author      :  Manuel Serrano                                    */
 ;*    Creation    :  Sun Jan  1 11:37:29 1995                          */
-;*    Last change :  Wed May 20 09:55:26 2026 (serrano)                */
+;*    Last change :  Tue Nov 24 11:15:58 2026 (serrano)                */
 ;*    -------------------------------------------------------------    */
 ;*    The `labels->node' translator                                    */
 ;*=====================================================================*/
@@ -64,7 +64,7 @@
 	     ;; and we allocate the let-fun node
 	     (instantiate::let-fun
 		(loc loc)
-		(type (strict-node-type *_* (node-type body)))
+		(type *_*)
 		(locals locals)
 		(body body))))
          (else

@@ -3,7 +3,7 @@
 ;*    -------------------------------------------------------------    */
 ;*    Author      :  Manuel Serrano                                    */
 ;*    Creation    :  Thu Nov  3 10:23:30 2011                          */
-;*    Last change :  Tue Nov 24 07:40:22 2026 (serrano)                */
+;*    Last change :  Tue Nov 24 11:16:02 2026 (serrano)                */
 ;*    Last change :  Sun Apr 12 18:55:04 2026 (serrano)                */
 ;*    Copyright   :  2011-26 Manuel Serrano                            */
 ;*    -------------------------------------------------------------    */
@@ -130,7 +130,7 @@
 		 (use-type! (string->symbol tname) loc)))
 	 (node (instantiate::ref
 		  (loc loc)
-		  (type (strict-node-type *_* (variable-type v)))
+		  (type *_*)
 		  (variable v))))
       (field-ref (variable-id v) node ty slots stack loc site genv)))
 

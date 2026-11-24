@@ -1,9 +1,9 @@
 ;*=====================================================================*/
-;*    serrano/prgm/project/bigloo/wasm/comptime/Ast/exit.scm           */
+;*    serrano/prgm/project/bigloo/5.0.x/comptime/Ast/exit.scm          */
 ;*    -------------------------------------------------------------    */
 ;*    Author      :  Manuel Serrano                                    */
 ;*    Creation    :  Fri Apr 21 14:19:17 1995                          */
-;*    Last change :  Mon Oct 20 13:05:12 2025 (serrano)                */
+;*    Last change :  Tue Nov 24 11:15:56 2026 (serrano)                */
 ;*    -------------------------------------------------------------    */
 ;*    The `set-exit' and `jmp-exit' management.                        */
 ;*=====================================================================*/
@@ -48,12 +48,12 @@
                  (body (sexp->node body (cons exit stack) loc 'value genv))
 		 (onexit (instantiate::pragma
 			    (loc loc)
-			    (type (strict-node-type *obj* *_*))
+			    (type *obj*)
 			    (format "BGL_EXIT_VALUE()")
 			    (expr* '())))
                  (exit-body (instantiate::set-ex-it
 			       (loc loc)
-			       (type (strict-node-type *obj* *_*))
+			       (type *obj*)
 			       (var (instantiate::ref
 				       (type *exit*)
 				       (loc loc)
@@ -82,7 +82,7 @@
                  (onexit (sexp->node onexit stack loc 'value genv))
                  (exit-body (instantiate::set-ex-it
 			       (loc loc)
-			       (type (strict-node-type *obj* *_*))
+			       (type *obj*)
 			       (var (instantiate::ref
 				       (type *exit*)
 				       (loc loc)
@@ -112,7 +112,7 @@
                 (exit (sexp->node exit stack loc 'value genv)))
 	     (instantiate::jump-ex-it
 		(loc loc)
-		(type (strict-node-type *unspec* *_*))
+		(type *unspec*)
 		(exit exit)
 		(value value))))
          (else

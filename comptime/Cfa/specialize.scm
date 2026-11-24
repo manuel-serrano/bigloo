@@ -1,10 +1,10 @@
 ;*=====================================================================*/
-;*    serrano/prgm/project/bigloo/wasm/comptime/Cfa/specialize.scm     */
+;*    .../prgm/project/bigloo/5.0.x/comptime/Cfa/specialize.scm        */
 ;*    -------------------------------------------------------------    */
 ;*    Author      :  SERRANO Manuel                                    */
 ;*    Creation    :  Fri Apr 11 13:18:21 1997                          */
-;*    Last change :  Mon Oct 20 08:58:50 2025 (serrano)                */
-;*    Copyright   :  1997-2025 Manuel Serrano, see LICENSE file        */
+;*    Last change :  Tue Nov 24 11:16:22 2026 (serrano)                */
+;*    Copyright   :  1997-2026 Manuel Serrano, see LICENSE file        */
 ;*    -------------------------------------------------------------    */
 ;*    This module implements an optimization asked by John Gerard      */
 ;*    Malecki <johnm@vlibs.com>. What it does is, for each generic     */
@@ -572,7 +572,7 @@
 			(add-specialized-type! type)
 			(var-variable-set! fun (cdr spec))
 			(let ((nt (variable-type (var-variable fun))))
-			   (node-type-set! node (strict-node-type nt type)))
+			   (node-type-set! node nt))
 			node)
 		       ((eq? (normalize-get-type (car args)) type)
 			(loop (cdr args)))

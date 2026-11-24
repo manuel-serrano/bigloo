@@ -1,10 +1,10 @@
 ;*=====================================================================*/
-;*    serrano/prgm/project/bigloo/wasm/comptime/Cfa/closure.scm        */
+;*    serrano/prgm/project/bigloo/5.0.x/comptime/Cfa/closure.scm       */
 ;*    -------------------------------------------------------------    */
 ;*    Author      :  Manuel Serrano                                    */
 ;*    Creation    :  Thu Jun 27 11:35:13 1996                          */
-;*    Last change :  Mon Oct 20 08:55:17 2025 (serrano)                */
-;*    Copyright   :  1996-2025 Manuel Serrano, see LICENSE file        */
+;*    Last change :  Tue Nov 24 11:16:25 2026 (serrano)                */
+;*    Copyright   :  1996-2026 Manuel Serrano, see LICENSE file        */
 ;*    -------------------------------------------------------------    */
 ;*    The closure optimization described in:                           */
 ;*                                                                     */
@@ -339,9 +339,7 @@
 				 (funcall-fun-set!
 				    app
 				    (duplicate::ref (car args)
-				       (type (strict-node-type
-						(get-approx-type approx (car args))
-						(var-type (car args))))))
+				       (type (get-approx-type approx (car args)))))
 				 (funcall-functions-set! app (list (car args)))
 				 (funcall-strength-set! app 'elight))
 				(T

@@ -1,9 +1,9 @@
 ;*=====================================================================*/
-;*    serrano/prgm/project/bigloo/wasm/comptime/Ast/apply.scm          */
+;*    serrano/prgm/project/bigloo/5.0.x/comptime/Ast/apply.scm         */
 ;*    -------------------------------------------------------------    */
 ;*    Author      :  Manuel Serrano                                    */
 ;*    Creation    :  Fri Jun 21 09:34:48 1996                          */
-;*    Last change :  Mon Oct 20 13:13:22 2025 (serrano)                */
+;*    Last change :  Tue Nov 24 11:15:55 2026 (serrano)                */
 ;*    -------------------------------------------------------------    */
 ;*    The apply compilation                                            */
 ;*=====================================================================*/
@@ -151,7 +151,7 @@
       (local-access-set! runner 'write)
       (instantiate::let-var
 	 (loc loc)
-	 (type (strict-node-type *_* type))
+	 (type *_*)
 	 (bindings (list (cons runner arg)))
 	 (body (let loop ((locals frame))
 		  (if (null? locals)
@@ -160,7 +160,7 @@
 					,@(map (lambda (local)
 						  (instantiate::ref
 						     (loc loc)
-						     (type (strict-node-type *_* (local-type local)))
+						     (type *_*)
 						     (variable local)))
 					     frame))
 				    stack loc 'value genv)))
@@ -170,7 +170,7 @@
 				`(if (null? (cdr
 					       ,(instantiate::ref
 						   (loc loc)
-						   (type (strict-node-type *_* (local-type runner)))
+						   (type *_*)
 						   (variable runner))))
 				     ,app
 				     (failure "apply"
@@ -179,14 +179,14 @@
 				stack loc site genv)))
 		      (instantiate::let-var
 			 (loc loc)
-			 (type (strict-node-type *_* type))
+			 (type *_*)
 			 (bindings (list (cons
 					    (car locals)
 					    (sexp->node
 					       `(car
 						   ,(instantiate::ref
 						       (loc loc)
-						       (type (strict-node-type *_* (local-type runner)))
+						       (type *_*)
 						       (variable runner)))
 					       stack loc 'value genv))))
 			 (body (if (null? (cdr locals))
@@ -195,12 +195,12 @@
 				      `(begin
 					  (set! ,(instantiate::ref
 						    (loc loc)
-						    (type (strict-node-type *_* (local-type runner)))
+						    (type *_*)
 						    (variable runner))
 					     (cdr
 						,(instantiate::ref
 						    (loc loc)
-						    (type (strict-node-type *_* (local-type runner)))
+						    (type *_*)
 						    (variable runner))))
 					  ,(loop (cdr locals)))
 				      stack loc 'value genv))))))))))
@@ -223,12 +223,12 @@
 ;*---------------------------------------------------------------------*/
 (define (va-known-app-ly->node stack loc proc arg frame site genv)
    (let ((runner (make-local-svar (mark-symbol-non-user! (gensym 'runner)) *_*))
-	 (type   (strict-node-type *_* (node-type proc))))
+	 (type   *_*))
       (when (pair? frame)
 	 (local-access-set! runner 'write))
       (instantiate::let-var
 	 (loc loc)
-	 (type (strict-node-type *_* type))
+	 (type *_*)
 	 (bindings (list (cons runner arg)))
 	 (body (let loop ((locals frame)
 			  (old    '()))
@@ -239,35 +239,35 @@
 			     (set-cdr! old (cons runner '())))
 			 (instantiate::app
 			    (loc loc)
-			    (type (strict-node-type *_* (variable-type (var-variable proc))))
+			    (type *_*)
 			    (fun (duplicate::ref proc))
 			    (args (map (lambda (local)
 					  (instantiate::ref
 					     (loc loc)
-					     (type (strict-node-type *_* (local-type local)))
+					     (type *_*)
 					     (variable local)))
 				     frame))))
 		      (instantiate::let-var
 			 (loc loc)
-			 (type (strict-node-type *_* type))
+			 (type *_*)
 			 (bindings (list (cons
 					    (car locals)
 					    (sexp->node
 					       `(car
 						   ,(instantiate::ref
 						       (loc loc)
-						       (type (strict-node-type *_* (local-type runner)))
+						       (type *_*)
 						       (variable runner)))
 					       stack loc 'value genv))))
 			 (body (sexp->node
 				  `(begin
 				      (set! ,(instantiate::ref
 						(loc loc)
-						(type (strict-node-type *_* (local-type runner)))
+						(type *_*)
 						(variable runner))
 					 (cdr ,(instantiate::ref
 						  (loc loc)
-						  (type (strict-node-type *_* (local-type runner)))
+						  (type *_*)
 						  (variable runner))))
 				      ,(loop (cdr locals) locals))
 				  stack loc 'value genv)))))))))

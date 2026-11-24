@@ -1,9 +1,9 @@
 ;*=====================================================================*/
-;*    serrano/prgm/project/bigloo/5.0a/comptime/Cfa/tvector.scm        */
+;*    serrano/prgm/project/bigloo/5.0.x/comptime/Cfa/tvector.scm       */
 ;*    -------------------------------------------------------------    */
 ;*    Author      :  Manuel Serrano                                    */
 ;*    Creation    :  Wed Apr  5 18:47:23 1995                          */
-;*    Last change :  Tue Apr 14 08:59:08 2026 (serrano)                */
+;*    Last change :  Tue Nov 24 11:16:16 2026 (serrano)                */
 ;*    Copyright   :  1995-2026 Manuel Serrano, see LICENSE file        */
 ;*    -------------------------------------------------------------    */
 ;*    The `vector->tvector' optimization.                              */
@@ -313,7 +313,7 @@
 	 (if (tvec? tv) 
 	     (let* ((knode (shrink! knode))
 		    (n (duplicate::kwote knode
-			  (type (strict-node-type tv (node-type knode)))
+			  (type tv)
 			  (value (a-tvector tv value)))))
 		(widen!::kwote/Cinfo n
 		   (approx approx)))
@@ -560,12 +560,12 @@
 	    ((or (eq? ty *vector*) (isa? ty tvec))
 	     (instantiate::literal
 		(loc loc)
-		(type (strict-node-type (get-type-atom #t) *bool*))
+		(type (get-type-atom #t))
 		(value #t)))
 	    ((not (or (eq? ty *obj*) (eq? ty *_*)))
 	     (instantiate::literal
 		(loc loc)
-		(type (strict-node-type (get-type-atom #t) *bool*))
+		(type (get-type-atom #t))
 		(value #f)))
 	    (else
 	     node)))))

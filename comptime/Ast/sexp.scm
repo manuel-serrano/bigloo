@@ -3,7 +3,7 @@
 ;*    -------------------------------------------------------------    */
 ;*    Author      :  Manuel Serrano                                    */
 ;*    Creation    :  Fri May 31 15:05:39 1996                          */
-;*    Last change :  Thu Oct  1 11:27:45 2026 (serrano)                */
+;*    Last change :  Tue Nov 24 11:16:05 2026 (serrano)                */
 ;*    -------------------------------------------------------------    */
 ;*    We build an `ast node' from a `sexp'                             */
 ;*---------------------------------------------------------------------*/
@@ -259,7 +259,7 @@
                        ((null? value)
                         (instantiate::literal
                            (loc loc)
-                           (type (strict-node-type (get-type-kwote value) *bnil*))
+                           (type (get-type-kwote value))
                            (value '())))
                        ((or (pair? value)
                             (vector? value)
@@ -269,7 +269,7 @@
                             (keyword? value))
                         (instantiate::kwote
                            (loc loc)
-                           (type (strict-node-type (get-type-kwote value) *_*))
+                           (type (get-type-kwote value))
                            (value value)))
                        ((or (number? value)
                             (string? value)
@@ -753,11 +753,11 @@
 	      (format "Backend (~a) does not support external first class function" (backend-name (the-backend))) exp loc genv)
 	   (instantiate::closure
 	      (loc loc)
-	      (type (strict-node-type *procedure* (variable-type v)))
+	      (type *procedure*)
 	      (variable v)))
        (instantiate::ref
 	  (loc loc)
-	  (type (strict-node-type *_* (variable-type v)))
+	  (type *_*)
 	  (variable v))))
 
 ;*---------------------------------------------------------------------*/
@@ -965,7 +965,7 @@
 			  `(pragma::obj "($1)" ,global)
 			  global)))
 	     (instantiate::app
-		(type (strict-node-type *_* *obj*))
+		(type *_*)
 		(fun fun)
 		(args (list (sexp->node expr '() #f 'value genv)))))
 	  fun)))

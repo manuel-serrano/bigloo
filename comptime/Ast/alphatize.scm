@@ -1,9 +1,9 @@
 ;*=====================================================================*/
-;*    serrano/prgm/project/bigloo/wasm/comptime/Ast/alphatize.scm      */
+;*    serrano/prgm/project/bigloo/5.0.x/comptime/Ast/alphatize.scm     */
 ;*    -------------------------------------------------------------    */
 ;*    Author      :  Manuel Serrano                                    */
 ;*    Creation    :  Fri Jan  6 11:09:14 1995                          */
-;*    Last change :  Mon Oct 20 13:18:29 2025 (serrano)                */
+;*    Last change :  Tue Nov 24 11:15:51 2026 (serrano)                */
 ;*    -------------------------------------------------------------    */
 ;*    The substitution tools module                                    */
 ;*=====================================================================*/
@@ -132,7 +132,7 @@
 	  (if (fun? (variable-value alpha))
 	      (instantiate::closure
 		 (loc (get-location node loc))
-		 (type (strict-node-type *procedure* (variable-type alpha)))
+		 (type *procedure*)
 		 (variable alpha))
 	      (duplicate::ref node
 		 (loc (get-location node loc))
@@ -147,8 +147,8 @@
 	  (duplicate::kwote alpha))
 	 (else
 	  (internal-error "alphatize"
-			  "Illegal alphatization (var)"
-			  (cons (shape node) (shape alpha)))))))
+             "Illegal alphatization (var)"
+             (cons (shape node) (shape alpha)))))))
 
 ;*---------------------------------------------------------------------*/
 ;*    do-alphatize ::closure ...                                       */

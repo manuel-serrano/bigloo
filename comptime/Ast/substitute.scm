@@ -1,9 +1,9 @@
 ;*=====================================================================*/
-;*    serrano/prgm/project/bigloo/wasm/comptime/Ast/substitute.scm     */
+;*    .../prgm/project/bigloo/5.0.x/comptime/Ast/substitute.scm        */
 ;*    -------------------------------------------------------------    */
 ;*    Author      :  Manuel Serrano                                    */
 ;*    Creation    :  Fri Jan  6 11:09:14 1995                          */
-;*    Last change :  Mon Oct 20 13:08:14 2025 (serrano)                */
+;*    Last change :  Tue Nov 24 11:16:09 2026 (serrano)                */
 ;*    -------------------------------------------------------------    */
 ;*    The substitution tools module                                    */
 ;*=====================================================================*/
@@ -74,7 +74,7 @@
 	     (if (and (fun? (variable-value alpha)) (not (eq? site 'app)))
 		 (instantiate::closure
 		    (loc (node-loc node))
-		    (type (strict-node-type *procedure* (node-type node)))
+		    (type *procedure*)
 		    (variable alpha))
 		 (instantiate::ref
 		    (loc (node-loc node))

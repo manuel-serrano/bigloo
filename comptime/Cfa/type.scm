@@ -1,10 +1,10 @@
 ;*=====================================================================*/
-;*    serrano/prgm/project/bigloo/wasm/comptime/Cfa/type.scm           */
+;*    serrano/prgm/project/bigloo/5.0.x/comptime/Cfa/type.scm          */
 ;*    -------------------------------------------------------------    */
 ;*    Author      :  Manuel Serrano                                    */
 ;*    Creation    :  Thu Jun 27 10:33:17 1996                          */
-;*    Last change :  Mon Oct 20 08:56:09 2025 (serrano)                */
-;*    Copyright   :  1996-2025 Manuel Serrano, see LICENSE file        */
+;*    Last change :  Tue Nov 24 11:16:13 2026 (serrano)                */
+;*    Copyright   :  1996-2026 Manuel Serrano, see LICENSE file        */
 ;*    -------------------------------------------------------------    */
 ;*    Type election (taking care of tvectors).                         */
 ;*=====================================================================*/
@@ -334,7 +334,7 @@
    (with-access::app node (type fun args)
       (type-node*! args)
       (type-fun-node! fun)
-      (set! type (strict-node-type (variable-type (var-variable fun)) type))
+      (set! type (variable-type (var-variable fun)))
       node))
 
 ;*---------------------------------------------------------------------*/
@@ -506,7 +506,7 @@
    (call-next-method)
    (with-access::valloc node (expr* type ftype)
       (type-node*! expr*)
-      (set! type (strict-node-type (if (eq? type *_*) *vector* type) type))
+      (set! type (if (eq? type *_*) *vector* type))
       (set! ftype (if (eq? ftype *_*) *obj* ftype))
       node))
 

@@ -3,7 +3,7 @@
 ;*    -------------------------------------------------------------    */
 ;*    Author      :  Manuel Serrano                                    */
 ;*    Creation    :  Thu May 30 16:14:41 1996                          */
-;*    Last change :  Thu Sep 10 11:46:34 2026 (serrano)                */
+;*    Last change :  Tue Nov 24 11:16:00 2026 (serrano)                */
 ;*    -------------------------------------------------------------    */
 ;*    The ast's node class definition                                  */
 ;*=====================================================================*/
@@ -302,7 +302,6 @@
 	      prelock::node
 	      body::node)
 	   
-	   (strict-node-type::type ::type ::type)
 	   (generic node-walk ::node ::procedure)))
 
 ;*---------------------------------------------------------------------*/
