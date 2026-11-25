@@ -98,14 +98,34 @@ Extern "wasm" Module Clause
 <MWClause> --> <MWImportClause>
   | <MWExportClause>
   
-<MWImportClause> --> ( <WModuleName> <Ident> <Ident>* )
+<MWImportClause> --> ( <TIdent> <TypeIdent>* )
+  | ( <TIdent> <TypeIdent>* <String> )
+  | ( <TIdent> <TypeIdent>* <WFunctionName> <WModuleName> )
 
 <MWExportClause> --> ( export <MWExport>+ )
 
 <MWExport> --> <Ident>
   | ( <Ident> <String> )
-  
-<WModuleName> --> <String>
+
+<TIdent> --> <Ident> :: <Ident>
+
+TypeIdent --> :: <Ident>
+
+<WFunctionName> --> <String>
+
+<WModuleName> --> <Symbol>
+```
+
+Example:
+
+```bigloo
+(module wasm
+   (extern "wasm"
+      ($foo::long ::long "foo" __foo))
+   (main))
+
+(define (main x)
+   (print ($foo 3)))
 ```
 
 Web Example

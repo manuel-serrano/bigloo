@@ -3,7 +3,7 @@
 ;*    -------------------------------------------------------------    */
 ;*    Author      :  Manuel Serrano                                    */
 ;*    Creation    :  Fri May 31 15:05:39 1996                          */
-;*    Last change :  Tue Nov 24 11:16:05 2026 (serrano)                */
+;*    Last change :  Wed Nov 25 08:25:28 2026 (serrano)                */
 ;*    -------------------------------------------------------------    */
 ;*    We build an `ast node' from a `sexp'                             */
 ;*---------------------------------------------------------------------*/
@@ -113,7 +113,7 @@
 ;*---------------------------------------------------------------------*/
 (define (sexp->node exp stack loc site genv)
    (with-trace 'ast_sexp "sexp->node"
-      (trace-item "exp=" exp)
+      (trace-item "exp=" (shape exp))
       (trace-item "stack=" (map shape stack))
       (trace-item "loc=" loc)
       (trace-item "site=" site)

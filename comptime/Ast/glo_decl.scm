@@ -3,7 +3,7 @@
 ;*    -------------------------------------------------------------    */
 ;*    Author      :  Manuel Serrano                                    */
 ;*    Creation    :  Mon Jun  3 09:17:44 1996                          */
-;*    Last change :  Sun Sep 13 06:01:48 2026 (serrano)                */
+;*    Last change :  Wed Nov 25 08:33:13 2026 (serrano)                */
 ;*    -------------------------------------------------------------    */
 ;*    This module implement the functions used to declare a global     */
 ;*    variable (i.e. in the module language compilation). Global       */
@@ -318,27 +318,36 @@
 ;*    declare-global-cfun! ...                                         */
 ;*---------------------------------------------------------------------*/
 (define (declare-global-cfun! env id alias module name tres-id targs-id infix? macro? srce srci)
-   (let* ((arity     (global-arity targs-id))
-	  (loc       (find-location srce))
-	  (loci      (find-location/loc srci loc))
-	  (type-res  (use-foreign-type/import-loc! tres-id loc loci))
-	  (type-args (map (lambda (t)
-			     (use-foreign-type/import-loc! t loc loci))
-			(args*->args-list targs-id)))
-	  (cfun      (instantiate::cfun (arity arity)
-		 			(args-type type-args)
-					(macro? macro?)
-					(infix? infix?)))
-	  (global (bind-global! env id alias module cfun 'foreign srce)))
-      ;; we set the name of the global
-      (global-name-set! global name)
-      ;; we set the type of the variable
-      (global-type-set! global type-res)
-      ;; foreign variable can be evaluated
-      (global-evaluable?-set! global #f)
-      (global-eval?-set! global #f)
-      ;; we return the global
-      global))
+   (with-trace 'ast_glo-decl "declare-global-cfun!"
+      (trace-item "id=" id)
+      (trace-item "alias=" alias)
+      (trace-item "module=" module)
+      (trace-item "name=" name)
+      (trace-item "tres-id=" tres-id)
+      (trace-item "targs-id=" targs-id)
+      (let* ((arity (global-arity targs-id))
+             (loc (find-location srce))
+             (loci (find-location/loc srci loc))
+             (type-res (use-foreign-type/import-loc! tres-id loc loci))
+             (type-args (map (lambda (t)
+                                (use-foreign-type/import-loc! t loc loci))
+                           (args*->args-list targs-id)))
+             (cfun (instantiate::cfun
+                      (arity arity)
+                      (args-type type-args)
+                      (macro? macro?)
+                      (infix? infix?)))
+             (global (bind-global! env id alias module cfun 'foreign srce)))
+         (trace-item "arity=" arity)
+         ;; we set the name of the global
+         (global-name-set! global name)
+         ;; we set the type of the variable
+         (global-type-set! global type-res)
+         ;; foreign variable can be evaluated
+         (global-evaluable?-set! global #f)
+         (global-eval?-set! global #f)
+         ;; we return the global
+         global)))
    
 ;*---------------------------------------------------------------------*/
 ;*    declare-global-cvar! ...                                         */

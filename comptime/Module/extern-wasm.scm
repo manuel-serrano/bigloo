@@ -3,7 +3,7 @@
 ;*    -------------------------------------------------------------    */
 ;*    Author      :  manuel serrano                                    */
 ;*    Creation    :  Thu Jun 11 08:51:54 2026                          */
-;*    Last change :  Tue Nov 17 15:06:09 2026 (serrano)                */
+;*    Last change :  Wed Nov 25 08:42:35 2026 (serrano)                */
 ;*    Copyright   :  2026 manuel serrano                               */
 ;*    -------------------------------------------------------------    */
 ;*    Module5 extern plugins                                           */
@@ -86,13 +86,17 @@
 		 (g (extern-parser nc #f)))
 	     (global-module-set! g (string->symbol mod))
 	     g))
-	 (((and (? symbol?) ?id) ?proto (and (? string?) ?cn))
-	  (extern-parser clause #f))
-	 (((and (? symbol?) ?id) ?proto (and (? string?) ?cn) (and (? symbol?) ?mod))
-	  (let* ((nc `(,id ,proto ,cn))
-		 (g (extern-parser nc #f)))
-	     (global-module-set! g mod)
-	     g))
+	 (((and (? symbol?) ?id) . ?rest)
+          (let ((r (reverse rest)))
+             (match-case r
+                (((and ?cn (? string?)) . ?i)
+                 (extern-parser `(,id ,(reverse i) ,cn) #f))
+                (((and ?mod (? symbol?)) (and ?cn (? string?)) . ?i)
+                 (let ((g (extern-parser `(,id ,(reverse i) ,cn) #f)))
+                    (global-module-set! g mod)
+                    g))
+                (else
+                 (error/loc "mod" "Illegal extern \"wasn\" module clause" clause expr)))))
 	 (((and (? symbol?) ?ident) (and (? string?) ?name) . ?deps)
 	  (bind-values (id type)
 	     (parse-ident ident)

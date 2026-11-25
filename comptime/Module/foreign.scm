@@ -3,7 +3,7 @@
 ;*    -------------------------------------------------------------    */
 ;*    Author      :  Manuel Serrano                                    */
 ;*    Creation    :  Tue Jun  4 16:28:03 1996                          */
-;*    Last change :  Mon Jun  8 09:40:44 2026 (serrano)                */
+;*    Last change :  Wed Nov 25 08:29:59 2026 (serrano)                */
 ;*    Copyright   :  1996-2026 Manuel Serrano, see LICENSE file        */
 ;*    -------------------------------------------------------------    */
 ;*    The foreign and extern clauses compilation. Foreign and extern   */
@@ -167,57 +167,59 @@
 ;*    extern-parser ...                                                */
 ;*---------------------------------------------------------------------*/
 (define (extern-parser extern exportp)
-   (trace (ast 2) "extern parser: " extern #\Newline)
-   (match-case extern
-      ((type . ?-)
-       ;; type clauses
-       (parse-c-extern-type extern))
-      (((or export include) . ?-)
-       (foreign-parser extern exportp))
-      ((or (macro (and (? symbol?) ?id) ?proto (and (? string?) ?cn))
-	   (infix macro (and (? symbol?) ?id) ?proto (and (? string?) ?cn)))
-       ;; macro function definitions
-       (let* ((pid  (parse-id id (find-location extern)))
-	      (ln   (car pid))
-	      (type (type-id (default-c-type (cdr pid) extern))))
-	  (if (or (not (check-id pid extern))
-		  (not (check-c-args? proto)))
-	      (user-error "Parse error" "Illegal extern form" extern '())
-	      (let ((infix? (eq? (car extern) 'infix)))
-		 (declare-global-cfun! (get-genv) ln #f 'foreign
-		    cn type proto infix? #t extern #f)))))
-      ((macro (and (? symbol?) ?id) (and (? string?) ?c-name))
-       ;; macro variable definitions
-       (let* ((pid    (parse-id id (find-location extern)))
-	      (l-name (car pid))
-	      (type   (type-id (default-c-type (cdr pid) extern))))
-	  (if (not (check-id pid extern))
-	      (user-error "Parse error" "Illegal extern form" extern '())
-	      (declare-global-cvar! (get-genv) l-name #f 'foreign
-		 c-name type #t extern #f))))
-      ((macro . ?-)
-       (user-error "Parse error" "Illegal extern form" extern '()))
-      (((and (? symbol?) ?id) ?proto (and (? string?) ?cn))
-       ;; function definitions
-       (let* ((pid  (parse-id id (find-location extern)))
-	      (ln   (car pid))
-	      (type (type-id (default-c-type (cdr pid) extern))))
-	  (if (or (not (check-id pid extern))
-		  (not (check-c-args? proto)))
-	      (user-error "Parse error" "Illegal extern form" extern '())
-	      (declare-global-cfun! (get-genv) ln #f 'foreign
-		 cn type proto #f #f extern #f))))
-      (((and (? symbol?) ?id) (and (? string?) ?c-name))
-       ;; variable definitions
-       (let* ((pid    (parse-id id (find-location extern)))
-	      (l-name (car pid))
-	      (type   (type-id (default-c-type (cdr pid) extern))))
-	  (if (not (check-id pid extern))
-	      (user-error "Parse error" "Illegal extern form" extern '())
-	      (declare-global-cvar! (get-genv) l-name #f 'foreign
-		 c-name type #f extern #f))))
-      (else
-       (user-error "Parse error" "Illegal extern form" extern '()))))
+   (with-trace 'module_foreign "extern-parser"
+      (trace-item "extern=" (format "~s" extern))
+      (trace-item "export=" exportp)
+      (match-case extern
+         ((type . ?-)
+          ;; type clauses
+          (parse-c-extern-type extern))
+         (((or export include) . ?-)
+          (foreign-parser extern exportp))
+         ((or (macro (and (? symbol?) ?id) ?proto (and (? string?) ?cn))
+              (infix macro (and (? symbol?) ?id) ?proto (and (? string?) ?cn)))
+          ;; macro function definitions
+          (let* ((pid (parse-id id (find-location extern)))
+                 (ln (car pid))
+                 (typ (type-id (default-c-type (cdr pid) extern))))
+             (if (or (not (check-id pid extern))
+                     (not (check-c-args? proto)))
+                 (user-error "Parse error" "Illegal extern form" extern '())
+                 (let ((infix? (eq? (car extern) 'infix)))
+                    (declare-global-cfun! (get-genv) ln #f 'foreign
+                       cn typ proto infix? #t extern #f)))))
+         ((macro (and (? symbol?) ?id) (and (? string?) ?c-name))
+          ;; macro variable definitions
+          (let* ((pid (parse-id id (find-location extern)))
+                 (l-name (car pid))
+                 (typ (type-id (default-c-type (cdr pid) extern))))
+             (if (not (check-id pid extern))
+                 (user-error "Parse error" "Illegal extern form" extern '())
+                 (declare-global-cvar! (get-genv) l-name #f 'foreign
+                    c-name typ #t extern #f))))
+         ((macro . ?-)
+          (user-error "Parse error" "Illegal extern form" extern '()))
+         (((and (? symbol?) ?id) ?proto (and (? string?) ?cn))
+          ;; function definitions
+          (let* ((pid  (parse-id id (find-location extern)))
+                 (ln   (car pid))
+                 (typ (type-id (default-c-type (cdr pid) extern))))
+             (if (or (not (check-id pid extern))
+                     (not (check-c-args? proto)))
+                 (user-error "Parse error" "Illegal extern form" extern '())
+                 (declare-global-cfun! (get-genv) ln #f 'foreign
+                    cn typ proto #f #f extern #f))))
+         (((and (? symbol?) ?id) (and (? string?) ?c-name))
+          ;; variable definitions
+          (let* ((pid (parse-id id (find-location extern)))
+                 (l-name (car pid))
+                 (typ (type-id (default-c-type (cdr pid) extern))))
+             (if (not (check-id pid extern))
+                 (user-error "Parse error" "Illegal extern form" extern '())
+                 (declare-global-cvar! (get-genv) l-name #f 'foreign
+                    c-name typ #f extern #f))))
+         (else
+          (user-error "Parse error" "Illegal extern form" extern '())))))
 
 ;*---------------------------------------------------------------------*/
 ;*    parse-c-foreign-export ...                                       */

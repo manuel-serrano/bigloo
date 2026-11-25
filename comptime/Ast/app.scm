@@ -3,7 +3,7 @@
 ;*    -------------------------------------------------------------    */
 ;*    Author      :  Manuel Serrano                                    */
 ;*    Creation    :  Fri Jun 21 09:34:48 1996                          */
-;*    Last change :  Tue Nov 24 11:56:05 2026 (serrano)                */
+;*    Last change :  Wed Nov 25 08:23:13 2026 (serrano)                */
 ;*    -------------------------------------------------------------    */
 ;*    The application compilation                                      */
 ;*=====================================================================*/
@@ -87,7 +87,7 @@
 	  #t)
 	 (else
 	  #f)))
-
+   
    (define (all-subexp-symbol? exp)
       (let loop ((exp exp))
 	 (cond
@@ -98,7 +98,7 @@
 	    (else
 	     (and (or (atom? (car exp)) (var? (car exp)))
 		  (loop (cdr exp)))))))
-
+   
    (define (wrong-number-of-arguments exp loc fun args)
       (let* ((var     (var-variable fun))
 	     (fun     (variable-value var))
@@ -141,9 +141,9 @@
 	    (shape exp)
 	    loc
 	    genv)))
-
-   (with-trace 'ast "application->node"
-      (trace-item "exp=" exp)
+   
+   (with-trace 'ast_app "application->node"
+      (trace-item "exp=" (shape exp))
       (let* ((loc (find-location/loc exp loc))
 	     (err-nb *nb-error-on-pass*)
 	     (debugstamp (gensym))
@@ -207,48 +207,49 @@
 ;*    expected and provided arguments.                                 */
 ;*---------------------------------------------------------------------*/
 (define (check-user-app fun args)
-   (if (not (var? fun))
-       ;; we may have found an error while compiling the
-       ;; function and have compiled '() instead. In order
-       ;; to not print several messages for the same error
-       ;; we skip the arity one here.
-       0
-       (let* ((var (var-variable fun))
-	      (fun (variable-value var))
-	      (nb-args (length args))
-	      (arity (cond
-			((fun? fun)
-			 (fun-arity fun))
-			(else
-			 -1))))
-	  (cond
-	     ((=fx arity -1)
-	      0)
-	     ((>=fx arity 0)
-	      (cond
-		 ((sfun-optional? fun)
-		  (cond
-		     ((< nb-args arity)
-		      (-fx arity nb-args))
-		     ((> nb-args (+fx arity (length (sfun-optionals fun))))
-		      (-fx (+fx arity (length (sfun-optionals fun))) nb-args))
-		     (else
-		      0)))
-		 ((sfun-key? fun)
-		  (let ((kl (length (sfun-keys fun))))
-		     (cond
-			((< nb-args arity)
-			 (-fx arity nb-args))
-			((> nb-args (+fx arity (*fx kl 2)))
-			 (-fx (+fx arity (*fx kl 2)) nb-args))
-			(else
-			 0))))
-		 (else
-		  (-fx arity nb-args))))
-	     (else
-	      (if (<=fx (-fx (negfx arity) (+fx nb-args 1)) 0)
-		  0
-		  1))))))
+   (with-trace 'ast_app "check-user-app"
+      (trace-item "fun=" (shape fun))
+      (trace-item "args=" (map shape args))
+      (if (not (var? fun))
+          ;; we may have found an error while compiling the
+          ;; function and have compiled '() instead. In order
+          ;; to not print several messages for the same error
+          ;; we skip the arity one here.
+          0
+          (let* ((var (var-variable fun))
+                 (fun (variable-value var))
+                 (nb-args (length args))
+                 (arity (if (fun? fun) (fun-arity fun) -1)))
+             (trace-item "fun=" (typeof fun))
+             (trace-item "arity=" arity)
+             (cond
+                ((=fx arity -1)
+                 0)
+                ((>=fx arity 0)
+                 (cond
+                    ((sfun-optional? fun)
+                     (cond
+                        ((< nb-args arity)
+                         (-fx arity nb-args))
+                        ((> nb-args (+fx arity (length (sfun-optionals fun))))
+                         (-fx (+fx arity (length (sfun-optionals fun))) nb-args))
+                        (else
+                         0)))
+                    ((sfun-key? fun)
+                     (let ((kl (length (sfun-keys fun))))
+                        (cond
+                           ((< nb-args arity)
+                            (-fx arity nb-args))
+                           ((> nb-args (+fx arity (*fx kl 2)))
+                            (-fx (+fx arity (*fx kl 2)) nb-args))
+                           (else
+                            0))))
+                    (else
+                     (-fx arity nb-args))))
+                (else
+                 (if (<=fx (-fx (negfx arity) (+fx nb-args 1)) 0)
+                     0
+                     1)))))))
 
 ;*---------------------------------------------------------------------*/
 ;*    make-app-node ...                                                */
