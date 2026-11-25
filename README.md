@@ -92,13 +92,14 @@ The compiler distribution consists of several directories:
   * `comptime`  contains the sources of the compiler.
   * `runtime`   contains the sources of the runtime system.
   * `examples`  contains various Bigloo's examples.
-  * `recette`   contains compiler and runtime test programs.
-  * `manuals`   contains the documentation of the Bigloo system.
-  * `doc`       contains various documents related to the Bigloo installation.
+  * `test`      contains compiler and runtime test programs.
+  * `doc`       contains the Bigloo documentation
   * `etc`       contains various ancillary files
   * `tools`     contains severals tools files required for the boot of Bigloo.
   * `cigloo`    contains the sources the C headers to Bigloo headers translator.
   * `jigloo`    contains the JVM classes to Bigloo headers translator.
+  * `bgli`      contains the source of Bigloo interpreter.
+  * `bpm`       contains the source of Bigloo Package Manager.
   * `xlib`      contains an example of connecting Bigloo and the X library.
   * `contrib`   contains the list of currently available Bigloo contributions.
   * `bde`       contains the source code of the Bee (the Bigloo IDE).
@@ -138,7 +139,7 @@ implementation, Dorai Sitaram for his portable implementation of Posix
 regular expressions. I specially thank Barrie Stott who widely
 contributes to the documentation improvements, Erick Gallesio for our
 discussions and for all the code from STk that I have integrated
-inside Bigloo, Frédéric Boussinot for his help collaboration to the
+inside Bigloo, FrÃ©dÃ©ric Boussinot for his help collaboration to the
 Bigloo thread library, Bernard Serpette who is the author of the JVM
 back-end, Yannis Bres who has developped the .NET runtime no longer in
 used today and who has improved the C and Java runtimes, and Sven

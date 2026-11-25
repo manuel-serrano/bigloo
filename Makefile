@@ -3,7 +3,7 @@
 #*    -------------------------------------------------------------    */
 #*    Author      :  Manuel Serrano                                    */
 #*    Creation    :  Wed Jan 14 13:40:15 1998                          */
-#*    Last change :  Wed Nov 25 09:59:51 2026 (serrano)                */
+#*    Last change :  Wed Nov 25 10:09:41 2026 (serrano)                */
 #*    Copyright   :  1998-2026 Manuel Serrano, see LICENSE file        */
 #*    -------------------------------------------------------------    */
 #*    This Makefile *requires* GNU-Make.                               */
@@ -190,6 +190,7 @@ boot: boot-c
 	$(MAKE) boot-bde WASMBACKEND=yes
 	$(MAKE) -C bpm
 	$(MAKE) -C bgli
+	$(MAKE) -C cigloo
 	$(MAKE) -C doc
 	@ echo "\e[1;34mboot\e[0m done..."
 
@@ -660,61 +661,20 @@ bigloo$(RELEASE).spec: bigloo.spec configure
 #*---------------------------------------------------------------------*/
 #*    test                                                             */
 #*---------------------------------------------------------------------*/
-.PHONY: test c-test jvm-test c-api-test
+.PHONY: test c-test jvm-test
 
 test:
 	@if [ "$(NATIVEBACKEND)" = "yes" ]; then \
-	   ($(MAKE) c-test); \
+	   ($(MAKE) -C test check_c); \
          fi
 	@if [ "$(JVMBACKEND)" = "yes" ]; then \
-	   ($(MAKE) jvm-test); \
+	   ($(MAKE) -C test check_jvm); \
+         fi
+	@if [ "$(WASMBACKEND)" = "yes" ]; then \
+	   ($(MAKE) -C test check_wasm); \
          fi
 
-fulltest:
-	@if [ "$(NATIVEBACKEND)" = "yes" ]; then \
-	   ($(MAKE) c-fulltest); \
-         fi
-	@if [ "$(JVMBACKEND)" = "yes" ]; then \
-	   ($(MAKE) jvm-test); \
-         fi
-
-c-test: 
-	(cd recette && \
-         $(MAKE) recette-static && \
-         $(BGLBUILDBINDIR)/bglrun.sh ./recette-static $(RECETTEFLAGS))
-
-c-fulltest: 
-	(cd recette && \
-         $(MAKE) recette-static && \
-         $(BGLBUILDBINDIR)/bglrun.sh ./recette-static $(RECETTEFLAGS))
-	if [ "$(SHAREDCOMPILER) " = "no " -o "$(HOSTOS) " = "linux " ]; then \
-           $(MAKE) c-api-test; \
-         fi
-
-c-api-test:
-	for p in $(APIS); do \
-          if [ -d api/$$p/recette ]; then \
-            echo "*** $$p ********** "; \
-            (cd api/$$p/recette && \
-             $(MAKE) c && \
-	     test -x ./recette && \
-             $(BGLBUILDBINDIR)/bglrun.sh ./recette $(RECETTEFLAGS)) || exit 1; \
-          fi; \
-        done
-
-jvm-test:
-	(cd recette && \
-         $(MAKE) EFLAGS="-jvm-bigloo-classpath $(BOOTLIBDIR)" jvm && \
-         ./recette-jvm$(SCRIPTEXTENSION) $(RECETTEFLAGS)); \
-         for p in $(APIS); do \
-           if [ -d api/$$p/recette ]; then \
-             echo "*** $$p ********** "; \
-             (cd api/$$p/recette && \
-              $(MAKE) EFLAGS="-jvm-bigloo-classpath $(BOOTLIBDIR)" jvm && \
-	      test -x ./recette-jvm$(SCRIPTEXTENSION) && \
-              ./recette-jvm$(SCRIPTEXTENSION) $(RECETTEFLAGS)) \
-           fi; \
-        done
+fulltest: test
 
 #*---------------------------------------------------------------------*/
 #*    install & uninstall                                              */
@@ -735,7 +695,7 @@ install-doc-source:
 
 install-sans-docs: install-progs install-apis
 
-install-progs: install-devel install-libs install-jigloo install-bpm install-bgli
+install-progs: install-devel install-libs install-jigloo install-bpm install-bgli install-cigloo
 
 install-devel: install-dirs
 	$(MAKE) -C comptime install
@@ -790,6 +750,9 @@ install-bpm: install-dirs
 
 install-bgli: install-dirs
 	$(MAKE) -C bgli install
+
+install-cigloo: install-dirs
+	$(MAKE) -C cigloo install
 
 install-docs: install-dirs
 	$(MAKE) -C doc install

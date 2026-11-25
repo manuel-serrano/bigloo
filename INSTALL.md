@@ -31,11 +31,7 @@ Postscript and HTML version of the Bigloo documentation can be found at:
     $ ./configure
     $ make
     $ make test
-    $ make compile-bee
     $ make install
-    $ make install-bee
-    $ make test
-
 
 On an AMD Ryzen 7955WX running Linux 6.18, this whole procedure lasts about 
 2 to 3 minutes.
@@ -61,7 +57,7 @@ Here are detailed each of these steps.
   which contains the debugger and the profiler, it is needed to configure 
   Bigloo with the following option:
   
-    ./configure <your-other-options> --bee=full
+    ./configure <your-other-options>
 
   - Extra APIs can be enable or disabled at configuration time. When such an
   API is enabled, an associated Bigloo library will be compiled and 
@@ -77,8 +73,14 @@ Type:
 In addition to the compiler, several tools are also compiled during
 that step:
 
-  - `BGLAFILE`: the Bigloo Bigloo Module Association files generator.
-  - `BGLPP`: the Bigloo pretty printer.
+  - `bglafile`: the Bigloo Bigloo Module Association files generator.
+  - `bglpp`: the Bigloo pretty printer.
+  - `bgli`: the Bigloo interpreter.
+  - `bglperf`: the Bigloo flame graph profiler.
+  - `blgmem`: the Bigloo memory profiler.
+  - `bgldemangle`: the Bigloo demandler.
+  - `cigloo`: the Bigloo C interface compiler.
+  - `higloo`: the Bigloo Jvm interface compiler.
 
 
 ### Testing Bigloo
@@ -94,42 +96,6 @@ The JVM execute will produce _error_ messages. This is normal
 warning messages on suspicious expressions).
 
 This entry will test *all* configured back-ends.
-
-On MacOSX not all tests can be executed before Bigloo is fully
-install. Once installed, the extra tests can be executed with:
-
-    make c-api-test
-	  
-
-### Compiling Bee
-
-Bee is the Bigloo Integrated Environment. To compile it:
-
-    make compile-bee
-
-This compilation will produce several warnings that can be safely 
-ignored.
-
-The BEE contains the following tools:
-
-  - `CIGLOO`: the Bigloo C file headers extractor.
-  - `JIGLOO`: the Bigloo Jvm class file headers extractor.
-  - `BGLMEM`: the Bigloo memory profiler.
-
-In addition, the BEE compiles the standard Bigloo librarie in two
-additional modes: debugging and profiling. 
-
-The compilation of some files (e.g. `cigloo/Parser/parser.scm` and 
-`cigloo/Parser/cpp.scm`) will produces warning message. Ignore these
-messages and rest in peace.
-
-__Note__: the emacs package requires GNU-EMACS21 or XEMACS20.4 or 
- more recent. If you don't have that version of GNU-EMACS or XEMACS 
- installed, install it or you won't benefit from the full BEE power. 
- GNU-EMACS can be downloaded from: 
-   [http://www.emacs.org/](http://www.emacs.org/)
- XEMACS can be downloaded from: 
-   [http://www.xemacs.org/](http://www.xemacs.org/)
 
 
 ### Installing 
