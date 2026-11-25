@@ -1,11 +1,11 @@
 #!@SHELL@
 #*=====================================================================*/
-#*    serrano/prgm/project/bigloo/wasm/autoconf/bigloo.sh.in           */
+#*    serrano/prgm/project/bigloo/5.0.x/autoconf/bigloo.sh.in          */
 #*    -------------------------------------------------------------    */
 #*    Author      :  Manuel Serrano                                    */
 #*    Creation    :  Tue Oct 13 14:06:20 2015                          */
-#*    Last change :  Fri Aug 30 11:44:07 2024 (serrano)                */
-#*    Copyright   :  2015-24 Manuel Serrano                            */
+#*    Last change :  Wed Nov 25 11:10:35 2026 (serrano)                */
+#*    Copyright   :  2015-26 Manuel Serrano                            */
 #*    -------------------------------------------------------------    */
 #*    Bigloo wrapper                                                   */
 #*=====================================================================*/
@@ -19,5 +19,5 @@ export DYLD_LIBRARY_PATH
 if [ $1 = "-i" ]; then
   exec @BIGLOO@ "$@"
 else  
-  exec @BIGLOO@ @LDBIGLOOOPT@ "$@"
+  exec @BIGLOO@ @LDBIGLOOOPT@ -rpath @BGLBUILDLIBDIR@ "$@"
 fi       

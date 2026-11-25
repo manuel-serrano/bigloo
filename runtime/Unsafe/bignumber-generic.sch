@@ -3,7 +3,7 @@
 ;*    -------------------------------------------------------------    */
 ;*    Author      :  Manuel Serrano                                    */
 ;*    Creation    :  Thu Aug 29 07:41:07 2024                          */
-;*    Last change :  Wed Nov 25 10:41:05 2026 (serrano)                */
+;*    Last change :  Wed Nov 25 10:58:29 2026 (serrano)                */
 ;*    Copyright   :  2024-26 Manuel Serrano                            */
 ;*    -------------------------------------------------------------    */
 ;*    Portable implementation of bignums. This is used only when no    */
@@ -40,8 +40,6 @@
 ;*---------------------------------------------------------------------*/
 (directives
 
-   (use __r4_output_6_10_3)
-   
    (extern
       (macro $fixnum->flonum::double (::long) "(double)")
       (macro $flonum->fixnum::long (::double) "(long)")
@@ -353,16 +351,12 @@
 		       r)))))))
 
 (define ($llong->bignum n)
-   (print "$llong->bignum n=" n)
    (let ((neg-n (if (<llong n #l0) n (-llong #l0 n))))
-   (print "$llong->bignum n=" n " neg-n=" neg-n)
       ;; computing with negative n avoids overflow
       (let loop1 ((nb-digits 0) (x::llong neg-n))
-         (print "$llong->bignum n=" n " nb-digits=" nb-digits " x=" x)
 	 (if (not (=llong x 0))
 	     (loop1 (+fx nb-digits 1) (quotientllong x (bignum-llong-radix)))
 	     (let ((r (make-bignum (+fx nb-digits 1))))
-                (print "$llong->bignum n=" n " make-bignum r=" r)
 		(if (<llong n #l0)
 		    (bignum-set-neg! r)
 		    (bignum-set-nonneg! r))
