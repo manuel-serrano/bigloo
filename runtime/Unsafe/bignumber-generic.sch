@@ -3,7 +3,7 @@
 ;*    -------------------------------------------------------------    */
 ;*    Author      :  Manuel Serrano                                    */
 ;*    Creation    :  Thu Aug 29 07:41:07 2024                          */
-;*    Last change :  Wed Nov 25 14:25:29 2026 (serrano)                */
+;*    Last change :  Wed Nov 25 15:20:01 2026 (serrano)                */
 ;*    Copyright   :  2024-26 Manuel Serrano                            */
 ;*    -------------------------------------------------------------    */
 ;*    Portable implementation of bignums. This is used only when no    */
@@ -1237,19 +1237,61 @@
    ($*bx z ($exptbx ($fixnum->bignum 2) ($fixnum->bignum n))))
 
 (define ($bitrshbx z n)
-   (bignum-div z ($exptbx ($fixnum->bignum 2) ($fixnum->bignum n))))
+   (bignum-normalize
+      (car (bignum-div z ($exptbx ($fixnum->bignum 2) ($fixnum->bignum n))))))
 
 (define ($bitmaskbx x y)
    (error "bitmaskbx" "not implemented" x))
 
 (define ($bitorbx x y)
-   (error "bitorbx" "not implemented" x))
+   (let ((zero (bignum-zero))
+         (one ($fixnum->bignum 1))
+         (two ($fixnum->bignum 2)))
+      (let loop ((result zero)
+                 (bit one)
+                 (x x)
+                 (y y))
+         (if (or (>bx x zero) (>bx y zero))
+             (let ((a (remainderbx x two))
+                   (b (remainderbx y two)))
+                (loop (+bx result
+                         (*bx (-bx (+bx a b) (*bx a b)) bit))
+                   (*bx bit two)
+                   (/bx x two)
+                   (/bx y two)))
+             result))))
 
 (define ($bitxorbx x y)
-   (error "bitxorbx" "not implemented" x))
+   (let ((zero (bignum-zero))
+         (two ($fixnum->bignum 2)))
+      (let loop ((result zero)
+                 (bit #z1)
+                 (x x)
+                 (y y))
+         (if (or (>bx x zero) (>bx y zero))
+             (let ((a (remainderbx x two))
+                   (b (remainderbx y two)))
+                (loop (+bx result
+                         (*bx (*bx (*bx (-bx (+bx a b) two) a) b) bit))
+                   (*bx bit two)
+                   (/bx x two)
+                   (/bx y two)))
+             result))))
 
 (define ($bitandbx x y)
-   (error "bitandbx" "not implemented" x))
+   (let ((zero (bignum-zero))
+         (two ($fixnum->bignum 2)))
+      (let loop ((result zero)
+                 (bit #z1)
+                 (x x)
+                 (y y))
+         (if (and (>bx x zero) (>bx y zero))
+             (loop (+bx result
+                      (*bx bit (*bx (remainderbx x two) (remainderbx y two))))
+                (*bx bit two)
+                (/bx x two)
+                (/bx y two))
+             result))))
 
 (define ($bitnotbx x)
-   (error "bitnotbx" "not implemented" x))
+   (-bx (negbx x) ($fixnum->bignum 1)))
