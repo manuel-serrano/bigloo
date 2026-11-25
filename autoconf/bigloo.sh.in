@@ -4,7 +4,7 @@
 #*    -------------------------------------------------------------    */
 #*    Author      :  Manuel Serrano                                    */
 #*    Creation    :  Tue Oct 13 14:06:20 2015                          */
-#*    Last change :  Wed Nov 25 11:10:35 2026 (serrano)                */
+#*    Last change :  Wed Nov 25 13:38:33 2026 (serrano)                */
 #*    Copyright   :  2015-26 Manuel Serrano                            */
 #*    -------------------------------------------------------------    */
 #*    Bigloo wrapper                                                   */
@@ -16,7 +16,7 @@ DYLD_LIBRARY_PATH=@BGLBUILDLIBDIR@:$DYLD_LIBRARY_PATH
 export LD_LIBRARY_PATH
 export DYLD_LIBRARY_PATH
 
-if [ $1 = "-i" ]; then
+if [ "$1 " = "-i " ]; then
   exec @BIGLOO@ "$@"
 else  
   exec @BIGLOO@ @LDBIGLOOOPT@ -rpath @BGLBUILDLIBDIR@ "$@"
