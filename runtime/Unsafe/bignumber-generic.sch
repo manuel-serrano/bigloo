@@ -3,7 +3,7 @@
 ;*    -------------------------------------------------------------    */
 ;*    Author      :  Manuel Serrano                                    */
 ;*    Creation    :  Thu Aug 29 07:41:07 2024                          */
-;*    Last change :  Wed Nov 25 10:58:29 2026 (serrano)                */
+;*    Last change :  Wed Nov 25 14:25:29 2026 (serrano)                */
 ;*    Copyright   :  2024-26 Manuel Serrano                            */
 ;*    -------------------------------------------------------------    */
 ;*    Portable implementation of bignums. This is used only when no    */
@@ -238,27 +238,32 @@
    (quotientfx (*fx -2 (expt 2 28)) 16384))
 
 (define (bignum-elong-radix)
-   (expt #e2 15))
+   (fixnum->elong (bignum-radix)))
 (define (bignum-min-elong)
-   (*elong #e-2 (expt #e2 30)))
+   (fixnum->elong (bignum-min-fixnum)))
 (define (bignum-min-elong-div-radix)
-   (quotientelong (*elong #e-2 (expt #e2 30)) #e16384))
+   (fixnum->elong (bignum-min-fixnum-div-radix)))
 
 (define (bignum-llong-radix)
-   (expt #l2 30))
+   (fixnum->llong (bignum-radix)))
 (define (bignum-min-llong)
-   (*llong #l-2 (expt #l2 30)))
+   (fixnum->llong (bignum-min-fixnum)))
 (define (bignum-min-llong-div-radix)
-   (quotientllong (*llong #l-2 (expt #l2 60)) #l32768))
+   (fixnum->llong (bignum-min-fixnum-div-radix)))
 
 (define (bignum-int64-radix)
-   (expts64 #s64:2 30))
-(define (bignum-uint64-radix)
-   (expts64 #s64:2 30))
+   (fixnum->int64 (bignum-radix)))
 (define (bignum-min-int64)
-   (*s64 #s64:-2 (expts64 #s64:2 30)))
+   (fixnum->int64 (bignum-min-fixnum)))
 (define (bignum-min-int64-div-radix)
-   (quotients64 (*s64 #s64:-2 (expts64 #s64:2 60)) #s64:32768))
+   (fixnum->int64 (bignum-min-fixnum-div-radix)))
+
+(define (bignum-uint64-radix)
+   (fixnum->uint64 (bignum-radix)))
+(define (bignum-min-uint64)
+   (fixnum->uint64 (bignum-min-fixnum)))
+(define (bignum-min-uint64-div-radix)
+   (fixnum->uint64 (bignum-min-fixnum-div-radix)))
 
 ;*---------------------------------------------------------------------*/
 ;*    Constructors and accessors                                       */
