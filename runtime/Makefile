@@ -3,7 +3,7 @@
 #*    -------------------------------------------------------------    */
 #*    Author      :  Manuel Serrano                                    */
 #*    Creation    :  Tue Mar 21 08:14:18 1995                          */
-#*    Last change :  Tue Nov  3 17:35:15 2026 (serrano)                */
+#*    Last change :  Wed Nov 25 15:46:56 2026 (serrano)                */
 #*    Copyright   :  1995-2026 Manuel Serrano, see LICENSE file        */
 #*    -------------------------------------------------------------    */
 #*    The (gnu) makefile to build the Bigloo's library.                */
@@ -52,11 +52,11 @@ WFLAGS		=
 # Wasm preallocate ints length
 WASM_BINTS_PREALLOC_SIZE = 100
 WASM_BINTS_PREALLOC_START = -10
-WASM_BINTS_PREALLOC = bigloo -eval "(begin (print (cons* (quote array.new_fixed) (quote @DOLLAR@bints-table) $(WASM_BINTS_PREALLOC_SIZE) (map (lambda (i) (list (quote struct.new) (quote @DOLLAR@bint) (list (quote i64.const) i))) (iota $(WASM_BINTS_PREALLOC_SIZE) $(WASM_BINTS_PREALLOC_START))))) (exit 0))"
+WASM_BINTS_PREALLOC = $(BIGLOO) -eval "(begin (print (cons* (quote array.new_fixed) (quote @DOLLAR@bints-table) $(WASM_BINTS_PREALLOC_SIZE) (map (lambda (i) (list (quote struct.new) (quote @DOLLAR@bint) (list (quote i64.const) i))) (iota $(WASM_BINTS_PREALLOC_SIZE) $(WASM_BINTS_PREALLOC_START))))) (exit 0))"
 
 WASM_BCHARS_PREALLOC_SIZE = 127
 WASM_BCHARS_PREALLOC_START = 0
-WASM_BCHARS_PREALLOC = bigloo -eval "(begin (print (cons* (quote array.new_fixed) (quote @DOLLAR@bchars-table) $(WASM_BCHARS_PREALLOC_SIZE) (map (lambda (i) (list (quote struct.new) (quote @DOLLAR@bchar) (list (quote i32.const) i))) (iota $(WASM_BCHARS_PREALLOC_SIZE) $(WASM_BCHARS_PREALLOC_START))))) (exit 0))"
+WASM_BCHARS_PREALLOC = $(BIGLOO) -eval "(begin (print (cons* (quote array.new_fixed) (quote @DOLLAR@bchars-table) $(WASM_BCHARS_PREALLOC_SIZE) (map (lambda (i) (list (quote struct.new) (quote @DOLLAR@bchar) (list (quote i32.const) i))) (iota $(WASM_BCHARS_PREALLOC_SIZE) $(WASM_BCHARS_PREALLOC_START))))) (exit 0))"
 
 #*---------------------------------------------------------------------*/
 #*    Compilation flags                                                */

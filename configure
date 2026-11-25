@@ -19,7 +19,7 @@ version=
 bigloourl=http://www-sop.inria.fr/indes/fp/Bigloo
 bigloohttp=http://www-sop.inria.fr/indes/fp/Bigloo/download
 
-git status -s | grep M > /dev/null
+git status -s 2> /dev/null | grep M > /dev/null
 if [ "$? " = "0 " ]; then
   buildtag=`git log -1 --abbrev-commit --pretty="%h" 2> /dev/null`
   buildtag="$buildtag+"

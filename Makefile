@@ -3,7 +3,7 @@
 #*    -------------------------------------------------------------    */
 #*    Author      :  Manuel Serrano                                    */
 #*    Creation    :  Wed Jan 14 13:40:15 1998                          */
-#*    Last change :  Wed Nov 25 15:35:45 2026 (serrano)                */
+#*    Last change :  Wed Nov 25 15:25:45 2026 (serrano)                */
 #*    Copyright   :  1998-2026 Manuel Serrano, see LICENSE file        */
 #*    -------------------------------------------------------------    */
 #*    This Makefile *requires* GNU-Make.                               */
@@ -188,6 +188,7 @@ boot: boot-c
         fi
 	$(MAKE) boot-api
 	$(MAKE) boot-bde
+	$(MAKE) -C bde all-wasm
 	$(MAKE) -C bpm
 	$(MAKE) -C bgli
 	$(MAKE) -C cigloo
