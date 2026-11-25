@@ -3,7 +3,7 @@
 #*    -------------------------------------------------------------    */
 #*    Author      :  Manuel Serrano                                    */
 #*    Creation    :  Wed Jan 14 13:40:15 1998                          */
-#*    Last change :  Wed Nov 25 10:09:41 2026 (serrano)                */
+#*    Last change :  Wed Nov 25 15:25:45 2026 (serrano)                */
 #*    Copyright   :  1998-2026 Manuel Serrano, see LICENSE file        */
 #*    -------------------------------------------------------------    */
 #*    This Makefile *requires* GNU-Make.                               */
@@ -180,13 +180,13 @@ checkconf:
 
 boot: boot-c
 	$(MAKE) boot-bde WASMBACKEND=no
-	$(MAKE) boot-api
 	if [ "$(JVMBACKEND)" = "yes" ]; then \
 	  $(MAKE) boot-jvm; \
         fi
 	if [ "$(WASMBACKEND)" = "yes" ]; then \
 	  $(MAKE) boot-wasm; \
         fi
+	$(MAKE) boot-api
 	$(MAKE) boot-bde WASMBACKEND=yes
 	$(MAKE) -C bpm
 	$(MAKE) -C bgli
