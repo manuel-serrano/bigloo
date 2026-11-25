@@ -3,7 +3,7 @@
 #*    -------------------------------------------------------------    */
 #*    Author      :  manuel serrano                                    */
 #*    Creation    :  Mon Apr 13 12:38:34 2026                          */
-#*    Last change :  Tue Nov 17 08:37:09 2026 (serrano)                */
+#*    Last change :  Wed Nov 25 09:51:04 2026 (serrano)                */
 #*    Copyright   :  2026 manuel serrano                               */
 #*    -------------------------------------------------------------    */
 #*    The Makefile to build the documentation                          */
@@ -57,8 +57,10 @@ EX = $(EX_C:%=c/%) $(EX_J:%=jvm/%) $(EX_W:%=wasm/%)
 .SUFFIXES: .o .scm .c .class .java
 
 #*---------------------------------------------------------------------*/
-#*    tests                                                            */
+#*    doc building                                                     */
 #*---------------------------------------------------------------------*/
+.NOTPARALLEL:
+
 all: doc
 
 doc: objs bin index.html download.html idx.html index.json
@@ -209,7 +211,7 @@ idx.html: index.sexp bin/bgldoc.sh
 	bin/bgldoc.sh -t index $< > $@ || rm -f $@
 
 index.json: index.sexp
-	bigloo -i src/bglidx.bgl $+ > $@ || rm -f $@
+	$(BIGLOO) -i src/bglidx.bgl $+ > $@ || rm -f $@
 
 bgldemangle.html: bgldemangle.md bin/bgldoc.sh
 	bin/bgldoc.sh -t dev $< > $@ || rm -f $@
