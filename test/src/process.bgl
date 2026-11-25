@@ -3,7 +3,7 @@
 ;*    -------------------------------------------------------------    */
 ;*    Author      :  manuel serrano                                    */
 ;*    Creation    :  Mon Apr 13 12:18:58 2026                          */
-;*    Last change :  Fri Oct 23 09:33:59 2026 (serrano)                */
+;*    Last change :  Wed Nov 25 13:22:15 2026 (serrano)                */
 ;*    Copyright   :  2026 manuel serrano                               */
 ;*    -------------------------------------------------------------    */
 ;*    Testing Child Processes                                          */
@@ -32,13 +32,13 @@
 ;*---------------------------------------------------------------------*/
 (define-test process?
    (process?
-      (run-process (bigloo-config 'bigloo)
+      (run-process (or (getenv "BIGLOO") (bigloo-config 'bigloo))
          "-eval"
          "(exit 1)"
          wait: #t)))
 
 (define-test process-alive?
-   (let ((p (run-process (bigloo-config 'bigloo)
+   (let ((p (run-process (or (getenv "BIGLOO") (bigloo-config 'bigloo))
                   "-q"
                   "-eval"
                   "(begin (read) (exit 0))"
@@ -51,7 +51,7 @@
             (flush-output-port (process-input-port p))))))
 
 (define-test run-process
-   (let* ((proc (run-process (bigloo-config 'bigloo)
+   (let* ((proc (run-process (or (getenv "BIGLOO") (bigloo-config 'bigloo))
                    "-eval"
                    "(begin (print (+ 41 27)) (exit 1))"
                    wait: #t
@@ -68,7 +68,7 @@
    (let ((temp-filename "process.output.tmp"))
       (delete-file temp-filename)
       (unwind-protect
-         (let ((proc (run-process (bigloo-config 'bigloo)
+         (let ((proc (run-process (or (getenv "BIGLOO") (bigloo-config 'bigloo))
                         "-eval"
                         "(begin (print (- 27 95)) (exit 2))"
                         wait: #t
@@ -83,7 +83,7 @@
    :result '(#f 2 "-68"))
 
 (define-test error:pipe
-   (let* ((proc (run-process (bigloo-config 'bigloo)
+   (let* ((proc (run-process (or (getenv "BIGLOO") (bigloo-config 'bigloo))
                    "-eval"
                    "(begin (fprint (current-error-port) (* 68 2)) (exit 3))"
                    wait: #t
@@ -98,7 +98,7 @@
    (let ((temp-filename "process.error.tmp"))
       (delete-file temp-filename)
       (unwind-protect
-         (let ((proc (run-process (bigloo-config 'bigloo)
+         (let ((proc (run-process (or (getenv "BIGLOO") (bigloo-config 'bigloo))
                         "-eval"
                         "(begin (fprint (current-error-port) (* 68 -2)) (exit 4))"
                         wait: #t
@@ -120,7 +120,7 @@
             (call-with-output-file temp-filename
                (lambda (port)
                   (fprint port "(* 68 -3)")))
-            (let* ((proc (run-process (bigloo-config 'bigloo)
+            (let* ((proc (run-process (or (getenv "BIGLOO") (bigloo-config 'bigloo))
                             "-eval"
                             "(begin (print (eval (read))) (exit 5))"
                             wait: #t
@@ -137,7 +137,7 @@
    :result '(#f 5 "-204"))
 
 (define-test input:pipe
-   (let* ((proc (run-process (bigloo-config 'bigloo)
+   (let* ((proc (run-process (or (getenv "BIGLOO") (bigloo-config 'bigloo))
                    "-eval"
                    "(let ((e (read))) (print (eval e)) (exit 6))"
                    wait: #f
@@ -157,7 +157,8 @@
    :result '(#f 6 "204"))
 
 (define-test &io-timeout-error
-   (let* ((proc  (run-process (bigloo-config 'bigloo) "-eval" "(signal sigpipe (lambda (x) (exit 0))) (sleep 4)"
+   (let* ((proc  (run-process (or (getenv "BIGLOO") (bigloo-config 'bigloo))
+                    "-eval" "(signal sigpipe (lambda (x) (exit 0))) (sleep 4)"
                     output: pipe:))
           (output (process-output-port proc)))
       (input-port-timeout-set! output 1000)
@@ -173,7 +174,7 @@
    :cond-expand (not (or bigloo-jvm bigloo-wasm)))
 
 (define-test env
-   (let* ((proc (run-process (bigloo-config 'bigloo)
+   (let* ((proc (run-process (or (getenv "BIGLOO") (bigloo-config 'bigloo))
                    "-eval"
                    "(begin (print (getenv \"foo\")) (exit 7))"
                    wait: #t
@@ -189,7 +190,7 @@
    :result '(#f 7 "bar"))
 
 (define-test kill
-   (let ((proc (run-process (bigloo-config 'bigloo)
+   (let ((proc (run-process (or (getenv "BIGLOO") (bigloo-config 'bigloo))
                   "-eval"
                   "(define (loop n) (when (>fx n 0) (sleep 100) (loop (-fx n 1)))) (loop 100)"
                   wait: #f)))
@@ -199,7 +200,7 @@
    :result '(#t - -))
 
 (define-test close-process-ports
-   (let ((p (run-process (bigloo-config 'bigloo)
+   (let ((p (run-process (or (getenv "BIGLOO") (bigloo-config 'bigloo))
                "-eval"
                "(exit 1)"
                wait: #t)))
@@ -207,7 +208,8 @@
       #t))
 
 (define-test process-pid
-   (process-pid (run-process (bigloo-config 'bigloo) "-eval" "(exit 1)"))
+   (process-pid (run-process (or (getenv "BIGLOO") (bigloo-config 'bigloo))
+                   "-eval" "(exit 1)"))
    :result integer?)
 
 (define-test process-output
@@ -219,12 +221,14 @@
                   (process-wait (car proc))
                   (loop (process-list)))
                #t)))
-       (run-process (bigloo-config 'bigloo) "-version" output: null:))
+       (run-process (or (getenv "BIGLOO") (bigloo-config 'bigloo))
+          "-version" output: null:))
    :cond-expand (or C jvm)
    :result #t)
 
 (define-test process-input-port
-   (let ((p (run-process (bigloo-config 'bigloo) "-eval" "(signal sigpipe (lambda (x) (exit 0))) (read)"
+   (let ((p (run-process (or (getenv "BIGLOO") (bigloo-config 'bigloo))
+               "-eval" "(signal sigpipe (lambda (x) (exit 0))) (read)"
                output: null:
                input: pipe:)))
       (unwind-protect
@@ -234,7 +238,8 @@
    :result output-port?)
 
 (define-test process-output-port
-   (let ((p (run-process (bigloo-config 'bigloo) "-eval" "(signal sigpipe (lambda (x) (exit 0))) (read)"
+   (let ((p (run-process (or (getenv "BIGLOO") (bigloo-config 'bigloo))
+               "-eval" "(signal sigpipe (lambda (x) (exit 0))) (read)"
                output: null:
                input: pipe:)))
       (unwind-protect
@@ -244,7 +249,8 @@
    :result input-port?)
 
 (define-test process-error-port
-   (let ((p (run-process (bigloo-config 'bigloo) "-eval" "(signal sigpipe (lambda (x) (exit 0))) (read)"
+   (let ((p (run-process (or (getenv "BIGLOO") (bigloo-config 'bigloo))
+               "-eval" "(signal sigpipe (lambda (x) (exit 0))) (read)"
                error: null:
                output: null:
                input: pipe:)))
@@ -255,7 +261,8 @@
    :result input-port?)
 
 (define-test process-wait
-   (let ((p (run-process (bigloo-config 'bigloo) "-eval" "(exit 0)"
+   (let ((p (run-process (or (getenv "BIGLOO") (bigloo-config 'bigloo))
+               "-eval" "(exit 0)"
                error: null:
                output: null:
                input: pipe:)))
@@ -264,7 +271,8 @@
    :result boolean?)
 
 (define-test process-exit-status
-   (let ((p (run-process (bigloo-config 'bigloo) "-eval" "(exit 4)"
+   (let ((p (run-process (or (getenv "BIGLOO") (bigloo-config 'bigloo))
+               "-eval" "(exit 4)"
                error: null:
                output: null:
                input: pipe:)))
@@ -274,7 +282,8 @@
    :result 4)
 
 (define-test process-send-signal
-   (let ((p (run-process (bigloo-config 'bigloo) "-eval" "(signal sigpipe (lambda (x) (exit 0))) (read)"
+   (let ((p (run-process (or (getenv "BIGLOO") (bigloo-config 'bigloo))
+               "-eval" "(signal sigpipe (lambda (x) (exit 0))) (read)"
                output: null:
                input: pipe:)))
       (process-send-signal p sigint)
@@ -282,14 +291,15 @@
    :cond-expand C)
 
 (define-test process-kill
-   (let ((p (run-process (bigloo-config 'bigloo) "-eval" "(signal sigpipe (lambda (x) (exit 0))) (read)"
+   (let ((p (run-process (or (getenv "BIGLOO") (bigloo-config 'bigloo))
+               "-eval" "(signal sigpipe (lambda (x) (exit 0))) (read)"
                output: null:
                input: pipe:)))
       (process-kill p)
       #t))
 
 (define-test process-stop
-   (let ((p (run-process (bigloo-config 'bigloo) "-eval" "(signal sigpipe (lambda (x) (exit 0))) (read)"
+   (let ((p (run-process (or (getenv "BIGLOO") (bigloo-config 'bigloo)) "-eval" "(signal sigpipe (lambda (x) (exit 0))) (read)"
                output: null:
                input: pipe:
                wait: #f)))
@@ -301,7 +311,7 @@
    :cond-expand C)
 
 (define-test process-continue
-   (let ((p (run-process (bigloo-config 'bigloo)
+   (let ((p (run-process (or (getenv "BIGLOO") (bigloo-config 'bigloo))
                output: null:
                input: pipe:
                wait: #f)))
@@ -314,7 +324,8 @@
    :cond-expand C)
 
 (define-test process-list
-   (let ((p (run-process (bigloo-config 'bigloo) "-eval" "(signal sigpipe (lambda (x) (exit 0))) (read)"
+   (let ((p (run-process (or (getenv "BIGLOO") (bigloo-config 'bigloo))
+               "-eval" "(signal sigpipe (lambda (x) (exit 0))) (read)"
                output: null:
                input: pipe:
                wait: #f)))
@@ -325,7 +336,8 @@
    :result list?)
 
 (define-test process-list
-   (let ((p (run-process (bigloo-config 'bigloo) "-eval" "(exit 0)"
+   (let ((p (run-process (or (getenv "BIGLOO") (bigloo-config 'bigloo))
+               "-eval" "(exit 0)"
                output: null:
                input: pipe:
                wait: #f)))

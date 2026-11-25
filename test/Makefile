@@ -3,7 +3,7 @@
 #*    -------------------------------------------------------------    */
 #*    Author      :  manuel serrano                                    */
 #*    Creation    :  Mon Apr 13 12:38:34 2026                          */
-#*    Last change :  Thu Nov 12 18:47:46 2026 (serrano)                */
+#*    Last change :  Wed Nov 25 13:25:53 2026 (serrano)                */
 #*    Copyright   :  2026 manuel serrano                               */
 #*    -------------------------------------------------------------    */
 #*    The Makefile to build the non-regression tests                   */
@@ -95,7 +95,7 @@ test_c: $(C_OBJECTS:%=objs_c/%)
 	@ echo "\e[1;34m$@\e[0m done."
 
 check_c:
-	@$(MAKE) c && ./test_c
+	@$(MAKE) c && BIGLOO=$(BIGLOO) ./test_c
 
 jvm: objs_jvm .jfile
 	$(MAKE) test_jvm
@@ -106,7 +106,7 @@ test_jvm: $(J_OBJECTS:%=objs_jvm/%)
 
 check_jvm:
 	@if [ "$(JVMBACKEND)" = "yes" ]; then \
-	  $(MAKE) jvm && ./test_jvm; \
+	  $(MAKE) jvm && BIGLOO=$(BIGLOO) ./test_jvm; \
         fi
 
 wasm: objs_wasm
@@ -118,7 +118,7 @@ test_wasm: $(W_OBJECTS:%=objs_wasm/%) src/assert.wat
 
 check_wasm:
 	@if [ "$(WASMBACKEND)" = "yes" ]; then \
-	  $(MAKE) wasm && BIGLOOLIBDIR=$(BOOTDIR)/lib/bigloo/$(RELEASE) BIGLOOJSDIR=$(BOOTDIR)/runtime/Wlib ./test_wasm; \
+	  $(MAKE) wasm && BIGLOO=$(BIGLOO) BIGLOOLIBDIR=$(BOOTDIR)/lib/bigloo/$(RELEASE) BIGLOOJSDIR=$(BOOTDIR)/runtime/Wlib ./test_wasm; \
         fi
 
 distrib: clean
