@@ -3,7 +3,7 @@
 #*    -------------------------------------------------------------    */
 #*    Author      :  Manuel Serrano                                    */
 #*    Creation    :  Wed Jan 14 13:40:15 1998                          */
-#*    Last change :  Tue Nov 17 18:01:31 2026 (serrano)                */
+#*    Last change :  Wed Nov 25 09:59:51 2026 (serrano)                */
 #*    Copyright   :  1998-2026 Manuel Serrano, see LICENSE file        */
 #*    -------------------------------------------------------------    */
 #*    This Makefile *requires* GNU-Make.                               */
@@ -188,6 +188,8 @@ boot: boot-c
 	  $(MAKE) boot-wasm; \
         fi
 	$(MAKE) boot-bde WASMBACKEND=yes
+	$(MAKE) -C bpm
+	$(MAKE) -C bgli
 	$(MAKE) -C doc
 	@ echo "\e[1;34mboot\e[0m done..."
 
