@@ -3,7 +3,7 @@
 ;*    -------------------------------------------------------------    */
 ;*    Author      :  Manuel Serrano                                    */
 ;*    Creation    :  Sun Jan  8 08:52:32 1995                          */
-;*    Last change :  Thu Oct 22 08:52:26 2026 (serrano)                */
+;*    Last change :  Thu Nov 26 05:14:17 2026 (serrano)                */
 ;*    -------------------------------------------------------------    */
 ;*    The type description                                             */
 ;*=====================================================================*/
@@ -63,6 +63,7 @@
       (subtype pair-nil "obj_t" (obj))
       (subtype list "obj_t" (obj))
       (subtype bint "obj_t" (obj) $bint-null)
+      (subtype integer "obj_t" (obj) $integer-null)
       (subtype belong "obj_t" (obj))
       (subtype bllong "obj_t" (obj))
       (subtype bint8 "obj_t" (obj))
@@ -173,6 +174,7 @@
       (coerce obj bchar (c-char?) ())
       (coerce obj bucs2 (c-ucs2?) ())
       (coerce obj bint ($fixnum?) ())
+      (coerce obj integer ($fixnum?) ())
       (coerce obj belong ($elong?) ())
       (coerce obj bllong ($llong?) ())
       (coerce obj bignum ($bignum?) ())
@@ -324,7 +326,9 @@
       (coerce bucs2 obj () ())
       (coerce bchar obj () ())
       (coerce bint obj () ())
+      (coerce integer obj () ())
       (coerce bint bool () ((lambda (x) #t)))
+      (coerce integer bool () ((lambda (x) #t)))
       (coerce belong obj () ())
       (coerce bllong obj () ())
       (coerce bignum obj () ())
@@ -465,6 +469,7 @@
       ;; byte
       (coerce byte bool () ((lambda (x::byte) #t)))
       (coerce byte bint () ($byte->bint))
+      (coerce byte integer () ($byte->integer))
       (coerce byte char () ($byte->char))
       (coerce byte uchar () ($byte->uchar))
       (coerce byte bool () ((lambda (x::byte) #t)))
@@ -497,6 +502,7 @@
       (coerce ubyte long () ($ubyte->long))
       (coerce ubyte ulong () ($ubyte->ulong))
       (coerce ubyte bint () ($ubyte->bint))
+      (coerce ubyte integer () ($ubyte->integer))
       (coerce ubyte int8 () ($ubyte->int8))
       (coerce ubyte uint8 () ($ubyte->uint8))
       (coerce ubyte int16 () ($ubyte->int16))
@@ -516,6 +522,7 @@
       (coerce short long () ($short->long))
       (coerce short ulong () ($short->ulong))
       (coerce short bint () ($short->bint))
+      (coerce short integer () ($short->integer))
       (coerce short int8 () ($short->int8))
       (coerce short uint8 () ($short->uint8))
       (coerce short int16 () ($short->int16))
@@ -535,6 +542,7 @@
       (coerce ushort long () ($ushort->long))
       (coerce ushort ulong () ($ushort->ulong))
       (coerce ushort bint () ($ushort->bint))
+      (coerce ushort integer () ($ushort->integer))
       (coerce ushort int8 () ($ushort->int8))
       (coerce ushort uint8 () ($ushort->uint8))
       (coerce ushort int16 () ($ushort->int16))
@@ -544,7 +552,7 @@
       (coerce ushort int64 () ($ushort->int64))
       (coerce ushort uint64 () ($ushort->uint64))
       
-      ;; integer
+      ;; bint
       (coerce bint byte () ($bint->byte))
       (coerce bint ubyte () ($bint->ubyte))
       (coerce bint short () ($bint->short))
@@ -553,6 +561,16 @@
       (coerce bint uint () ($bint->uint))
       (coerce bint long () ($bint->long))
       (coerce bint ulong () ($bint->ulong))
+
+      ;; integer
+      (coerce integer byte () ($integer->byte))
+      (coerce integer ubyte () ($integer->ubyte))
+      (coerce integer short () ($integer->short))
+      (coerce integer ushort () ($integer->ushort))
+      (coerce integer int () ($integer->int))
+      (coerce integer uint () ($integer->uint))
+      (coerce integer long () ($integer->long))
+      (coerce integer ulong () ($integer->ulong))
       
       ;; int
       (coerce int bool () ((lambda (x::int) #t)))
@@ -564,6 +582,7 @@
       (coerce int long () ($int->long))
       (coerce int ulong () ($int->ulong))
       (coerce int bint () ($int->bint))
+      (coerce int integer () ($int->integer))
       (coerce int int8 () ($int->int8))
       (coerce int uint8 () ($int->uint8))
       (coerce int int16 () ($int->int16))
@@ -588,6 +607,7 @@
       (coerce uint long () ($uint->long))
       (coerce uint ulong () ($uint->ulong))
       (coerce uint bint () ($uint->bint))
+      (coerce uint integer () ($uint->integer))
       (coerce uint uint8 () ($uint->uint8))
       (coerce uint int16 () ($uint->int16))
       (coerce uint uint16 () ($uint->uint16))
@@ -611,6 +631,7 @@
       (coerce long uint () ($long->uint))
       (coerce long ulong () ($long->ulong))
       (coerce long bint () ($long->bint))
+      (coerce long integer () ($long->integer))
       (coerce long int8 () ($long->int8))
       (coerce long uint8 () ($long->uint8))
       (coerce long int16 () ($long->int16))
@@ -630,6 +651,7 @@
       (coerce ulong uint () ($ulong->uint))
       (coerce ulong long () ($ulong->long))
       (coerce ulong bint () ($ulong->bint))
+      (coerce ulong integer () ($ulong->integer))
       (coerce ulong int8 () ($ulong->int8))
       (coerce ulong uint8 () ($ulong->uint8))
       (coerce ulong int16 () ($ulong->int16))
@@ -836,12 +858,13 @@
    
    (extern
       (macro $bint-null::bint "BINT_NULL")
+      (macro $integer-null::integer "BINT_NULL")
       (macro $long-null::long "0L")
       
       (macro $bool->bbool::bbool (::bool) "BBOOL")
       (macro $obj->bool::bool (::obj) "CBOOL")
       (macro $bbool->bool::bool (::bbool) "CBOOL")
-      
+
       (macro $byte->bint::bint (::byte) "BINT")
       (macro $ubyte->bint::bint (::ubyte) "BINT")
       (macro $short->bint::bint (::short) "BINT")
@@ -876,6 +899,41 @@
       (macro $bint->uint32::uint32 (::bint) "BGL_CINT_AS_UINT32")
       (macro $bint->int64::int64 (::bint) "BGL_CINT_AS_INT64")
       (macro $bint->uint64::uint64 (::bint) "BGL_CINT_AS_UINT64")
+      
+      (macro $byte->integer::integer (::byte) "BINT")
+      (macro $ubyte->integer::integer (::ubyte) "BINT")
+      (macro $short->integer::integer (::short) "BINT")
+      (macro $ushort->integer::integer (::ushort) "BINT")
+      (macro $int->integer::integer (::int) "BINT")
+      (macro $uint->integer::integer (::uint) "BINT")
+      (macro $long->integer::integer (::long) "BINT")
+      (macro $ulong->integer::integer (::ulong) "BINT")
+      (macro $int8->integer::integer (::int8) "BINT")
+      (macro $uint8->integer::integer (::uint8) "BINT")
+      (macro $int16->integer::integer (::int16) "BINT")
+      (macro $uint16->integer::integer (::uint16) "BINT")
+      (macro $int32->integer::integer (::int32) "BINT")
+      (macro $uint32->integer::integer (::uint32) "BINT")
+      (macro $int64->integer::integer (::int64) "BINT")
+      (macro $uint64->integer::integer (::uint64) "BINT")
+      
+      (macro $integer->byte::byte (::integer) "BGL_CINT_AS_CHAR")
+      (macro $integer->char::char (::integer) "BGL_CINT_AS_CHAR")
+      (macro $integer->ubyte::ubyte (::integer) "BGL_CINT_AS_UCHAR")
+      (macro $integer->short::short (::integer) "BGL_CINT_AS_SHORT")
+      (macro $integer->ushort::ushort (::integer) "BGL_CINT_AS_USHORT")
+      (macro $integer->int::int (::integer) "BGL_CINT_AS_INT")
+      (macro $integer->uint::uint (::integer) "BGL_CINT_AS_UINT")
+      (macro $integer->long::long (::integer) "CINT")
+      (macro $integer->ulong::ulong (::integer) "BGL_CINT_AS_ULONG")
+      (macro $integer->int8::int8 (::integer) "BGL_CINT_AS_INT8")
+      (macro $integer->uint8::uint8 (::integer) "BGL_CINT_AS_UINT8")
+      (macro $integer->int16::int16 (::integer) "BGL_CINT_AS_INT16")
+      (macro $integer->uint16::uint16 (::integer) "BGL_CINT_AS_UINT16")
+      (macro $integer->int32::int32 (::integer) "BGL_CINT_AS_INT32")
+      (macro $integer->uint32::uint32 (::integer) "BGL_CINT_AS_UINT32")
+      (macro $integer->int64::int64 (::integer) "BGL_CINT_AS_INT64")
+      (macro $integer->uint64::uint64 (::integer) "BGL_CINT_AS_UINT64")
       
       (macro $ubyte->byte::byte (::ubyte) "(signed char)")
       (macro $byte->ubyte::ubyte (::byte) "(unsigned char)")
@@ -1151,6 +1209,19 @@
       ($int32->bint "(call $BINT (i64.extend_i32_s ~0))")
       ($uint32->bint "(call $BINT (i64.extend_i32_u ~0))")
       
+      ($byte->integer "(call $BINT (i64.extend_i32_s ~0))")
+      ($ubyte->integer "(call $BINT (i64.extend_i32_u ~0))")
+      ($short->integer "(call $BINT (i64.extend_i32_s ~0))")
+      ($ushort->integer "(call $BINT (i64.extend_i32_u ~0))")
+      ($int->integer "(call $BINT (i64.extend_i32_s ~0))")
+      ($uint->integer "(call $BINT (i64.extend_i32_u ~0))")
+      ($int8->integer "(call $BINT (i64.extend_i32_s ~0))")
+      ($uint8->integer "(call $BINT (i64.extend_i32_u ~0))")
+      ($int16->integer "(call $BINT (i64.extend_i32_s ~0))")
+      ($uint16->integer "(call $BINT (i64.extend_i32_u ~0))")
+      ($int32->integer "(call $BINT (i64.extend_i32_s ~0))")
+      ($uint32->integer "(call $BINT (i64.extend_i32_u ~0))")
+      
       ($bint->byte "(i32.wrap_i64 (call $OBJ_TO_INT ~0))")
       ($bint->char "(i32.wrap_i64 (call $OBJ_TO_INT ~0))")
       ($bint->ubyte "(i32.wrap_i64 (call $OBJ_TO_INT ~0))")
@@ -1164,6 +1235,20 @@
       ($bint->uint16 "(i32.wrap_i64 (call $OBJ_TO_INT ~0))")
       ($bint->int32 "(i32.wrap_i64 (call $OBJ_TO_INT ~0))")
       ($bint->uint32 "(i32.wrap_i64 (call $OBJ_TO_INT ~0))")
+
+      ($integer->byte "(i32.wrap_i64 (call $OBJ_TO_INT ~0))")
+      ($integer->char "(i32.wrap_i64 (call $OBJ_TO_INT ~0))")
+      ($integer->ubyte "(i32.wrap_i64 (call $OBJ_TO_INT ~0))")
+      ($integer->short "(i32.wrap_i64 (call $OBJ_TO_INT ~0))")
+      ($integer->ushort "(i32.wrap_i64 (call $OBJ_TO_INT ~0))")
+      ($integer->int "(i32.wrap_i64 (call $OBJ_TO_INT ~0))")
+      ($integer->uint "(i32.wrap_i64 (call $OBJ_TO_INT ~0))")
+      ($integer->int8 "(i32.wrap_i64 (call $OBJ_TO_INT ~0))")
+      ($integer->uint8 "(i32.wrap_i64 (call $OBJ_TO_INT ~0))")
+      ($integer->int16 "(i32.wrap_i64 (call $OBJ_TO_INT ~0))")
+      ($integer->uint16 "(i32.wrap_i64 (call $OBJ_TO_INT ~0))")
+      ($integer->int32 "(i32.wrap_i64 (call $OBJ_TO_INT ~0))")
+      ($integer->uint32 "(i32.wrap_i64 (call $OBJ_TO_INT ~0))")
 
       ($ubyte->byte "~0")
       ($byte->ubyte "~0")
@@ -1396,6 +1481,7 @@
    (java
       (abstract-class foreign
 	 (field static $bint-null::bint "BINT_NULL")
+	 (field static $integer-null::integer "BINT_NULL")
 	 (field static $long-null::long "LONG_NULL")
 	 
 	 (method static $bool->bbool::bbool (::bool) "BBOOL")
@@ -1410,6 +1496,15 @@
 	 (method static $uint->bint::bint (::uint) "BINT")
 	 (method static $long->bint::bint (::long) "BINT")
 	 (method static $ulong->bint::bint (::ulong) "BINT")
+	 
+	 (method static $byte->integer::integer (::byte) "BINT")
+	 (method static $ubyte->integer::integer (::ubyte) "BINT")
+	 (method static $short->integer::integer (::short) "BINT")
+	 (method static $ushort->integer::integer (::ushort) "BINT")
+	 (method static $int->integer::integer (::int) "BINT")
+	 (method static $uint->integer::integer (::uint) "BINT")
+	 (method static $long->integer::integer (::long) "BINT")
+	 (method static $ulong->integer::integer (::ulong) "BINT")
 	 
 	 (method static $bint->byte::byte (::bint) "BINT_TO_BYTE")
 	 (method static $bint->char::char (::bint) "BINT_TO_CHAR")
@@ -1428,6 +1523,24 @@
 	 (method static $bint->uint32::uint32 (::bint) "BINT_TO_INT32")
 	 (method static $bint->int64::int64 (::bint) "BINT_TO_INT64")
 	 (method static $bint->uint64::uint64 (::bint) "BINT_TO_INT64")
+	 
+	 (method static $integer->byte::byte (::integer) "BINT_TO_BYTE")
+	 (method static $integer->char::char (::integer) "BINT_TO_CHAR")
+	 (method static $integer->ubyte::ubyte (::integer) "BINT_TO_UBYTE")
+	 (method static $integer->short::short (::integer) "BINT_TO_SHORT")
+	 (method static $integer->ushort::ushort (::integer) "BINT_TO_USHORT")
+	 (method static $integer->int::int (::integer) "CINT")
+	 (method static $integer->uint::uint (::integer) "INTEGER_TO_UINT")
+	 (method static $integer->long::long (::integer) "<inlined>")
+	 (method static $integer->ulong::ulong (::integer) "BINT_TO_ULONG")
+	 (method static $integer->int8::int8 (::integer) "BINT_TO_INT8")
+	 (method static $integer->uint8::uint8 (::integer) "BINT_TO_UINT8")
+	 (method static $integer->int16::int16 (::integer) "BINT_TO_INT16")
+	 (method static $integer->uint16::uint16 (::integer) "BINT_TO_INT16")
+	 (method static $integer->int32::int32 (::integer) "BINT_TO_INT32")
+	 (method static $integer->uint32::uint32 (::integer) "BINT_TO_INT32")
+	 (method static $integer->int64::int64 (::integer) "BINT_TO_INT64")
+	 (method static $integer->uint64::uint64 (::integer) "BINT_TO_INT64")
 	 
 	 (method static $ubyte->byte::byte (::ubyte) "UBYTE_TO_BYTE")
 	 (method static $ubyte->short::short (::ubyte) "UBYTE_TO_SHORT")
@@ -1623,6 +1736,8 @@
     ($bool->bbool no-alloc side-effect-free nesting args-safe fail-safe (effect))
     ($bbool->bool no-alloc side-effect-free nesting args-safe fail-safe (effect))
     ($obj->bool no-alloc side-effect-free nesting args-safe fail-safe (effect))
+
+    ;; ->bint
     ($byte->bint no-alloc side-effect-free nesting args-safe fail-safe (effect))
     ($ubyte->bint no-alloc side-effect-free nesting args-safe fail-safe (effect))
     ($short->bint no-alloc side-effect-free nesting args-safe fail-safe (effect))
@@ -1631,6 +1746,18 @@
     ($uint->bint no-alloc side-effect-free nesting args-safe fail-safe (effect))
     ($long->bint no-alloc side-effect-free nesting args-safe fail-safe (effect))
     ($ulong->bint no-alloc side-effect-free nesting args-safe fail-safe (effect))
+    
+    ;; ->integer
+    ($byte->integer no-alloc side-effect-free nesting args-safe fail-safe (effect))
+    ($ubyte->integer no-alloc side-effect-free nesting args-safe fail-safe (effect))
+    ($short->integer no-alloc side-effect-free nesting args-safe fail-safe (effect))
+    ($ushort->integer no-alloc side-effect-free nesting args-safe fail-safe (effect))
+    ($int->integer no-alloc side-effect-free nesting args-safe fail-safe (effect))
+    ($uint->integer no-alloc side-effect-free nesting args-safe fail-safe (effect))
+    ($long->integer no-alloc side-effect-free nesting args-safe fail-safe (effect))
+    ($ulong->integer no-alloc side-effect-free nesting args-safe fail-safe (effect))
+
+    ;; bint->
     ($bint->byte no-alloc side-effect-free nesting args-safe fail-safe (effect))
     ($bint->ubyte no-alloc side-effect-free nesting args-safe fail-safe (effect))
     ($bint->short no-alloc side-effect-free nesting args-safe fail-safe (effect))
@@ -1639,18 +1766,34 @@
     ($bint->uint no-alloc side-effect-free nesting args-safe fail-safe (effect))
     ($bint->long no-alloc side-effect-free nesting args-safe fail-safe (effect))
     ($bint->ulong no-alloc side-effect-free nesting args-safe fail-safe (effect))
+    
+    ;; integer->
+    ($integer->byte no-alloc side-effect-free nesting args-safe fail-safe (effect))
+    ($integer->ubyte no-alloc side-effect-free nesting args-safe fail-safe (effect))
+    ($integer->short no-alloc side-effect-free nesting args-safe fail-safe (effect))
+    ($integer->ushort no-alloc side-effect-free nesting args-safe fail-safe (effect))
+    ($integer->int no-alloc side-effect-free nesting args-safe fail-safe (effect))
+    ($integer->uint no-alloc side-effect-free nesting args-safe fail-safe (effect))
+    ($integer->long no-alloc side-effect-free nesting args-safe fail-safe (effect))
+    ($integer->ulong no-alloc side-effect-free nesting args-safe fail-safe (effect))
+    
+    ;; ubyte->
     ($ubyte->short no-alloc side-effect-free nesting args-safe fail-safe (effect))
     ($ubyte->ushort no-alloc side-effect-free nesting args-safe fail-safe (effect))
     ($ubyte->int no-alloc side-effect-free nesting args-safe fail-safe (effect))
     ($ubyte->uint no-alloc side-effect-free nesting args-safe fail-safe (effect))
     ($ubyte->long no-alloc side-effect-free nesting args-safe fail-safe (effect))
     ($ubyte->ulong no-alloc side-effect-free nesting args-safe fail-safe (effect))
+
+    ;; byte->
     ($byte->short no-alloc side-effect-free nesting args-safe fail-safe (effect))
     ($byte->ushort no-alloc side-effect-free nesting args-safe fail-safe (effect))
     ($byte->int no-alloc side-effect-free nesting args-safe fail-safe (effect))
     ($byte->uint no-alloc side-effect-free nesting args-safe fail-safe (effect))
     ($byte->long no-alloc side-effect-free nesting args-safe fail-safe (effect))
     ($byte->ulong no-alloc side-effect-free nesting args-safe fail-safe (effect))
+
+    ;; short->
     ($short->byte no-alloc side-effect-free nesting args-safe fail-safe (effect))
     ($short->ubyte no-alloc side-effect-free nesting args-safe fail-safe (effect))
     ($short->ushort no-alloc side-effect-free nesting args-safe fail-safe (effect))
@@ -1658,6 +1801,8 @@
     ($short->uint no-alloc side-effect-free nesting args-safe fail-safe (effect))
     ($short->long no-alloc side-effect-free nesting args-safe fail-safe (effect))
     ($short->ulong no-alloc side-effect-free nesting args-safe fail-safe (effect))
+
+    ;; ushort->
     ($ushort->byte no-alloc side-effect-free nesting args-safe fail-safe (effect))
     ($ushort->ubyte no-alloc side-effect-free nesting args-safe fail-safe (effect))
     ($ushort->short no-alloc side-effect-free nesting args-safe fail-safe (effect))
@@ -1665,6 +1810,8 @@
     ($ushort->uint no-alloc side-effect-free nesting args-safe fail-safe (effect))
     ($ushort->long no-alloc side-effect-free nesting args-safe fail-safe (effect))
     ($ushort->ulong no-alloc side-effect-free nesting args-safe fail-safe (effect))
+
+    ;; int->
     ($int->byte no-alloc side-effect-free nesting args-safe fail-safe (effect))
     ($int->ubyte no-alloc side-effect-free nesting args-safe fail-safe (effect))
     ($int->short no-alloc side-effect-free nesting args-safe fail-safe (effect))
@@ -1672,6 +1819,8 @@
     ($int->uint no-alloc side-effect-free nesting args-safe fail-safe (effect))
     ($int->long no-alloc side-effect-free nesting args-safe fail-safe (effect))
     ($int->ulong no-alloc side-effect-free nesting args-safe fail-safe (effect))
+
+    ;; uint->
     ($uint->byte no-alloc side-effect-free nesting args-safe fail-safe (effect))
     ($uint->ubyte no-alloc side-effect-free nesting args-safe fail-safe (effect))
     ($uint->short no-alloc side-effect-free nesting args-safe fail-safe (effect))
@@ -1679,6 +1828,8 @@
     ($uint->int no-alloc side-effect-free nesting args-safe fail-safe (effect))
     ($uint->long no-alloc side-effect-free nesting args-safe fail-safe (effect))
     ($uint->ulong no-alloc side-effect-free nesting args-safe fail-safe (effect))
+
+    ;; long->
     ($long->byte no-alloc side-effect-free nesting args-safe fail-safe (effect))
     ($long->ubyte no-alloc side-effect-free nesting args-safe fail-safe (effect))
     ($long->short no-alloc side-effect-free nesting args-safe fail-safe (effect))
@@ -1686,6 +1837,8 @@
     ($long->int no-alloc side-effect-free nesting args-safe fail-safe (effect))
     ($long->uint no-alloc side-effect-free nesting args-safe fail-safe (effect))
     ($long->ulong no-alloc side-effect-free nesting args-safe fail-safe (effect))
+
+    ;; ulong->
     ($ulong->byte no-alloc side-effect-free nesting args-safe fail-safe (effect))
     ($ulong->ubyte no-alloc side-effect-free nesting args-safe fail-safe (effect))
     ($ulong->short no-alloc side-effect-free nesting args-safe fail-safe (effect))
@@ -1693,26 +1846,36 @@
     ($ulong->int no-alloc side-effect-free nesting args-safe fail-safe (effect))
     ($ulong->uint no-alloc side-effect-free nesting args-safe fail-safe (effect))
     ($ulong->long no-alloc side-effect-free nesting args-safe fail-safe (effect))
+
+    ;; bstring->
     ($bstring->string no-alloc side-effect-free nesting args-safe fail-safe (effect))
     ($string->bstring nesting args-safe fail-safe)
+
+    ;; char->
     ($char->bchar no-alloc side-effect-free nesting args-safe fail-safe (effect))
     ($char->uchar no-alloc side-effect-free nesting args-safe fail-safe (effect))
     ($uchar->bchar no-alloc side-effect-free nesting args-safe fail-safe (effect))
     ($uchar->char no-alloc side-effect-free nesting args-safe fail-safe (effect))
     ($bchar->char no-alloc side-effect-free nesting args-safe fail-safe (effect))
     ($bchar->uchar no-alloc side-effect-free nesting args-safe fail-safe (effect))
+
+    ;; ucs2->
     ($ucs2->bucs2 side-effect-free nesting args-safe fail-safe (effect))
     ($bucs2->ucs2 no-alloc side-effect-free nesting args-safe fail-safe (effect))
+    
     ($double->real side-effect-free fail-safe (effect))
     ($real->double no-alloc side-effect-free fail-safe (effect))
     ($double->float no-alloc side-effect-free nesting fail-safe (effect))
     ($float->double side-effect-free nesting fail-safe (effect))
     ($float->real side-effect-free fail-safe (effect))
     ($real->float side-effect-free nesting fail-safe (effect))
+    
     ($cobj->obj side-effect-free nesting args-safe fail-safe (effect))
     ($obj->cobj side-effect-free nesting args-safe fail-safe (effect))
+    
     ($ubyte->char side-effect-free nesting args-safe fail-safe (effect))
     ($char->ubyte no-alloc side-effect-free nesting args-safe fail-safe (effect))
+    
     ($long->belong side-effect-free args-safe fail-safe (effect))
     ($elong->belong side-effect-free args-safe fail-safe (effect))
     ($llong->bllong side-effect-free args-safe fail-safe (effect))
@@ -1720,6 +1883,7 @@
     ($llong->bllong side-effect-free nesting args-safe fail-safe (effect))
     ($bllong->llong side-effect-free nesting args-safe fail-safe (effect))
     ($bllong->ullong side-effect-free nesting args-safe fail-safe (effect))
+    
     ($foreign->void* side-effect-free nesting args-safe fail-safe (effect))
     ($void*->obj side-effect-free nesting args-safe fail-safe (effect))))
 
