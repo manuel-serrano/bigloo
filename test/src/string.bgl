@@ -3,7 +3,7 @@
 ;*    -------------------------------------------------------------    */
 ;*    Author      :  manuel serrano                                    */
 ;*    Creation    :  Mon Apr 13 12:18:58 2026                          */
-;*    Last change :  Tue Nov 24 07:50:58 2026 (serrano)                */
+;*    Last change :  Thu Nov 26 08:37:49 2026 (serrano)                */
 ;*    Copyright   :  2026 manuel serrano                               */
 ;*    -------------------------------------------------------------    */
 ;*    Testing strings                                                  */
@@ -162,9 +162,9 @@
    :result (apply string (map integer->char '(#o342 #o202 #o254))))
 
 (define-test string=? (let ((s (make-string 3 (integer->char 0))))
-			 (string=? s #"\000\000\000")))
+			 (string=? s #c"\000\000\000")))
 (define-test string=? (let ((s (make-string 3 (integer->char 0))))
-			   (string=? s #"\000\001\000"))
+			   (string=? s #c"\000\001\000"))
    :result #f)
 (define-test string-length (string-length "12345")
    :result 5)
@@ -379,7 +379,7 @@
    :result #t)
 (define-test foreign (let ((x "\n\t\\\"")) (string->list x))
    :result '(#\newline #\tab #\\ #\"))
-(define-test foreign (let ((x #"\n\\\"")) (string->list x))
+(define-test foreign (let ((x #c"\n\\\"")) (string->list x))
    :result '(#\newline #\\ #\"))
 (define-test symbol (symbol->string (string->symbol "tOtO"))
    :result "tOtO")
@@ -390,27 +390,27 @@
 (define-test string-copy (string-copy "toto n'est pas content")
    :result "toto n'est pas content")
 
-(define-test escape (string-length #"\000")
+(define-test escape (string-length #c"\000")
    :result 1)
-(define-test escape (string-length #"\x00")
+(define-test escape (string-length #c"\x00")
    :result 1)
-(define-test escape (char->integer (string-ref #"\000" 0))
+(define-test escape (char->integer (string-ref #c"\000" 0))
    :result 0)
-(define-test escape (char->integer (string-ref #"\003" 0))
+(define-test escape (char->integer (string-ref #c"\003" 0))
    :result 3)
-(define-test escape (char->integer (string-ref #"\x03" 0))
+(define-test escape (char->integer (string-ref #c"\x03" 0))
    :result 3)
-(define-test escape (char->integer (string-ref #"\x7f" 0))
+(define-test escape (char->integer (string-ref #c"\x7f" 0))
    :result #x7f)
-(define-test escape (char->integer (string-ref #"\x7F" 0))
+(define-test escape (char->integer (string-ref #c"\x7F" 0))
    :result #x7f)
-(define-test escape (char->integer (string-ref #"\X7e" 0))
+(define-test escape (char->integer (string-ref #c"\X7e" 0))
    :result #x7e)
-(define-test escape (char->integer (string-ref #"\X7E" 0))
+(define-test escape (char->integer (string-ref #c"\X7E" 0))
    :result #x7e)
-(define-test escape (char->integer (string-ref #"\XaE" 0))
+(define-test escape (char->integer (string-ref #c"\XaE" 0))
    :result #xae)
-(define-test escape (char->integer (string-ref #"\XAE" 0))
+(define-test escape (char->integer (string-ref #c"\XAE" 0))
    :result #xae)
 (define-test escape "f\9g"
    :result (list->string '(#\f #\9 #\g)))
@@ -1056,22 +1056,22 @@
 (define-test string-as-read (ecs "\\377") :result 255)
 (define-test string-as-read (ecs "\\200") :result 128)
 
-(define-test string-as-read (string-as-read "\\n") :result #"\n")
-(define-test string-as-read (string-as-read "\\t") :result #"\t")
-(define-test string-as-read (string-as-read "\\b") :result #"\b")
-(define-test string-as-read (string-as-read "\\r") :result #"\r")
-(define-test string-as-read (string-as-read "\\f") :result #"\f")
-(define-test string-as-read (string-as-read "\\v") :result #"\v")
-(define-test string-as-read (string-as-read "\\\\") :result #"\\")
-(define-test string-as-read (string-as-read "\\'") :result #"\'")
-(define-test string-as-read (string-as-read "\\\"") :result #"\"")
-(define-test string-as-read (string-as-read "\\a") :result #"\a")
+(define-test string-as-read (string-as-read "\\n") :result #c"\n")
+(define-test string-as-read (string-as-read "\\t") :result #c"\t")
+(define-test string-as-read (string-as-read "\\b") :result #c"\b")
+(define-test string-as-read (string-as-read "\\r") :result #c"\r")
+(define-test string-as-read (string-as-read "\\f") :result #c"\f")
+(define-test string-as-read (string-as-read "\\v") :result #c"\v")
+(define-test string-as-read (string-as-read "\\\\") :result #c"\\")
+(define-test string-as-read (string-as-read "\\'") :result #c"\'")
+(define-test string-as-read (string-as-read "\\\"") :result #c"\"")
+(define-test string-as-read (string-as-read "\\a") :result #c"\a")
 (define-test string-as-read (string-as-read "\\?") :result (list->string '(#\?)))
-(define-test string-as-read (string-as-read "\\040") :result #"\040")
-(define-test string-as-read (string-as-read "\\000") :result #"\000")
-(define-test string-as-read (string-as-read "\\001") :result #"\001")
-(define-test string-as-read (string-as-read "\\377") :result #"\377")
-(define-test string-as-read (string-as-read "\\200") :result #"\200")
+(define-test string-as-read (string-as-read "\\040") :result #c"\040")
+(define-test string-as-read (string-as-read "\\000") :result #c"\000")
+(define-test string-as-read (string-as-read "\\001") :result #c"\001")
+(define-test string-as-read (string-as-read "\\377") :result #c"\377")
+(define-test string-as-read (string-as-read "\\200") :result #c"\200")
 (define-test string-as-read (string-as-read "k") :result "k")
 (define-test string-as-read (string-as-read "\\\\k") :result "\\k")
 
@@ -1104,3 +1104,24 @@
       (blit-string! s 4 s 1 17)
       s)
    :result "acdefghijklopqrstustuvwxyz")
+
+;*---------------------------------------------------------------------*/
+;*    template                                                         */
+;*---------------------------------------------------------------------*/
+(define-test template
+   #"d909ef3e"
+   :result "d909ef3e")
+
+(define-test template
+   #"\""
+   :result "\"")
+
+(define-test template
+   (let* ((x '(1 2.4 #("foo" bar:)))
+          (z "toto\"tutu")
+          (pi (* 4 (atan 1)))
+          (i 393)
+          (f (format "ab~a{~(, )} f=~f.4 f2=~f|i=~5d i2=~5,0d\n" z x pi pi i i))
+          (t #"ab~a{z}{~(, ){x}} f=~f.4{pi} f2=~f{pi}|i=~5d{i} i2=~5,0d{i}\n"))
+      (string=? f t))
+   :result #t)

@@ -1,10 +1,10 @@
 ;*=====================================================================*/
-;*    serrano/prgm/project/bigloo/wasm/comptime/Prof/prof_emit.scm     */
+;*    .../prgm/project/bigloo/5.0.x/comptime/Prof/prof_emit.scm        */
 ;*    -------------------------------------------------------------    */
 ;*    Author      :  Manuel Serrano                                    */
 ;*    Creation    :  Wed Apr  8 17:32:59 1998                          */
-;*    Last change :  Mon Oct 20 09:02:04 2025 (serrano)                */
-;*    Copyright   :  1998-2025 Manuel Serrano, see LICENSE file        */
+;*    Last change :  Thu Nov 26 09:41:39 2026 (serrano)                */
+;*    Copyright   :  1998-2026 Manuel Serrano, see LICENSE file        */
 ;*    -------------------------------------------------------------    */
 ;*    The emission of the Bdb identifier translation table.            */
 ;*=====================================================================*/
@@ -102,5 +102,5 @@
 	     *builtin-allocators*)
    (fprint port "   }")
    (fprint port "   return BUNSPEC;")
-   (fprint port #"}\n"))
+   (fprint port "}\n"))
 

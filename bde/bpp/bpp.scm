@@ -1,9 +1,9 @@
 ;*=====================================================================*/
-;*    serrano/prgm/project/bigloo/bde/bpp/bpp.scm                      */
+;*    serrano/prgm/project/bigloo/5.0.x/bde/bpp/bpp.scm                */
 ;*    -------------------------------------------------------------    */
 ;*    Author      :  Marc Feeley (c)                                   */
 ;*    Creation    :  Thu Jan  7 13:02:43 1993                          */
-;*    Last change :  Tue Jan 18 15:34:20 2011 (serrano)                */
+;*    Last change :  Thu Nov 26 09:56:28 2026 (serrano)                */
 ;*    -------------------------------------------------------------    */
 ;*    A Scheme pretty-printer                                          */
 ;*=====================================================================*/
@@ -420,15 +420,15 @@
     
     (define (pp-DEFINE expr col extra)
       (pp-general expr col extra #f pp-expr-list #f pp-expr)
-      (out #"\n" 0))
+      (out "\n" 0))
 
     (define (pp-MODULE expr col extra)
       (pp-general expr col extra #f pp-expr #f pp-expr-list)
-      (out #"\n" 0))
+      (out "\n" 0))
 
     (define (pp-DEFUN expr col extra)
       (pp-general expr col extra #t pp-expr-defun #f pp-expr)
-      (out #"\n" 0))
+      (out "\n" 0))
       
     (define (pp-LAMBDA expr col extra)
       (pp-general expr col extra #f pp-expr-list #f pp-expr))

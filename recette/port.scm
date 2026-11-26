@@ -1,9 +1,9 @@
 ;*---------------------------------------------------------------------*/
-;*    serrano/prgm/project/bigloo/5.0a/recette/port.scm                */
+;*    serrano/prgm/project/bigloo/5.0.x/recette/port.scm               */
 ;*                                                                     */
 ;*    Author      :  Manuel Serrano                                    */
 ;*    Creation    :  Sun May 24 10:56:01 1992                          */
-;*    Last change :  Sat May  2 16:24:00 2026 (serrano)                */
+;*    Last change :  Thu Nov 26 10:07:48 2026 (serrano)                */
 ;*                                                                     */
 ;*    On teste les operations simples sur les ports                    */
 ;*---------------------------------------------------------------------*/
@@ -121,7 +121,7 @@
    (let* ((s "A toto n'est pas content A")
 	  (g (regular-grammar ()
 		((+ (in ("az"))) 1)
-		((+ (in #"\t\n '")) (ignore))
+		((+ (in "\t\n '")) (ignore))
 		("A" 2)))
 	  (p (open-input-string s))
 	  (i (input-port-position p)))

@@ -3,7 +3,7 @@
 ;*    -------------------------------------------------------------    */
 ;*    Author      :  Manuel Serrano                                    */
 ;*    Creation    :  Thu Nov  9 15:29:23 2000                          */
-;*    Last change :  Sat Jun 13 08:25:59 2026 (serrano)                */
+;*    Last change :  Thu Nov 26 09:41:00 2026 (serrano)                */
 ;*    Copyright   :  2000-26 Manuel Serrano                            */
 ;*    -------------------------------------------------------------    */
 ;*    This stage implement a very straightforward beta-reduction. It   */
@@ -44,7 +44,7 @@
 ;*    reduce-beta! ...                                                 */
 ;*---------------------------------------------------------------------*/
 (define (reduce-beta! globals)
-   (verbose 2 #"      simple beta reduction  ")
+   (verbose 2 "      simple beta reduction  ")
    ;; we have to recompute the occurrences because both `copy-propagation
    ;; and `cse' have changed the number of occurrence (in two directions).
    (occur-var globals)

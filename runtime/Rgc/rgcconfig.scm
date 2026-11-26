@@ -1,9 +1,9 @@
 ;*=====================================================================*/
-;*    serrano/prgm/project/bigloo/bigloo/runtime/Rgc/rgcconfig.scm     */
+;*    serrano/prgm/project/bigloo/5.0.x/runtime/Rgc/rgcconfig.scm      */
 ;*    -------------------------------------------------------------    */
 ;*    Author      :  Manuel Serrano                                    */
 ;*    Creation    :  Wed Sep  9 09:10:07 1998                          */
-;*    Last change :  Sun Aug 25 09:11:51 2019 (serrano)                */
+;*    Last change :  Thu Nov 26 09:48:14 2026 (serrano)                */
 ;*    -------------------------------------------------------------    */
 ;*    The configuration file for the new regular expression package.   */
 ;*=====================================================================*/
@@ -131,7 +131,7 @@
 		 (xdigit  (uncase (in ("af09"))))
 		 (alnum   (uncase (in ("az09"))))
 		 (punct   (in ".,;!?"))
-		 (blank   (in #" \t\n"))
+		 (blank   (in " \t\n"))
 		 (space   #\Space))))
 
 ;*---------------------------------------------------------------------*/

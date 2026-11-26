@@ -1,10 +1,10 @@
 ;*=====================================================================*/
-;*    serrano/prgm/project/bigloo/wasm/comptime/Inline/walk.scm        */
+;*    serrano/prgm/project/bigloo/5.0.x/comptime/Inline/walk.scm       */
 ;*    -------------------------------------------------------------    */
 ;*    Author      :  Manuel Serrano                                    */
 ;*    Creation    :  Mon Jan  9 19:15:23 1995                          */
-;*    Last change :  Thu Dec 26 09:22:32 2024 (serrano)                */
-;*    Copyright   :  1995-2024 Manuel Serrano, see LICENSE file        */
+;*    Last change :  Thu Nov 26 09:37:15 2026 (serrano)                */
+;*    Copyright   :  1995-2026 Manuel Serrano, see LICENSE file        */
 ;*    -------------------------------------------------------------    */
 ;*    The inlining pass                                                */
 ;*=====================================================================*/
@@ -86,8 +86,8 @@
 ;*    show-stat! ...                                                   */
 ;*---------------------------------------------------------------------*/
 (define (show-stat!)
-   (verbose 2 "      inlined calls: " *inlined-calls* #"\n")
-   (verbose 2 "      non inlined calls: " *non-inlined-calls* #"\n")
+   (verbose 2 "      inlined calls: " *inlined-calls* "\n")
+   (verbose 2 "      non inlined calls: " *non-inlined-calls* "\n")
    #t)
    
 ;*---------------------------------------------------------------------*/

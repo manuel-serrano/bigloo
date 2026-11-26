@@ -3,7 +3,7 @@
 ;*    -------------------------------------------------------------    */
 ;*    Author      :  Manuel Serrano                                    */
 ;*    Creation    :  Thu Jul 13 10:29:17 1995                          */
-;*    Last change :  Sat Jun 13 08:25:47 2026 (serrano)                */
+;*    Last change :  Thu Nov 26 09:40:54 2026 (serrano)                */
 ;*    Copyright   :  1995-2026 Manuel Serrano, see LICENSE file        */
 ;*    -------------------------------------------------------------    */
 ;*    The removal of the local variables appearing just once.          */
@@ -34,7 +34,7 @@
 ;*    reduce-1occ! ...                                                 */
 ;*---------------------------------------------------------------------*/
 (define (reduce-1occ! globals)
-   (verbose 2 #"      single occurrence")
+   (verbose 2 "      single occurrence")
    ;; we have to recompute the occurrences because both `copy-propagation
    ;; and `cse' have changed the number of occurrence (in two directions).
    (occur-var globals)

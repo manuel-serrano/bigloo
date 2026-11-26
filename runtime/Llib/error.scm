@@ -3,7 +3,7 @@
 ;*    -------------------------------------------------------------    */
 ;*    Author      :  Manuel Serrano                                    */
 ;*    Creation    :  Fri Jan 20 08:19:23 1995                          */
-;*    Last change :  Sat Nov  7 08:34:21 2026 (serrano)                */
+;*    Last change :  Thu Nov 26 09:47:50 2026 (serrano)                */
 ;*    -------------------------------------------------------------    */
 ;*    The error machinery                                              */
 ;*    -------------------------------------------------------------    */
@@ -485,7 +485,7 @@
 ;*---------------------------------------------------------------------*/
 (define (module-init-error current::bytes from::bytes)
    (fprint (current-error-port)
-	   #"*** ERROR:" current ":Inconsistent module initialization\n"
+	   "*** ERROR:" current ":Inconsistent module initialization\n"
 	   "Module `" current "' is inconsistently initialized by module `"
 	   from "'.\n"
 	   "At least `" from "' must be recompiled (see also -unsafev option).")
@@ -669,7 +669,7 @@
 	 (flush-output-port port)
 	 (display "*** ERROR:" port)
 	 (display-circle proc port)
-	 (display #":\n" port)
+	 (display ":\n" port)
 	 (display-circle msg port)
 	 (unless (eq? obj '%no-error-obj)
 	    (display " -- " port)

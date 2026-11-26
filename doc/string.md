@@ -34,6 +34,9 @@ The syntax of string literals is:
     ;; regular Scheme strings
     (the-encoded-substring 1 (-fx (the-length) 1) (bigloo-string-encoding)))
    ((: "#\"" (* (or (out #a000 #\\ #\") (: #\\ all))) "\"")
+    ;; template strings
+    (decode-template 1 -1))
+   ((: "#c\"" (* (or (out #a000 #\\ #\") (: #\\ all))) "\"")
     ;; c strings
     (the-encoded-substring 1 (-fx (the-length) 1) 'bigloo))
    ((: "#w\"" (* (or (out #a000 #\\ #\") (: #\\ all))) "\"")
@@ -47,12 +50,30 @@ function`the-encoded-string` are documented in [regular grammar](rgc.md).
 The function `utf8-string->ucs2-string` is documented in
 [unicode](unicode.md).
 
-The type `::string` denotes host native strings of characters. Values
-of types `::bstring` and `::string` are cast automatically. That is,
-for instance, that is legal to invoke a function that accepts a `::string`
+Template strings are akin to `format` calls (see [i/o](io.md). They
+enable injecting formatted values inside literal strings as `format` does
+but the values to be injecting are included in the template
+itself using the `{expr}` syntax. For instance:
+
+```bigloo
+#"pi=~f.4{(* 4 (atan 1))}"
+```
+
+which could be expressed with the `format` call as:
+
+```bigloo
+(format "pi=~f.4" (* 4 (atan 1)))
+```
+
+Template strings formats are exactly those supported by `format`.
+Both forms allocates a fresh string when evaluated.
+
+The type `::bytes` denotes host native strings of characters. Values
+of types `::bstring` and `::bytes` are cast automatically. That is,
+for instance, that is legal to invoke a function that accepts a `::bytes`
 argument with a `::bstring` value.
 
-The implementation of host `::string` depends on the backend, as does the
+The implementation of host `::bytes` depends on the backend, as does the
 operation to cast a `::bstring` in a `::string` and vice-versa:
 
   * C: a `::bytes` is implemented as a C `char *`. Casting from `::bstring`

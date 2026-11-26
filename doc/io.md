@@ -271,6 +271,11 @@ values are provided than escape sequences that require them.
 
 The options `~%` and `~~` require no corresponding value.
 
+> [!NOTE] See also [template strings](string.html) that can generally be used
+> instead of explicit format calls. Template strings are generally more
+> efficient because the decoding of the format is done at compile time
+> while `format` decodes it at runtime.
+
 ### printf ###
 Formats the sequence of `obj` according to `fmt` and outputs the result
 to the current output port.

@@ -1,9 +1,9 @@
 ;*=====================================================================*/
-;*    .../prgm/project/bigloo/5.0a/comptime/BackEnd/c_proto.scm        */
+;*    .../prgm/project/bigloo/5.0.x/comptime/BackEnd/c_proto.scm       */
 ;*    -------------------------------------------------------------    */
 ;*    Author      :  Manuel Serrano                                    */
 ;*    Creation    :  Tue Jul  2 09:57:04 1996                          */
-;*    Last change :  Tue Mar 31 12:44:55 2026 (serrano)                */
+;*    Last change :  Thu Nov 26 09:42:10 2026 (serrano)                */
 ;*    Copyright   :  1996-2026 Manuel Serrano, see LICENSE file        */
 ;*    -------------------------------------------------------------    */
 ;*    The emission of prototypes                                       */
@@ -390,7 +390,7 @@
 			(laap (-fx offset 3)))
 		       (else
 			(fprin *c-port* (substring str read offset)
-			   #"\"\n\"")
+			   "\"\n\"")
 			(loop offset
 			   (-fx rlen (-fx offset read))))))))))))
 

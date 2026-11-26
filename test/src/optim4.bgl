@@ -3,7 +3,7 @@
 ;*    -------------------------------------------------------------    */
 ;*    Author      :  manuel serrano                                    */
 ;*    Creation    :  Mon Oct 26 10:12:19 2026                          */
-;*    Last change :  Mon Oct 26 11:06:15 2026 (serrano)                */
+;*    Last change :  Thu Nov 26 09:10:41 2026 (serrano)                */
 ;*    Copyright   :  2026 manuel serrano                               */
 ;*    -------------------------------------------------------------    */
 ;*    Testing compiler optimizations                                   */
@@ -192,6 +192,6 @@
 (define-test cfa (cfa-test-l-procedure-type #\a) :result '(3))
 
 (define-test cfa
-   (let ((random-strings '#(#"d909ef3e" 0)))
+   (let ((random-strings '#("d909ef3e" 0)))
        (substring (vector-ref random-strings 0) 0 1))
    :result "d")

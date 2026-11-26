@@ -3,7 +3,7 @@
 ;*    -------------------------------------------------------------    */
 ;*    Author      :  Manuel Serrano                                    */
 ;*    Creation    :  Thu Jun 27 11:35:13 1996                          */
-;*    Last change :  Tue Nov 24 11:16:25 2026 (serrano)                */
+;*    Last change :  Thu Nov 26 09:38:13 2026 (serrano)                */
 ;*    Copyright   :  1996-2026 Manuel Serrano, see LICENSE file        */
 ;*    -------------------------------------------------------------    */
 ;*    The closure optimization described in:                           */
@@ -158,17 +158,17 @@
 			     (lambda (alloc)
 				(if (make-procedure-app? alloc)
 				    (begin
-				       (trace (cfa 3) #"nok: " (shape alloc)
+				       (trace (cfa 3) "nok: " (shape alloc)
 					  #\Newline)
 				       (make-procedure-app-T-set! alloc #f)
 				       (make-procedure-app-X-set! alloc #f))))
 			     approx)))
 		      ((=fx (set-length alloc) 0)
-		       (trace (cfa 3) #"ok.\n")
+		       (trace (cfa 3) "ok.\n")
 		       'ok)
 		      ((and (=fx (set-length alloc) 1)
 			    (or *unsafe-type* (eq? type *procedure*)))
-		       (trace (cfa 3) #"ok.\n")
+		       (trace (cfa 3) "ok.\n")
 		       'ok)
 		      (else
 		       ;; several functions can be applied, the
@@ -179,7 +179,7 @@
 			     (lambda (alloc)
 				(if (make-procedure-app? alloc)
 				    (begin
-				       (trace (cfa 3) #"nok: " (shape alloc)
+				       (trace (cfa 3) "nok: " (shape alloc)
 					  #\Newline)
 				       (make-procedure-app-X-set! alloc #f))))
 			     approx))))))

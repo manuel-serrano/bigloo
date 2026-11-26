@@ -3,7 +3,7 @@
 ;*    -------------------------------------------------------------    */
 ;*    Author      :  Manuel Serrano                                    */
 ;*    Creation    :  Thu Jul 13 10:29:17 1995                          */
-;*    Last change :  Sat Jun 13 08:25:34 2026 (serrano)                */
+;*    Last change :  Thu Nov 26 09:40:44 2026 (serrano)                */
 ;*    Copyright   :  1995-2026 Manuel Serrano, see LICENSE file        */
 ;*    -------------------------------------------------------------    */
 ;*    Common sub-expression elimination.                               */
@@ -31,7 +31,7 @@
 ;*    reduce-cse! ...                                                  */
 ;*---------------------------------------------------------------------*/
 (define (reduce-cse! globals)
-   (verbose 2 #"      cse                    ")
+   (verbose 2 "      cse                    ")
    (set! *cse-removed* 0)
    (for-each (lambda (global)
 		(let* ((fun  (global-value global))

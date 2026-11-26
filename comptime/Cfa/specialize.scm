@@ -3,7 +3,7 @@
 ;*    -------------------------------------------------------------    */
 ;*    Author      :  SERRANO Manuel                                    */
 ;*    Creation    :  Fri Apr 11 13:18:21 1997                          */
-;*    Last change :  Tue Nov 24 11:16:22 2026 (serrano)                */
+;*    Last change :  Thu Nov 26 09:38:52 2026 (serrano)                */
 ;*    Copyright   :  1997-2026 Manuel Serrano, see LICENSE file        */
 ;*    -------------------------------------------------------------    */
 ;*    This module implements an optimization asked by John Gerard      */
@@ -196,12 +196,12 @@
    (for-each (lambda (type-num)
 		(if (>fx (cdr type-num) 0)
 		    (verbose 2 "        (-> " (shape (car type-num))
-			     ": " (cdr type-num) #")\n")))
+			     ": " (cdr type-num) ")\n")))
 	     *specialized-types*)
    (for-each (lambda (type-num)
 		(if (>fx (cdr type-num) 0)
 		    (verbose 2 "        (eq? " (shape (car type-num))
-			     ": " (cdr type-num) #")\n")))
+			     ": " (cdr type-num) ")\n")))
 	     *specialized-eq-types*))
 
 ;*---------------------------------------------------------------------*/

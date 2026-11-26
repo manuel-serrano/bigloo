@@ -3,7 +3,7 @@
 ;*    -------------------------------------------------------------    */
 ;*    Author      :  manuel serrano                                    */
 ;*    Creation    :  Mon Apr 13 12:18:58 2026                          */
-;*    Last change :  Wed Jul  1 18:31:11 2026 (serrano)                */
+;*    Last change :  Thu Nov 26 10:10:13 2026 (serrano)                */
 ;*    Copyright   :  2026 manuel serrano                               */
 ;*    -------------------------------------------------------------    */
 ;*    Testing rgc                                                      */
@@ -74,14 +74,14 @@
    :result procedure?)
 
 (define-test read/rp
-   (let ((port (open-input-string #";1line\n;2line\n;3line\n;4line\n"))
+   (let ((port (open-input-string ";1line\n;2line\n;3line\n;4line\n"))
 	 (gram (regular-grammar ()
                   ((= 2 (: #\; (* all) #\newline))
                    (the-string))
                   (else
                    ""))))
       (read/rp gram port))
-   :result #";1line\n;2line\n")
+   :result ";1line\n;2line\n")
 
 (define-test string-case
    (string-case rgc.filename
@@ -183,10 +183,10 @@
                 (the-string))
                (else
                 ""))))
-      (call-with-input-string #";1line\n;2line\n;3line\n;4line\n"
+      (call-with-input-string ";1line\n;2line\n;3line\n;4line\n"
          (lambda (in)
             (read/rp g in))))
-   :result #";1line\n;2line\n;3line\n;4line\n")
+   :result ";1line\n;2line\n;3line\n;4line\n")
 
 (define-test rgc-and
    (let ((g (regular-grammar ()
@@ -627,7 +627,7 @@ toto"
                      'keep)
                     (else
                      (the-failure))))))
-      (eval '(let ((p (open-input-string #"toto \ntiti \ntutu")))
+      (eval '(let ((p (open-input-string "toto \ntiti \ntutu")))
               (let loop ((exp (read/rp g p)))
                  (if (eof-object? exp)
                      (list *char* *line* *word*)

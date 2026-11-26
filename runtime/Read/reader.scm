@@ -3,7 +3,7 @@
 ;*    -------------------------------------------------------------    */
 ;*    Author      :  Manuel Serrano                                    */
 ;*    Creation    :  Tue Dec 27 11:16:00 1994                          */
-;*    Last change :  Wed Sep 23 08:52:14 2026 (serrano)                */
+;*    Last change :  Thu Nov 26 05:29:33 2026 (serrano)                */
 ;*    -------------------------------------------------------------    */
 ;*    Bigloo's reader                                                  */
 ;*=====================================================================*/
@@ -300,6 +300,75 @@
       (read/rp g port)))
 
 ;*---------------------------------------------------------------------*/
+;*    *template-grammar* ...                                           */
+;*---------------------------------------------------------------------*/
+(define *template-grammar*
+   (regular-grammar (loc)
+      ;; template string no escape
+      ((: (* (or (out "~\"") (: #\\ #\"))) "\"")
+       (list (the-encoded-substring 0 -1 'bigloo)))
+
+      ;; no escape sequence
+      ((+ (or (out "~\"") (: #\\ #\")))
+       (let* ((port (the-port))
+              (po (-fx (input-port-position port) 1))
+              (prefix (the-encoded-substring 0 (the-length) 'bigloo)))
+          (cons/loc prefix (ignore)
+             (input-port-name port) po)))
+
+      ;; tilde character
+      ("~~"
+       (let* ((port (the-port))
+              (po (-fx (input-port-position port) 1)))
+          (cons/loc "~~" (ignore) (input-port-name port) po)))
+
+      ;; unformated template
+      ("~{"
+       (let* ((port (the-port))
+              (name (input-port-name port))
+              (po (-fx (input-port-position port) 1))
+              (prefix (the-encoded-substring 0 -2 'bigloo))
+              (expr (read port #t))
+              (arg (cons/loc 'call-with-output-string
+                      `((lambda (op) (display ,expr op)))
+                      name po)))
+          (let ((c (read-char port)))
+             (if (char=? c #\})
+                 (cons* prefix arg (ignore))
+                 (read-error "Illegal char" (illegal-char-rep c) (the-port))))))
+
+      ;; formatted template
+      ((or (: "~" (in "aAsSvVcdxoblf") "{")
+           (: "~f." (+ (in ("09"))) "{")
+           (: "~(" (+ (out #\))) "){")
+           (: "~" (+ (in ("09"))) (? (: "," (out "{"))) (in "dxob") "{"))
+       (let* ((port (the-port))
+              (name (input-port-name port))
+              (po (-fx (input-port-position port) 1))
+              (fmt (the-substring 0 -1))
+              (expr (read port #t))
+              (arg (cons/loc 'format (cons/loc fmt (list expr) name po)
+                      name po)))
+          (let ((c (read-char port)))
+             (if (char=? c #\})
+                 (cons/loc arg (ignore) name po)
+                 (read-error "Illegal char" (illegal-char-rep c) (the-port))))))
+
+      ("~("
+       (let* ((port (the-port))
+              (po (-fx (input-port-position port) 1)))
+          (cons/loc "~(" (ignore) (input-port-name port) po)))
+      
+      (else
+       (let ((c (the-failure)))
+	  (cond
+	     ((eof-object? c)
+              (read-error/loc loc
+                 "Unexpected end-of-file" "Unclosed template" (the-port)))
+	     (else
+              (read-error "Illegal char" (illegal-char-rep c) (the-port))))))))
+
+;*---------------------------------------------------------------------*/
 ;*    *sharp-grammar* ...                                              */
 ;*---------------------------------------------------------------------*/
 (define *sharp-grammar*
@@ -312,13 +381,25 @@
       ((: "u" (= 4 xdigit))
        (integer->ucs2 (string->integer (the-substring 1 5) 16)))
       
+     ;; template strings
+      ("\""
+       (let* ((port (the-port))
+	      (po (-fx (input-port-position port) 2))
+              (args (read/rp *template-grammar* port po)))
+          (when (or (null? args) (null? (cdr args)))
+             (warning/location (input-port-name port) po
+		 'read
+		 "template string has no formatted argument: "
+		 (format "~s" `(string-append ,@args))))
+          (cons/loc 'string-append args (input-port-name port) po)))
+      
       ;; foreign strings of char
-      ((: "\"" (* (or (out #a000 #\\ #\") (: #\\ all))) "\"")
-       (the-encoded-substring 1 (-fx (the-length) 1) 'bigloo))
+      ((: "c\"" (* (or (out #a000 #\\ #\") (: #\\ all))) "\"")
+       (the-encoded-substring 2 (-fx (the-length) 1) 'bigloo))
       
       ;; wasm strings of char
       ((: "w\"" (* (or (out #a000 #\\ #\") (: #\\ all))) "\"")
-       (the-encoded-substring 1 (-fx (the-length) 1) 'wasm))
+       (the-encoded-substring 2 (-fx (the-length) 1) 'wasm))
       
       ;; ucs2 strings
       ((: "u\"" (* (or (out #a000 #\\ #\") (: #\\ all))) "\"")
@@ -851,8 +932,7 @@
 	      (lambda (e) (e (the-port))))
 	     (else
 	      (read-error "Illegal char"
-		 (illegal-char-rep char)
-		 (the-port))))))))
+		 (illegal-char-rep char) (the-port))))))))
 
 ;*---------------------------------------------------------------------*/
 ;*    bigloo-regular-grammar ...                                       */

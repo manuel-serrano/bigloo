@@ -3,7 +3,7 @@
 ;*    -------------------------------------------------------------    */
 ;*    Author      :  Manuel Serrano                                    */
 ;*    Creation    :  Thu Jul 13 10:29:17 1995                          */
-;*    Last change :  Sat Jun 13 08:25:26 2026 (serrano)                */
+;*    Last change :  Thu Nov 26 09:40:33 2026 (serrano)                */
 ;*    Copyright   :  1995-2026 Manuel Serrano, see LICENSE file        */
 ;*    -------------------------------------------------------------    */
 ;*    The copy propagation.                                            */
@@ -32,7 +32,7 @@
 ;*    reduce-copy! ...                                                 */
 ;*---------------------------------------------------------------------*/
 (define (reduce-copy! globals)
-   (verbose 2 #"      copy propagation       ")
+   (verbose 2 "      copy propagation       ")
    (set! *copy-removed* 0)
    (for-each (lambda (global)
 		(let* ((fun  (global-value global))

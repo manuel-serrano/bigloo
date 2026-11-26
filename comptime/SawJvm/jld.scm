@@ -3,7 +3,7 @@
 ;*    -------------------------------------------------------------    */
 ;*    Author      :  Manuel Serrano                                    */
 ;*    Creation    :  Tue Oct 24 10:32:46 2000                          */
-;*    Last change :  Mon Oct 19 19:42:34 2026 (serrano)                */
+;*    Last change :  Thu Nov 26 09:42:49 2026 (serrano)                */
 ;*    Copyright   :  2000-26 Manuel Serrano                            */
 ;*    -------------------------------------------------------------    */
 ;*    The pseudo Jvm link (generation of a script shell that will run  */
@@ -280,7 +280,7 @@
 			 (loop (cdr objects)
 			       (string-append (car objects) " " cmd)))))))
 		  
-      (verbose 2 "      [" cmd #"]\n")
+      (verbose 2 "      [" cmd "]\n")
       (unwind-protect
 	 (if (not (=fx (system cmd) 0))
 	     (error (bigloo-config 'jar) "Can't create jar file" target)

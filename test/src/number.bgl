@@ -3,7 +3,7 @@
 ;*    ------------------------------------------------------------     */
 ;*    Author      :  manuel serrano                                    */
 ;*    Creation    :  Mon Apr 13 12:18:58 2026                          */
-;*    Last change :  Fri Oct 23 08:11:57 2026 (serrano)                */
+;*    Last change :  Thu Nov 26 10:09:04 2026 (serrano)                */
 ;*    Copyright   :  2026 manuel serrano                               */
 ;*    -------------------------------------------------------------    */
 ;*    Testing numbers                                                  */
@@ -310,15 +310,15 @@
 (define-test string->number (string->number "0" 16) :result 0)
 (define-test string->number (string->number "7F" 16) :result 127)
 (define-test string->number (string->number "-00000000000000000123") :result -123)
-(define-test string->number (string->number #"5") :result 5)
-(define-test string->number (string->number #"-5") :result -5)
+(define-test string->number (string->number "5") :result 5)
+(define-test string->number (string->number "-5") :result -5)
 (define-test string->number (string->number "") :result #f)
-(define-test string->number (string->number #"+5") :result 5)
-(define-test string->number (string->number #"5\n") :result #f)
+(define-test string->number (string->number "+5") :result 5)
+(define-test string->number (string->number "5\n") :result #f)
 (define-test string->number (string->number "0" 2) :result 0)
 (define-test string->number (string->number "0" 8) :result 0)
-(define-test string->number (string->number #"-5\n") :result #f)
-(define-test string->number (string->number #"+5\n") :result #f)
+(define-test string->number (string->number "-5\n") :result #f)
+(define-test string->number (string->number "+5\n") :result #f)
 (define-test string->number (string->number "e") :result #f)
 (define-test string->number (string->number "-") :result #f)
 (define-test string->number (string->number "-1") :result -1)

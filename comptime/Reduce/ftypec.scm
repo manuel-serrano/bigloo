@@ -3,7 +3,7 @@
 ;*    -------------------------------------------------------------    */
 ;*    Author      :  Manuel Serrano                                    */
 ;*    Creation    :  Thu Jul 13 10:29:17 1995                          */
-;*    Last change :  Sat Jun 13 08:25:13 2026 (serrano)                */
+;*    Last change :  Thu Nov 26 09:40:20 2026 (serrano)                */
 ;*    Copyright   :  1995-2026 Manuel Serrano, see LICENSE file        */
 ;*    -------------------------------------------------------------    */
 ;*    The reduction of type checks.                                    */
@@ -53,7 +53,7 @@
 ;*    The main compuation is done on conditional node.                 */
 ;*---------------------------------------------------------------------*/
 (define (reduce-flow-type-check! globals)
-   (verbose 2 #"      flow type check        ")
+   (verbose 2 "      flow type check        ")
    (for-each (lambda (global)
 		(let* ((fun  (global-value global))
 		       (node (sfun-body fun))) 
@@ -61,7 +61,7 @@
 		   #unspecified))
 	     globals)
    (verbose 2 "(removed: " *type-checks-removed*
-	    ", remaining: " *type-checks-remaining* #")\n")
+	    ", remaining: " *type-checks-remaining* ")\n")
    globals)
 
 

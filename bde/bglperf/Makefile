@@ -3,7 +3,7 @@
 #*    -------------------------------------------------------------    */
 #*    Author      :  Manuel Serrano                                    */
 #*    Creation    :  Sun Apr 20 09:34:24 2003                          */
-#*    Last change :  Fri Oct 16 16:19:08 2026 (serrano)                */
+#*    Last change :  Thu Nov 26 09:51:00 2026 (serrano)                */
 #*    Copyright   :  2003-26 Manuel Serrano                            */
 #*    -------------------------------------------------------------    */
 #*    The makefile to build and install bglperf                        */
@@ -65,5 +65,5 @@ uninstall:
 #*    Clean                                                            */
 #*---------------------------------------------------------------------*/
 clean:
-	- $(RM) $(BOOTBINDIR)/bglperf
+	- $(RM) -f $(BOOTBINDIR)/bglperf
 	- $(RM) -rf $(BOOTLIBDIR)/bglperf

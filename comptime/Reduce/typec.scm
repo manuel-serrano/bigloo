@@ -3,7 +3,7 @@
 ;*    -------------------------------------------------------------    */
 ;*    Author      :  Manuel Serrano                                    */
 ;*    Creation    :  Thu Jul 13 10:29:17 1995                          */
-;*    Last change :  Tue Nov 24 15:55:33 2026 (serrano)                */
+;*    Last change :  Thu Nov 26 09:40:07 2026 (serrano)                */
 ;*    Copyright   :  1995-2026 Manuel Serrano, see LICENSE file        */
 ;*    -------------------------------------------------------------    */
 ;*    The reduction of type checks.                                    */
@@ -37,7 +37,7 @@
 ;*    reduce-type-check! ...                                           */
 ;*---------------------------------------------------------------------*/
 (define (reduce-type-check! globals)
-   (verbose 2 #"      type check             ")
+   (verbose 2 "      type check             ")
    (set! *pair?* (find-global/module (get-genv) '$pair? 'foreign))
    (set! *null?* (find-global/module (get-genv) '$null? 'foreign))
    (for-each (lambda (global)
@@ -47,7 +47,7 @@
 		   #unspecified))
 	     globals)
    (verbose 2 "(removed: " *type-checks-removed*
-	    ", remaining: " *type-checks-remaining* #")\n")
+	    ", remaining: " *type-checks-remaining* ")\n")
    (set! *pair?* #f)
    (set! *null?* #f)
    globals)

@@ -3,7 +3,7 @@
 ;*    -------------------------------------------------------------    */
 ;*    Author      :  Vladimir Tsyshevsky                               */
 ;*    Creation    :  Sat Aug 14 08:52:29 1999                          */
-;*    Last change :  Thu Oct 22 10:39:20 2026 (serrano)                */
+;*    Last change :  Thu Nov 26 09:48:31 2026 (serrano)                */
 ;*    -------------------------------------------------------------    */
 ;*    The circular displayer.                                          */
 ;*    -------------------------------------------------------------    */
@@ -274,7 +274,7 @@
 		       (putchar #\))))
 		   ;; struct display
 		   ((struct? obj)
-		    (display-string #"#{" port)
+		    (display-string "#{" port)
 		    (write (struct-key obj) port)
 		    (space)
 		    (let ((len (struct-length obj)))
@@ -289,9 +289,9 @@
 		    (putchar #\}))
 		   ;; cell display
 		   ((cell? obj)
-		    (display-string #"#<cell:" port)
+		    (display-string "#<cell:" port)
 		    (output-component (cell-ref obj))
-		    (display-string #">" port))
+		    (display-string ">" port))
 		   ;; object display
 		   ((object? obj)
 		    (object-print obj port (lambda (x . p)

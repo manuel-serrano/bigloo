@@ -1,10 +1,10 @@
 ;*=====================================================================*/
-;*    serrano/prgm/project/bigloo/wasm/comptime/Bdb/bdb_emit.scm       */
+;*    serrano/prgm/project/bigloo/5.0.x/comptime/Bdb/bdb_emit.scm      */
 ;*    -------------------------------------------------------------    */
 ;*    Author      :  Manuel Serrano                                    */
 ;*    Creation    :  Wed Apr  8 17:32:59 1998                          */
-;*    Last change :  Mon Oct 20 09:01:48 2025 (serrano)                */
-;*    Copyright   :  1992-2025 Manuel Serrano, see LICENSE file        */
+;*    Last change :  Thu Nov 26 09:41:27 2026 (serrano)                */
+;*    Copyright   :  1992-2026 Manuel Serrano, see LICENSE file        */
 ;*    -------------------------------------------------------------    */
 ;*    The emission of the Bdb identifier translation table.            */
 ;*=====================================================================*/
@@ -49,9 +49,9 @@
    (fprint port "/* bdb association table */")
    (let ((global-table-name "__bdb_info"))
       (fprint port
-	      #"static struct bdb_fun_info {\n"
-	      #"   char *sname, *cname;\n"
-	      #"} " global-table-name "[] = { "))
+	      "static struct bdb_fun_info {\n"
+	      "   char *sname, *cname;\n"
+	      "} " global-table-name "[] = { "))
    ;; first we emit the magic number to ensure version correctness
    (fprint port "   /* Magic number to ensure comp/dbg compatibility */")
    (fprint port
@@ -95,7 +95,7 @@
    (fprint port "   {0, 0},")
    ;; and at last, the Bigloo classes
    (emit-bdb-class-types port)
-   (fprint port #"   0};\n"))
+   (fprint port "   0};\n"))
 
 ;*---------------------------------------------------------------------*/
 ;*    emit-bdb-class-types ...                                         */

@@ -892,9 +892,9 @@
 		    (<=fx Act 0))
 	       (warning "lalr-grammar"
 			"** Reduce/Reduce conflict: "
-			#"\n - reduce by rule " (build-rule (negfx Act))
-			#"\n - reduce by rule " (build-rule (negfx (cdr y)))
-			#"\non token `" (vector-ref *symv* (+fx nvars Sym))
+			"\n - reduce by rule " (build-rule (negfx Act))
+			"\n - reduce by rule " (build-rule (negfx (cdr y)))
+			"\non token `" (vector-ref *symv* (+fx nvars Sym))
 			"'")
 	       (set-cdr! y (max (cdr y) Act)))
 	      ((or cur-prec new-prec)	  ; ** Resolve with precedence.
@@ -939,9 +939,9 @@
 	      (else			  ; ** Shift/Reduce conflict.
 	       (warning "lalr-grammar"
 			"** Shift/Reduce conflict: "
-			#"\n - shift to state "  Act
-			#"\n - reduce rule " (build-rule (negfx (cdr y)))
-			#"\non token `"  (vector-ref *symv* (+fx nvars Sym))
+			"\n - shift to state "  Act
+			"\n - reduce rule " (build-rule (negfx (cdr y)))
+			"\non token `"  (vector-ref *symv* (+fx nvars Sym))
 			"'")
 	       (set-cdr! y Act))))
 	  (vector-set! action-table St (cons (cons Sym Act) x)))))

@@ -1,10 +1,10 @@
 ;*=====================================================================*/
-;*    serrano/prgm/project/bigloo/wasm/comptime/Reduce/cond.scm        */
+;*    serrano/prgm/project/bigloo/5.0.x/comptime/Reduce/cond.scm       */
 ;*    -------------------------------------------------------------    */
 ;*    Author      :  Manuel Serrano                                    */
 ;*    Creation    :  Thu Jul 13 10:29:17 1995                          */
-;*    Last change :  Mon Oct 20 09:16:54 2025 (serrano)                */
-;*    Copyright   :  1995-2025 Manuel Serrano, see LICENSE file        */
+;*    Last change :  Thu Nov 26 10:01:56 2026 (serrano)                */
+;*    Copyright   :  1995-2026 Manuel Serrano, see LICENSE file        */
 ;*    -------------------------------------------------------------    */
 ;*    The conditional reduction                                        */
 ;*=====================================================================*/
@@ -31,7 +31,7 @@
 ;*    reduce-conditional! ...                                          */
 ;*---------------------------------------------------------------------*/
 (define (reduce-conditional! globals)
-   (verbose 2 #"      conditional expression ")
+   (verbose 2 "      conditional expression ")
    (init-cond-cache!)
    (for-each (lambda (global)
 		(let* ((fun  (global-value global))

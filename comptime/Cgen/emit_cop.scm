@@ -3,7 +3,7 @@
 ;*    -------------------------------------------------------------    */
 ;*    Author      :  Manuel Serrano                                    */
 ;*    Creation    :  Tue Jul  2 14:39:37 1996                          */
-;*    Last change :  Mon Oct 26 13:57:47 2026 (serrano)                */
+;*    Last change :  Thu Nov 26 09:39:40 2026 (serrano)                */
 ;*    Copyright   :  1996-2026 Manuel Serrano, see LICENSE file        */
 ;*    -------------------------------------------------------------    */
 ;*    The emission of cop code.                                        */
@@ -74,7 +74,7 @@
       (if (isa? body cblock)
 	  (emit-cop body)
 	  (begin
-	     (display #"{ " *c-port*)
+	     (display "{ " *c-port*)
 	     (trace cgen (display "/* cop-block */" *c-port*))
 	     (emit-bdb-loc-comment loc)
 	     (if (emit-cop body)
@@ -797,12 +797,12 @@
 	  ((pair? *src-files*)
 	   ;; when no location at all is found, emit a dummy
 	   ;; "first file line" location
-	   (fprint *c-port* #"\n#line " 1 " \"" (car *src-files*) #\"))))
+	   (fprint *c-port* "\n#line " 1 " \"" (car *src-files*) #\"))))
       (else
        (let ((cur-fname (location-fname cur-loc))
 	     (cur-line  (location-lnum cur-loc)))
 	  (when (and (integer? cur-line) (string? cur-fname))
-	     (fprint *c-port* #"\n#line " cur-line " \"" cur-fname #\"))
+	     (fprint *c-port* "\n#line " cur-line " \"" cur-fname #\"))
 	  (set! *bdb-loc* cur-loc)))))
 
 ;*---------------------------------------------------------------------*/
