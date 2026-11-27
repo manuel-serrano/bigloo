@@ -3,7 +3,7 @@
 ;*    -------------------------------------------------------------    */
 ;*    Author      :  Manuel Serrano                                    */
 ;*    Creation    :  Fri Nov 27 08:15:14 2026                          */
-;*    Last change :  Fri Nov 27 08:54:33 2026 (serrano)                */
+;*    Last change :  Fri Nov 27 14:12:40 2026 (serrano)                */
 ;*    Copyright   :  2026 Manuel Serrano                               */
 ;*    -------------------------------------------------------------    */
 ;*    Delayed arithmetic operator expansion                            */
@@ -50,6 +50,11 @@
 (define *2-* #unspecified)
 (define *2** #unspecified)
 (define *2/* #unspecified)
+(define *2<* #unspecified)
+(define *2<=* #unspecified)
+(define *2>* #unspecified)
+(define *2>=* #unspecified)
+(define *2=* #unspecified)
 
 (define *fx+* #unspecified)
 (define *fx-* #unspecified)
@@ -60,6 +65,11 @@
 (define *$fx-* #unspecified)
 (define *$fx** #unspecified)
 (define *$fx/* #unspecified)
+(define *$fx<* #unspecified)
+(define *$fx<=* #unspecified)
+(define *$fx>* #unspecified)
+(define *$fx>=* #unspecified)
+(define *$fx=* #unspecified)
 
 (define *fx-type* #unspecified)
 
@@ -67,6 +77,11 @@
 (define *fl-* #unspecified)
 (define *fl** #unspecified)
 (define *fl/* #unspecified)
+(define *fl<* #unspecified)
+(define *fl<=* #unspecified)
+(define *fl>* #unspecified)
+(define *fl>=* #unspecified)
+(define *fl=* #unspecified)
 
 (define *fixnum?* #f)
 (define *flonum?* #f)
@@ -83,6 +98,11 @@
       (set! *2-* (find-global/module env '2- '__r4_numbers_6_5))
       (set! *2** (find-global/module env '2* '__r4_numbers_6_5))
       (set! *2/* (find-global/module env '2/ '__r4_numbers_6_5))
+      (set! *2<* (find-global/module env '2< '__r4_numbers_6_5))
+      (set! *2<=* (find-global/module env '2<= '__r4_numbers_6_5))
+      (set! *2>* (find-global/module env '2> '__r4_numbers_6_5))
+      (set! *2>=* (find-global/module env '2>= '__r4_numbers_6_5))
+      (set! *2=* (find-global/module env '2= '__r4_numbers_6_5))
       
       (cond
          ((and *arithmetic-overflow* *arithmetic-new-overflow*)
@@ -108,11 +128,21 @@
       (set! *$fx-* (find-global/module env '$-fx 'foreign))
       (set! *$fx** (find-global/module env '$*fx 'foreign))
       (set! *$fx/* (find-global/module env '$/fx 'foreign))
+      (set! *$fx<* (find-global/module env '$<fx 'foreign))
+      (set! *$fx<=* (find-global/module env '$<=fx 'foreign))
+      (set! *$fx>* (find-global/module env '$>fx 'foreign))
+      (set! *$fx>=* (find-global/module env '$>=fx 'foreign))
+      (set! *$fx=* (find-global/module env '$=fx 'foreign))
           
       (set! *fl+* (find-global/module env '+fl '__r4_numbers_6_5_flonum))
       (set! *fl-* (find-global/module env '-fl '__r4_numbers_6_5_flonum))
       (set! *fl** (find-global/module env '*fl '__r4_numbers_6_5_flonum))
       (set! *fl/* (find-global/module env '/fl '__r4_numbers_6_5_flonum))
+      (set! *fl>* (find-global/module env '>fl '__r4_numbers_6_5_flonum))
+      (set! *fl>=* (find-global/module env '>=fl '__r4_numbers_6_5_flonum))
+      (set! *fl<* (find-global/module env '<fl '__r4_numbers_6_5_flonum))
+      (set! *fl<=* (find-global/module env '<=fl '__r4_numbers_6_5_flonum))
+      (set! *fl=* (find-global/module env '=fl '__r4_numbers_6_5_flonum))
           
       (set! *fixnum?* (find-global env '$fixnum? 'foreign))
       (set! *flonum?* (find-global env '$flonum? 'foreign))
@@ -139,6 +169,11 @@
    (set! *$fx-* #unspecified)
    (set! *$fx** #unspecified)
    (set! *$fx/* #unspecified)
+   (set! *$fx<* #unspecified)
+   (set! *$fx<=* #unspecified)
+   (set! *$fx>* #unspecified)
+   (set! *$fx>=* #unspecified)
+   (set! *$fx=* #unspecified)
    
    (set! *fx-type* #unspecified)
 
@@ -146,6 +181,11 @@
    (set! *fl-* #unspecified)
    (set! *fl** #unspecified)
    (set! *fl/* #unspecified)
+   (set! *fl<* #unspecified)
+   (set! *fl<=* #unspecified)
+   (set! *fl>* #unspecified)
+   (set! *fl>=* #unspecified)
+   (set! *fl=* #unspecified)
    
    (set! *fixnum?* #f)
    (set! *flonum?* #f)
@@ -195,6 +235,11 @@
       ((-) (values *fx-* *$fx-* *fl-* *2-*))
       ((*) (values *fx** *$fx** *fl** *2**))
       ((/) (values *fx/* *$fx/* *fl/* *2/*))
+      ((<) (values *$fx<* *$fx<* *fl<* *2<*))
+      ((<=) (values *$fx<=* *$fx<=* *fl<=* *2<=*))
+      ((>) (values *$fx>* *$fx>* *fl>* *2>*))
+      ((>=) (values *$fx>=* *$fx>=* *fl>=* *2>=*))
+      ((=) (values *$fx=* *$fx=* *fl=* *2=*))
       (else (error "arithop!" "Illegal operator" id))))
 
 ;*---------------------------------------------------------------------*/
@@ -303,17 +348,20 @@
                    (cond
                       ((is-fixnum? b)
                        (if (eq? ty *long*)
-                           (new-app loc *long* $fx a b)
-                           (new-app loc *fx-type* fx a b)))
+                           (new-app loc *long* $fx
+                              (arithop! a *long*) (arithop! b *long*))
+                           (new-app loc *fx-type* fx
+                              (arithop! a *fx-type*) (arithop! b *fx-type*))))
                       ((isa? b ref)
                        (new-if loc
                           (new-app loc *bool* *fixnum?* b)
                           (if (eq? ty *long*)
-                              (new-app loc *long* $fx a b)
-                              (new-app loc *fx-type* fx a b))
-                          (new-app loc *obj* gen a b)))
+                              (new-app loc *long* $fx (arithop! a *long*) b)
+                              (new-app loc *fx-type* fx (arithop! a *fx-type*) b))
+                          (new-app loc *obj* gen (arithop! a *obj*) b)))
                       ((and (isa? b arith-op) (eq? ty *long*))
-                       (new-app loc *long* $fx a (arithop! b *long*)))
+                       (new-app loc *long* $fx
+                          (arithop! a *long*) (arithop! b *long*)))
                       (else
                        (let ((nb (make-local-svar (gensym 'b) (get-type b #t))))
                           (arithop!
@@ -328,11 +376,12 @@
                        (new-if loc
                           (new-app loc *bool* *fixnum?* a)
                           (if (eq? ty *long*)
-                              (new-app loc *long* $fx a b)
-                              (new-app loc *fx-type* fx a b))
-                          (new-app loc *obj* gen a b)))
+                              (new-app loc *long* $fx a (arithop! b *long*))
+                              (new-app loc *fx-type* fx a (arithop! b *fx-type*)))
+                          (new-app loc *obj* gen a (arithop! b *obj*))))
                       ((and (isa? a arith-op) (eq? ty *long*))
-                       (new-app loc *long* $fx (arithop! a *long*) b))
+                       (new-app loc *long* $fx
+                          (arithop! a *long*) (arithop! b *long*)))
                       (else
                        (let ((na (make-local-svar (gensym 'a) (get-type a #t))))
                           (arithop!
@@ -346,15 +395,17 @@
                   ((is-flonum? a)
                    (cond
                       ((is-flonum? b)
-                       (new-app loc *real* fl a b))
+                       (new-app loc *real* fl
+                          (arithop! a *real*) (arithop! b *real*)))
                       ((isa? b ref)
                        (new-if loc
                           (new-app loc *bool* *fast-flonum?* b)
-                          (new-app loc *real* fl a
+                          (new-app loc *real* fl (arithop! a *real*)
                              (new-app loc *real* *fast-real->double* b))
-                          (new-app loc *obj* gen a b)))
+                          (new-app loc *obj* gen (arithop! a *obj*) b)))
                       ((and (isa? b arith-op) (eq? ty *real*))
-                       (new-app loc *real* fl a (arithop! b *real*)))
+                       (new-app loc *real* fl
+                          (arithop! a *real*) (arithop! b *real*)))
                       (else
                        (let ((nb (make-local-svar (gensym 'b) (get-type b #t))))
                           (arithop!
@@ -369,10 +420,12 @@
                        (new-if loc
                           (new-app loc *bool* *fast-flonum?* a)
                           (new-app loc *real* fl a
-                             (new-app loc *real* *fast-real->double* b))
-                          (new-app loc *obj* gen a b)))
+                             (new-app loc *real* *fast-real->double*
+                                (arithop! b *real*)))
+                          (new-app loc *obj* gen a (arithop! b *obj*))))
                       ((and (isa? a arith-op) (eq? ty *real*))
-                       (new-app loc *real* fl (arithop! a *real*) b))
+                       (new-app loc *real* fl
+                          (arithop! a *real*) (arithop! b *real*)))
                       (else
                        (let ((na (make-local-svar (gensym 'a) (get-type a #t))))
                           (arithop!
