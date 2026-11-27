@@ -3,7 +3,7 @@
 ;*    -------------------------------------------------------------    */
 ;*    Author      :  Manuel Serrano                                    */
 ;*    Creation    :  Wed Jan 18 11:28:43 1995                          */
-;*    Last change :  Tue Nov 24 16:19:08 2026 (serrano)                */
+;*    Last change :  Fri Nov 27 05:20:50 2026 (serrano)                */
 ;*    Copyright   :  1995-2026 Manuel Serrano, see LICENSE file        */
 ;*    -------------------------------------------------------------    */
 ;*    A small type cache to avoid to many lookup in Tenv.              */
@@ -22,6 +22,7 @@
 	   *magic*
 	   *void*
 	   *bint*
+	   *integer*
 	   *int*
 	   *long*
 	   *elong*
@@ -106,6 +107,7 @@
    (set! *magic* (use-type! 'magic #f))
    (set! *void* (use-type! 'void #f))
    (set! *bint* (use-type! 'bint #f))
+   (set! *integer* (use-type! 'integer #f))
    (set! *int* (use-type! 'int #f))
    (set! *long* (use-type! 'long #f))
    (set! *elong* (use-type! 'elong #f))
@@ -192,6 +194,7 @@
 (define *magic* 'no-type-yet)
 (define *void* 'no-type-yet)
 (define *bint* 'no-type-yet)
+(define *integer* 'no-type-yet)
 (define *int* 'no-type-yet)
 (define *long* 'no-type-yet)
 (define *llong* 'no-type-yet)
@@ -315,7 +318,9 @@
 (define (get-bigloo-type type)
    (cond
       ((bigloo-type? type) type)
+      ;; MS TBF BINT
       ((or (eq? type *int*) (eq? type *long*)) *bint*)
+      ((or (eq? type *int*) (eq? type *long*)) *integer*)
       ((eq? type *elong*) *belong*)
       ((eq? type *llong*) *bllong*)
       ((eq? type *int8*) *bint8*)

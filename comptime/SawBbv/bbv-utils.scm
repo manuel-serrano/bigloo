@@ -1,10 +1,10 @@
 ;*=====================================================================*/
-;*    .../prgm/project/bigloo/bigloo/comptime/SawBbv/bbv-utils.scm     */
+;*    .../prgm/project/bigloo/5.0.x/comptime/SawBbv/bbv-utils.scm      */
 ;*    -------------------------------------------------------------    */
 ;*    Author      :  Manuel Serrano                                    */
 ;*    Creation    :  Thu Jul 27 08:57:51 2017                          */
-;*    Last change :  Tue Dec 10 08:38:36 2024 (serrano)                */
-;*    Copyright   :  2017-24 Manuel Serrano                            */
+;*    Last change :  Fri Nov 27 05:38:27 2026 (serrano)                */
+;*    Copyright   :  2017-26 Manuel Serrano                            */
 ;*    -------------------------------------------------------------    */
 ;*    BBB manipulations                                                */
 ;*=====================================================================*/
@@ -57,7 +57,9 @@
       ((eq? y *obj*) #t)
       ((eq? x y) #t)
       ((eq? x *bint*) (or (eq? y *long*) (eq? y 'number)))
+      ((eq? x *integer*) (or (eq? y *long*) (eq? y 'number)))
       ((eq? x *long*) (or (eq? y *bint*) (eq? y 'number)))
+      ((eq? x *long*) (or (eq? y *integer*) (eq? y 'number)))
       ((eq? x *real*) (or (eq? y *breal*) (eq? y 'number)))
       ((eq? x *breal*) (or (eq? y *real*) (eq? y 'number)))
       ((eq? x 'fast-flonum) (or (eq? y *real*) (eq? y 'number)))

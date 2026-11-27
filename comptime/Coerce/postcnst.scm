@@ -1,10 +1,10 @@
 ;*=====================================================================*/
-;*    .../prgm/project/bigloo/wasm/comptime/Coerce/postcnst.scm        */
+;*    .../prgm/project/bigloo/5.0.x/comptime/Coerce/postcnst.scm       */
 ;*    -------------------------------------------------------------    */
 ;*    Author      :  Manuel Serrano                                    */
 ;*    Creation    :  Sat Dec 28 17:44:11 2024                          */
-;*    Last change :  Sat Dec 28 17:55:49 2024 (serrano)                */
-;*    Copyright   :  2024 Manuel Serrano                               */
+;*    Last change :  Fri Nov 27 05:28:43 2026 (serrano)                */
+;*    Copyright   :  2024-26 Manuel Serrano                            */
 ;*    -------------------------------------------------------------    */
 ;*    Patch simple constants inserted after the CNST pass.             */
 ;*=====================================================================*/
@@ -54,6 +54,8 @@
 	  (convert! node *string* *bstring* #f))
 	 ((and (integer? value) (eq? type *bint*))
 	  (convert! node *long* *bint* #f))
+	 ((and (integer? value) (eq? type *integer*))
+	  (convert! node *long* *integer* #f))
 	 (else
 	  node))))
    

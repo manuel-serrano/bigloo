@@ -1,10 +1,10 @@
 ;*=====================================================================*/
-;*    .../prgm/project/bigloo/flt/comptime/SawBbv/bbv-types.scm        */
+;*    .../prgm/project/bigloo/5.0.x/comptime/SawBbv/bbv-types.scm      */
 ;*    -------------------------------------------------------------    */
 ;*    Author      :  Manuel Serrano                                    */
 ;*    Creation    :  Thu Jul 20 07:05:22 2017                          */
-;*    Last change :  Tue Dec 10 08:35:05 2024 (serrano)                */
-;*    Copyright   :  2017-24 Manuel Serrano                            */
+;*    Last change :  Fri Nov 27 05:38:05 2026 (serrano)                */
+;*    Copyright   :  2017-26 Manuel Serrano                            */
 ;*    -------------------------------------------------------------    */
 ;*    BBV specific types                                               */
 ;*=====================================================================*/
@@ -288,6 +288,7 @@
 					  (types (list type))
 					  (count 10)
 					  (value (if (or (eq? type *bint*)
+                                                         (eq? type *integer*)
 							 (eq? type *long*))
 						     (fixnum-range)
 						     '_))
@@ -449,7 +450,9 @@
        (let ((v (if (and (eq? value '_)
 			 polarity
 			 (pair? types)
-			 (or (eq? (car types) *bint*) (eq? (car types) *long*))
+			 (or (eq? (car types) *bint*)
+                             (eq? (car types) *integer*)
+                             (eq? (car types) *long*))
 			 (null? (cdr types)))
 		    (fixnum-range)
 		    value)))
@@ -504,7 +507,9 @@
    (let ((v (if (and (eq? value '_)
 		     polarity
 		     (pair? types)
-		     (or (eq? (car types) *bint*) (eq? (car types) *long*))
+		     (or (eq? (car types) *bint*)
+                         (eq? (car types) *integer*)
+                         (eq? (car types) *long*))
 		     (null? (cdr types)))
 		(fixnum-range)
 		value)))
@@ -916,6 +921,7 @@
 		(typ (fun-predicate-of val)))
 	    (cond
 	       ((eq? typ *bint*) (fixnum-range))
+	       ((eq? typ *integer*) (fixnum-range))
 	       (else '_))))))
 
 ;*---------------------------------------------------------------------*/

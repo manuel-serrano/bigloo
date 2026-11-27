@@ -3,7 +3,7 @@
 ;*    -------------------------------------------------------------    */
 ;*    Author      :  Hubert Gruniaux                                   */
 ;*    Creation    :  Sat Sep 14 08:29:47 2024                          */
-;*    Last change :  Thu Oct 22 09:04:21 2026 (serrano)                */
+;*    Last change :  Fri Nov 27 05:41:34 2026 (serrano)                */
 ;*    Copyright   :  2024-26 Manuel Serrano                            */
 ;*    -------------------------------------------------------------    */
 ;*    Wasm code generation                                             */
@@ -291,6 +291,10 @@
 	  (if (=fx *wasm-fixnum* 64)
 	      (if nullable '(ref null $bint) '(ref $bint))
 	      (if nullable '(ref null i31) '(ref i31))))
+         ((integer)
+	  (if (=fx *wasm-fixnum* 64)
+	      (if nullable '(ref null $bint) '(ref $bint))
+	      (if nullable '(ref null i31) '(ref i31))))
 	 ((void*) 'externref)
 	 ((obj) (if nullable '(ref null eq) '(ref eq)))
 	 ((nil)
@@ -409,6 +413,7 @@
       ((float) '(f32.const 0))
       ((double) '(f64.const 0))
       ((bint) '(global.get $bint-default-value))
+      ((integer) '(global.get $bint-default-value))
       ((bint8) '(global.get $bint8-default-value))
       ((bint16) '(global.get $bint16-default-value))
       ((bint32) '(global.get $bint32-default-value))
@@ -1399,6 +1404,7 @@
 ;*---------------------------------------------------------------------*/
 (define (peephole expr)
    (if (eq? *wasm-peephole* #t)
+       ;; MS TBF BINT
        (match-case expr
 	  ((BGl_2zc3zc3zz__r4_numbers_6_5z00
 	      (call $make_bint ?num)

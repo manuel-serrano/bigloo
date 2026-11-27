@@ -1,10 +1,10 @@
 ;*=====================================================================*/
-;*    .../prgm/project/bigloo/bigloo/comptime/SawBbv/bbv-merge.scm     */
+;*    .../prgm/project/bigloo/5.0.x/comptime/SawBbv/bbv-merge.scm      */
 ;*    -------------------------------------------------------------    */
 ;*    Author      :  Manuel Serrano                                    */
 ;*    Creation    :  Wed Jul 13 08:00:37 2022                          */
-;*    Last change :  Fri Jun 28 08:36:26 2024 (serrano)                */
-;*    Copyright   :  2022-24 Manuel Serrano                            */
+;*    Last change :  Fri Nov 27 05:33:36 2026 (serrano)                */
+;*    Copyright   :  2022-26 Manuel Serrano                            */
 ;*    -------------------------------------------------------------    */
 ;*    BBV merge                                                        */
 ;*=====================================================================*/
@@ -756,7 +756,9 @@
    (define (eq-type? x y)
       (or (eq? x y)
 	  (and (eq? x *long*) (eq? y *bint*))
-	  (and (eq? x *bint*) (eq? y *long*))))
+          (and (eq? x *long*) (eq? y *integer*))
+	  (and (eq? x *bint*) (eq? y *long*))
+          (and (eq? x *integer*) (eq? y *long*))))
    
    (define (same-types? types1 types2)
       (when (=fx (length types1) (length types2))

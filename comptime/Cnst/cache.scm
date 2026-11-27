@@ -1,10 +1,10 @@
 ;*=====================================================================*/
-;*    serrano/prgm/project/bigloo/wasm/comptime/Cnst/cache.scm         */
+;*    serrano/prgm/project/bigloo/5.0.x/comptime/Cnst/cache.scm        */
 ;*    -------------------------------------------------------------    */
 ;*    Author      :  Manuel Serrano                                    */
 ;*    Creation    :  Sun Feb 19 10:35:59 1995                          */
-;*    Last change :  Mon Oct 20 08:54:08 2025 (serrano)                */
-;*    Copyright   :  1995-2025 Manuel Serrano, see LICENSE file        */
+;*    Last change :  Fri Nov 27 05:26:27 2026 (serrano)                */
+;*    Copyright   :  1995-2026 Manuel Serrano, see LICENSE file        */
 ;*    -------------------------------------------------------------    */
 ;*    A cache to be able to recognize function call very fast.         */
 ;*=====================================================================*/
@@ -34,6 +34,7 @@
 	    *make-va-procedure*
 	    *make-l-procedure*
 	    *long->bint*
+	    *long->integer*
 	    *double->real*
 	    *elong->belong*
 	    *llong->bllong*
@@ -67,6 +68,7 @@
 (define *make-va-procedure* #f)
 (define *make-l-procedure* #f)
 (define *long->bint* #f)
+(define *long->integer* #f)
 (define *double->real* #f)
 (define *elong->belong* #f)
 (define *llong->bllong* #f)
@@ -117,6 +119,8 @@
 		(get-global/module (get-genv) 'make-l-procedure 'foreign))
 	  (set! *long->bint*
 		(get-global/module (get-genv) '$long->bint 'foreign))
+	  (set! *long->integer*
+		(get-global/module (get-genv) '$long->integer 'foreign))
 	  (set! *double->real*
 		(get-global/module (get-genv) '$double->real 'foreign))
 	  (set! *elong->belong*
@@ -161,6 +165,7 @@
    (set! *make-fx-procedure* #f)
    (set! *make-va-procedure* #f)
    (set! *long->bint* #f)
+   (set! *long->integer* #f)
    (set! *double->real* #f)
    (set! *cons* #f)
    (set! *btrue* #f)

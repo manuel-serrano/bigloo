@@ -1,10 +1,10 @@
 ;*=====================================================================*/
-;*    .../prgm/project/bigloo/wasm/comptime/SawBbv/bbv-debug.scm       */
+;*    .../prgm/project/bigloo/5.0.x/comptime/SawBbv/bbv-debug.scm      */
 ;*    -------------------------------------------------------------    */
 ;*    Author      :  Manuel Serrano                                    */
 ;*    Creation    :  Fri Oct  6 09:30:19 2023                          */
-;*    Last change :  Wed Sep 10 07:29:19 2025 (serrano)                */
-;*    Copyright   :  2023-25 Manuel Serrano                            */
+;*    Last change :  Fri Nov 27 05:33:15 2026 (serrano)                */
+;*    Copyright   :  2023-26 Manuel Serrano                            */
 ;*    -------------------------------------------------------------    */
 ;*    bbv debugging tools                                              */
 ;*=====================================================================*/
@@ -547,6 +547,7 @@
    (cond
       ((eq? type *long*) "INTEGERP")
       ((eq? type *bint*) "INTEGERP")
+      ((eq? type *integer*) "INTEGERP")
       ((eq? type *real*) "FLONUMP")
       ((eq? type *breal*) "FLONUMP")
       ((eq? type *vector*) "VECTORP")
@@ -721,7 +722,7 @@
 		((isa? fun rtl_call)
 		 (with-access::rtl_call fun (var)
 		    (with-access::variable var (value type)
-		       (if (eq? var *bint->long*)
+		       (if (or (eq? var *bint->long*) (eq? var *integer->long*))
 			   (if (rtl_reg? (car args))
 			       (format "CINT(~a)" (compile-simple (car args)))
 			       (tprint "x=" (shape x)))

@@ -3,7 +3,7 @@
 ;*    -------------------------------------------------------------    */
 ;*    Author      :  Manuel Serrano                                    */
 ;*    Creation    :  Tue Dec 27 18:43:04 1994                          */
-;*    Last change :  Tue Sep 22 17:34:22 2026 (serrano)                */
+;*    Last change :  Fri Nov 27 05:42:35 2026 (serrano)                */
 ;*    Copyright   :  1994-2026 Manuel Serrano, see LICENSE file        */
 ;*    -------------------------------------------------------------    */
 ;*    The coercion management                                          */
@@ -51,16 +51,16 @@
 ;*        ^                   ^                                        */
 ;*        |                   |                                        */
 ;*        |                   |                                        */
-;*      bint                 int                                       */
+;*      integer              int                                       */
 ;*                                                                     */
-;*    Now, we add the coercion between `bint' and `int'. Fisrt, we add */
-;*    the simple coercion.                                             */
+;*    Now, we add the coercion between `integer' and `int'. Fisrt,     */
+;*    we add the simple coercion.                                      */
 ;*                                                                     */
 ;*       obj               foreign                                     */
 ;*        ^                   ^                                        */
 ;*        |                   |                                        */
 ;*        |                   |                                        */
-;*      bint --------------> int                                       */
+;*      integer -----------> int                                       */
 ;*                                                                     */
 ;*    Then, we add parent coercion.                                    */
 ;*                                                                     */
@@ -68,7 +68,7 @@
 ;*        ^        \ /        ^                                        */
 ;*        |         X         |                                        */
 ;*        |  ______/ \_____>  |                                        */
-;*      bint --------------> int                                       */
+;*      integer -----------> int                                       */
 ;*                                                                     */
 ;*    Adding `obj' to `int' will not build the link between            */
 ;*    `obj' and `foreign' since this link already exists.              */

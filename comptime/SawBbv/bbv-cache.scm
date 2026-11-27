@@ -1,10 +1,10 @@
 ;*=====================================================================*/
-;*    .../prgm/project/bigloo/wasm/comptime/SawBbv/bbv-cache.scm       */
+;*    .../prgm/project/bigloo/5.0.x/comptime/SawBbv/bbv-cache.scm      */
 ;*    -------------------------------------------------------------    */
 ;*    Author      :  Manuel Serrano                                    */
 ;*    Creation    :  Thu Jul 20 12:49:30 2017                          */
-;*    Last change :  Mon Oct 20 09:06:27 2025 (serrano)                */
-;*    Copyright   :  2017-25 Manuel Serrano                            */
+;*    Last change :  Fri Nov 27 05:32:38 2026 (serrano)                */
+;*    Copyright   :  2017-26 Manuel Serrano                            */
 ;*    -------------------------------------------------------------    */
 ;*    bbv-cache                                                        */
 ;*=====================================================================*/
@@ -31,8 +31,10 @@
 	    *2+*
 	    *int->long*
 	    *bint->long*
+	    *integer->long*
 	    *$int->long*
 	    *long->bint*
+	    *long->integer*
 	    *vector-bound-check*
 	    *string-bound-check*
 	    *string-length*
@@ -82,8 +84,10 @@
 
 (define *int->long* #f)
 (define *bint->long* #f)
+(define *integer->long* #f)
 (define *$int->long* #f)
 (define *long->bint* #f)
+(define *long->integer* #f)
 (define *vector-bound-check* #f)
 (define *string-bound-check* #f)
 (define *string-length* #f)
@@ -128,8 +132,10 @@
       (set! *2+* (get-global/module (get-genv) '2+ '__r4_numbers_6_5))
       (set! *int->long* (get-global/module (get-genv) '$int->long 'foreign))
       (set! *bint->long* (get-global/module (get-genv) '$bint->long 'foreign))
+      (set! *integer->long* (get-global/module (get-genv) '$integer->long 'foreign))
       (set! *$int->long* (get-global/module (get-genv) '$int->long 'foreign))
       (set! *long->bint* (get-global/module (get-genv) '$long->bint 'foreign))
+      (set! *long->integer* (get-global/module (get-genv) '$long->integer 'foreign))
       (set! *vector-bound-check* (get-global/module (get-genv) '$vector-bound-check? 'foreign))
       (set! *string-bound-check* (get-global/module (get-genv) '$string-bound-check? 'foreign))
       (set! *string-length* (get-global/module (get-genv) '$string-length 'foreign))
@@ -173,8 +179,10 @@
    (set! *2+* #f)
    (set! *int->long* #f)
    (set! *bint->long* #f)
+   (set! *integer->long* #f)
    (set! *$int->long* #f)
    (set! *long->bint* #f)
+   (set! *long->integer* #f)
    (set! *vector-bound-check* #f)
    (set! *string-bound-check* #f)
    (set! *string-length* #f)

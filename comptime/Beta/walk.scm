@@ -1,9 +1,9 @@
 ;*=====================================================================*/
-;*    serrano/prgm/project/bigloo/wasm/comptime/Beta/walk.scm          */
+;*    serrano/prgm/project/bigloo/5.0.x/comptime/Beta/walk.scm         */
 ;*    -------------------------------------------------------------    */
 ;*    Author      :  Manuel Serrano                                    */
 ;*    Creation    :  Mon Jun  3 08:46:28 1996                          */
-;*    Last change :  Mon Oct 20 14:01:00 2025 (serrano)                */
+;*    Last change :  Fri Nov 27 05:18:57 2026 (serrano)                */
 ;*    -------------------------------------------------------------    */
 ;*    This module implements a very simple beta reduction. It reduces  */
 ;*    read-only local variables bound to atoms (e.g., bools, numbers)  */
@@ -224,7 +224,8 @@
 	 (with-access::variable y ((ytype type))
 	    (or (eq? xtype ytype)
 		(eq? xtype *_*)
-		(and (eq? xtype *long*) (eq? ytype *bint*))))))
+                (and (eq? xtype *long*) (eq? ytype *bint*))
+                (and (eq? xtype *long*) (eq? ytype *integer*))))))
 	 
    (with-access::let-var node (bindings body removable?)
       (let loop ((bindings bindings)

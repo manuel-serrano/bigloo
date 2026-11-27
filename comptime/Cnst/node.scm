@@ -3,7 +3,7 @@
 ;*    -------------------------------------------------------------    */
 ;*    Author      :  Manuel Serrano                                    */
 ;*    Creation    :  Mon Feb  6 14:08:40 1995                          */
-;*    Last change :  Tue Nov 24 11:05:36 2026 (serrano)                */
+;*    Last change :  Fri Nov 27 05:26:46 2026 (serrano)                */
 ;*    Copyright   :  1995-2026 Manuel Serrano, see LICENSE file        */
 ;*    -------------------------------------------------------------    */
 ;*    The constant compilation (of the kwoted forms and                */
@@ -342,6 +342,12 @@
 		     (cnst-alloc-real actual-value loc)
 		     node))
 		((and (eq? fun *long->bint*)
+		      (with-access::backend (the-backend) (boxed-fixnums)
+			 boxed-fixnums))
+		 (if (fixnum? actual-value)
+		     (cnst-alloc-bint actual-value loc)
+		     node))
+                ((and (eq? fun *long->integer*)
 		      (with-access::backend (the-backend) (boxed-fixnums)
 			 boxed-fixnums))
 		 (if (fixnum? actual-value)

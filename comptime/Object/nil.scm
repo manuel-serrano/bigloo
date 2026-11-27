@@ -1,10 +1,10 @@
 ;*=====================================================================*/
-;*    serrano/prgm/project/bigloo/comptime/Object/nil.scm              */
+;*    serrano/prgm/project/bigloo/5.0.x/comptime/Object/nil.scm        */
 ;*    -------------------------------------------------------------    */
 ;*    Author      :  Manuel Serrano                                    */
 ;*    Creation    :  Sun Feb 22 08:05:17 2004                          */
-;*    Last change :  Fri Apr 12 16:46:00 2013 (serrano)                */
-;*    Copyright   :  2004-13 Manuel Serrano                            */
+;*    Last change :  Fri Nov 27 05:29:47 2026 (serrano)                */
+;*    Copyright   :  2004-26 Manuel Serrano                            */
 ;*    -------------------------------------------------------------    */
 ;*    The `class-nil' function                                         */
 ;*=====================================================================*/
@@ -177,6 +177,7 @@
       ((or (eq? type *obj*) (eq? type *unspec*)) #unspecified)
       ((eq? type *cell*) '(make-cell #unspecified))
       ((eq? type *bint*) 0)
+      ((eq? type *integer*) 0)
       ((eq? type *bllong*) '(string->llong "0"))
       ((eq? type *belong*) '(string->elong "0"))
       ((eq? type *bignum*) #z0)
@@ -202,6 +203,7 @@
 	  ((obj unspec) #unspecified)
 	  ((cell) '(make-cell #unspecified))
 	  ((bint) 0)
+	  ((integer) 0)
 	  ((llong) '(string->llong "0"))
 	  ((elong) '(string->elong "0"))
 	  ((bool bbool) #f)

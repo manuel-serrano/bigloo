@@ -3,7 +3,7 @@
 ;*    -------------------------------------------------------------    */
 ;*    Author      :  Manuel Serrano                                    */
 ;*    Creation    :  Mon Feb  6 13:51:36 1995                          */
-;*    Last change :  Tue Nov 24 11:05:37 2026 (serrano)                */
+;*    Last change :  Fri Nov 27 05:25:45 2026 (serrano)                */
 ;*    Copyright   :  1995-2026 Manuel Serrano, see LICENSE file        */
 ;*    -------------------------------------------------------------    */
 ;*    The constant allocations.                                        */
@@ -53,6 +53,7 @@
 	    (cnst-alloc-keyword::node ::keyword <loc>)
 	    (cnst-alloc-procedure::node ::node <loc>)
 	    (cnst-alloc-l-procedure::node ::node <loc>)
+	    (cnst-alloc-bint::node ::long <loc>)
 	    (cnst-alloc-integer::node ::long <loc>)
 	    (cnst-alloc-real::node ::real <loc>)
 	    (cnst-alloc-elong::node ::elong <loc>)
@@ -140,6 +141,7 @@
 ;*---------------------------------------------------------------------*/
 (define *string-env*     '())
 (define *ucs2string-env* '())
+(define *bint-env*       '())
 (define *integer-env*    '())
 (define *real-env*       '())
 (define *elong-env*      '())
@@ -533,12 +535,51 @@
 	 (variable var))))
 
 ;*---------------------------------------------------------------------*/
+;*    cnst-alloc-bint ...                                              */
+;*---------------------------------------------------------------------*/
+(define (cnst-alloc-bint bint loc)
+   
+   (define (lib-alloc-bint)
+      ;; MS TBF BINT
+      (let ((var (def-global-scnst! (get-genv) (make-typed-ident (gensym 'bint) 'bint)
+		    *module*
+		    bint
+		    'sinteger
+		    loc)))
+	 (set! *bint-env* (cons (cons bint var) *bint-env*))
+	 (instantiate::ref
+	    (loc loc)
+	    (type (variable-type var))
+	    (variable var))))
+   
+   (define (find-bint)
+      (let loop ((list *bint-env*))
+	 (cond
+	    ((null? list)
+	     #f)
+	    ((=fx (car (car list)) bint)
+	     (cdr (car list)))
+	    (else
+	     (loop (cdr list))))))
+   
+   (let ((old (find-bint)))
+      (cond
+	 (old
+	  (instantiate::ref
+	     (loc loc)
+	     (type (variable-type old))
+	     (variable old)))
+	 (else
+	  (lib-alloc-bint)))))
+
+;*---------------------------------------------------------------------*/
 ;*    cnst-alloc-integer ...                                           */
 ;*---------------------------------------------------------------------*/
 (define (cnst-alloc-integer integer loc)
    
    (define (lib-alloc-integer)
-      (let ((var (def-global-scnst! (get-genv) (make-typed-ident (gensym 'integer) 'bint)
+      ;; MS TBF BINT
+      (let ((var (def-global-scnst! (get-genv) (make-typed-ident (gensym 'integer) 'integer)
 		    *module*
 		    integer
 		    'sinteger

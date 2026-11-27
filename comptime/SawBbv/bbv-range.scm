@@ -1,10 +1,10 @@
 ;*=====================================================================*/
-;*    .../prgm/project/bigloo/wasm/comptime/SawBbv/bbv-range.scm       */
+;*    .../prgm/project/bigloo/5.0.x/comptime/SawBbv/bbv-range.scm      */
 ;*    -------------------------------------------------------------    */
 ;*    Author      :  manuel serrano                                    */
 ;*    Creation    :  Fri Jul  8 09:57:32 2022                          */
-;*    Last change :  Mon Oct  6 07:33:14 2025 (serrano)                */
-;*    Copyright   :  2022-25 manuel serrano                            */
+;*    Last change :  Fri Nov 27 05:34:09 2026 (serrano)                */
+;*    Copyright   :  2022-26 manuel serrano                            */
 ;*    -------------------------------------------------------------    */
 ;*    BBV range abstraction                                            */
 ;*=====================================================================*/
@@ -423,7 +423,7 @@
 ;*    range-type? ...                                                  */
 ;*---------------------------------------------------------------------*/
 (define (range-type? ty)
-   (or (eq? ty *bint*) (eq? ty *long*)))
+   (or (eq? ty *bint*) (eq? ty *integer*) (eq? ty *long*)))
 
 ;*---------------------------------------------------------------------*/
 ;*    rtl-range ...                                                    */
@@ -482,7 +482,11 @@
 		    (rtl-range (car (rtl_ins-args i)) ctx))
 		   ((eq? var *long->bint*)
 		    (rtl-range (car (rtl_ins-args i)) ctx))
+                   ((eq? var *long->integer*)
+		    (rtl-range (car (rtl_ins-args i)) ctx))
 		   ((eq? var *bint->long*)
+		    (rtl-range (car (rtl_ins-args i)) ctx))
+                   ((eq? var *integer->long*)
 		    (rtl-range (car (rtl_ins-args i)) ctx))
 		   (else
 		    #f)))))

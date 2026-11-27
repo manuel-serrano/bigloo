@@ -1,10 +1,10 @@
 ;*=====================================================================*/
-;*    .../project/bigloo/wasm/comptime/SawBbv/bbv-specialize.scm       */
+;*    .../project/bigloo/5.0.x/comptime/SawBbv/bbv-specialize.scm      */
 ;*    -------------------------------------------------------------    */
 ;*    Author      :  Manuel Serrano                                    */
 ;*    Creation    :  Thu Jul 20 07:42:00 2017                          */
-;*    Last change :  Sat Dec 28 14:59:56 2024 (serrano)                */
-;*    Copyright   :  2017-24 Manuel Serrano                            */
+;*    Last change :  Fri Nov 27 05:37:23 2026 (serrano)                */
+;*    Copyright   :  2017-26 Manuel Serrano                            */
 ;*    -------------------------------------------------------------    */
 ;*    BBV instruction specialization                                   */
 ;*=====================================================================*/
@@ -585,7 +585,8 @@
 			       (when (isa? fun rtl_call)
 				  (with-access::rtl_call fun (var)
 				     (with-access::variable var (value type)
-					(eq? var *long->bint*))))))))))))))
+					(or (eq? var *long->bint*)
+                                            (eq? var *long->integer*)))))))))))))))
 
 ;*---------------------------------------------------------------------*/
 ;*    rtl_ins-resolved-ifne? ...                                       */
@@ -763,6 +764,7 @@
 				  (dest dest)
 				  (args '())
 				  (fun loadi))))
+                   ;; MS TBF BINT
 		   (fun (instantiate::rtl_call 
 			   (var *long->bint*)))))))))
 
@@ -797,13 +799,15 @@
 		(with-access::rtl_ins (car args) (fun (fargs args))
 		   (with-access::rtl_call fun (var)
 		      (with-access::variable var (value type)
-			 (if (and (eq? var *long->bint*)
+			 (if (and (or (eq? var *long->bint*)
+                                      (eq? var *long->integer*))
 				  (isa? (car fargs) rtl_ins)
 				  (rtl_ins-loadi? (car fargs)))
 			     (with-access::rtl_ins (car fargs) (fun)
 				(with-access::rtl_loadi fun (constant)
 				   (with-access::atom constant (value type)
 				      (values (duplicate-ins i ctx)
+                                         ;; MS TBR BINT
 					 (extend-ctx ctx dest (list *bint*) #t
 					    :count 0
 					    :value (if (fixnum? value)
@@ -905,7 +909,7 @@
 	 (with-access::rtl_call fun (var)
 	    (with-access::variable var (value type)
 	       (cond
-		  ((eq? var *bint->long*)
+		  ((or (eq? var *bint->long*) (eq? var *integer->long*))
 		   (trace-item "new-value-call.bint->long")
 		   (cond
 		      ((rtl_reg? (car args))
@@ -917,7 +921,7 @@
 		       (new-value-loadi (car args)))
 		      (else
 		       (fixnum-range))))
-		  ((eq? var *long->bint*)
+		  ((or (eq? var *long->bint*) (eq? var *long->integer*))
 		   (trace-item "new-value-call.long->bint")
 		   (let loop ((args args))
 		      (cond
@@ -1089,6 +1093,7 @@
 		  (cond
 		     ((not *bbv-optim-bound*)
 		      (trace-item "noopt")
+                      ;; MS TBF BINT
 		      (let ((ctx+ (extend-ctx ctx vec (list *bint*) #t
 				     :value (bbv-range-lt vl (vlen-range))))
 			    (ctx- ctx))
@@ -1137,13 +1142,6 @@
 						 (set! fun (instantiate::rtl_nop))
 						 (set! args '())))))))
 			       (values ni ctx)))))
-;* 		     ((and (eq? (bbv-range< va vl) #t)                 */
-;* 			   (eq? (bbv-range>= va (vlen-range)) #t))     */
-;* 		      (trace-item "bbv-range>va and bbvrange>=va")     */
-;* 		      (let ((ctx- (extend-ctx ctx vec (list *vector*) #t */
-;* 				     :value (bbv-range-lt va vl))))    */
-;* 			 (trace-item "ctx-: " (shape ctx-))             */
-;* 		      (values (duplicate::rtl_ins/bbv i (fun (true)) (args '())) nctx))) */
 		     ((or (eq? (bbv-range> va vl) #t)
 			  (eq? (bbv-range< va (vlen-range)) #t))
 		      (trace-item "bbv-range>va or bbvrange <va")
@@ -1151,6 +1149,7 @@
 			 ctx))
 		     (else
 		      (trace-item "bound-checke.else")
+                      ;; MS TBR BINT
 		      (let ((ctx+ (extend-ctx ctx vec (list *bint*) #t
 				     :value (bbv-range-lt vl (vlen-range))))
 			    (ctx- ctx))
@@ -1232,6 +1231,7 @@
 		  (when (isa? fun rtl_call)
 		     (with-access::rtl_call fun (var)
 			(if (or (eq? var *bint->long*)
+                                (eq? var *integer->long*)
 				(eq? var *int->long*))
 			    (when (rtl_reg? (car args)) (car args))
 			    (when (rtl_reg? dest) dest))))))))
@@ -1270,6 +1270,7 @@
    (define (narrowing/op reg::rtl_reg intr::bbv-range inte::bbv-range op+ op- ctx::bbv-ctx)
       (let* ((inte+ (op+ intr inte))
 	     (inte- (op- intr inte))
+             ;; MS TBF BINT
 	     (ctx+ (extend-ctx ctx reg (list *bint*) #t :value inte+))
 	     (ctx- (extend-ctx ctx reg (list *bint*) #t :value inte-)))
 	 (values ctx+ ctx-)))
@@ -1522,6 +1523,7 @@
 		  (let* ((intx (instantiate::bbv-range
 				  (lo (maxrv lo (bbv-min-fixnum) (bbv-min-fixnum)))
 				  (up (minrv up (bbv-max-fixnum) (bbv-max-fixnum)))))
+                         ;; MS TBF BINT
 			 (nctx (extend-ctx ctx reg (list *bint*) #t
 				  :value intx)))
 		     (trace-item "intx=" (shape intx))
@@ -1548,6 +1550,7 @@
    
    (define (default i call fun reg value)
       (with-access::rtl_ifne fun (then)
+         ;; MS TBF BINT
 	 (let* ((ctx+ (extend-ctx ctx reg (list *bint*) #f :value value))
 		(nctx (fxovop-ctx ctx reg call))
 		(s (duplicate::rtl_ins/bbv i
@@ -1578,6 +1581,7 @@
 			       (shape intl) " " (shape intr)
 			       " -> " (shape range))
 			    (if (bbv-range-fixnum? range)
+                                ;; MS TBF BINT
 				(let ((nctx (extend-ctx ctx reg
 					       (list *bint*) #t
 					       :value range)))
@@ -1591,6 +1595,7 @@
 			       (shape intl) " " (shape intr)
 			       " -> " (shape range))
 			    (if (bbv-range-fixnum? range)
+                                ;; MS TBF BINT
 				(let ((nctx (extend-ctx ctx reg
 					       (list *bint*) #t
 					       :value range)))
@@ -1601,6 +1606,7 @@
 			((eq? var *$*fx/ov*)
 			 (let ((range (bbv-range-mul intl intr)))
 			    (if (bbv-range-fixnum? range)
+                                ;; MS TBF BINT
 				(let ((nctx (extend-ctx ctx reg
 					       (list *bint*) #t
 					       :value range)))
@@ -1623,6 +1629,7 @@
 		   (rhs (cadr args))
 		   (subcall (duplicate::rtl_call fun
 			       (var (if (eq? var *-fx-safe*) *-fx* *+fx*))))
+                   ;; MS TBF BINT
 		   (castres (duplicate::rtl_call fun
 			       (var *long->bint*))))
 	       (values (duplicate::rtl_ins/bbv i
@@ -1639,6 +1646,7 @@
 	 (with-access::rtl_call fun (var)
 	    (let* ((lhs (car args))
 		   (rhs (cadr args))
+                   ;; MS TBF BINT
 		   (castlhs (duplicate::rtl_ins/bbv i
 			       (fun (duplicate::rtl_call fun
 				       (var *bint->long*)))
@@ -1692,6 +1700,7 @@
 		   (let ((range (bbv-range-sub intl intr)))
 		      (trace-item "-fx-safe.range: " (shape range))
 		      (if (bbv-range-fixnum? range)
+                          ;; MS TBF BINT
 			  (let ((nctx (extend-ctx ctx dest (list *bint*) #t
 					 :value range)))
 			     (trace-item "nctx: " (shape nctx))
@@ -1717,6 +1726,7 @@
 		   (let ((range (bbv-range-add intl intr)))
 		      (trace-item "+fx-safe.range: " (shape range))
 		      (if (bbv-range-fixnum? range)
+                          ;; MS TBF BINT
 			  (let ((nctx (extend-ctx ctx dest (list *bint*) #t
 					 :value range)))
 			     (trace-item "nctx: " (shape nctx))
@@ -1729,6 +1739,7 @@
 		   (let ((range (bbv-range-sub intl intr)))
 		      (trace-item "2-.range: " (shape range))
 		      (if (bbv-range-fixnum? range)
+                          ;; MS TBF BINT
 			  (let ((nctx (extend-ctx ctx dest (list *bint*) #t
 					 :value range)))
 			     (trace-item "nctx: " (shape nctx))
@@ -1741,6 +1752,7 @@
 		   (let ((range (bbv-range-add intl intr)))
 		      (trace-item "2+.range: " (shape range))
 		      (if (bbv-range-fixnum? range)
+                          ;; MS TBF BINT
 			  (let ((nctx (extend-ctx ctx dest (list *bint*) #t
 					 :value range)))
 			     (trace-item "nctx: " (shape nctx))

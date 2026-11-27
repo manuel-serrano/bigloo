@@ -214,6 +214,7 @@
      (bchar_value (field bchar () byte "value"))
      (bchar_allocated (field bchar () (vector bchar) "allocated"))
      ;; Fields/Methods of bigloo.bint
+     ;; MS TBF BINT
      (bint (class () "bigloo.bint"))
      (bint_value (field bint () int "value"))
      ;; Fields/Methods of bigloo.bucs

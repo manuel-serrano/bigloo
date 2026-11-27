@@ -3,7 +3,7 @@
 ;*    -------------------------------------------------------------    */
 ;*    Author      :  Manuel Serrano                                    */
 ;*    Creation    :  Thu Nov  9 15:29:23 2000                          */
-;*    Last change :  Thu Nov 26 09:41:00 2026 (serrano)                */
+;*    Last change :  Fri Nov 27 05:31:25 2026 (serrano)                */
 ;*    Copyright   :  2000-26 Manuel Serrano                            */
 ;*    -------------------------------------------------------------    */
 ;*    This stage implement a very straightforward beta-reduction. It   */
@@ -469,6 +469,7 @@
 		(type type)
 		(loc loc)
 		(value (or (eq? atype *bint*)
+                           (eq? atype *integer*)
 			   (eq? atype *int*)
 			   (eq? atype *long*)))))
 	    ((eq? vfun *$flonum?*)

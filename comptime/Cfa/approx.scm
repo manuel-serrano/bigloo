@@ -1,9 +1,9 @@
 ;*=====================================================================*/
-;*    serrano/prgm/project/bigloo/5.0a/comptime/Cfa/approx.scm         */
+;*    serrano/prgm/project/bigloo/5.0.x/comptime/Cfa/approx.scm        */
 ;*    -------------------------------------------------------------    */
 ;*    Author      :  Manuel Serrano                                    */
 ;*    Creation    :  Tue Jun 25 12:32:06 1996                          */
-;*    Last change :  Thu Jan 29 16:58:50 2026 (serrano)                */
+;*    Last change :  Fri Nov 27 05:21:42 2026 (serrano)                */
 ;*    Copyright   :  1996-2026 Manuel Serrano, see LICENSE file        */
 ;*    -------------------------------------------------------------    */
 ;*    The approximation manipulations.                                 */
@@ -185,6 +185,7 @@
 		      (eq? ty *keyword*)
 		      (eq? ty *unspec*)
 		      (eq? ty *bstring*)
+		      (eq? ty *integer*)
 		      (eq? ty *bint*)
 		      (eq? ty *belong*)
 		      (eq? ty *bllong*)
@@ -277,11 +278,15 @@
 	  #f)
 	 ((or (and (eq? dtype *long*) (eq? type *int*))
 	      (and (eq? dtype *int*) (eq? type *long*))
-	      (and (eq? dtype *bint*) (or (eq? type *int*) (eq? type *long*))))
+              (and (eq? dtype *bint*) (or (eq? type *int*) (eq? type *long*)))
+              (and (eq? dtype *integer*) (or (eq? type *int*) (eq? type *long*))))
 	  ;; integer equivalence
 	  #f)
 	 ((and (or (eq? dtype *long*) (eq? dtype *int*)) (eq? type *bint*))
 	  (approx-type-set! dst *bint*)
+	  #t)
+	 ((and (or (eq? dtype *long*) (eq? dtype *int*)) (eq? type *integer*))
+	  (approx-type-set! dst *integer*)
 	  #t)
 	 ((and (eq? dtype *epair*) (eq? type *pair*))
 	  ;; pair-nil subtyping 1

@@ -1,10 +1,10 @@
 ;*=====================================================================*/
-;*    serrano/prgm/project/bigloo/wasm/comptime/Prebox/walk.scm        */
+;*    serrano/prgm/project/bigloo/5.0.x/comptime/Prebox/walk.scm       */
 ;*    -------------------------------------------------------------    */
 ;*    Author      :  Manuel Serrano                                    */
 ;*    Creation    :  Tue Sep  7 05:11:17 2010                          */
-;*    Last change :  Mon Oct 20 09:16:45 2025 (serrano)                */
-;*    Copyright   :  2010-25 Manuel Serrano                            */
+;*    Last change :  Fri Nov 27 05:30:50 2026 (serrano)                */
+;*    Copyright   :  2010-26 Manuel Serrano                            */
 ;*    -------------------------------------------------------------    */
 ;*    Optimize box/unbox operations. Useful mostly for non C backends. */
 ;*    Typically, replaces:                                             */
@@ -96,10 +96,15 @@
 	       (boxinfo *bool* *bbool*
 		  (find-global (get-genv) '$bbool->bool 'foreign)
 		  (find-global (get-genv) '$bool->bbool 'foreign)))
+            ;; MS TBF BINT
 	    (cons *long*
 	       (boxinfo *long* *bint*
 		  (find-global (get-genv) '$bint->long 'foreign)
 		  (find-global (get-genv) '$long->bint 'foreign)))
+            (cons *long*
+	       (boxinfo *long* *integer*
+		  (find-global (get-genv) '$integer->long 'foreign)
+		  (find-global (get-genv) '$long->integer 'foreign)))
 	    (cons *char*
 	       (boxinfo *char* *bchar*
 		  (find-global (get-genv) '$bchar->char 'foreign)

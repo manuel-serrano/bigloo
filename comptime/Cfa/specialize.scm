@@ -3,7 +3,7 @@
 ;*    -------------------------------------------------------------    */
 ;*    Author      :  SERRANO Manuel                                    */
 ;*    Creation    :  Fri Apr 11 13:18:21 1997                          */
-;*    Last change :  Thu Nov 26 09:38:52 2026 (serrano)                */
+;*    Last change :  Fri Nov 27 05:24:02 2026 (serrano)                */
 ;*    Copyright   :  1997-2026 Manuel Serrano, see LICENSE file        */
 ;*    -------------------------------------------------------------    */
 ;*    This module implements an optimization asked by John Gerard      */
@@ -609,13 +609,17 @@
 		     (boxed-eq! node *bint*)))
 		((eq? t2 *bint*)
 		 #unspecified)
+                ((eq? t1 *integer*)
+		 (if (eq? t2 *integer*)
+		     ;; we specialize for an boxed integers eq?
+		     (boxed-eq! node *integer*)))
+		((eq? t2 *integer*)
+		 #unspecified)
 		((eq? t1 *breal*)
 		 (if (eq? t2 *breal*)
 		     ;; we specialize for an boxed reals eq?
 		     (boxed-eq! node *breal*)))
 		((eq? t2 *breal*)
-		 #unspecified)
-		((eq? t2 *bint*)
 		 #unspecified)
 		((eq? t1 *bchar*)
 		 (if (eq? t2 *bchar*)

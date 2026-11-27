@@ -3,7 +3,7 @@
 ;*    -------------------------------------------------------------    */
 ;*    Author      :  Manuel Serrano                                    */
 ;*    Creation    :  Fri May 31 15:25:05 1996                          */
-;*    Last change :  Thu Jun  4 10:20:30 2026 (serrano)                */
+;*    Last change :  Fri Nov 27 05:42:49 2026 (serrano)                */
 ;*    Copyright   :  1996-2026 Manuel Serrano, see LICENSE file        */
 ;*    -------------------------------------------------------------    */
 ;*    The type of the things                                           */
@@ -219,6 +219,8 @@
       ((and (not (bigloo-type? t1)) (not (bigloo-type? t2)))
        (c-subtype? t1 t2))
       ((and (eq? t2 *bint*) (or (eq? type *int*) (eq? type *long*)))
+       #t)
+      ((and (eq? t2 *integer*) (or (eq? type *int*) (eq? type *long*)))
        #t)
       (else
        (eq? t2 *obj*))))

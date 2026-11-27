@@ -40,6 +40,7 @@
 	     (let ( (name (global-name var)) (id (global-id var)) )
 		'not-inlined )))))
 
+;; MS TBF BINT
 (define *too-hard* '(%exit long->bint $cons c-write-char))
 
 (define-macro (define-inline-call name . body)
@@ -259,8 +260,8 @@
 (define-inline-call $bint->long ; "BINT_TO_LONG"
    (code! me '(getfield bint_value)) )
 
-;(define-inline-call ("BINT_TO_ULONG" env)
-;   (bint-value env) )
+(define-inline-call $integer->long ; "BINT_TO_LONG"
+   (code! me '(getfield bint_value)) )
 
 (define-inline-call $int->long ; "INT_TO_LONG"
    'ok )
@@ -269,6 +270,9 @@
    'ok )
 
 (define-inline-call $bint->int ; "CINT"
+   (code! me '(getfield bint_value)) )
+
+(define-inline-call $integer->int ; "CINT"
    (code! me '(getfield bint_value)) )
 
 (define (compute-boolean me cop)
