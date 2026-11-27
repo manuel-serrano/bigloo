@@ -3,7 +3,7 @@
 ;*    -------------------------------------------------------------    */
 ;*    Author      :  Manuel Serrano                                    */
 ;*    Creation    :  Tue Oct  3 12:44:17 1995                          */
-;*    Last change :  Fri Nov 27 07:58:24 2026 (serrano)                */
+;*    Last change :  Fri Nov 27 13:51:31 2026 (serrano)                */
 ;*    Copyright   :  1995-2026 Manuel Serrano, see LICENSE file        */
 ;*    -------------------------------------------------------------    */
 ;*    Global control of the compiler                                   */
@@ -108,7 +108,7 @@
 	    *arithmetic-overflow*
 	    *arithmetic-new-overflow*
 	    *arithmetic-expand-flonum*
-            *arithmetic-use-operators*
+            *arithmetic-delayed-operators*
 	    *shared-cnst?*
 	    ;; -------------------------------------------------------------
 	    ;; warning, any change about this variable name must be reported
@@ -876,7 +876,7 @@
 (define *arithmetic-overflow* #t)
 (define *arithmetic-new-overflow* #t)
 (define *arithmetic-expand-flonum* #f)
-(define *arithmetic-use-operators* #f)
+(define *arithmetic-delayed-operators* #f)
 (param-define *shared-cnst?*
    "Shared constant compilation?"
    #t)

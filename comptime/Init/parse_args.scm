@@ -3,7 +3,7 @@
 ;*    -------------------------------------------------------------    */
 ;*    Author      :  Manuel Serrano                                    */
 ;*    Creation    :  Sun Aug  7 11:47:46 1994                          */
-;*    Last change :  Fri Nov 27 07:58:25 2026 (serrano)                */
+;*    Last change :  Fri Nov 27 13:49:16 2026 (serrano)                */
 ;*    Copyright   :  1992-2026 Manuel Serrano, see LICENSE file        */
 ;*    -------------------------------------------------------------    */
 ;*    The command line arguments parsing                               */
@@ -192,6 +192,7 @@
       (newline)
       (print "Runtime Command file:")
       (print "   - ~/.bigloorc"))
+   
    (define (usage args-parse-usage level manual?)
       (version)
       (print "usage: bigloo [options] [name.suf]")
@@ -436,10 +437,10 @@
        (set! *arithmetic-new-overflow* #t))
       (("-fno-arithmetic-new-overflow" (help "Disable the new overflow arithmetic checks"))
        (set! *arithmetic-new-overflow* #f))
-      (("-farithmetic-use-operators" (help "Use operators for generic arithmetic"))
-       (set! *arithmetic-use-operators* #t))
-      (("-fno-arithmetic-use-operators" (help "Do not use operators for generic arithmetic"))
-       (set! *arithmetic-use-operators* #f))
+      (("-farithmetic-delayed-operators" (help "Delay expansion of arithmetic operators"))
+       (set! *arithmetic-delayed-operators* #t))
+      (("-fnoarithmetic-delayed-operators" (help "Eager expansion of arithmetic operators"))
+       (set! *arithmetic-delayed-operators* #f))
       ;; case sensitivity
       (("-fcase-sensitive" (help "Case sensitive reader (default)"))
        (bigloo-case-sensitivity-set! 'sensitive))
@@ -460,15 +461,13 @@
 			  "-static-all-bigloo")))
       (("-Ox" (help "Experimental optimizations on"))
        (do-parse-args `("-O6"
+                          "-farithmetic-delayed-operators"
 			  "-freturn"
 			  "-freturn-goto"
 			  "-copt" ,*cflags-optim*)))
       ;; optimization
       (("-O?opt" (help "-O[0..6]" "Optimization modes"))
        (parse-optim-args opt))
-      ;; generic arithmetic optimization
-      (("-fflx" (help "Enable generic optimization"))
-       (set! *optim-generic-arithmetic?* #t))
       ;; fixnum arithmetic tagging
       (("-ftagged-fxop" (help "Enable tagged fix-ops optimization"))
        (set! *optim-tagged-fxop?* #t))
@@ -1080,8 +1079,6 @@
        (set! *pass* 'arithop))
       (("-fxop" (help "Stop after the fx-ops optimization"))
        (set! *pass* 'fxop))
-      (("-flx" (help "Stop after the arithmetic specialization optimization"))
-       (set! *pass* 'flx))
       (("-flop" (help "Stop after the flonum specialization optimization"))
        (set! *pass* 'flop))
       (("-prebox" (help "Stop after the prebox optimization"))

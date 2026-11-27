@@ -3,7 +3,7 @@
 ;*    -------------------------------------------------------------    */
 ;*    Author      :  Manuel Serrano                                    */
 ;*    Creation    :  Fri Aug 26 09:16:36 1994                          */
-;*    Last change :  Fri Nov 27 08:01:24 2026 (serrano)                */
+;*    Last change :  Fri Nov 27 13:54:10 2026 (serrano)                */
 ;*    Copyright   :  1994-2026 Manuel Serrano, see LICENSE file        */
 ;*    -------------------------------------------------------------    */
 ;*    Les expandeurs arithmetiques (generiques)                        */
@@ -146,7 +146,7 @@
 ;*    expand-g2 ...                                                    */
 ;*---------------------------------------------------------------------*/
 (define (expand-g2 x e op)
-   (if *arithmetic-use-operators*
+   (if *arithmetic-delayed-operators*
        (apply make-private-sexp 'arith-op (car x)
           (map (lambda (x) (e x e)) (cdr x)))
        (expand-inline-g2 x e op)))

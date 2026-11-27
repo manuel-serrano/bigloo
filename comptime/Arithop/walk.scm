@@ -3,10 +3,10 @@
 ;*    -------------------------------------------------------------    */
 ;*    Author      :  Manuel Serrano                                    */
 ;*    Creation    :  Fri Nov 27 08:15:14 2026                          */
-;*    Last change :  Fri Nov 27 08:48:14 2026 (serrano)                */
+;*    Last change :  Fri Nov 27 08:54:33 2026 (serrano)                */
 ;*    Copyright   :  2026 Manuel Serrano                               */
 ;*    -------------------------------------------------------------    */
-;*    Arithmetic operator expansion                                    */
+;*    Delayed arithmetic operator expansion                            */
 ;*=====================================================================*/
 
 ;*---------------------------------------------------------------------*/
@@ -21,6 +21,7 @@
 	    tools_location
 	    type_cache
             type_env
+            type_typeof
 	    ast_ident
 	    ast_local
 	    ast_env
@@ -37,7 +38,8 @@
 ;*    arithop-walk! ...                                                */
 ;*---------------------------------------------------------------------*/
 (define (arithop-walk! globals)
-   (pass-prelude "Arithop" init-arithop-cache!) 
+   (pass-prelude "Arithop" init-arithop-cache!)
+   (for-each assign-temp-type-fun! globals)
    (for-each arithop-fun! globals)
    (pass-postlude globals clear-arithop-cache!))
 
@@ -54,7 +56,22 @@
 (define *fx** #unspecified)
 (define *fx/* #unspecified)
 
+(define *$fx+* #unspecified)
+(define *$fx-* #unspecified)
+(define *$fx** #unspecified)
+(define *$fx/* #unspecified)
+
 (define *fx-type* #unspecified)
+
+(define *fl+* #unspecified)
+(define *fl-* #unspecified)
+(define *fl** #unspecified)
+(define *fl/* #unspecified)
+
+(define *fixnum?* #f)
+(define *flonum?* #f)
+(define *fast-flonum?* #f)
+(define *fast-real->double* #f)
 
 ;*---------------------------------------------------------------------*/
 ;*    init-arithop-cache! ...                                          */
@@ -86,6 +103,21 @@
           (set! *fx** (find-global/module env '*fx '__r4_numbers_6_5_fixnum))
           (set! *fx/* (find-global/module env '/fx '__r4_numbers_6_5_fixnum))
           (set! *fx-type* *long*)))
+
+      (set! *$fx+* (find-global/module env '$+fx 'foreign))
+      (set! *$fx-* (find-global/module env '$-fx 'foreign))
+      (set! *$fx** (find-global/module env '$*fx 'foreign))
+      (set! *$fx/* (find-global/module env '$/fx 'foreign))
+          
+      (set! *fl+* (find-global/module env '+fl '__r4_numbers_6_5_flonum))
+      (set! *fl-* (find-global/module env '-fl '__r4_numbers_6_5_flonum))
+      (set! *fl** (find-global/module env '*fl '__r4_numbers_6_5_flonum))
+      (set! *fl/* (find-global/module env '/fl '__r4_numbers_6_5_flonum))
+          
+      (set! *fixnum?* (find-global env '$fixnum? 'foreign))
+      (set! *flonum?* (find-global env '$flonum? 'foreign))
+      (set! *fast-flonum?* (find-global env '$fast-flonum? 'foreign))
+      (set! *fast-real->double* (find-global env '$fast-real->double 'foreign))
       
       #unspecified))
 
@@ -97,11 +129,28 @@
    (set! *2-* #unspecified)
    (set! *2** #unspecified)
    (set! *2/* #unspecified)
+   
    (set! *fx+* #unspecified)
    (set! *fx-* #unspecified)
    (set! *fx** #unspecified)
    (set! *fx/* #unspecified)
-   (set! *fx-type* #unspecified))
+   
+   (set! *$fx+* #unspecified)
+   (set! *$fx-* #unspecified)
+   (set! *$fx** #unspecified)
+   (set! *$fx/* #unspecified)
+   
+   (set! *fx-type* #unspecified)
+
+   (set! *fl+* #unspecified)
+   (set! *fl-* #unspecified)
+   (set! *fl** #unspecified)
+   (set! *fl/* #unspecified)
+   
+   (set! *fixnum?* #f)
+   (set! *flonum?* #f)
+   (set! *fast-flonum?* #f)
+   (set! *fast-real->double* #f))
 
 ;*---------------------------------------------------------------------*/
 ;*    arithop-fun! ...                                                 */
@@ -124,33 +173,50 @@
       (call-default-walker)))
 
 ;*---------------------------------------------------------------------*/
+;*    arithop! ::let-var ...                                           */
+;*---------------------------------------------------------------------*/
+(define-walk-method (arithop! node::let-var ty::type)
+   (with-trace 'arithop_walk "arithop! ::let-var"
+      (trace-item "node=" (typeof node))
+      (trace-item "type=" (shape ty))
+      (with-access::let-var node (bindings body)
+         (for-each (lambda (b)
+                      (set-cdr! b (arithop! (cdr b) (variable-type (car b)))))
+            bindings)
+         (set! body (arithop! body ty))
+         node)))
+
+;*---------------------------------------------------------------------*/
 ;*    operators ...                                                    */
 ;*---------------------------------------------------------------------*/
 (define (operators id)
    (case id
-      ((+) (values *fx+* *2+*))
-      ((-) (values *fx-* *2-*))
-      ((*) (values *fx** *2**))
-      ((/) (values *fx/* *2/*))
+      ((+) (values *fx+* *$fx+* *fl+* *2+*))
+      ((-) (values *fx-* *$fx-* *fl-* *2-*))
+      ((*) (values *fx** *$fx** *fl** *2**))
+      ((/) (values *fx/* *$fx/* *fl/* *2/*))
       (else (error "arithop!" "Illegal operator" id))))
 
 ;*---------------------------------------------------------------------*/
 ;*    is-fixnum? ...                                                   */
 ;*---------------------------------------------------------------------*/
 (define (is-fixnum? node::node)
-   (cond
-      ((isa? node literal)
-       (with-access::literal node (value)
-          (fixnum? value)))
-      ((isa? node ref)
-       (with-access::ref node (variable)
-          (let ((tv (variable-type variable)))
-             (or (eq? tv *int*)
-                 (eq? tv *long*)
-                 (eq? tv *bint*)
-                 (eq? tv *integer*)))))
-      (else
-       #f)))
+   (let ((ty (get-type node #f)))
+      (cond
+         ((or (eq? ty *long*) (eq? ty *int*) (eq? ty *integer*) (eq? ty *bint*))
+          #t)
+         ((isa? node literal)
+          (with-access::literal node (value)
+             (fixnum? value)))
+         ((isa? node ref)
+          (with-access::ref node (variable)
+             (let ((tv (variable-type variable)))
+                (or (eq? tv *int*)
+                    (eq? tv *long*)
+                    (eq? tv *bint*)
+                    (eq? tv *integer*)))))
+         (else
+          #f))))
             
 ;*---------------------------------------------------------------------*/
 ;*    is-fast-flonum? ...                                              */
@@ -160,38 +226,287 @@
       (with-access::literal node (value)
          (when (flonum? value)
             ($fast-flonum? value)))))
-   
+
+;*---------------------------------------------------------------------*/
+;*    is-flonum? ...                                                   */
+;*---------------------------------------------------------------------*/
+(define (is-flonum? node::node)
+   (let ((ty (get-type node #f)))
+      (cond
+         ((or (eq? ty *breal*) (eq? ty *real*))
+          #t)
+         ((isa? node literal)
+          (with-access::literal node (value)
+             (flonum? value)))
+         ((isa? node ref)
+          (with-access::ref node (variable)
+             (let ((tv (variable-type variable)))
+                (or (eq? tv *breal*)
+                    (eq? tv *real*)))))
+         (else
+          #f))))
+
+;*---------------------------------------------------------------------*/
+;*    new-ref ...                                                      */
+;*---------------------------------------------------------------------*/
+(define (new-ref loc var::variable)
+   (instantiate::ref (type (variable-type var)) (variable var)))
+
+;*---------------------------------------------------------------------*/
+;*    new-app ...                                                      */
+;*---------------------------------------------------------------------*/
+(define (new-app::app loc ty::type var::variable . args::pair-nil)
+   (instantiate::app
+      (type ty)
+      (fun (instantiate::ref (type ty) (variable var)))
+      (args args)))
+
+;*---------------------------------------------------------------------*/
+;*    new-if ...                                                       */
+;*---------------------------------------------------------------------*/
+(define (new-if::conditional loc test::node true::node false::node)
+   (instantiate::conditional
+      (type *bool*)
+      (loc loc)
+      (test test)
+      (true true)
+      (false false)))
+
+;*---------------------------------------------------------------------*/
+;*    new-let ...                                                      */
+;*---------------------------------------------------------------------*/
+(define (new-let::let-var loc ty::type bindings::pair body::node)
+   (instantiate::let-var
+      (loc loc)
+      (type ty)
+      (bindings bindings)
+      (body body)))
+         
 ;*---------------------------------------------------------------------*/
 ;*    arithop! ::arith-op ...                                          */
 ;*---------------------------------------------------------------------*/
 (define-walk-method (arithop! node::arith-op ty::type)
    (with-trace 'arithop_walk "arithop! ::arith-op"
-      (trace-item "node=" (typeof node))
-      (trace-item "type=" (shape ty))
-      (with-access::arith-op node (op expr* loc)
-         (bind-values (fx gen)
+      (trace-item "node=" (shape node))
+      (with-access::arith-op node (op expr* loc type)
+         (bind-values (fx $fx fl gen)
             (operators op)
             (let ((a (car expr*))
                   (b (cadr expr*)))
+               (trace-item "a=" (shape a)
+                  " " (is-fixnum? a) " " (is-fast-flonum? a))
+               (trace-item "b=" (shape b)
+                  " " (is-fixnum? b) " " (is-fast-flonum? b))
                (cond
+                  ;; fixnum
                   ((is-fixnum? a)
-                   (if (is-fixnum? b)
-                       (instantiate::app
-                          (type *fx-type*)
-                          (fun (instantiate::ref
-                                  (type *fx-type*)
-                                  (variable fx)))
-                          (args expr*))
-                       (instantiate::app
-                          (type *obj*)
-                          (fun (instantiate::ref
-                                  (type *obj*)
-                                  (variable gen)))
-                          (args expr*))))
-                   (else
-                    (instantiate::app
-                       (type *obj*)
-                       (fun (instantiate::ref
-                               (type *obj*)
-                               (variable gen)))
-                       (args expr*)))))))))
+                   (cond
+                      ((is-fixnum? b)
+                       (if (eq? ty *long*)
+                           (new-app loc *long* $fx a b)
+                           (new-app loc *fx-type* fx a b)))
+                      ((isa? b ref)
+                       (new-if loc
+                          (new-app loc *bool* *fixnum?* b)
+                          (if (eq? ty *long*)
+                              (new-app loc *long* $fx a b)
+                              (new-app loc *fx-type* fx a b))
+                          (new-app loc *obj* gen a b)))
+                      ((and (isa? b arith-op) (eq? ty *long*))
+                       (new-app loc *long* $fx a (arithop! b *long*)))
+                      (else
+                       (let ((nb (make-local-svar (gensym 'b) (get-type b #t))))
+                          (arithop!
+                             (new-let loc type
+                                (list (cons nb b))
+                                (duplicate::arith-op node
+                                   (expr* (list a (new-ref (node-loc b) nb)))))
+                             ty)))))
+                  ((is-fixnum? b)
+                   (cond
+                      ((isa? a ref)
+                       (new-if loc
+                          (new-app loc *bool* *fixnum?* a)
+                          (if (eq? ty *long*)
+                              (new-app loc *long* $fx a b)
+                              (new-app loc *fx-type* fx a b))
+                          (new-app loc *obj* gen a b)))
+                      ((and (isa? a arith-op) (eq? ty *long*))
+                       (new-app loc *long* $fx (arithop! a *long*) b))
+                      (else
+                       (let ((na (make-local-svar (gensym 'a) (get-type a #t))))
+                          (arithop!
+                             (new-let loc type
+                                (list (cons na a))
+                                (duplicate::arith-op node
+                                   (expr* (list (new-ref (node-loc a) na) b))))
+                             ty)))))
+
+                  ;; flonum
+                  ((is-flonum? a)
+                   (cond
+                      ((is-flonum? b)
+                       (new-app loc *real* fl a b))
+                      ((isa? b ref)
+                       (new-if loc
+                          (new-app loc *bool* *fast-flonum?* b)
+                          (new-app loc *real* fl a
+                             (new-app loc *real* *fast-real->double* b))
+                          (new-app loc *obj* gen a b)))
+                      ((and (isa? b arith-op) (eq? ty *real*))
+                       (new-app loc *real* fl a (arithop! b *real*)))
+                      (else
+                       (let ((nb (make-local-svar (gensym 'b) (get-type b #t))))
+                          (arithop!
+                             (new-let loc type
+                                (list (cons nb b))
+                                (duplicate::arith-op node
+                                   (expr* (list a (new-ref (node-loc b) nb)))))
+                             ty)))))
+                  ((is-flonum? b)
+                   (cond
+                      ((isa? a ref)
+                       (new-if loc
+                          (new-app loc *bool* *fast-flonum?* a)
+                          (new-app loc *real* fl a
+                             (new-app loc *real* *fast-real->double* b))
+                          (new-app loc *obj* gen a b)))
+                      ((and (isa? a arith-op) (eq? ty *real*))
+                       (new-app loc *real* fl (arithop! a *real*) b))
+                      (else
+                       (let ((na (make-local-svar (gensym 'a) (get-type a #t))))
+                          (arithop!
+                             (new-let loc type
+                                (list (cons na a))
+                                (duplicate::arith-op node
+                                   (expr* (list (new-ref (node-loc a) na) b))))
+                             ty)))))
+
+                  ;; ref x ref
+                  ((and (isa? a ref) (isa? b ref))
+                   (if (eq? (ref-variable a) (ref-variable b))
+                       (new-if loc
+                          (new-app loc *bool* *fixnum?* a)
+                          (new-app loc *fx-type* fx a b)
+                          (new-if loc
+                             (new-app loc *bool* *fast-flonum?* a)
+                             (new-app loc *real* fl
+                                (new-app loc *real* *fast-real->double* a)
+                                (new-app loc *real* *fast-real->double* b))
+                             (new-app loc *obj* gen a b)))
+                       (new-if loc
+                          (new-app loc *bool* *fixnum?* a)
+                          (new-if loc
+                             (new-app loc *bool* *fixnum?* b)
+                             (new-app loc *fx-type* fx a b)
+                             (new-app loc *obj* gen a b))
+                          (new-if loc
+                             (new-app loc *bool* *fast-flonum?* a)
+                             (new-if loc
+                                (new-app loc *bool* *fast-flonum?* b)
+                                (new-app loc *real* fl
+                                   (new-app loc *real* *fast-real->double* a)
+                                   (new-app loc *real* *fast-real->double* b))
+                                (new-app loc *obj* gen a b))
+                             (new-app loc *obj* gen a b)))))
+
+                  ;; ref
+                  ((isa? a ref)
+                   (let ((nb (make-local-svar (gensym 'b) (get-type b #t))))
+                      (arithop!
+                         (new-let loc type
+                            (list (cons nb b))
+                            (duplicate::arith-op node
+                               (expr* (list a (new-ref (node-loc b) nb)))))
+                         ty)))
+                  ((isa? b ref)
+                   (let ((na (make-local-svar (gensym 'a) (get-type a #t))))
+                      (arithop!
+                         (new-let loc type
+                            (list (cons na a))
+                            (duplicate::arith-op node
+                               (expr* (list (new-ref (node-loc a) na) b))))
+                         ty)))
+                  (else
+                   (let ((na (make-local-svar (gensym 'a) (get-type a #t)))
+                         (nb (make-local-svar (gensym 'b) (get-type a #t))))
+                      (arithop!
+                         (new-let loc type
+                            (list (cons na a))
+                            (new-let loc type
+                               (list (cons nb b))
+                               (duplicate::arith-op node
+                                  (expr* (list
+                                            (new-ref (node-loc a) na)
+                                            (new-ref (node-loc a) nb))))))
+                         ty)))))))))
+
+;*---------------------------------------------------------------------*/
+;*    assign-temp-type-fun! ...                                        */
+;*---------------------------------------------------------------------*/
+(define (assign-temp-type-fun! var::variable)
+   (with-trace 'arithop_walk "assign-temp-type-fun!"
+      (trace-item "var=" (shape var))
+      (let ((fun (variable-value var)))
+         (with-access::sfun fun (body type)
+            (set! body (temp-type! body))
+            var))))
+
+;*---------------------------------------------------------------------*/
+;*    temp-type! ...                                                   */
+;*---------------------------------------------------------------------*/
+(define-walk-method (temp-type! node::node)
+   (with-trace 'arithop_walk "temp-type! ::node"
+      (trace-item "node=" (typeof node))
+      (call-default-walker)))
+
+;*---------------------------------------------------------------------*/
+;*    function-args-types ...                                          */
+;*---------------------------------------------------------------------*/
+(define (function-args-types var::variable)
+   (let ((fun (variable-value var)))
+      (cond
+         ((isa? fun sfun)
+          (map (lambda (a) (if (variable? a) (variable-type a) a))
+             (sfun-args fun)))
+         ((isa? fun cfun)
+          (cfun-args-type fun))
+         (else
+          '()))))
+
+;*---------------------------------------------------------------------*/
+;*    temp-type! ::let-var ...                                         */
+;*    -------------------------------------------------------------    */
+;*    Assign types to temporaries introduced at a call-side. Let us    */
+;*    consider the following:                                          */
+;*                                                                     */
+;*      (let ((t::_ (arith-op ...)))                                   */
+;*         (foo 1 t 3))                                                */
+;*                                                                     */
+;*    And let us assume that the second argument of foo is ::long,     */
+;*    then t is assign the type long.                                  */
+;*---------------------------------------------------------------------*/
+(define-walk-method (temp-type! node::let-var)
+   (with-trace 'arithop_walk "temp-type! ::let-var"
+      (trace-item "node=" (typeof node))
+      (with-access::let-var node (bindings body)
+         (when (isa? body app)
+            (with-access::app body (fun args)
+               (let ((ft (function-args-types (ref-variable fun))))
+                  (let loop ((ft ft)
+                             (args args))
+                     (when (and (pair? ft) (pair? args))
+                        (unless (eq? (car ft) *_*)
+                           (let ((a (car args)))
+                              (when (isa? a ref)
+                                 (with-access::ref a (variable)
+                                    (with-access::variable variable (type)
+                                       (when (eq? type *_*)
+                                          (when (assq variable bindings)
+                                             (set! type (car ft)))))))))
+                        (loop (cdr ft) (cdr args)))))))
+         (call-default-walker))))
+   
+
+
+

@@ -3,7 +3,7 @@
 ;*    -------------------------------------------------------------    */
 ;*    Author      :  Manuel Serrano                                    */
 ;*    Creation    :  Fri May 31 08:22:54 1996                          */
-;*    Last change :  Fri Nov 27 08:17:05 2026 (serrano)                */
+;*    Last change :  Fri Nov 27 13:48:54 2026 (serrano)                */
 ;*    Copyright   :  1996-2026 Manuel Serrano, see LICENSE file        */
 ;*    -------------------------------------------------------------    */
 ;*    The compiler driver                                              */
@@ -80,7 +80,6 @@
 	    cfa_pair
 	    integrate_walk
 	    tailc_walk
-	    flx_walk
 	    arithop_walk
 	    fxop_walk
 	    flop_walk
@@ -236,7 +235,7 @@
 	 (check-type "ast" ast #f #f)
 
          ;; arithmetic expansion
-         (when *arithmetic-use-operators*
+         (when *arithmetic-delayed-operators*
 	    (set! ast (profile arithop (arithop-walk! ast))))
 	 (stop-on-pass 'arithop (lambda () (write-ast ast)))
 	 (check-sharing "arithop" ast)
@@ -413,13 +412,6 @@
 	 (check-sharing "abound" ast)
 	 (check-type "abound" ast #t #f)
 
-         ;; arithmetic specialization optimization
-         (when *optim-generic-arithmetic?*
-	    (set! ast (profile fxop (flx-walk! ast)))
-	    (stop-on-pass 'flx (lambda () (write-ast ast)))
-	    (check-sharing "flx" ast)
-	    (check-type "flx" ast #t #f))
-         
 	 ;; fast flonum optimization
 	 (when *optim-fastfl?*
 	    (set! ast (profile fastfl (fastfl-walk! ast)))
