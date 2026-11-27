@@ -3,7 +3,7 @@
 ;*    -------------------------------------------------------------    */
 ;*    Author      :  Manuel Serrano                                    */
 ;*    Creation    :  Fri Nov 26 08:17:46 2010                          */
-;*    Last change :  Fri Nov 27 05:55:15 2026 (serrano)                */
+;*    Last change :  Fri Nov 27 05:59:57 2026 (serrano)                */
 ;*    Copyright   :  2010-26 Manuel Serrano                            */
 ;*    -------------------------------------------------------------    */
 ;*    Compute type variable references according to dataflow tests.    */
@@ -239,6 +239,16 @@
 (define-method (dataflow-node! node::let-var env)
    (set! let-var-stamp (+fx 1 let-var-stamp))
    (with-access::let-var node (body bindings removable?)
+      ;; assign the types of read-only variable bound is the let construct
+      (for-each (lambda (b)
+                   (let* ((v (car b))
+                          (x (cdr b))
+                          (t (get-type x #t)))
+                      (when (and (eq? (variable-access v) 'read)
+                                 (eq? (variable-type v) *_*)
+                                 (not (eq? t *_*)))
+                         (variable-type-set! v t))))
+         bindings)
       (let* ((stamp let-var-stamp)
 	     (env (let loop ((bindings bindings)
 			     (env env))

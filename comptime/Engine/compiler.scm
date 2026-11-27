@@ -3,7 +3,7 @@
 ;*    -------------------------------------------------------------    */
 ;*    Author      :  Manuel Serrano                                    */
 ;*    Creation    :  Fri May 31 08:22:54 1996                          */
-;*    Last change :  Tue Nov 24 13:43:55 2026 (serrano)                */
+;*    Last change :  Fri Nov 27 06:09:37 2026 (serrano)                */
 ;*    Copyright   :  1996-2026 Manuel Serrano, see LICENSE file        */
 ;*    -------------------------------------------------------------    */
 ;*    The compiler driver                                              */
@@ -339,7 +339,10 @@
 		(begin
 		   (set! ast (profile reduce- (reduce-walk! ast "Reduce0" #t)))
 		   (stop-on-pass 'reduce0 (lambda () (write-ast ast)))
-		   (set! ast (profile dataflow (dataflow-walk! ast "Dataflow"))))))
+		   (set! ast (profile dataflow (dataflow-walk! ast "Dataflow")))
+                   (set! ast (profile reduce- (reduce-walk! ast "Reduce1" #t)))
+		   (stop-on-pass 'reduce0 (lambda () (write-ast ast))))))
+         
 	 (stop-on-pass 'dataflow (lambda () (write-ast ast)))
 	 (check-sharing "dataflow" ast)
 	 (check-type "dataflow" ast #f #f)
