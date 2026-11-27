@@ -3,7 +3,7 @@
 #*    -------------------------------------------------------------    */
 #*    Author      :  Manuel Serrano                                    */
 #*    Creation    :  Wed Jan 14 08:29:03 1998                          */
-#*    Last change :  Tue Nov 24 08:10:38 2026 (serrano)                */
+#*    Last change :  Fri Nov 27 08:14:55 2026 (serrano)                */
 #*    Copyright   :  1998-2026 Manuel Serrano, see LICENSE file        */
 #*    -------------------------------------------------------------    */
 #*    The Makefile to build the compiler part of Bigloo (bootstrap).   */
@@ -381,6 +381,11 @@ FLX_FILE	= walk
 
 FLX_OBJ		= $(FLX_FILE:%=Flx/%.o)
 
+#*--- arithop -------------------------------------------------------------*/
+ARITHOP_FILE	= walk
+
+ARITHOP_OBJ     = $(ARITHOP_FILE:%=Arithop/%.o)
+
 #*---------------------------------------------------------------------*/
 #*    The object files                                                 */
 #*---------------------------------------------------------------------*/
@@ -398,7 +403,7 @@ O_OBJECTS_NOIJ  = $(ENGINE_OBJ) $(WRITE_OBJ) $(READ_OBJ) \
                   $(SAW_C_OBJ) $(SAW_WASM_OBJ) $(SAW_JVM_OBJ) $(SAW_BBV_OBJ) \
                   $(SYNC_OBJ) $(ISA_OBJ) $(RETURN_OBJ) $(STACKABLE_OBJ) \
                   $(UNCELL_OBJ) $(NUMS_OBJ) $(FASTFL_OBJ) $(LIVENESS_OBJ) \
-                  $(PREBOX_OBJ) $(PEEPHOLE_OBJ) $(FLX_OBJ)
+                  $(PREBOX_OBJ) $(PEEPHOLE_OBJ) $(FLX_OBJ) $(ARITHOP_OBJ)
 
 O_OBJECTS_NOINIT=$(O_OBJECTS_NOIJ)
 

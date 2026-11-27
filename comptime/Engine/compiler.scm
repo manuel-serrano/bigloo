@@ -3,7 +3,7 @@
 ;*    -------------------------------------------------------------    */
 ;*    Author      :  Manuel Serrano                                    */
 ;*    Creation    :  Fri May 31 08:22:54 1996                          */
-;*    Last change :  Fri Nov 27 06:09:37 2026 (serrano)                */
+;*    Last change :  Fri Nov 27 08:17:05 2026 (serrano)                */
 ;*    Copyright   :  1996-2026 Manuel Serrano, see LICENSE file        */
 ;*    -------------------------------------------------------------    */
 ;*    The compiler driver                                              */
@@ -81,6 +81,7 @@
 	    integrate_walk
 	    tailc_walk
 	    flx_walk
+	    arithop_walk
 	    fxop_walk
 	    flop_walk
 	    prebox_walk
@@ -233,7 +234,14 @@
 	 (stop-on-pass 'ast (lambda () (write-ast ast)))
 	 (check-sharing "ast" ast)
 	 (check-type "ast" ast #f #f)
-	 
+
+         ;; arithmetic expansion
+         (when *arithmetic-use-operators*
+	    (set! ast (profile arithop (arithop-walk! ast))))
+	 (stop-on-pass 'arithop (lambda () (write-ast ast)))
+	 (check-sharing "arithop" ast)
+	 (check-type "arithop" ast #f #f)
+         
 	 ;; stop after performing syntax check and building ast
 	 ;; and write no output. this is usefull for use with
 	 ;; Flycheck and Flymake

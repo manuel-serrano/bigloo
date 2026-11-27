@@ -3,7 +3,7 @@
 ;*    -------------------------------------------------------------    */
 ;*    Author      :  Manuel Serrano                                    */
 ;*    Creation    :  Thu Jul 13 14:11:36 2000                          */
-;*    Last change :  Thu Sep 10 11:59:49 2026 (serrano)                */
+;*    Last change :  Fri Nov 27 07:42:40 2026 (serrano)                */
 ;*    Copyright   :  2000-26 Manuel Serrano                            */
 ;*    -------------------------------------------------------------    */
 ;*    Private constructino of the AST.                                 */
@@ -303,6 +303,13 @@
 	     (type (use-type! type loc))
 	     (meta kwds)
 	     (nodes (sexp*->node body stack loc 'value genv))))
+         ((?- arith-op ?op . ?args)
+          (instantiate::arith-op
+	     (loc loc)
+             (type *_*)
+             (c-format "")
+             (op op)
+	     (expr* (sexp*->node args stack loc 'value genv))))
 	 (else
 	  (error "private-node"
 	     "Illegal private kind"
@@ -325,7 +332,8 @@
 			       cast cast-null
 			       instanceof
 			       vlength vref vset! valloc unsafe
-			       vref-ur vset-ur! meta)))
+			       vref-ur vset-ur! meta
+                               arith-op)))
    (cons* *private-stamp* kind type-id objs))
 
 ;*---------------------------------------------------------------------*/

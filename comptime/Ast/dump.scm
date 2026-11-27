@@ -3,7 +3,7 @@
 ;*    -------------------------------------------------------------    */
 ;*    Author      :  Manuel Serrano                                    */
 ;*    Creation    :  Sat Dec 31 07:26:21 1994                          */
-;*    Last change :  Wed Nov 25 08:45:23 2026 (serrano)                */
+;*    Last change :  Fri Nov 27 07:50:22 2026 (serrano)                */
 ;*    -------------------------------------------------------------    */
 ;*    The ast->sexp translator                                         */
 ;*=====================================================================*/
@@ -289,6 +289,14 @@
    (node->sexp-hook node)
    (with-access::cast-null node (c-format type)
       `(cast-null ,c-format ,(type-id type))))
+
+;*---------------------------------------------------------------------*/
+;*    node->sexp ::arith-op ...                                        */
+;*---------------------------------------------------------------------*/
+(define-method (node->sexp node::arith-op)
+   (node->sexp-hook node)
+   (with-access::arith-op node (op expr*)
+      `(arith-op ,op ,@(map node->sexp expr*))))
    
 ;*---------------------------------------------------------------------*/
 ;*    node->sexp ::cast ...                                            */

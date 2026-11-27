@@ -3,7 +3,7 @@
 ;*    -------------------------------------------------------------    */
 ;*    Author      :  Manuel Serrano                                    */
 ;*    Creation    :  Fri Jan  6 11:09:14 1995                          */
-;*    Last change :  Tue Nov 24 11:15:51 2026 (serrano)                */
+;*    Last change :  Fri Nov 27 08:10:45 2026 (serrano)                */
 ;*    -------------------------------------------------------------    */
 ;*    The substitution tools module                                    */
 ;*=====================================================================*/
@@ -325,6 +325,15 @@
    (duplicate::instanceof node
       (expr* (list (do-alphatize (car (instanceof-expr* node)) loc)))
       (loc (get-location node loc))))
+
+;*---------------------------------------------------------------------*/
+;*    do-alphatize ::arith-op ...                                      */
+;*---------------------------------------------------------------------*/
+(define-method (do-alphatize node::arith-op loc)
+   (with-access::arith-op node (expr*)
+      (duplicate::arith-op node
+         (expr* (map (lambda (x) (do-alphatize x loc)) expr*))
+         (loc (get-location node loc)))))
 
 ;*---------------------------------------------------------------------*/
 ;*    do-alphatize ::cast ...                                          */

@@ -3,7 +3,7 @@
 ;*    -------------------------------------------------------------    */
 ;*    Author      :  Manuel Serrano                                    */
 ;*    Creation    :  Sun Aug  7 11:47:46 1994                          */
-;*    Last change :  Tue Nov 24 08:12:10 2026 (serrano)                */
+;*    Last change :  Fri Nov 27 07:58:25 2026 (serrano)                */
 ;*    Copyright   :  1992-2026 Manuel Serrano, see LICENSE file        */
 ;*    -------------------------------------------------------------    */
 ;*    The command line arguments parsing                               */
@@ -436,6 +436,10 @@
        (set! *arithmetic-new-overflow* #t))
       (("-fno-arithmetic-new-overflow" (help "Disable the new overflow arithmetic checks"))
        (set! *arithmetic-new-overflow* #f))
+      (("-farithmetic-use-operators" (help "Use operators for generic arithmetic"))
+       (set! *arithmetic-use-operators* #t))
+      (("-fno-arithmetic-use-operators" (help "Do not use operators for generic arithmetic"))
+       (set! *arithmetic-use-operators* #f))
       ;; case sensitivity
       (("-fcase-sensitive" (help "Case sensitive reader (default)"))
        (bigloo-case-sensitivity-set! 'sensitive))
@@ -1072,6 +1076,8 @@
        (set! *pass* 'fuse)) 
       (("-user" (help "Stop after the user pass"))
        (set! *pass* 'user))
+      (("-arithop" (help "Stop after the arithmetic operator expansion"))
+       (set! *pass* 'arithop))
       (("-fxop" (help "Stop after the fx-ops optimization"))
        (set! *pass* 'fxop))
       (("-flx" (help "Stop after the arithmetic specialization optimization"))

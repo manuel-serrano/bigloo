@@ -3,7 +3,7 @@
 ;*    -------------------------------------------------------------    */
 ;*    Author      :  Manuel Serrano                                    */
 ;*    Creation    :  Thu May 30 16:14:41 1996                          */
-;*    Last change :  Tue Nov 24 11:16:00 2026 (serrano)                */
+;*    Last change :  Fri Nov 27 07:38:14 2026 (serrano)                */
 ;*    -------------------------------------------------------------    */
 ;*    The ast's node class definition                                  */
 ;*=====================================================================*/
@@ -197,6 +197,10 @@
 	      
 	   ;; the null node
 	   (final-class cast-null::private)
+
+           ;; operators (for optimizing generic arithmetic)
+           (final-class arith-op::private
+              (op::symbol read-only))
 
 	   ;; the cast node
 	   (final-class cast::node

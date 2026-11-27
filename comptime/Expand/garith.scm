@@ -3,7 +3,7 @@
 ;*    -------------------------------------------------------------    */
 ;*    Author      :  Manuel Serrano                                    */
 ;*    Creation    :  Fri Aug 26 09:16:36 1994                          */
-;*    Last change :  Thu Jun  4 10:32:41 2026 (serrano)                */
+;*    Last change :  Fri Nov 27 08:01:24 2026 (serrano)                */
 ;*    Copyright   :  1994-2026 Manuel Serrano, see LICENSE file        */
 ;*    -------------------------------------------------------------    */
 ;*    Les expandeurs arithmetiques (generiques)                        */
@@ -13,18 +13,29 @@
 ;*    Le module                                                        */
 ;*---------------------------------------------------------------------*/
 (module expand_garithmetique
-   (import engine_param)
-   (export (expand-g+ ::obj ::procedure)
-	   (expand-g- ::obj ::procedure)
-	   (expand-g* ::obj ::procedure)
-	   (expand-g/ ::obj ::procedure)
-	   (expand-g= ::obj ::procedure)
-	   (expand-g< ::obj ::procedure)
-	   (expand-g> ::obj ::procedure)
-	   (expand-g<= ::obj ::procedure)
-	   (expand-g>= ::obj ::procedure)
-	   (expand-gmax ::obj ::procedure)
-	   (expand-gmin ::obj ::procedure)))
+   (import
+      type_type
+      type_env
+      object_class
+      engine_param
+      ast_var
+      ast_ident
+      ast_private
+      ast_object
+      ast_node
+      ast_env)
+   (export
+      (expand-g+ ::obj ::procedure)
+      (expand-g- ::obj ::procedure)
+      (expand-g* ::obj ::procedure)
+      (expand-g/ ::obj ::procedure)
+      (expand-g= ::obj ::procedure)
+      (expand-g< ::obj ::procedure)
+      (expand-g> ::obj ::procedure)
+      (expand-g<= ::obj ::procedure)
+      (expand-g>= ::obj ::procedure)
+      (expand-gmax ::obj ::procedure)
+      (expand-gmin ::obj ::procedure)))
 
 ;*---------------------------------------------------------------------*/
 ;*    expand-g-number? ...                                             */
@@ -33,9 +44,9 @@
    (or (fixnum? x) (flonum? x) (uint32? x) (int32? x)))
 
 ;*---------------------------------------------------------------------*/
-;*    expand-g2 ...                                                    */
+;*    expand-inline-g2 ...                                             */
 ;*---------------------------------------------------------------------*/
-(define (expand-g2 x e op)
+(define (expand-inline-g2 x e op)
    
    (define (fx id)
       (cond
@@ -130,6 +141,15 @@
 		   (tmpb (gensym 'b))
 		   (nx `(let* ((,tmpa ,a) (,tmpb ,b)) (,id ,tmpa ,tmpb))))
 	       (e nx e))))))
+
+;*---------------------------------------------------------------------*/
+;*    expand-g2 ...                                                    */
+;*---------------------------------------------------------------------*/
+(define (expand-g2 x e op)
+   (if *arithmetic-use-operators*
+       (apply make-private-sexp 'arith-op (car x)
+          (map (lambda (x) (e x e)) (cdr x)))
+       (expand-inline-g2 x e op)))
 
 ;*---------------------------------------------------------------------*/
 ;*    expand-g+ ...                                                    */
