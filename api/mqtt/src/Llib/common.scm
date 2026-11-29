@@ -3,7 +3,7 @@
 ;*    -------------------------------------------------------------    */
 ;*    Author      :  Manuel Serrano                                    */
 ;*    Creation    :  Fri Oct 12 14:57:58 2001                          */
-;*    Last change :  Thu Sep 17 10:20:41 2026 (serrano)                */
+;*    Last change :  Sun Nov 29 10:07:58 2026 (serrano)                */
 ;*    Copyright   :  2001-26 Manuel Serrano                            */
 ;*    -------------------------------------------------------------    */
 ;*    MQTT protocol                                                    */
@@ -326,14 +326,14 @@
 			   acc
 			   (loop acc (+fx shift 7))))))))))
 
-[assert () (=fx (call-with-input-string #"\x40" read-vbi) #x40)]
-[assert () (=fx (call-with-input-string #"\x7f" read-vbi) #x7f)]
-[assert () (=fx (call-with-input-string #"\x80\x01" read-vbi) #x80)]
-[assert () (=fx (call-with-input-string #"\xff\x7f" read-vbi) 16383)]
-[assert () (=fx (call-with-input-string #"\x80\x80\x01" read-vbi) 16384)]
-[assert () (=fx (call-with-input-string #"\xff\xff\x7f" read-vbi) 2097151)]
-[assert () (=fx (call-with-input-string #"\x80\x80\x80\x01" read-vbi) 2097152)]
-[assert () (=fx (call-with-input-string #"\xff\xff\xff\x7f" read-vbi) 268435455)]
+[assert () (=fx (call-with-input-string "\x40" read-vbi) #x40)]
+[assert () (=fx (call-with-input-string "\x7f" read-vbi) #x7f)]
+[assert () (=fx (call-with-input-string "\x80\x01" read-vbi) #x80)]
+[assert () (=fx (call-with-input-string "\xff\x7f" read-vbi) 16383)]
+[assert () (=fx (call-with-input-string "\x80\x80\x01" read-vbi) 16384)]
+[assert () (=fx (call-with-input-string "\xff\xff\x7f" read-vbi) 2097151)]
+[assert () (=fx (call-with-input-string "\x80\x80\x80\x01" read-vbi) 2097152)]
+[assert () (=fx (call-with-input-string "\xff\xff\xff\x7f" read-vbi) 268435455)]
 
 ;*---------------------------------------------------------------------*/
 ;*    read-utf8 ...                                                    */
@@ -387,14 +387,14 @@
 		(loop x))
 	     (write-byte enc op)))))
    
-[assert () (string=? (call-with-output-string (lambda (op) (write-vbi #x40 op))) #"\x40")]
-[assert () (string=? (call-with-output-string (lambda (op) (write-vbi #x7f op))) #"\x7f")]
-[assert () (string=? (call-with-output-string (lambda (op) (write-vbi #x80 op))) #"\x80\x01")]
-[assert () (string=? (call-with-output-string (lambda (op) (write-vbi 16383 op))) #"\xff\x7f")]
-[assert () (string=? (call-with-output-string (lambda (op) (write-vbi 16384 op))) #"\x80\x80\x01")]
-[assert () (string=? (call-with-output-string (lambda (op) (write-vbi 2097151 op))) #"\xff\xff\x7f")]
-[assert () (string=? (call-with-output-string (lambda (op) (write-vbi 2097152 op))) #"\x80\x80\x80\x01")]
-[assert () (string=? (call-with-output-string (lambda (op) (write-vbi 268435455 op))) #"\xff\xff\xff\x7f")]
+[assert () (string=? (call-with-output-string (lambda (op) (write-vbi #x40 op))) "\x40")]
+[assert () (string=? (call-with-output-string (lambda (op) (write-vbi #x7f op))) "\x7f")]
+[assert () (string=? (call-with-output-string (lambda (op) (write-vbi #x80 op))) "\x80\x01")]
+[assert () (string=? (call-with-output-string (lambda (op) (write-vbi 16383 op))) "\xff\x7f")]
+[assert () (string=? (call-with-output-string (lambda (op) (write-vbi 16384 op))) "\x80\x80\x01")]
+[assert () (string=? (call-with-output-string (lambda (op) (write-vbi 2097151 op))) "\xff\xff\x7f")]
+[assert () (string=? (call-with-output-string (lambda (op) (write-vbi 2097152 op))) "\x80\x80\x80\x01")]
+[assert () (string=? (call-with-output-string (lambda (op) (write-vbi 268435455 op))) "\xff\xff\xff\x7f")]
 
 ;*---------------------------------------------------------------------*/
 ;*    read-fixed-header ...                                            */

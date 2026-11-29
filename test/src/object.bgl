@@ -3,7 +3,7 @@
 ;*    -------------------------------------------------------------    */
 ;*    Author      :  manuel serrano                                    */
 ;*    Creation    :  Mon Apr 27 17:49:14 2026                          */
-;*    Last change :  Mon Nov 23 16:21:14 2026 (serrano)                */
+;*    Last change :  Sun Nov 29 09:27:51 2026 (serrano)                */
 ;*    Copyright   :  2026 manuel serrano                               */
 ;*    -------------------------------------------------------------    */
 ;*    Testing Objects and Classes                                      */
@@ -33,6 +33,10 @@
 
 (define-wide-class Point3d::Point
    (z (default 0) (info "the 3rd dimension")))
+
+;; BUG SUR LES CLASSES FINAL
+;;; (define-class PointF::Point
+;;;    (f::procedure read-only))
 
 (define point-cnt 0)
 
@@ -355,3 +359,18 @@
 
 (define-test jvm-bug-cc28d8c2
    (isa? (instantiate::class-with-int32-prop (x #s32:0)) class-with-int32-prop))
+
+;;; (define-test letrec-bug-2fce3b684
+;;;    (letrec ((o::PointF (instantiate::PointF
+;;;                           (x 345)
+;;;                           (f (lambda () o.x)))))
+;;;       (o.f))
+;;;    :result 45)
+;;; 
+;;; (define-test letrec*-bug-2fce3b684
+;;;    (letrec* ((o::PointF (instantiate::PointF
+;;;                            (x 345)
+;;;                            (f (lambda () o.x)))))
+;;;       (o.f))
+;;;    :result 45)
+                

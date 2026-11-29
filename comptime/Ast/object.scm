@@ -3,7 +3,7 @@
 ;*    -------------------------------------------------------------    */
 ;*    Author      :  Manuel Serrano                                    */
 ;*    Creation    :  Thu Nov  3 10:23:30 2011                          */
-;*    Last change :  Tue Nov 24 11:16:02 2026 (serrano)                */
+;*    Last change :  Sun Nov 29 09:34:31 2026 (serrano)                */
 ;*    Last change :  Sun Apr 12 18:55:04 2026 (serrano)                */
 ;*    Copyright   :  2011-26 Manuel Serrano                            */
 ;*    -------------------------------------------------------------    */
@@ -339,6 +339,9 @@
 			  id field)
 		       x loc genv)))))
 	 (else
-	  #f))))
+          (let ((f (gensym 'f)))
+             (let ((nx (localize x `(let ((,f (-> ,ne ,field))) (,f ,@args)))))
+                (sexp->node nx stack loc site genv)))))))
+
 
    

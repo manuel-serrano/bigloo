@@ -3,7 +3,7 @@
 /*    -------------------------------------------------------------    */
 /*    Author      :  Manuel Serrano                                    */
 /*    Creation    :  Mon Feb  2 13:01:18 2026                          */
-/*    Last change :  Sat Nov  7 05:35:11 2026 (serrano)                */
+/*    Last change :  Sun Nov 29 07:25:06 2026 (serrano)                */
 /*    Copyright   :  2026 Manuel Serrano                               */
 /*    -------------------------------------------------------------    */
 /*    Java global interface file                                       */
@@ -4809,11 +4809,11 @@ public final class foreign {
    // FILES
    ////
 
-   public static boolean unlink(byte[]file) {
+   public static boolean unlink(byte[] file) {
       return !(new File(new String(file)).delete());
    }
 
-   public static boolean rmdir(byte[]file) {
+   public static boolean rmdir(byte[] file) {
       return !(new File(new String(file)).delete());
    }
 

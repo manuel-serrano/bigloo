@@ -3,7 +3,7 @@
 ;*    -------------------------------------------------------------    */
 ;*    Author      :  Manuel Serrano                                    */
 ;*    Creation    :  Sun Jan  1 11:37:29 1995                          */
-;*    Last change :  Tue Nov 24 13:01:51 2026 (serrano)                */
+;*    Last change :  Sun Nov 29 10:08:18 2026 (serrano)                */
 ;*    -------------------------------------------------------------    */
 ;*    The `let->ast' translator                                        */
 ;*=====================================================================*/
@@ -149,11 +149,11 @@
 ;*---------------------------------------------------------------------*/
 ;*    make-smart-generic-let ...                                       */
 ;*    -------------------------------------------------------------    */
-;*    We patch the bindings that concern a function and where the      */
+;*    Collect the bindings that concern a function and where the       */
 ;*    variable is never mutated. These bindings are put all together   */
 ;*    in a labels form.                                                */
 ;*    -------------------------------------------------------------    */
-;*    We try to apply the following transformation:                    */
+;*    Apply the following transformation:                              */
 ;*    (let (... (f (labels ((aux args body)) aux)) ...) ...)           */
 ;*       -->                                                           */
 ;*    (labels ((f args body)) (let (...) ...))                         */
@@ -173,10 +173,9 @@
                  (let->labels fun (let-var-body node-let) site genv))
                 (else
                  (let ((vars (map car (let-var-bindings node-let))))
-                    ;; first we ajust let-var bindings
+                    ;; first ajust let-var bindings
                     (let-var-bindings-set! node-let (reverse! value))
-                    ;; then, we send the let form to the `let-or-letrec'
-                    ;; function
+                    ;; then, send the let form to the `let-or-letrec' function
                     (let* ((nlet (let-or-letrec let/letrec node-let vars genv))
                            (nbody (let->labels fun (let-var-body nlet) site genv)))
                        (with-access::let-var nlet (body type)
@@ -227,11 +226,12 @@
 ;*    let-or-letrec ...                                                */
 ;*    -------------------------------------------------------------    */
 ;*    Let differs from letrec in the sense that in a letrec form all   */
-;*    bindings must be introduced by the unspecified value and         */
-;*    it must exists an initialization stage which initializes all     */
+;*    bindings must be initialize with the unspecified value and       */
+;*    it must exists an initialization stage that initializes all      */
 ;*    introduced local variables. This means that in a letrec form     */
 ;*    all variables have to be bound to unspecified then, they have    */
-;*    to be mutated to their correct values.                           */
+;*    to be mutated to their correct values. In consequence variables  */
+;*    bound in a letrec must have the type ::obj.                      */
 ;*---------------------------------------------------------------------*/
 (define (let-or-letrec let/letrec node-let vars genv)
    
@@ -825,22 +825,6 @@
 		(loop body (loop fun res fenv) (cons v env))))
 	    (else
 	     (loop (car sexp) (loop (cdr sexp) res env) env)))))
-   
-   (define (stage8-old ebindings body)
-      ;; a true letrec*
-      (with-trace 'ast_let "letrec*/stage8"
-	 (trace-item "bindings="
-	    (map (lambda (b) (shape (ebinding-var b))) ebindings))
-	 (let ((sexp `(let ,(map (lambda (b)
-				    (let ((ty (type-of-id (caar b) (find-location (car b)))))
-				       (list (caar b) (type-undefined ty))))
-			       ebindings)
-			 ,@(map (lambda (b)
-				   `(set! ,(fast-id-of-id (caar b) loc)
-				       ,(cadr (car b))))
-			      ebindings)
-			 ,body)))
-	    (sexp->node sexp stack loc site genv))))
    
    (define (stage8 ebindings body)
       ;; a true letrec*

@@ -3,7 +3,7 @@
 ;*    -------------------------------------------------------------    */
 ;*    Author      :  Manuel Serrano                                    */
 ;*    Creation    :  Fri May 31 15:05:39 1996                          */
-;*    Last change :  Wed Nov 25 08:25:28 2026 (serrano)                */
+;*    Last change :  Sun Nov 29 09:30:43 2026 (serrano)                */
 ;*    -------------------------------------------------------------    */
 ;*    We build an `ast node' from a `sexp'                             */
 ;*---------------------------------------------------------------------*/
@@ -213,8 +213,8 @@
                                (or (field-call->node (car l) (cadr l) args exp
                                       stack loc site genv)
                                    (error-sexp->node
-                                      (format "Variable ~a is not a Java class"
-                                         (car l))
+                                      (format "Variable \"~a::~a\" static type is not a class"
+                                         (car l) (shape (variable-type i)))
                                       exp loc genv))
                                (sexp->node
                                   `((-> ,(car l) ,@(cdr l)) ,@args)
