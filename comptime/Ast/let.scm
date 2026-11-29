@@ -3,7 +3,7 @@
 ;*    -------------------------------------------------------------    */
 ;*    Author      :  Manuel Serrano                                    */
 ;*    Creation    :  Sun Jan  1 11:37:29 1995                          */
-;*    Last change :  Sun Nov 29 10:08:18 2026 (serrano)                */
+;*    Last change :  Sun Nov 29 17:39:42 2026 (serrano)                */
 ;*    -------------------------------------------------------------    */
 ;*    The `let->ast' translator                                        */
 ;*=====================================================================*/
@@ -378,13 +378,14 @@
 				   (loc loc)
 				   (type *unspec*)
 				   (var (instantiate::ref
-					   (type *_*)
+					   (type (variable-type var))
 					   (loc loc)
 					   (variable var)))
 				   (value val))))
 		       (use-variable! var loc 'set!)
 		       (set-cdr! binding
-			  (sexp->node #unspecified '() loc 'value genv))
+			  (sexp->node (type-nil (variable-type var))
+                              '() loc 'value genv))
 		       (loop (cdr bindings)
 			  (cons init nsequence))))))))
       (else
@@ -429,13 +430,13 @@
 					   (loc loc)
 					   (variable var)))
 				   (value (instantiate::ref
-					     (type *_*)
+					     (type (variable-type var))
 					     (loc loc)
 					     (variable nvar))))))
 		       (use-variable! var loc 'set!)
 		       (use-variable! nvar loc 'set!)
 		       (set-cdr! binding
-			  (sexp->node #unspecified '() loc 'value genv))
+			  (sexp->node (type-nil (variable-type var)) '() loc 'value genv))
 		       (loop (cdr bindings)
 			  (cons (cons nvar val) nbindings)
 			  (cons init nsequence))))))))))
@@ -727,28 +728,6 @@
 		    (letstar tail-bindings body)
 		    stack loc site genv)))))))
    
-   (define (type-undefined type)
-      (if (tclass? type)
-	  (let ((v (tclass-holder type)))
-	     `(class-nil (@ ,(global-id v) ,(global-module v))))
-	  (case (type-id type)
-	     ((obj _) #unspecified)
-	     ((int8) #s8:0)
-	     ((uint8) #u8:0)
-	     ((int16) #s16:0)
-	     ((uint16) #u16:0)
-	     ((int32) #s32:0)
-	     ((uint32) #u32:0)
-	     ((int64) #s64:0)
-	     ((uint64) #u64:0)
-	     ((double real) 0.0)
-	     ((int long) 0)
-	     ((bool) #f)
-	     ((procedure) 'list)
-	     ((cell) `(make-cell #f))
-	     ((char) #a000)
-	     (else (error "type-undefined" "cannot undefined type" (type-id type))))))
-   
    (define (untyped-id id)
       (fast-id-of-id id #f))
    
@@ -844,7 +823,7 @@
 	 (let ((sexp `(let ,(filter-map (lambda (b)
 					   (unless (direct-function? (ebinding-value b))
 					      (let ((ty (type-of-id (caar b) (find-location (car b)))))
-						 (list (caar b) (type-undefined ty)))))
+						 (list (caar b) (type-nil ty)))))
 			       ebindings)
 			 (letrec ,(filter-map (lambda (b)
 						 (when (direct-function? (ebinding-value b))
@@ -1273,3 +1252,69 @@
 	 (((kwote not) ?e) (loop e))
 	 ((if ?test ?then ?else) (or (loop test) (loop then) (loop else)))
 	 (else #t))))
+
+;*---------------------------------------------------------------------*/
+;*    type-nil ...                                                     */
+;*---------------------------------------------------------------------*/
+(define (type-nil type::type)
+   (with-trace 'ast_let "type-nil"
+      (trace-item "type=" (shape type))
+      (if (tclass? type)
+          (let ((v (tclass-holder type)))
+             `(class-nil (@ ,(global-id v) ,(global-module v))))
+          (let ((ty (type-id type)))
+             (cond
+                ((memq ty '(obj unspec _)) #unspecified)
+                ((or (eq? ty 'bool) (eq? ty 'bbool)) #f)
+                ((eq? ty 'cell) '(make-cell #unspecified))
+                ((memq ty '(bint blong int long)) 0)
+                ((memq ty '(bllong belong)) '(string->llong "0"))
+                ((eq? ty 'bignum) #z0)
+                ((memq ty '(real double float)) 0.0)
+                ((memq ty '(char bchar)) #a000)
+                ((memq ty '(nil pair-nil)) ''())
+                ((eq? ty 'pair) '(cons #f #f))
+                ((eq? ty 'epair) '(econs #f #f #f))
+                ((eq? ty 'bstring) "")
+                ((eq? ty 'symbol) ''_)
+                ((eq? ty 'keyword) ':_)
+                ((eq? ty 'vector) ''#())
+                ((eq? ty 'procedure) 'list) ;; any that could be called with no argument
+                ((eq? ty 'input-port) '(current-input-port))
+                ((eq? ty 'output-port) '(current-output-port))
+                ((eq? ty 'error-port) '(current-error-port))
+                ((eq? ty 'binary-port) '(current-output-port))
+                ((eq? ty 'mmap) '(string->mmap ""))
+                ((eq? ty 'date) '(current-date))
+                ((eq? ty 'struct) `(make-struct ',(gensym) 0 #f))
+                ((eq? ty 'process) '(process-nil))
+                ((eq? ty 'custom) '(custom-nil))
+                ((eq? ty 'opaque) '(opaque-nil))
+                ((eq? ty 'socket) '(make-server-socket))
+                ((eq? ty 'datagram-socket) '(make-datagram-server-socket))
+                ((eq? ty 'bucs2) '(char->ucs2 #\_))
+                ((eq? ty 'ucs2string) '(utf8-string->ucs2-string ""))
+                ((eq? ty 'mutex) '(mutex-nil))
+                ((eq? ty 'condvar) '(condition-variable-nil))
+                ((eq? ty 's8vector) '(make-s8vector 0))
+                ((eq? ty 'u8vector) '(make-u8vector 0))
+                ((eq? ty 's16vector) '(make-s16vector 0))
+                ((eq? ty 'u16vector) '(make-u16vector 0))
+                ((eq? ty 's32vector) '(make-s32vector 0))
+                ((eq? ty 'u32vector) '(make-u32vector 0))
+                ((eq? ty 's64vector) '(make-s64vector 0))
+                ((eq? ty 'u64vector) '(make-u64vector 0))
+                ((eq? ty 'f32vector) '(make-f32vector 0))
+                ((eq? ty 'f64vector) '(make-f64vector 0))
+                ((eq? ty 'int8) #s8:0)
+                ((eq? ty 'int8) #s8:0)
+                ((eq? ty 'uint8) #u8:0)
+                ((eq? ty 'int16) #s16:0)
+                ((eq? ty 'uint16) #u16:0)
+                ((eq? ty 'int32) #s32:0)
+                ((eq? ty 'uint32) #u32:0)
+                ((eq? ty 'int64) #s64:0)
+                ((eq? ty 'uint64) #u64:0)
+                ((eq? ty 'bool) #f)
+                (else `(cast-null ,ty)))))))
+

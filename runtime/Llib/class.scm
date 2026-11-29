@@ -3,7 +3,7 @@
 ;*    -------------------------------------------------------------    */
 ;*    Author      :  Manuel Serrano                                    */
 ;*    Creation    :  Tue Sep 23 09:51:35 2025                          */
-;*    Last change :  Sun Nov 29 10:35:50 2026 (serrano)                */
+;*    Last change :  Sun Nov 29 17:39:39 2026 (serrano)                */
 ;*    Copyright   :  2025-26 Manuel Serrano                            */
 ;*    -------------------------------------------------------------    */
 ;*    Tools for parsing and expanding classes                          */
@@ -295,7 +295,7 @@
       ((memq ty '(bllong belong)) '(string->llong "0"))
       ((eq? ty 'bignum) #z0)
       ((memq ty '(real double float)) 0.0)
-      ((eq? ty 'bchar) #\_)
+      ((memq ty '(char bchar)) #a000)
       ((memq ty '(nil pair-nil)) ''())
       ((eq? ty 'pair) '(cons #f #f))
       ((eq? ty 'epair) '(econs #f #f #f))
@@ -330,6 +330,16 @@
       ((eq? ty 'u64vector) '(make-u64vector 0))
       ((eq? ty 'f32vector) '(make-f32vector 0))
       ((eq? ty 'f64vector) '(make-f64vector 0))
+      ((eq? ty 'int8) #s8:0)
+      ((eq? ty 'uint8) #u8:0)
+      ((eq? ty 'int16) #s16:0)
+      ((eq? ty 'uint16) #u16:0)
+      ((eq? ty 'int32) #s32:0)
+      ((eq? ty 'uint32) #u32:0)
+      ((eq? ty 'int64) #s64:0)
+      ((eq? ty 'uint64) #u64:0)
+      ((eq? ty 'bool) #f)
+      ((eq? ty 'char) #a000)
       (else `(cast-null ,ty))))
 
 ;*---------------------------------------------------------------------*/
