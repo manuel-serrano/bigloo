@@ -3,7 +3,7 @@
 ;*    -------------------------------------------------------------    */
 ;*    Author      :  Manuel Serrano                                    */
 ;*    Creation    :  Tue Sep 23 09:51:35 2025                          */
-;*    Last change :  Thu Nov 19 07:27:56 2026 (serrano)                */
+;*    Last change :  Sun Nov 29 10:35:50 2026 (serrano)                */
 ;*    Copyright   :  2025-26 Manuel Serrano                            */
 ;*    -------------------------------------------------------------    */
 ;*    Tools for parsing and expanding classes                          */
@@ -90,20 +90,29 @@
 		((eq? id super) (values id #f))
 		(else (values id super))))))
 
-   (define (class-depth-and-virtual-properties k)
+   (define (check-super-class k kind ci)
+      (cond
+         ((and (eq? (class-info-kind ci) 'define-final-class)
+               (not (eq? kind 'define-wide-class)))
+          (error/loc (-> mod id)
+             (format "Super class \"~a\" is final" k) x x))
+         ((eq? (class-info-kind ci) 'define-wide-class)
+          (error/loc (-> mod id)
+             (format "Super class \"~a\" is wide" k) x x))
+         (else
+          (values (+fx 1 (class-info-depth ci))
+             (class-info-vproperties ci)))))
+      
+   (define (class-depth-and-virtual-properties k kind)
       (cond
 	 ((not k)
 	  (values 0 '()))
 	 ((module5-get-class mod k)
-	  =>
-	  (lambda (ci)
-	     (values (+fx 1 (class-info-depth ci))
-		(class-info-vproperties ci))))
+          =>
+          (lambda (ci) (check-super-class k kind ci)))
 	 ((module5-get-native-class mod k)
-	  =>
-	  (lambda (ci)
-	     (values (+fx 1 (class-info-depth ci))
-		(class-info-vproperties ci))))
+          =>
+          (lambda (ci) (check-super-class k kind ci)))
 	 (else
 	  (error/loc (-> mod id)
 	     (format "Cannot find super class \"~a\"" k) x x))))
@@ -113,7 +122,7 @@
        (bind-values (id super)
 	  (parse-class-ident ident x)
 	  (bind-values (depth vproperties)
-	     (class-depth-and-virtual-properties super)
+	     (class-depth-and-virtual-properties super kind)
 	     (bind-values (props vprops)
 		(parse-properties props id vproperties)
 		(class-info id depth super kind ctor
@@ -122,7 +131,7 @@
        (bind-values (id super)
 	  (parse-class-ident ident x)
 	  (bind-values (depth vproperties)
-	     (class-depth-and-virtual-properties super)
+	     (class-depth-and-virtual-properties super kind)
 	     (bind-values (props vprops)
 		(parse-properties props id vproperties)
 		(class-info id depth super kind #f
