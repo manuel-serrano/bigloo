@@ -3,7 +3,7 @@
 ;*    -------------------------------------------------------------    */
 ;*    Author      :  Manuel Serrano                                    */
 ;*    Creation    :  Tue Sep 29 07:54:32 2026                          */
-;*    Last change :  Mon Nov 30 10:12:52 2026 (serrano)                */
+;*    Last change :  Mon Nov 30 18:12:49 2026 (serrano)                */
 ;*    Copyright   :  2026 Manuel Serrano                               */
 ;*    -------------------------------------------------------------    */
 ;*    Project commands                                                 */
@@ -150,9 +150,9 @@
 ;*---------------------------------------------------------------------*/
 (define (add-pkg dir::bstring name::bstring version::bstring)
    (with-trace 'project "add-pkg"
-      (trace-item "dir=" dir)
       (trace-item "name=" name)
       (trace-item "version=" version)
+      (trace-item "dir=" dir)
       (bind-values (protocol uinfo host port abspath)
          (url-parse name)
          (if (or (member protocol '("http" "https" "git"))
@@ -164,7 +164,7 @@
                        (pkg::Package (load pkg-dir))
                        (pv::PackageVersion (car pkg.versions)))
                    (add-dependency! dir pkg.name pv.version)
-                   (install-pkg-makefile pkg pv pkg-dir)))
+                   (install-pkg-makefile pkg pv (make-file-name dir "pkg"))))
              (begin
                 ;; check if the package exists in the database
                 (db.find-package-version name version)
@@ -176,9 +176,9 @@
 ;*---------------------------------------------------------------------*/
 (define (install-pkg dir::bstring p::Package pv::PackageVersion)
    (with-trace 'project "install-pkg"
-      (trace-item "dir=" dir)
       (trace-item "p=" p)
       (trace-item "pv=" pv)
+      (trace-item "dir=" dir)
       (unless config.dry-run
          (unless (is-a-project? dir)
             (if (utils.yes-no? "Shall I initialize it? "
@@ -251,8 +251,9 @@
              (for-each (lambda (d)
                           (let ((p::Package (car d))
                                 (v::PackageVersion (cdr d)))
-                             (unless (pkg-installed? dir p.name v)
-                                (install-pkg dir p v))))
+                             (if (pkg-installed? dir p.name v)
+                                 (install-pkg-makefile p v (make-file-path dir "pkg"))
+                                 (install-pkg dir p v))))
                 (cdr (reverse r)))
              (print (utils.color 'error p) "cannot resolve")))))
 
@@ -271,10 +272,12 @@
           (for-each (lambda (d)
                        (let ((p::Package (car d))
                              (v::PackageVersion (cdr d)))
-                          (unless (pkg-installed? dir p.name v)
-                             (when (old-pkg-installed? dir p.name)
-                                (backup-old-pkg dir p.name))
-                             (install-pkg dir p v))))
+                          (if (pkg-installed? dir p.name v)
+                              (install-pkg-makefile p v (make-file-path dir "pkg"))
+                              (begin
+                                 (when (old-pkg-installed? dir p.name)
+                                    (backup-old-pkg dir p.name))
+                                 (install-pkg dir p v)))))
              (cdr (reverse r)))
           (print (utils.color 'error p) "cannot resolve"))))
 
@@ -286,7 +289,7 @@
       (trace-item "name=" p.name)
       (trace-item "dir=" dir)
       (let ((pkg-dir (download-pkg p.name pv dir)))
-         (install-pkg-makefile p pv pkg-dir))))
+         (install-pkg-makefile p pv dir))))
 
 ;*---------------------------------------------------------------------*/
 ;*    download-pkg ...                                                 */
@@ -326,18 +329,18 @@
 ;*    install-pkg-makefile ...                                         */
 ;*---------------------------------------------------------------------*/
 (define (install-pkg-makefile p::Package pv::PackageVersion dir::bstring)
-   (let* ((mf (make-file-name dir "Makefile.pkg"))
-          (inc (if (file-exists? mf)
-                   mf
-                   (generate-auto-makefile p.name
-                      dir
-                      (format "pkg/Makefile.~a" p.name)
-                      pv.backends))))
-      (when (string? inc)
-         (call-with-append-file
-            (make-file-path "pkg" "Makefile.pkg")
-            (lambda (op)
-               (fprint op "include " inc))))))
+   (with-trace 'project "install-pkg-makefile"
+      (trace-item "p=" p)
+      (trace-item "pv=" pv)
+      (trace-item "dir=" dir)
+      (let* ((mf (make-file-name dir "Makefile.pkg"))
+             (inc (format "pkg/Makefile.~a" p.name)))
+         (trace-item "inc=" inc)
+         (generate-auto-makefile p.name dir inc pv.backends)
+         (when (file-exists? inc)
+            (call-with-append-file mf
+               (lambda (op)
+                  (fprint op "include " inc)))))))
 
 ;*---------------------------------------------------------------------*/
 ;*    generate-auto-makefile ...                                       */
@@ -391,9 +394,9 @@
 ;*---------------------------------------------------------------------*/
 (define (add-dependency! dir::bstring name::bstring version::bstring)
    (with-trace 'project "add-dependency!"
-      (trace-item "dir=" dir)
       (trace-item "name=" name)
       (trace-item "version=" version)
+      (trace-item "dir=" dir)
       (let ((path (make-file-name dir "package.sexp")))
          (trace-item "path=" path)
          (let* ((sexp (call-with-input-file path (lambda (ip) (read ip #t))))
