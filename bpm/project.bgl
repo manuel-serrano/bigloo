@@ -3,7 +3,7 @@
 ;*    -------------------------------------------------------------    */
 ;*    Author      :  Manuel Serrano                                    */
 ;*    Creation    :  Tue Sep 29 07:54:32 2026                          */
-;*    Last change :  Mon Nov 30 07:18:47 2026 (serrano)                */
+;*    Last change :  Mon Nov 30 10:12:52 2026 (serrano)                */
 ;*    Copyright   :  2026 Manuel Serrano                               */
 ;*    -------------------------------------------------------------    */
 ;*    Project commands                                                 */
@@ -133,7 +133,7 @@
 ;*---------------------------------------------------------------------*/
 ;*    clone ...                                                        */
 ;*---------------------------------------------------------------------*/
-(define (clone name::bstring version force::bool)
+(define (clone name::bstring version::bstring force::bool)
    (let ((pv (db.find-package-version name version)))
       (download-pkg name pv name)))
 
@@ -148,40 +148,57 @@
 ;*---------------------------------------------------------------------*/
 ;*    add-pkg ...                                                      */
 ;*---------------------------------------------------------------------*/
-(define (add-pkg dir::bstring name::bstring version)
-   (bind-values (protocol uinfo host port abspath)
-      (url-parse name)
-      (unless (or (member protocol '("http" "https" "git"))
-                  (string-suffix? ".tar.gz" name)
-                  (string-suffix? ".tgz" name))
-         ;; check if the package exists in the database
-         (db.find-package-version name version)))
-   (add-dependency! dir name (or version "*"))
-   (install-dependencies dir))
+(define (add-pkg dir::bstring name::bstring version::bstring)
+   (with-trace 'project "add-pkg"
+      (trace-item "dir=" dir)
+      (trace-item "name=" name)
+      (trace-item "version=" version)
+      (bind-values (protocol uinfo host port abspath)
+         (url-parse name)
+         (if (or (member protocol '("http" "https" "git"))
+                 (string-suffix? ".tar.gz" name)
+                 (string-suffix? ".tgz" name))
+             (let* ((temp-name (prefix (basename abspath)))
+                    (tgz (utils.download name temp-name)))
+                (let* ((pkg-dir (utils.untar tgz (make-file-name dir "pkg")))
+                       (pkg::Package (load pkg-dir))
+                       (pv::PackageVersion (car pkg.versions)))
+                   (add-dependency! dir pkg.name pv.version)
+                   (install-pkg-makefile pkg pv pkg-dir)))
+             (begin
+                ;; check if the package exists in the database
+                (db.find-package-version name version)
+                (add-dependency! dir name version))))
+      (install-dependencies dir)))
 
 ;*---------------------------------------------------------------------*/
 ;*    install-pkg ...                                                  */
 ;*---------------------------------------------------------------------*/
-(define (install-pkg dir::bstring name::bstring pv::PackageVersion)
-   (unless config.dry-run
-      (unless (is-a-project? dir)
-         (if (utils.yes-no? "Shall I initialize it? "
-                (format "The current directory ~s is not a bpm project.\n"
-                   (pwd)))
-             (init-in-dir dir)
-             (exit 0)))
-      (unless (directory? "pkg")
-         (make-directory "pkg")
-         (call-with-output-file "pkg/Makefile.pkg"
-            (lambda (op)
-               (fprint op "BJFLAGS ?= -jvm")
-               (fprint op "BWFLAGS ?= -wasm")
-               (fprint op "OBJ ?= obj")
-               (newline op))))
-      (download-pkg-and-makefile name pv (make-file-path (pwd) "pkg" name)))
-   (utils.verb
-      (format "installing package ~a..."
-         (utils.color 'command name))))
+(define (install-pkg dir::bstring p::Package pv::PackageVersion)
+   (with-trace 'project "install-pkg"
+      (trace-item "dir=" dir)
+      (trace-item "p=" p)
+      (trace-item "pv=" pv)
+      (unless config.dry-run
+         (unless (is-a-project? dir)
+            (if (utils.yes-no? "Shall I initialize it? "
+                   (format "The current directory ~s is not a bpm project.\n"
+                      (pwd)))
+                (init-in-dir dir)
+                (exit 0)))
+         (unless (directory? "pkg")
+            (make-directory "pkg")
+            (call-with-output-file "pkg/Makefile.pkg"
+               (lambda (op)
+                  (fprint op "BJFLAGS ?= -jvm")
+                  (fprint op "BWFLAGS ?= -wasm")
+                  (fprint op "OBJ ?= obj")
+                  (newline op))))
+         (download-pkg-and-makefile p pv (make-file-path (pwd) "pkg")))
+      (add-dependency! dir p.name pv.version)
+      (utils.verb
+         (format "installing package ~a..."
+            (utils.color 'command p.name)))))
 
 ;*---------------------------------------------------------------------*/
 ;*    pkg-installed? ...                                               */
@@ -219,21 +236,25 @@
 ;*    install-dependencies ...                                         */
 ;*---------------------------------------------------------------------*/
 (define (install-dependencies dir::bstring)
-   (let* ((p::Package (load dir))
-          (r (solver.resolve-package p #f)))
-      (when (file-exists? (make-file-path dir "pkg" "Makefile.pkg"))
-         (delete-file (make-file-path dir "pkg" "Makefile.pkg"))
-         (call-with-output-file (make-file-path dir "pkg" "Makefile.pkg")
-            (lambda (op)
-               (display "" op))))
-      (if (pair? r)
-          (for-each (lambda (d)
-                       (let ((p::Package (car d))
-                             (v::PackageVersion (cdr d)))
-                          (unless (pkg-installed? dir p.name v)
-                             (install-pkg dir p.name v))))
-             (cdr (reverse r)))
-          (print (utils.color 'error p) "cannot resolve"))))
+   (with-trace 'project "install-dependencies"
+      (trace-item "dir=" dir)
+      (let* ((p::Package (load dir))
+             (r (solver.resolve-package p #f)))
+         (trace-item "p=" p)
+         (trace-item "r=" r)
+         (when (file-exists? (make-file-path dir "pkg" "Makefile.pkg"))
+            (delete-file (make-file-path dir "pkg" "Makefile.pkg"))
+            (call-with-output-file (make-file-path dir "pkg" "Makefile.pkg")
+               (lambda (op)
+                  (display "" op))))
+         (if (pair? r)
+             (for-each (lambda (d)
+                          (let ((p::Package (car d))
+                                (v::PackageVersion (cdr d)))
+                             (unless (pkg-installed? dir p.name v)
+                                (install-pkg dir p v))))
+                (cdr (reverse r)))
+             (print (utils.color 'error p) "cannot resolve")))))
 
 ;*---------------------------------------------------------------------*/
 ;*    update-dependencies ...                                          */
@@ -253,48 +274,64 @@
                           (unless (pkg-installed? dir p.name v)
                              (when (old-pkg-installed? dir p.name)
                                 (backup-old-pkg dir p.name))
-                             (install-pkg dir p.name v))))
+                             (install-pkg dir p v))))
              (cdr (reverse r)))
           (print (utils.color 'error p) "cannot resolve"))))
 
 ;*---------------------------------------------------------------------*/
 ;*    download-pkg-and-makefile ...                                    */
 ;*---------------------------------------------------------------------*/
-(define (download-pkg-and-makefile name::bstring pv::PackageVersion dir::bstring)
-   (download-pkg name pv dir)
-   (install-pkg-makefile name pv dir))
+(define (download-pkg-and-makefile p::Package pv::PackageVersion dir::bstring)
+   (with-trace 'project "download-pkg-and-makefile"
+      (trace-item "name=" p.name)
+      (trace-item "dir=" dir)
+      (let ((pkg-dir (download-pkg p.name pv dir)))
+         (install-pkg-makefile p pv pkg-dir))))
 
 ;*---------------------------------------------------------------------*/
 ;*    download-pkg ...                                                 */
 ;*---------------------------------------------------------------------*/
 (define (download-pkg name::bstring pv::PackageVersion dir::bstring)
-   (if (directory? dir)
-       (when (utils.yes-no? "Shall I remove it? "
-                (format "Directory ~s already exists.\n" dir))
-          (delete-directories dir)))
-   (unless (directory? dir)
-      (let ((path (utils.untar (utils.download pv.url name) dir)))
-         (let ((sexp (check.package path)))
-            (when (pair? sexp)
-               (let ((diffs (pkg.compare-package-version pv sexp)))
-                  (when (pair? diffs)
-                     (utils.error utils.command
-                        (format "Downloaded package ~a mismatch" name)
-                        (format "\n~(\n)"
-                           (map (lambda (d)
-                                   (apply format "  ~a\n    ~a\n    ~a" d))
-                              diffs))))))))))
+   (with-trace 'project "download-pkg"
+      (trace-item "name=" name)
+      (trace-item "dir=" dir)
+      (let ((pkg-dir (make-file-name dir name)))
+         (when (directory? pkg-dir)
+            (when (utils.yes-no? "Shall I remove it? "
+                     (format "Directory ~s already exists.\n" pkg-dir))
+               (delete-directories pkg-dir)))
+         (if (directory? pkg-dir)
+             pkg-dir
+             (let ((path (utils.untar (utils.download pv.url name) dir)))
+                (trace-item "path=" path)
+                (if (string=? name (basename path))
+                    (let ((sexp (check.package path)))
+                       (when (pair? sexp)
+                          (let ((diffs (pkg.compare-package-version pv sexp)))
+                             (if (pair? diffs)
+                                 (utils.error utils.command
+                                    (format "Downloaded package ~a mismatch"
+                                       name)
+                                    (format "\n~(\n)"
+                                       (map (lambda (d)
+                                               (apply format
+                                                  "  ~a\n    ~a\n    ~a" d))
+                                          diffs)))
+                                 path))))
+                    (utils.error utils.command
+                       (format "Downloaded package ~a name mismatch" name)
+                       (basename path))))))))
 
 ;*---------------------------------------------------------------------*/
 ;*    install-pkg-makefile ...                                         */
 ;*---------------------------------------------------------------------*/
-(define (install-pkg-makefile name::bstring pv::PackageVersion dir::bstring)
+(define (install-pkg-makefile p::Package pv::PackageVersion dir::bstring)
    (let* ((mf (make-file-name dir "Makefile.pkg"))
           (inc (if (file-exists? mf)
                    mf
-                   (generate-auto-makefile name
+                   (generate-auto-makefile p.name
                       dir
-                      (format "pkg/Makefile.~a" name)
+                      (format "pkg/Makefile.~a" p.name)
                       pv.backends))))
       (when (string? inc)
          (call-with-append-file
@@ -353,38 +390,45 @@
 ;*    add-dependency! ...                                              */
 ;*---------------------------------------------------------------------*/
 (define (add-dependency! dir::bstring name::bstring version::bstring)
-   (let ((path (make-file-name dir "package.sexp")))
-      (let* ((sexp (call-with-input-file path (lambda (ip) (read ip #t))))
-             (dep (utils.plist-get sexp :dependencies '()))
-             (e (assoc name dep)))
-         (if (pair? e)
-             (set-car! (cdr e) version)
-             (set! dep
-                (utils.plist-set sexp
-                   :dependencies (cons (list name version) dep))))
-         (call-with-output-file path
-            (lambda (op)
-               (pkg.pp sexp op))))))
+   (with-trace 'project "add-dependency!"
+      (trace-item "dir=" dir)
+      (trace-item "name=" name)
+      (trace-item "version=" version)
+      (let ((path (make-file-name dir "package.sexp")))
+         (trace-item "path=" path)
+         (let* ((sexp (call-with-input-file path (lambda (ip) (read ip #t))))
+                (dep (utils.plist-get sexp :dependencies '()))
+                (e (assoc name dep)))
+            (if (pair? e)
+                (set-car! (cdr e) version)
+                (set! sexp
+                   (utils.plist-set sexp
+                      :dependencies (cons (list name version) dep))))
+            (call-with-output-file path
+               (lambda (op)
+                  (pkg.pp sexp op)))))))
 
 ;*---------------------------------------------------------------------*/
 ;*    load ...                                                         */
 ;*---------------------------------------------------------------------*/
 (define (load path::bstring)
-   (if (is-a-project? path)
-       (let* ((file (make-file-name path "package.sexp"))
-              (l (call-with-input-file file read))
-              (version (instantiate::PackageVersion
-                          (version (utils.plist-get l version: "*"))
-                          (note (utils.plist-get l :note ""))
-                          (author (utils.plist-get l :author ""))
-                          (homepage (utils.plist-get l :homage ""))
-                          (url (utils.plist-get l :url ""))
-                          (checksum (utils.plist-get l :checksum ""))
-                          (backends (utils.plist-get l :backends '()))
-                          (bigloo (utils.plist-get l :bigloo "5.0.0"))
-                          (dependencies (utils.plist-get l :dependencies '())))))
-          (instantiate::Package
-             (name (utils.plist-get l name: ""))
-             (description (utils.plist-get l description: ""))
-             (versions (list version))))
-       (utils.error utils.command "Directory is not a bpm project" path)))
+   (with-trace 'project "load"
+      (trace-item "path=" path)
+      (if (is-a-project? path)
+          (let* ((file (make-file-name path "package.sexp"))
+                 (l (call-with-input-file file read))
+                 (version (instantiate::PackageVersion
+                             (version (utils.plist-get l version: "*"))
+                             (note (utils.plist-get l :note ""))
+                             (author (utils.plist-get l :author ""))
+                             (homepage (utils.plist-get l :homage ""))
+                             (url (utils.plist-get l :url ""))
+                             (checksum (utils.plist-get l :checksum ""))
+                             (backends (utils.plist-get l :backends '()))
+                             (bigloo (utils.plist-get l :bigloo "5.0.0"))
+                             (dependencies (utils.plist-get l :dependencies '())))))
+             (instantiate::Package
+                (name (utils.plist-get l name: ""))
+                (description (utils.plist-get l description: ""))
+                (versions (list version))))
+          (utils.error utils.command "Directory is not a bpm project" path))))

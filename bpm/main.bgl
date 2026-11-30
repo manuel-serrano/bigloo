@@ -3,7 +3,7 @@
 ;*    -------------------------------------------------------------    */
 ;*    Author      :  Manuel Serrano                                    */
 ;*    Creation    :  Wed Jul  8 11:23:31 2026                          */
-;*    Last change :  Mon Oct 19 19:46:39 2026 (serrano)                */
+;*    Last change :  Mon Nov 30 10:23:45 2026 (serrano)                */
 ;*    Copyright   :  2026 Manuel Serrano                               */
 ;*    -------------------------------------------------------------    */
 ;*    bpm entry point                                                  */
@@ -133,7 +133,7 @@
           (utils.command-set! "pkg install")
           (break
              (lambda ()
-                (proj.add-pkg (pwd) pkg version))))
+                (proj.add-pkg (pwd) pkg (or version "*")))))
          (("upgrade" (help "Upgrade the dependency packages"))
           (break
              (lambda ()
@@ -143,7 +143,7 @@
           (break
              (lambda ()
                 (let* ((p (db.find-package (or pkg (pwd))))
-                       (r (solver.resolve-package p version)))
+                       (r (solver.resolve-package p (or version "*"))))
                    (if (pair? r)
                        (let ((i (reverse r)))
                           (print-dependencies (caar i) (cdar i) (cdr i)))
@@ -178,7 +178,7 @@
           (break (lambda () (proj.init dir force))))
          (("clone" ?pkg (?version) (help "Create a new project from existing package PKG"))
           (utils.command-set! "proj clone")
-          (break (lambda () (proj.clone pkg version force))))
+          (break (lambda () (proj.clone pkg (or version "*") force))))
          (("info" (help "Project information"))
           (utils.command-set! "proj info")
           (break (lambda () (tprint "not implemented yet"))))

@@ -3,7 +3,7 @@
 ;*    -------------------------------------------------------------    */
 ;*    Author      :  Manuel Serrano                                    */
 ;*    Creation    :  Wed Jul  8 11:52:43 2026                          */
-;*    Last change :  Mon Nov 16 06:31:29 2026 (serrano)                */
+;*    Last change :  Mon Nov 30 10:23:12 2026 (serrano)                */
 ;*    Copyright   :  2026 Manuel Serrano                               */
 ;*    -------------------------------------------------------------    */
 ;*    npm database                                                     */
@@ -260,7 +260,7 @@
 ;*---------------------------------------------------------------------*/
 ;*    find-package-version ...                                         */
 ;*---------------------------------------------------------------------*/
-(define (find-package-version::PackageVersion name::bstring version)
+(define (find-package-version::PackageVersion name::bstring version::bstring)
    (let ((db::Database (load-database config.rc-directory)))
       (let ((p (hashtable-get db.packages name)))
          (if (isa? p pkg.Package)

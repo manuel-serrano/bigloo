@@ -3,7 +3,7 @@
 ;*    -------------------------------------------------------------    */
 ;*    Author      :  Manuel Serrano                                    */
 ;*    Creation    :  Wed Jul  8 11:42:40 2026                          */
-;*    Last change :  Fri Oct 16 13:37:38 2026 (serrano)                */
+;*    Last change :  Mon Nov 30 10:16:25 2026 (serrano)                */
 ;*    Copyright   :  2026 Manuel Serrano                               */
 ;*    -------------------------------------------------------------    */
 ;*    Utilities                                                        */
@@ -162,6 +162,7 @@
             (lambda (op)
                (let liip ((url url))
                   (trace-item "url=" url)
+                  (trace-item "tmp=" tmp)
                   (let ((ip (open-input-file url)))
                      (unless (input-port? ip)
                         (raise
@@ -196,35 +197,41 @@
    
    (define (git-download url name)
       (error "git-download" "not implemented" url))
-   
-   ;; download the file if it does not exist
-   (let ((tgz (cond
-                 ((or (string-prefix? "http://" url)
-                      (string-prefix? "https://" url))
-                  (http-download url name))
-                 ((string-prefix? "git://" url)
-                  (git-download url name))
-                 ((string-prefix? "file://" url)
-                  (substring url 7))
-                 (else
-                  url))))
-      (if (file-exists? tgz)
-          (cond
-             (sha512
-              (if (string=? (sha512sum-file tgz) sha512)
-                  tgz
-                  (bmp-error "download" "Corrupted tgz" url)))
-             (sha256
-              (if (string=? (sha256sum-file tgz) sha256)
-                  tgz
-                  (bmp-error "download" "Corrupted tgz" url)))
-             (md5
-              (if (string=? (md5sum-file tgz) md5)
-                  tgz
-                  (bmp-error "download" "Corrupted tgz" url)))
-             (else
-              tgz))
-          (bmp-error "download" "Cannot download url" url))))
+
+   (with-trace 'utils "download"
+      (trace-item "url=" url)
+      (trace-item "name=" name)
+      (trace-item "md5=" md5)
+      (trace-item "sha256=" sha256)
+      (trace-item "sha512=" sha512)
+      ;; download the file if it does not exist
+      (let ((tgz (cond
+                    ((or (string-prefix? "http://" url)
+                         (string-prefix? "https://" url))
+                     (http-download url name))
+                    ((string-prefix? "git://" url)
+                     (git-download url name))
+                    ((string-prefix? "file://" url)
+                     (substring url 7))
+                    (else
+                     url))))
+         (if (file-exists? tgz)
+             (cond
+                (sha512
+                 (if (string=? (sha512sum-file tgz) sha512)
+                     tgz
+                     (bmp-error "download" "Corrupted tgz" url)))
+                (sha256
+                 (if (string=? (sha256sum-file tgz) sha256)
+                     tgz
+                     (bmp-error "download" "Corrupted tgz" url)))
+                (md5
+                 (if (string=? (md5sum-file tgz) md5)
+                     tgz
+                     (bmp-error "download" "Corrupted tgz" url)))
+                (else
+                 tgz))
+             (bmp-error "download" "Cannot download url" url)))))
 
 ;*---------------------------------------------------------------------*/
 ;*    tar-header-type ...                                              */
@@ -244,45 +251,48 @@
 ;*    port-untar ...                                                   */
 ;*---------------------------------------------------------------------*/
 (define (port-untar pz::input-port path::bstring outdir::bstring)
-   (let loop ((rootdir #f))
-      (let ((h (tar-read-header pz)))
-	 (if (not h)
-	     rootdir
-	     (case (tar-header-type h)
-		((dir)
-		 (let* ((dir (tar-header-name h))
-                        (path (make-file-name outdir dir)))
-		    (if (or (directory? path) (make-directory path))
-			(loop (or rootdir dir))
-			(raise
-                           (instantiate::&io-write-error
-                              (proc "tarball-untar")
-                              (msg "Cannot create directory")
-                              (obj path))))))
-		((normal)
-		 (let* ((path (make-file-name outdir (tar-header-name h)))
-			(dir (dirname path)))
-		    (when (and (file-exists? dir) (not (directory? dir)))
-		       (delete-file dir))
-		    (unless (file-exists? dir)
-		       (make-directory dir))
-		    (let ((p (open-output-file path)))
-		       (if (output-port? p)
-			   (unwind-protect
-			      (display (tar-read-block h pz) p)
-			      (close-output-port p))
-			   (raise
+   (with-trace 'utils "port-untar"
+      (trace-item "path=" path)
+      (trace-item "outdir=" outdir)
+      (let loop ((rootdir #f))
+         (let ((h (tar-read-header pz)))
+            (if (not h)
+                rootdir
+                (case (tar-header-type h)
+                   ((dir)
+                    (let* ((dir (tar-header-name h))
+                           (path (make-file-name outdir (dirname dir))))
+                       (if (or (directory? path) (make-directory path))
+                           (loop (or rootdir path))
+                           (raise
                               (instantiate::&io-write-error
-                                 (proc "untar")
-                                 (msg "Cannot open file for output")
-                                 (obj p)))))
-		    (loop rootdir)))
-		(else
-		 (raise (instantiate::&io-parse-error
-			   (proc 'tarball-untar)
-			   (msg (format "Illegal file type `~a'"
-                                   (tar-header-type h)))
-			   (obj path)))))))))
+                                 (proc "tarball-untar")
+                                 (msg "Cannot create directory")
+                                 (obj path))))))
+                   ((normal)
+                    (let* ((path (make-file-name outdir (tar-header-name h)))
+                           (dir (dirname path)))
+                       (when (and (file-exists? dir) (not (directory? dir)))
+                          (delete-file dir))
+                       (unless (file-exists? dir)
+                          (make-directory dir))
+                       (let ((p (open-output-file path)))
+                          (if (output-port? p)
+                              (unwind-protect
+                                 (display (tar-read-block h pz) p)
+                                 (close-output-port p))
+                              (raise
+                                 (instantiate::&io-write-error
+                                    (proc "untar")
+                                    (msg "Cannot open file for output")
+                                    (obj p)))))
+                       (loop rootdir)))
+                   (else
+                    (raise (instantiate::&io-parse-error
+                              (proc 'tarball-untar)
+                              (msg (format "Illegal file type `~a'"
+                                      (tar-header-type h)))
+                              (obj path))))))))))
 
 ;*---------------------------------------------------------------------*/
 ;*    tarball-untar ...                                                */
@@ -306,16 +316,15 @@
 ;*    untar ...                                                        */
 ;*---------------------------------------------------------------------*/
 (define (untar::bstring path::bstring outdir::bstring)
-   
-   (when (>= config.verbose 2)
-      (print "  untar " (color 'file path) "\n     -> " (color 'dir outdir)))
-   
-   (let ((dir (if (or (string-suffix? ".tgz" path) (string-suffix? ".gz" path))
-                  (tarball-untar-gz path (dirname outdir))
-                  (tarball-untar path (dirname outdir)))))
-      (unless (string=? dir (basename outdir))
-         (rename-file dir outdir))
-      outdir))
+   (with-trace 'utils "untar"
+      (trace-item "path=" path)
+      (trace-item "outdir=" outdir)
+      (when (>= config.verbose 2)
+         (print "  untar " (color 'file path) "\n     -> " (color 'dir outdir)))
+      (if (or (string-suffix? ".tgz" path)
+              (string-suffix? ".gz" path))
+          (tarball-untar-gz path outdir)
+          (tarball-untar path outdir))))
        
 ;*---------------------------------------------------------------------*/
 ;*    url? ...                                                         */
