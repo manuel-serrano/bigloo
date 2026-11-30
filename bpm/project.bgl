@@ -3,7 +3,7 @@
 ;*    -------------------------------------------------------------    */
 ;*    Author      :  Manuel Serrano                                    */
 ;*    Creation    :  Tue Sep 29 07:54:32 2026                          */
-;*    Last change :  Mon Nov 16 06:38:03 2026 (serrano)                */
+;*    Last change :  Mon Nov 30 07:18:47 2026 (serrano)                */
 ;*    Copyright   :  2026 Manuel Serrano                               */
 ;*    -------------------------------------------------------------    */
 ;*    Project commands                                                 */
@@ -19,8 +19,7 @@
    (import "./package.bgl" . pkg)
    (import "./solver.bgl" . solver)
    (import "./check.bgl" . check)
-   (export init clone load add-pkg install-pkg
-      install-dependencies update-dependencies))
+   (export init clone load add-pkg install-dependencies update-dependencies))
 
 ;*---------------------------------------------------------------------*/
 ;*    template ...                                                     */
@@ -150,9 +149,15 @@
 ;*    add-pkg ...                                                      */
 ;*---------------------------------------------------------------------*/
 (define (add-pkg dir::bstring name::bstring version)
-   (let ((pv::PackageVersion (db.find-package-version name version)))
-      (add-dependency! dir name (or version "*"))
-      (install-dependencies dir)))
+   (bind-values (protocol uinfo host port abspath)
+      (url-parse name)
+      (unless (or (member protocol '("http" "https" "git"))
+                  (string-suffix? ".tar.gz" name)
+                  (string-suffix? ".tgz" name))
+         ;; check if the package exists in the database
+         (db.find-package-version name version)))
+   (add-dependency! dir name (or version "*"))
+   (install-dependencies dir))
 
 ;*---------------------------------------------------------------------*/
 ;*    install-pkg ...                                                  */
@@ -359,7 +364,7 @@
                    :dependencies (cons (list name version) dep))))
          (call-with-output-file path
             (lambda (op)
-               (pkg.pp dep op))))))
+               (pkg.pp sexp op))))))
 
 ;*---------------------------------------------------------------------*/
 ;*    load ...                                                         */
@@ -369,18 +374,17 @@
        (let* ((file (make-file-name path "package.sexp"))
               (l (call-with-input-file file read))
               (version (instantiate::PackageVersion
-                          (version (utils.plist-get l version: #f))
+                          (version (utils.plist-get l version: "*"))
                           (note (utils.plist-get l :note ""))
                           (author (utils.plist-get l :author ""))
                           (homepage (utils.plist-get l :homage ""))
                           (url (utils.plist-get l :url ""))
                           (checksum (utils.plist-get l :checksum ""))
-                          (backends (utils.plist-get l :backends #f))
+                          (backends (utils.plist-get l :backends '()))
                           (bigloo (utils.plist-get l :bigloo "5.0.0"))
                           (dependencies (utils.plist-get l :dependencies '())))))
           (instantiate::Package
-             (name (utils.plist-get l name: #f))
+             (name (utils.plist-get l name: ""))
              (description (utils.plist-get l description: ""))
              (versions (list version))))
-       (utils.error utils.command "Directory is not a bpm project"
-          path)))
+       (utils.error utils.command "Directory is not a bpm project" path)))

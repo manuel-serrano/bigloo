@@ -3,7 +3,7 @@
 ;*    -------------------------------------------------------------    */
 ;*    Author      :  Manuel Serrano                                    */
 ;*    Creation    :  Wed Dec 28 15:44:53 1994                          */
-;*    Last change :  Mon Nov 23 16:22:17 2026 (serrano)                */
+;*    Last change :  Mon Nov 30 07:35:21 2026 (serrano)                */
 ;*    Copyright   :  1994-2026 Manuel Serrano, see LICENSE file        */
 ;*    -------------------------------------------------------------    */
 ;*    The lambda macro-expansion.                                      */
@@ -18,6 +18,7 @@
 	   tools_progn
 	   tools_misc
 	   tools_location
+           tools_error
 	   expand_eps
 	   engine_param
 	   (find-location tools_location))
@@ -42,7 +43,7 @@
 	 ((symbol? args)
 	  args)
 	 ((not (pair? args))
-	  (error "expand" "Illegal argument" args))
+	  (error/src "expand" "Illegal argument" args args))
 	 ((not (and (pair? (car args))
 		    (pair? (cdr (car args)))
 		    (null? (cddr (car args)))))
@@ -69,7 +70,7 @@
                                      ,(%with-lexical ebdgs
                                          (expand-progn body) e #f)))))))
 		    (else
-		     (error #f "Illegal `lambda' form" x)))))
+		     (error/src "lambda" "Illegal form" x x)))))
 	 (set! internal-definition? old-internal)
 	 (replace! x res))))
 
@@ -83,7 +84,7 @@
 	  #unspecified)
 	 ((begin . ?rest)
 	  (if (not (list? rest))
-	      (error 'begin "Illegal `begin' form" expr)
+	      (error/src "begin" "Illegal `begin' form" expr expr)
 	      (with-lexical
 	       (begin-bindings rest)
 	       '_
@@ -98,7 +99,7 @@
 		 #unspecified)
 		((begin . ?rest)
 		 (if (not (list? rest))
-		     (error 'begin "Illegal `begin' form" expr)
+		     (error/src "begin" "Illegal form" expr expr)
 		     (with-lexical
 		      (begin-bindings rest)
 		      '_

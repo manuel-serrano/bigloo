@@ -3,7 +3,7 @@
 ;*    -------------------------------------------------------------    */
 ;*    Author      :  Manuel Serrano                                    */
 ;*    Creation    :  Thu Nov  3 09:58:05 1994                          */
-;*    Last change :  Thu Sep 17 08:43:23 2026 (serrano)                */
+;*    Last change :  Mon Nov 30 07:35:47 2026 (serrano)                */
 ;*    Copyright   :  2002-26 Manuel Serrano                            */
 ;*    -------------------------------------------------------------    */
 ;*    Expanders installation.                                          */
@@ -432,7 +432,7 @@
 	     (let ((nx `(call-with-values
 			   (lambda () ,call)
 			   (lambda ,vars ,@exprs))))
-		(e (evepairify nx x) e)))
+		(e (evepairify-deep nx x) e)))
 	    (else
 	     (expand-error "bind-values" "Illegal form" x)))))
    ;; if
