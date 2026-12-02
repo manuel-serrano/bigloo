@@ -25,7 +25,7 @@ using the class and functions described in this section.
 
 Classes
 -------
-### tar-header ###
+### TarHeader ###
 
 Functions
 ---------

@@ -3,7 +3,7 @@
 ;*    -------------------------------------------------------------    */
 ;*    Author      :  Manuel Serrano                                    */
 ;*    Creation    :  Wed Apr 26 15:32:04 1995                          */
-;*    Last change :  Wed Dec  2 08:30:28 2026 (serrano)                */
+;*    Last change :  Wed Dec  2 08:58:01 2026 (serrano)                */
 ;*    -------------------------------------------------------------    */
 ;*    This module is only used to define all the interpeter primops.   */
 ;*=====================================================================*/
@@ -168,7 +168,7 @@
 	    (class &ftp-error)
 	    (class &ftp-parse-error)
 
-	    (class tar-header)
+	    (class TarHeader)
 
 	    (class thread)
 	    (class EventLoop)

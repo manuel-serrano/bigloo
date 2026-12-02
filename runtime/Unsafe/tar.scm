@@ -3,7 +3,7 @@
 ;*    -------------------------------------------------------------    */
 ;*    Author      :  Manuel Serrano                                    */
 ;*    Creation    :  Thu Mar 23 17:07:04 2006                          */
-;*    Last change :  Thu Jul  2 18:41:41 2026 (serrano)                */
+;*    Last change :  Wed Dec  2 08:59:01 2026 (serrano)                */
 ;*    Copyright   :  2006-26 Manuel Serrano                            */
 ;*    -------------------------------------------------------------    */
 ;*    Read TAR files (rfc1505)                                         */
@@ -52,7 +52,7 @@
 	    __r4_ports_6_10_1
 	    __evenv)
    
-   (export (class tar-header
+   (export (class TarHeader
 	      (name::bstring read-only)
 	      (mode::long read-only)
 	      (uid::long read-only)
@@ -196,7 +196,7 @@
                    (format "invalid checksum (expected: ~s)" chksum)
                    csum2))
                (else
-                (instantiate::tar-header
+                (instantiate::TarHeader
                    (name name)
                    (mode mode)
                    (uid uid)
@@ -228,8 +228,8 @@
    (cond
       ((not (input-port? p))
        (bigloo-type-error "tar-read-header" "input-port" p))
-      ((isa? h tar-header)
-       (with-access::tar-header h (size name)
+      ((isa? h TarHeader)
+       (with-access::TarHeader h (size name)
 	  (let ((n (elong->fixnum size)))
 	     (if (=fx n 0)
 		 #f
@@ -275,7 +275,7 @@
       (let ((h (tar-read-header ip longname)))
 	 (if (not h)
 	     (reverse! lst)
-	     (with-access::tar-header h (type name)
+	     (with-access::TarHeader h (type name)
 		(case type
 		   ((dir)
 		    (let ((path (make-file-name base name)))
@@ -300,14 +300,14 @@
 			     (display (tar-read-block h ip))))
 		       (loop (cons path lst) #f)))
 		   ((symlink)
-		    (with-access::tar-header h (linkname)
+		    (with-access::TarHeader h (linkname)
 		       (let ((path (make-file-name base name)))
 			  (when (file-exists? path)
 			     (delete-file path))
 			  (make-symlink linkname path)
 			  (loop (cons path lst) #f))))
 		   ((longname)
-		    (with-access::tar-header h (name size)
+		    (with-access::TarHeader h (name size)
 		       (let* ((n (modulofx size (tar-record-size)))
 			      (s (+fx size (tar-record-size)))
 			      (s (if (>fx n 0)
@@ -328,8 +328,8 @@
 (define (untar-files ip::input-port files::pair-nil)
    (let loop ()
       (let ((h (tar-read-header ip)))
-	 (when (isa? h tar-header)
-	    (with-access::tar-header h (type name)
+	 (when (isa? h TarHeader)
+	    (with-access::TarHeader h (type name)
 	       (case type
 		  ((dir)
 		   (loop))

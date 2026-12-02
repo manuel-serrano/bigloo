@@ -8,7 +8,7 @@
             (let ((h (tar-read-header pz)))
                (if (not h)
                    lst
-                   (let ((h::tar-header h))
+                   (let ((h::TarHeader h))
                       (case (-> h type)
                          ((dir)
                           (let ((path (-> h name)))

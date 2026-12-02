@@ -3,7 +3,7 @@
 ;*    -------------------------------------------------------------    */
 ;*    Author      :  Manuel Serrano                                    */
 ;*    Creation    :  Wed Jul  8 11:42:40 2026                          */
-;*    Last change :  Mon Nov 30 10:16:25 2026 (serrano)                */
+;*    Last change :  Wed Dec  2 08:59:48 2026 (serrano)                */
 ;*    Copyright   :  2026 Manuel Serrano                               */
 ;*    -------------------------------------------------------------    */
 ;*    Utilities                                                        */
@@ -237,14 +237,14 @@
 ;*    tar-header-type ...                                              */
 ;*---------------------------------------------------------------------*/
 (define (tar-header-type t)
-   (with-access::tar-header t (type)
+   (with-access::TarHeader t (type)
       type))
 
 ;*---------------------------------------------------------------------*/
 ;*    tar-header-name ...                                              */
 ;*---------------------------------------------------------------------*/
 (define (tar-header-name t)
-   (with-access::tar-header t (name)
+   (with-access::TarHeader t (name)
       name))
 
 ;*---------------------------------------------------------------------*/
