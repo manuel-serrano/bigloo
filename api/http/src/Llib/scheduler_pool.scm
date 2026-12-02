@@ -3,7 +3,7 @@
 ;*    -------------------------------------------------------------    */
 ;*    Author      :  Manuel Serrano                                    */
 ;*    Creation    :  Tue Feb 26 07:03:15 2008                          */
-;*    Last change :  Tue Nov 17 06:31:27 2026 (serrano)                */
+;*    Last change :  Wed Dec  2 07:48:49 2026 (serrano)                */
 ;*    Copyright   :  2008-26 Manuel Serrano                            */
 ;*    -------------------------------------------------------------    */
 ;*    Pool scheduler                                                   */
@@ -30,7 +30,7 @@
 
    (export  (class &stack-overflow::&error)
    
-            (class http-pool-scheduler::http-row-scheduler
+            (class HttpPoolScheduler::HttpRowScheduler
 	       (mutex::mutex read-only (default (make-mutex)))
 	       (condv::condvar read-only (default (make-condition-variable)))
 	       (nfree::int (default 0))
@@ -39,27 +39,27 @@
                (kthread (default #unspecified)))))
 
 ;*---------------------------------------------------------------------*/
-;*    scheduler-init! ::http-pool-scheduler ...                        */
+;*    scheduler-init! ::HttpPoolScheduler ...                          */
 ;*---------------------------------------------------------------------*/
-(define-method (scheduler-init! scd::http-pool-scheduler)
-   (with-access::http-pool-scheduler scd (size free nfree)
+(define-method (scheduler-init! scd::HttpPoolScheduler)
+   (with-access::HttpPoolScheduler scd (size free nfree)
       (let ((sz (if (<=fx size 0) 6 size)))
          (set! free (map! (lambda (i) (make-pool-thread scd)) (iota sz 1)))
          (set! nfree sz)
          scd)))
 
 ;*---------------------------------------------------------------------*/
-;*    scheduler-load ::http-pool-scheduler ...                         */
+;*    scheduler-load ::HttpPoolScheduler ...                           */
 ;*---------------------------------------------------------------------*/
-(define-method (scheduler-load scd::http-pool-scheduler)
-   (with-access::http-pool-scheduler scd (naccept size mutex)
+(define-method (scheduler-load scd::HttpPoolScheduler)
+   (with-access::HttpPoolScheduler scd (naccept size mutex)
       (/fx (*fx 100 (-fx size naccept)) (if (<=fx size 0) 4 size))))
 
 ;*---------------------------------------------------------------------*/
-;*    spawn ::http-pool-scheduler ...                                  */
+;*    spawn ::HttpPoolScheduler ...                                    */
 ;*---------------------------------------------------------------------*/
-(define-method (spawn scd::http-pool-scheduler p . args)
-   (with-access::http-pool-scheduler scd ((smutex mutex) condv free nfree)
+(define-method (spawn scd::HttpPoolScheduler p . args)
+   (with-access::HttpPoolScheduler scd ((smutex mutex) condv free nfree)
       (let ((thread #f))
 	 (synchronize smutex
 	    (let loop ()
@@ -68,21 +68,21 @@
 		  (condition-variable-wait! condv smutex)
 		  (loop)))
 	    (set! thread (car free))
-	    (with-access::scdthread thread (userdata)
+	    (with-access::ScdThread thread (userdata)
 	       (set! userdata free)
 	       (set! free (cdr free))
 	       (set! nfree (-fx nfree 1))))
-	 (with-access::scdthread thread (proc mutex condv)
+	 (with-access::ScdThread thread (proc mutex condv)
 	    (set! proc (lambda (s t) (apply p s t args)))
 	    (synchronize mutex
 	       (condition-variable-signal! condv))
 	    thread))))
 
 ;*---------------------------------------------------------------------*/
-;*    spawn5 ::http-pool-scheduler ...                                 */
+;*    spawn5 ::HttpPoolScheduler ...                                   */
 ;*---------------------------------------------------------------------*/
-(define-method (spawn5 scd::http-pool-scheduler p a0 a1 a2 a3 a4)
-   (with-access::http-pool-scheduler scd ((smutex mutex) condv free nfree)
+(define-method (spawn5 scd::HttpPoolScheduler p a0 a1 a2 a3 a4)
+   (with-access::HttpPoolScheduler scd ((smutex mutex) condv free nfree)
       (let ((thread #f))
 	 (synchronize smutex
 	    (let loop ()
@@ -91,11 +91,11 @@
 		  (condition-variable-wait! condv smutex)
 		  (loop)))
 	    (set! thread (car free))
-	    (with-access::scdthread thread (userdata)
+	    (with-access::ScdThread thread (userdata)
 	       (set! userdata free)
 	       (set! free (cdr free))
 	       (set! nfree (-fx nfree 1))))
-	 (with-access::scdthread thread (proc mutex condv)
+	 (with-access::ScdThread thread (proc mutex condv)
 	    (set! proc (lambda (s t) (p s t a0 a1 a2 a3 a4)))
 	    (synchronize mutex
 	       (condition-variable-signal! condv))
@@ -105,7 +105,7 @@
 ;*    pool-thread-body ...                                             */
 ;*---------------------------------------------------------------------*/
 (define (pool-thread-body t)
-   (with-access::scdthread t (proc userdata mutex condv scheduler)
+   (with-access::ScdThread t (proc userdata mutex condv scheduler)
       (signal sigsegv
 	 (lambda (n)
 	    (raise
@@ -121,9 +121,9 @@
 	       (make-scheduler-error-handler t)
 	       (proc scheduler t))
 	    ;; go back to the free pool
-	    (with-access::http-pool-scheduler scheduler ((smutex mutex)
-                                                         (scondv condv)
-                                                         free nfree abort)
+	    (with-access::HttpPoolScheduler scheduler ((smutex mutex)
+                                                       (scondv condv)
+                                                       free nfree abort)
 	       (synchronize smutex
 		  (set-cdr! userdata free)
 		  (set! free userdata)
@@ -136,7 +136,7 @@
 ;*    make-pool-thread ...                                             */
 ;*---------------------------------------------------------------------*/
 (define (make-pool-thread scd)
-   (letrec ((t (instantiate::scdthread
+   (letrec ((t (instantiate::ScdThread
 		  (name (gensym 'pool-scheduler))
 		  (scheduler scd)
 		  (body (lambda () (pool-thread-body t))))))

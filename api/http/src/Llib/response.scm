@@ -3,7 +3,7 @@
 ;*    -------------------------------------------------------------    */
 ;*    Author      :  Manuel Serrano                                    */
 ;*    Creation    :  Mon Nov  2 11:53:54 2026                          */
-;*    Last change :  Mon Nov  2 12:29:25 2026 (serrano)                */
+;*    Last change :  Wed Dec  2 07:51:55 2026 (serrano)                */
 ;*    Copyright   :  2026 Manuel Serrano                               */
 ;*    -------------------------------------------------------------    */
 ;*    http responses                                                   */
@@ -17,7 +17,7 @@
    (import __http_utils
       __http_types)
 
-    (export (generic http-response::symbol ::%http-response ::obj ::socket)))
+    (export (generic http-response::symbol ::HttpResponse ::obj ::socket)))
 
 ;*---------------------------------------------------------------------*/
 ;*    output-timeout-set! ...                                          */
@@ -81,7 +81,7 @@
 ;*    http-file-not-found ...                                          */
 ;*---------------------------------------------------------------------*/
 (define (http-file-not-found file server)
-   (instantiate::http-response-string
+   (instantiate::HttpResponseString
       (start-line "HTTP/1.1 404 Not Found")
       (server server)
       (header '((Cache-Control: . "no-cache") (Pragma: . "no-cache")))))
@@ -89,22 +89,22 @@
 ;*---------------------------------------------------------------------*/
 ;*    http-response ...                                                */
 ;*---------------------------------------------------------------------*/
-(define-generic (http-response::symbol r::%http-response request socket))
+(define-generic (http-response::symbol r::HttpResponse request socket))
 
 ;*---------------------------------------------------------------------*/
-;*    http-response ::http-response-string ...                         */
+;*    http-response ::HttpResponseString ...                           */
 ;*---------------------------------------------------------------------*/
-(define-method (http-response r::http-response-string request socket)
+(define-method (http-response r::HttpResponseString request socket)
    (with-trace 'http "http-response::http-response-string"
-      (with-access::http-response-string r (start-line
-                                              header
-                                              content-type charset
-                                              server content-length
-                                              bodyp body
-                                              timeout)
+      (with-access::HttpResponseString r (start-line
+                                            header
+                                            content-type charset
+                                            server content-length
+                                            bodyp body
+                                            timeout)
 	 (let* ((p (socket-output socket))
 		(body body)
-		(connection (with-access::http-request request (connection)
+		(connection (with-access::HttpRequest request (connection)
 			       connection))
 		(clen (if (=elong content-length #e-1)
 			  (string-length body)
@@ -126,7 +126,7 @@
 ;*---------------------------------------------------------------------*/
 ;*    http-response-range ...                                          */
 ;*---------------------------------------------------------------------*/
-(define (http-response-range range r::http-response-file request socket::socket)
+(define (http-response-range range r::HttpResponseFile request socket::socket)
 
    (define (http-parse-range range)
       
@@ -164,7 +164,7 @@
 
    (define (response-error status-line request socket header server)
       (http-response
-       (instantiate::http-response-string
+       (instantiate::HttpResponseString
 	  (start-line status-line)
 	  (server server)
 	  (header header))
@@ -172,10 +172,10 @@
        socket))
 
    (define (response-header conn beg end size p r file)
-      (with-access::http-response-file r (start-line header
+      (with-access::HttpResponseFile r (start-line header
 					    content-type charset
 					    server)
-	 (with-access::http-request request (http)
+	 (with-access::HttpRequest request (http)
 	    ;; partial content header
 	    (display http p)
 	    (http-write-line p " 206 Partial Content")
@@ -203,7 +203,7 @@
 	    ;; close the header
 	    (http-write-line p))))
    
-   (with-access::http-response-file r (start-line file bodyp timeout server)
+   (with-access::HttpResponseFile r (start-line file bodyp timeout server)
       (let ((size (file-size file)))
 	 (if (>=elong size #e0)
 	     (with-handler
@@ -213,7 +213,7 @@
                       request socket '() server))
 		(bind-values (beg end)
 		   (http-parse-range range)
-		   (with-access::http-request request (connection host port path)
+		   (with-access::HttpRequest request (connection host port path)
 		      (let ((p (socket-output socket)))
 			 ;; fill the default arguments
 			 (unless end (set! end (-elong size #e1)))
@@ -242,8 +242,8 @@
 ;*---------------------------------------------------------------------*/
 ;*    http-response-regular-file ...                                   */
 ;*---------------------------------------------------------------------*/
-(define (http-response-regular-file r::http-response-file request socket::socket)
-   (with-access::http-response-file r (start-line header
+(define (http-response-regular-file r::HttpResponseFile request socket::socket)
+   (with-access::HttpResponseFile r (start-line header
 					 content-type charset
 					 server file bodyp
 					 size offset
@@ -255,7 +255,7 @@
 			     fs
 			     (-elong fs offset))))))
 	 (if (>=elong size #e0)
-	     (with-access::http-request request ((reqconn connection))
+	     (with-access::HttpRequest request ((reqconn connection))
 		(let ((connection (or respconn reqconn))
 		      (p (socket-output socket)))
 		   (output-timeout-set! p timeout)
@@ -278,12 +278,12 @@
                 request socket)))))
 
 ;*---------------------------------------------------------------------*/
-;*    http-response ::http-response-file ...                           */
+;*    http-response ::HttpResponseFile ...                             */
 ;*---------------------------------------------------------------------*/
-(define-method (http-response r::http-response-file request socket)
-   (with-trace 'http "http-response ::http-response-file"
-      (with-access::http-response-file r (start-line header file)
-	 (with-access::http-request request (header)
+(define-method (http-response r::HttpResponseFile request socket)
+   (with-trace 'http "http-response ::HttpResponseFile"
+      (with-access::HttpResponseFile r (start-line header file)
+	 (with-access::HttpRequest request (header)
 	    (cond
 	       ((http-header-field header range:)
 		=>

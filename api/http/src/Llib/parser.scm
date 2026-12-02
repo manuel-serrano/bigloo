@@ -3,7 +3,7 @@
 ;*    -------------------------------------------------------------    */
 ;*    Author      :  Manuel Serrano                                    */
 ;*    Creation    :  Fri Nov 12 13:55:24 2004                          */
-;*    Last change :  Mon Nov  2 10:42:54 2026 (serrano)                */
+;*    Last change :  Wed Dec  2 07:49:48 2026 (serrano)                */
 ;*    Copyright   :  2004-26 Manuel Serrano                            */
 ;*    -------------------------------------------------------------    */
 ;*    The HTTP request management                                      */
@@ -20,7 +20,7 @@
 
    (import  __http_types)
    
-   (export  (http-parse-request::http-request ::socket ::int)))
+   (export  (http-parse-request::HttpRequest ::socket ::int)))
 
 
 ;*---------------------------------------------------------------------*/
@@ -45,7 +45,7 @@
 (define (http-parse-request sock id)
    (let ((port (socket-input sock)))
       (let ((req (read/rp request-line-grammar port id sock)))
-	 (with-access::http-request req (socket)
+	 (with-access::HttpRequest req (socket)
 	    (set! socket sock)
 	    req))))
 
@@ -75,7 +75,7 @@
 		    (string-append (the-substring 0 10) "...")
 		    (the-string))))
 	  (raise
-	     (instantiate::&io-parse-method-error
+	     (instantiate::IoParseMethodError
 		(proc (format "request-line-grammar(~a)"
 			 (socket-hostname socket)))
 		(msg "Method not implemented")
@@ -151,7 +151,7 @@
 	       (let ((ip (input-port-name pi))
 		     (port (or actual-port port 80)))
 		  (if (string? host)
-		      (instantiate::http-proxy-request
+		      (instantiate::HttpProxyRequest
 			 (id id)
 			 (method method)
 			 (http http-version)
@@ -167,7 +167,7 @@
 			 (transfer-encoding te)
 			 (authorization pauth)
 			 (connection connection))
-		      (instantiate::http-server-request
+		      (instantiate::HttpServerRequest
 			 (id id)
 			 (method method)
 			 (http http-version)

@@ -3,7 +3,7 @@
 ;*    -------------------------------------------------------------    */
 ;*    Author      :  Manuel Serrano                                    */
 ;*    Creation    :  Fri Feb 22 11:19:21 2008                          */
-;*    Last change :  Mon Nov 16 08:43:37 2026 (serrano)                */
+;*    Last change :  Wed Dec  2 07:48:11 2026 (serrano)                */
 ;*    Copyright   :  2008-26 Manuel Serrano                            */
 ;*    -------------------------------------------------------------    */
 ;*    Specification of the various http schedulers                     */
@@ -16,11 +16,11 @@
    
    (library pthread)
    
-   (export (class scdthread::pthread
+   (export (class ScdThread::pthread
 	      (proc::procedure (default (lambda (t) #f)))
 	      (condv::condvar read-only (default (make-condition-variable)))
 	      (mutex::mutex read-only (default (make-mutex)))
-	      (scheduler::http-scheduler (default (class-nil http-scheduler)))
+	      (scheduler::HttpScheduler (default (class-nil HttpScheduler)))
 	      (info::obj (default #unspecified))
 	      (request::obj (default #f))
 	      (onerror::obj (default #f))
@@ -36,7 +36,7 @@
 
 	   (class &ignore-exception::&exception)
 	   
-	   (abstract-class http-scheduler
+	   (abstract-class HttpScheduler
 	      (scheduler-init!)
               (socket (default #f))
               (port::long (default -1))
@@ -49,26 +49,26 @@
 	      (accept-timeout::long read-only (default (*fx 10 1000)))
 	      (keep-alive-timeout::long read-only (default 0)))
 
-	   (abstract-class http-row-scheduler::http-scheduler)
+	   (abstract-class HttpRowScheduler::HttpScheduler)
 	   
-	   (generic scheduler-init! ::http-scheduler)
-	   (generic scheduler-load::int ::http-scheduler)
+	   (generic scheduler-init! ::HttpScheduler)
+	   (generic scheduler-load::int ::HttpScheduler)
 
-	   (generic spawn ::http-scheduler ::procedure . args)
-	   (generic spawn0 ::http-scheduler ::procedure)
-	   (generic spawn1 ::http-scheduler ::procedure ::obj)
-	   (generic spawn2 ::http-scheduler ::procedure ::obj ::obj)
-	   (generic spawn3 ::http-scheduler ::procedure ::obj ::obj ::obj)
-	   (generic spawn4 ::http-scheduler ::procedure ::obj ::obj ::obj ::obj)
-	   (generic spawn5 ::http-scheduler ::procedure ::obj ::obj ::obj ::obj ::obj)
+	   (generic spawn ::HttpScheduler ::procedure . args)
+	   (generic spawn0 ::HttpScheduler ::procedure)
+	   (generic spawn1 ::HttpScheduler ::procedure ::obj)
+	   (generic spawn2 ::HttpScheduler ::procedure ::obj ::obj)
+	   (generic spawn3 ::HttpScheduler ::procedure ::obj ::obj ::obj)
+	   (generic spawn4 ::HttpScheduler ::procedure ::obj ::obj ::obj ::obj)
+	   (generic spawn5 ::HttpScheduler ::procedure ::obj ::obj ::obj ::obj ::obj)
 	   
-	   (generic stage ::http-scheduler ::obj ::procedure . args)
-	   (generic stage0 ::http-scheduler ::obj ::procedure)
-	   (generic stage1 ::http-scheduler ::obj ::procedure ::obj)
-	   (generic stage2 ::http-scheduler ::obj ::procedure ::obj ::obj)
-	   (generic stage3 ::http-scheduler ::obj ::procedure ::obj ::obj ::obj)
-	   (generic stage4 ::http-scheduler ::obj ::procedure ::obj ::obj ::obj ::obj)
-	   (generic stage5 ::http-scheduler ::obj ::procedure ::obj ::obj ::obj ::obj ::obj)
+	   (generic stage ::HttpScheduler ::obj ::procedure . args)
+	   (generic stage0 ::HttpScheduler ::obj ::procedure)
+	   (generic stage1 ::HttpScheduler ::obj ::procedure ::obj)
+	   (generic stage2 ::HttpScheduler ::obj ::procedure ::obj ::obj)
+	   (generic stage3 ::HttpScheduler ::obj ::procedure ::obj ::obj ::obj)
+	   (generic stage4 ::HttpScheduler ::obj ::procedure ::obj ::obj ::obj ::obj)
+	   (generic stage5 ::HttpScheduler ::obj ::procedure ::obj ::obj ::obj ::obj ::obj)
 	   
 	   (generic thread-info ::obj)
 	   (generic thread-info-set! ::obj ::obj)
@@ -91,12 +91,12 @@
 ;*     - it avoids installing a new error handler at the entry         */
 ;*       of each stage by using a per-thread handler.                  */
 ;*     - it avoids creating closure for handlers by storing the        */
-;*       free variables of the handler inside scdthread specific       */
+;*       free variables of the handler inside ScdThread specific       */
 ;*       fields.                                                       */
 ;*---------------------------------------------------------------------*/
 (define-macro (with-stage-handler handler args . body)
    (let ((len (length args)))
-      `(with-access::scdthread thread (onerror error-args-length error-args)
+      `(with-access::ScdThread thread (onerror error-args-length error-args)
 	  (set! onerror ,handler)
 	  (set! error-args-length ,len)
 	  ,@(map (lambda (v i)
@@ -106,10 +106,10 @@
 	  ,@body)))
 
 ;*---------------------------------------------------------------------*/
-;*    scheduler-init! ::http-scheduler ...                             */
+;*    scheduler-init! ::HttpScheduler ...                             */
 ;*---------------------------------------------------------------------*/
-(define-generic (scheduler-init! scd::http-scheduler)
-   (with-access::http-scheduler scd (onrequest onerror)
+(define-generic (scheduler-init! scd::HttpScheduler)
+   (with-access::HttpScheduler scd (onrequest onerror)
       (unless (correct-arity? onrequest 1)
          (error scd "Illegal onrequest handler arity" onrequest))
       (cond
@@ -121,96 +121,96 @@
    scd)
 
 ;*---------------------------------------------------------------------*/
-;*    scheduler-stat ::http-scheduler ...                              */
+;*    scheduler-stat ::HttpScheduler ...                              */
 ;*---------------------------------------------------------------------*/
-(define-generic (scheduler-stat scd::http-scheduler))
+(define-generic (scheduler-stat scd::HttpScheduler))
 
 ;*---------------------------------------------------------------------*/
-;*    scheduler-load ::http-scheduler ...                              */
+;*    scheduler-load ::HttpScheduler ...                              */
 ;*---------------------------------------------------------------------*/
-(define-generic (scheduler-load scd::http-scheduler) 100)
+(define-generic (scheduler-load scd::HttpScheduler) 100)
 
 ;*---------------------------------------------------------------------*/
 ;*    spawn ...                                                        */
 ;*---------------------------------------------------------------------*/
-(define-generic (spawn scd::http-scheduler proc::procedure . args)
+(define-generic (spawn scd::HttpScheduler proc::procedure . args)
    (apply stage scd #f proc args))
 
 ;*---------------------------------------------------------------------*/
 ;*    spawn0 ...                                                       */
 ;*---------------------------------------------------------------------*/
-(define-generic (spawn0 scd::http-scheduler proc::procedure)
+(define-generic (spawn0 scd::HttpScheduler proc::procedure)
    (spawn scd proc))
 
 ;*---------------------------------------------------------------------*/
 ;*    spawn1 ...                                                       */
 ;*---------------------------------------------------------------------*/
-(define-generic (spawn1 scd::http-scheduler proc::procedure a0)
+(define-generic (spawn1 scd::HttpScheduler proc::procedure a0)
    (spawn scd proc a0))
 
 ;*---------------------------------------------------------------------*/
 ;*    spawn2 ...                                                       */
 ;*---------------------------------------------------------------------*/
-(define-generic (spawn2 scd::http-scheduler proc::procedure a0 a1)
+(define-generic (spawn2 scd::HttpScheduler proc::procedure a0 a1)
    (spawn scd proc a0 a1))
 
 ;*---------------------------------------------------------------------*/
 ;*    spawn3 ...                                                       */
 ;*---------------------------------------------------------------------*/
-(define-generic (spawn3 scd::http-scheduler proc::procedure a0 a1 a2)
+(define-generic (spawn3 scd::HttpScheduler proc::procedure a0 a1 a2)
    (spawn scd proc a0 a1 a2))
 
 ;*---------------------------------------------------------------------*/
 ;*    spawn4 ...                                                       */
 ;*---------------------------------------------------------------------*/
-(define-generic (spawn4 scd::http-scheduler proc::procedure a0 a1 a2 a3)
+(define-generic (spawn4 scd::HttpScheduler proc::procedure a0 a1 a2 a3)
    (spawn scd proc a0 a1 a2 a3))
 
 ;*---------------------------------------------------------------------*/
 ;*    spawn5 ...                                                       */
 ;*---------------------------------------------------------------------*/
-(define-generic (spawn5 scd::http-scheduler proc::procedure a0 a1 a2 a3 a4)
+(define-generic (spawn5 scd::HttpScheduler proc::procedure a0 a1 a2 a3 a4)
    (spawn scd proc a0 a1 a2 a3 a4))
 
 ;*---------------------------------------------------------------------*/
 ;*    stage ...                                                        */
 ;*---------------------------------------------------------------------*/
-(define-generic (stage scd::http-scheduler thread proc::procedure . args))
+(define-generic (stage scd::HttpScheduler thread proc::procedure . args))
 
 ;*---------------------------------------------------------------------*/
 ;*    stage0 ...                                                       */
 ;*---------------------------------------------------------------------*/
-(define-generic (stage0 scd::http-scheduler thread proc::procedure)
+(define-generic (stage0 scd::HttpScheduler thread proc::procedure)
    (stage scd thread proc))
 
 ;*---------------------------------------------------------------------*/
 ;*    stage1 ...                                                       */
 ;*---------------------------------------------------------------------*/
-(define-generic (stage1 scd::http-scheduler thread proc::procedure a0)
+(define-generic (stage1 scd::HttpScheduler thread proc::procedure a0)
    (stage scd thread proc a0))
 
 ;*---------------------------------------------------------------------*/
 ;*    stage2 ...                                                       */
 ;*---------------------------------------------------------------------*/
-(define-generic (stage2 scd::http-scheduler thread proc::procedure a0 a1)
+(define-generic (stage2 scd::HttpScheduler thread proc::procedure a0 a1)
    (stage scd thread proc a0 a1))
 
 ;*---------------------------------------------------------------------*/
 ;*    stage3 ...                                                       */
 ;*---------------------------------------------------------------------*/
-(define-generic (stage3 scd::http-scheduler thread proc::procedure a0 a1 a2)
+(define-generic (stage3 scd::HttpScheduler thread proc::procedure a0 a1 a2)
    (stage scd thread proc a0 a1 a2))
 
 ;*---------------------------------------------------------------------*/
 ;*    stage4 ...                                                       */
 ;*---------------------------------------------------------------------*/
-(define-generic (stage4 scd::http-scheduler thread proc::procedure a0 a1 a2 a3)
+(define-generic (stage4 scd::HttpScheduler thread proc::procedure a0 a1 a2 a3)
    (stage scd thread proc a0 a1 a2 a3))
 
 ;*---------------------------------------------------------------------*/
 ;*    stage5 ...                                                       */
 ;*---------------------------------------------------------------------*/
-(define-generic (stage5 scd::http-scheduler thread proc::procedure a0 a1 a2 a3 a4)
+(define-generic (stage5 scd::HttpScheduler thread proc::procedure a0 a1 a2 a3 a4)
    (stage scd thread proc a0 a1 a2 a3 a4))
 
 ;*---------------------------------------------------------------------*/
@@ -231,17 +231,17 @@
    (set! *thread-info* info))
 	  
 ;*---------------------------------------------------------------------*/
-;*    thread-info ::scdthread ...                                      */
+;*    thread-info ::ScdThread ...                                      */
 ;*---------------------------------------------------------------------*/
-(define-method (thread-info th::scdthread)
-   (with-access::scdthread th (info)
+(define-method (thread-info th::ScdThread)
+   (with-access::ScdThread th (info)
       info))
 
 ;*---------------------------------------------------------------------*/
-;*    thread-info ::scdthread ...                                      */
+;*    thread-info ::ScdThread ...                                      */
 ;*---------------------------------------------------------------------*/
-(define-method (thread-info-set! th::scdthread i)
-   (with-access::scdthread th (info)
+(define-method (thread-info-set! th::ScdThread i)
+   (with-access::ScdThread th (info)
       (set! info i)))
 
 ;*---------------------------------------------------------------------*/
@@ -266,8 +266,8 @@
 ;*    scheduler-error-handler ...                                      */
 ;*---------------------------------------------------------------------*/
 (define (scheduler-error-handler e t)
-   (with-access::scdthread t (onerror error-args-length error-args scheduler)
-      (with-access::http-scheduler scheduler (abort)
+   (with-access::ScdThread t (onerror error-args-length error-args scheduler)
+      (with-access::HttpScheduler scheduler (abort)
          (when (=fx abort 0)
             (if (procedure? onerror)
                 (let ((onerr onerror))

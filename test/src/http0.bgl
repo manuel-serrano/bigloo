@@ -3,7 +3,7 @@
 ;*    -------------------------------------------------------------    */
 ;*    Author      :  manuel serrano                                    */
 ;*    Creation    :  Fri Nov  6 09:06:15 2026                          */
-;*    Last change :  Mon Nov 16 07:49:53 2026 (serrano)                */
+;*    Last change :  Wed Dec  2 07:59:54 2026 (serrano)                */
 ;*    Copyright   :  2026 manuel serrano                               */
 ;*    -------------------------------------------------------------    */
 ;*    Testing HTTP servers                                             */
@@ -217,56 +217,56 @@ X-Foo: 23\r\n"
    :cond-expand (library ssl)
    :result #t)
 
-(define-test http-scheduler
-   http-scheduler
+(define-test HttpScheduler
+   HttpScheduler
    :cond-expand (library http)
    :result class?)
 
-(define-test http-pool-scheduler
-   http-pool-scheduler
+(define-test HttpPoolScheduler
+   HttpPoolScheduler
    :cond-expand (library http)
    :result class?)
 
-(define-test %http-message
-   %http-message
+(define-test HttpMessage
+   HttpMessage
    :cond-expand (library http)
    :result class?)
 
-(define-test http-request
-   http-request
+(define-test HttpRequest
+   HttpRequest
    :cond-expand (library http)
    :result class?)
 
-(define-test %http-response
-   %http-response
+(define-test HttpResponse
+   HttpResponse
    :cond-expand (library http)
    :result class?)
 
-(define-test http-response-string
-   http-response-string
+(define-test HttpResponseString
+   HttpResponseString
    :cond-expand (library http)
    :result class?)
 
-(define-test http-response-file
-   http-response-file
+(define-test HttpResponseFile
+   HttpResponseFile
    :cond-expand (library http)
    :result class?)
 
-(define-test &io-parse-method-error
-   &io-parse-method-error
+(define-test IoParseMethodError
+   IoParseMethodError
    :cond-expand (library http)
    :result class?)
 
 (define-test http-server-run
    (let* ((port 8888)
           (srv (make-server-socket port)))
-      (letrec ((scd (instantiate::http-pool-scheduler
+      (letrec ((scd (instantiate::HttpPoolScheduler
                        (onready (lambda (s)
                                    (let ((r (get 'http port http0.filename)))
                                       (http-server-abort scd)
                                       (string? r))))
-                       (onrequest (lambda (req::http-request)
-                                     (instantiate::http-response-file
+                       (onrequest (lambda (req::HttpRequest)
+                                     (instantiate::HttpResponseFile
                                         (file req.abspath)))))))
          (http-server-run scd srv)
          #t))
@@ -276,9 +276,9 @@ X-Foo: 23\r\n"
 (define-test http-server-run
    (let* ((port 8887)
           (srv (make-server-socket port)))
-      (letrec* ((scd (instantiate::http-pool-scheduler
-                        (onrequest (lambda (req::http-request)
-                                      (instantiate::http-response-file
+      (letrec* ((scd (instantiate::HttpPoolScheduler
+                        (onrequest (lambda (req::HttpRequest)
+                                      (instantiate::HttpResponseFile
                                          (file req.abspath))))))
                 (evl (instantiate::event-loop)))
          (then* (make-promise
@@ -304,13 +304,13 @@ X-Foo: 23\r\n"
           (key (read-private-key "./scripts/recette-key.pem"))
           (cert (read-certificate "./scripts/recette-cert.pem"))
           (srv (make-ssl-server-socket port :cert cert :pkey key)))
-      (letrec ((scd (instantiate::http-pool-scheduler
+      (letrec ((scd (instantiate::HttpPoolScheduler
                        (onready (lambda (s)
                                    (let ((r (get 'https port http0.filename)))
                                       (http-server-abort scd)
                                       (string? r))))
-                       (onrequest (lambda (req::http-request)
-                                     (instantiate::http-response-file
+                       (onrequest (lambda (req::HttpRequest)
+                                     (instantiate::HttpResponseFile
                                         (file req.abspath)))))))
          (http-server-run scd srv)
          #t))
@@ -322,12 +322,12 @@ X-Foo: 23\r\n"
           (srv (make-server-socket port))
           (mutex (make-mutex))
           (condv (make-condition-variable)))
-      (letrec ((scd (instantiate::http-pool-scheduler
+      (letrec ((scd (instantiate::HttpPoolScheduler
                        (onready (lambda (s)
                                    (synchronize mutex
                                       (condition-variable-broadcast! condv))))
-                       (onrequest (lambda (req::http-request)
-                                     (instantiate::http-response-file
+                       (onrequest (lambda (req::HttpRequest)
+                                     (instantiate::HttpResponseFile
                                         (file req.abspath)))))))
          (synchronize mutex
             (thread-start!

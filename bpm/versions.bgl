@@ -3,7 +3,7 @@
 ;*    -------------------------------------------------------------    */
 ;*    Author      :  Manuel Serrano                                    */
 ;*    Creation    :  Fri Oct  2 08:48:41 2026                          */
-;*    Last change :  Mon Nov 30 07:57:27 2026 (serrano)                */
+;*    Last change :  Tue Dec  1 08:03:08 2026 (serrano)                */
 ;*    Copyright   :  2026 Manuel Serrano                               */
 ;*    -------------------------------------------------------------    */
 ;*    Dealing with versions                                            */
@@ -93,8 +93,8 @@
       (else
        (let ((l (string-split vexpr "|")))
           (if (<fx (length l) 2)
-              (utils.error/loc "compile-vexpr"
-                 "Illegal version expression" vexpr loc)
+              (lambda (v::bstring)
+                 (string=? v vexpr))
               (let ((ps (map (lambda (ve)
                                 (compile (string-trim-both ve) loc))
                            l)))

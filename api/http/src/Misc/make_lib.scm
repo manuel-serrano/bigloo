@@ -3,7 +3,7 @@
 ;*    -------------------------------------------------------------    */
 ;*    Author      :  Manuel Serrano                                    */
 ;*    Creation    :  Fri Aug  9 14:00:32 2013                          */
-;*    Last change :  Wed Nov  4 09:14:52 2026 (serrano)                */
+;*    Last change :  Wed Dec  2 07:47:33 2026 (serrano)                */
 ;*    Copyright   :  2013-26 Manuel Serrano                            */
 ;*    -------------------------------------------------------------    */
 ;*    THe module used to build the http heap file.                     */
@@ -27,21 +27,21 @@
 
    (eval   (export-all)
 
-           (class http-scheduler)
-           (class http-row-scheduler)
-           (class http-pool-scheduler)
+           (class HttpScheduler)
+           (class HttpRowScheduler)
+           (class HttpPoolScheduler)
 	   
-	   (class %http-message)
+	   (class HttpMessage)
 
-	   (class http-request)
-	   (class http-server-request)
-	   (class http-proxy-request)
+	   (class HttpRequest)
+	   (class HttpServerRequest)
+	   (class HttpProxyRequest)
 
-	   (class %http-response)
-	   (class http-response-proxy)
-	   (class %http-response-server)
-	   (class http-response-string)
-	   (class http-response-async)
-	   (class http-response-abort)
-	   (class http-response-file)
-	   (class http-response-error)))
+	   (class HttpResponse)
+	   (class HttpResponseProxy)
+	   (class HttpResponseServer)
+	   (class HttpResponseString)
+	   (class HttpResponseAsync)
+	   (class HttpResponseAbort)
+	   (class HttpResponseFile)
+	   (class HttpResponseError)))

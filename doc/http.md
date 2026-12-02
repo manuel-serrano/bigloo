@@ -173,18 +173,18 @@ HTTP features require multi-threading and ssl support.
   (library pthread))
 ```
 
-### http-scheduler ###
+### HttpScheduler ###
 This is the super class of HTTP schedulers that are implementations of
 HTTP server. 
 
 To start an HTTP server, see ```http-server-run``` below.
 
-### http-pool-scheduler ###
-This is currently the only available implementation of an `http-scheduler`.
+### HttpPoolScheduler ###
+This is currently the only available implementation of an `HttpScheduler`.
 The fields are:
 
   * `onrequest`: a function that is invoked on each new request. It is
-  passed a `http-request` object.
+  passed a `HttpRequest` object.
   * `onready`: an optional function that is invoked when the server is
   ready to receive HTTP requests. When provided, `onready`
   is passed the scheduler itself.
@@ -197,7 +197,7 @@ The fields are:
   * `keep-alive-timeout`: a timeout, in milli-second, to keep alive HTTP/1.1
   requests that ask it.
 
-### %http-message ###
+### HttpMessage ###
 This is the super class of all http request. Its fields are:
 
   * `seconds`: a time stamp in seconds for that message.
@@ -208,7 +208,7 @@ This is the super class of all http request. Its fields are:
   of `-1` if that length is unknown.
   * `charset`: the character encoding of the message.
 
-### http-request ###
+### HttpRequest ###
 The class of HTTP requests, i.e., incoming messsages. Its fields are:
 
   * `id`: an identifier.
@@ -228,7 +228,7 @@ The class of HTTP requests, i.e., incoming messsages. Its fields are:
   * `connection-timeout`: the timeout of `keep-alive` requests.
   
 
-### %http-response ###
+### HttpResponse ###
 The class of HTTP responses, i.e. outgoing messages.
 
   * `content-type`: the mime type of the response.
@@ -237,33 +237,33 @@ The class of HTTP responses, i.e. outgoing messages.
   * `server`: the server name
   * `timeout`: a timeout for delivering the response.
 
-### http-response-string ###
+### HttpResponseString ###
 This class is to be used to return a Bigloo string as response.
 
   * `body`: the character of the response.
 
-### http-response-file ###
+### HttpResponseFile ###
 This class is to be used to return the whole content of a file to a client.
 
   * `file`: the file to be returned.
   * `size`: how many characters of that file to be transfered.
   * `offset`: a character offset in the file.
   
-Although, file delivery can be implemented with `http-response-string` with
+Although, file delivery can be implemented with `HttpResponseString` with
 a code such as:
 
 ```bigloo
-(instantiate::http-response-string
+(instantiate::HttpResponseString
    (body (call-with-input-file path read-string)))
 ```
 
 This is not a recommended practice as the implementation of the
-`http-response-file` is generally significantly more efficient. On the
-host platform that supports it, `http-response-file` uses the system
+`HttpResponseFile` is generally significantly more efficient. On the
+host platform that supports it, `HttpResponseFile` uses the system
 feature that enables transfering a file without explictly reading its
 characters in user lang.
 
-### &io-parse-method-error ###
+### IoParseMethodError ###
 
 This class is used to notify HTTP message parsing errors.
 

@@ -3,7 +3,7 @@
 ;*    -------------------------------------------------------------    */
 ;*    Author      :  Manuel Serrano                                    */
 ;*    Creation    :  Tue Sep 29 07:54:32 2026                          */
-;*    Last change :  Mon Nov 30 18:12:49 2026 (serrano)                */
+;*    Last change :  Tue Dec  1 07:33:44 2026 (serrano)                */
 ;*    Copyright   :  2026 Manuel Serrano                               */
 ;*    -------------------------------------------------------------    */
 ;*    Project commands                                                 */
@@ -155,21 +155,26 @@
       (trace-item "dir=" dir)
       (bind-values (protocol uinfo host port abspath)
          (url-parse name)
-         (if (or (member protocol '("http" "https" "git"))
-                 (string-suffix? ".tar.gz" name)
-                 (string-suffix? ".tgz" name))
-             (let* ((temp-name (prefix (basename abspath)))
+         (if (member protocol '("http" "https" "git" "file" "*"))
+             (let* ((name (if (string=? protocol "*")
+                              (if (file-name-absolute? name)
+                                  name
+                                  (file-name-canonicalize
+                                     (make-file-name (pwd) name)))))
+                    (temp-name (prefix (basename abspath)))
                     (tgz (utils.download name temp-name)))
                 (let* ((pkg-dir (utils.untar tgz (make-file-name dir "pkg")))
-                       (pkg::Package (load pkg-dir))
+                       (pkg::Package (load pkg-dir :url name))
                        (pv::PackageVersion (car pkg.versions)))
+                   (trace-item "pkg-dir=" pkg-dir)
                    (add-dependency! dir pkg.name pv.version)
-                   (install-pkg-makefile pkg pv (make-file-name dir "pkg"))))
+                   (lock-dependency! dir)
+                   (update-dependencies dir)))
              (begin
                 ;; check if the package exists in the database
                 (db.find-package-version name version)
-                (add-dependency! dir name version))))
-      (install-dependencies dir)))
+                (install-dependencies dir)
+                (lock-dependency! dir))))))
 
 ;*---------------------------------------------------------------------*/
 ;*    install-pkg ...                                                  */
@@ -195,7 +200,6 @@
                   (fprint op "OBJ ?= obj")
                   (newline op))))
          (download-pkg-and-makefile p pv (make-file-path (pwd) "pkg")))
-      (add-dependency! dir p.name pv.version)
       (utils.verb
          (format "installing package ~a..."
             (utils.color 'command p.name)))))
@@ -204,12 +208,16 @@
 ;*    pkg-installed? ...                                               */
 ;*---------------------------------------------------------------------*/
 (define (pkg-installed? dir::bstring name::bstring pv::PackageVersion)
-   (let ((base (make-file-path dir "pkg" name)))
-      (when (directory? base)
-         (let ((file (make-file-name base "package.sexp")))
-            (when (file-exists? file)
-               (let ((sexp (call-with-input-file file read)))
-                  (null? (pkg.compare-package-version pv sexp))))))))
+   (with-trace 'project "pkg-installed?"
+      (trace-item "dir=" dir)
+      (trace-item "name=" name)
+      (trace-item "pv=" pv)
+      (let ((base (make-file-path dir "pkg" name)))
+         (when (directory? base)
+            (let ((file (make-file-name base "package.sexp")))
+               (when (file-exists? file)
+                  (let ((sexp (call-with-input-file file read)))
+                     (null? (pkg.compare-package-version pv sexp)))))))))
 
 ;*---------------------------------------------------------------------*/
 ;*    old-pkg-installed? ...                                           */
@@ -255,31 +263,37 @@
                                  (install-pkg-makefile p v (make-file-path dir "pkg"))
                                  (install-pkg dir p v))))
                 (cdr (reverse r)))
-             (print (utils.color 'error p) "cannot resolve")))))
+             (utils.error "install-dependencies" "cannot resolve dependencies"
+                p.name)))))
 
 ;*---------------------------------------------------------------------*/
 ;*    update-dependencies ...                                          */
 ;*---------------------------------------------------------------------*/
 (define (update-dependencies dir::bstring)
-   (let* ((p::Package (load dir))
-          (r (solver.resolve-package p #f)))
-      (when (file-exists? (make-file-path dir "pkg" "Makefile.pkg"))
-         (delete-file (make-file-path dir "pkg" "Makefile.pkg"))
-         (call-with-output-file (make-file-path dir "pkg" "Makefile.pkg")
-            (lambda (op)
-               (display "" op))))
-      (if (pair? r)
-          (for-each (lambda (d)
-                       (let ((p::Package (car d))
-                             (v::PackageVersion (cdr d)))
-                          (if (pkg-installed? dir p.name v)
-                              (install-pkg-makefile p v (make-file-path dir "pkg"))
-                              (begin
-                                 (when (old-pkg-installed? dir p.name)
-                                    (backup-old-pkg dir p.name))
-                                 (install-pkg dir p v)))))
-             (cdr (reverse r)))
-          (print (utils.color 'error p) "cannot resolve"))))
+   (with-trace 'project "update-dependencies"
+      (trace-item "dir=" dir)
+      (let* ((p::Package (load dir))
+             (r (solver.resolve-package p #f)))
+         (trace-item "p=" p)
+         (trace-item "r=" r)
+         (when (file-exists? (make-file-path dir "pkg" "Makefile.pkg"))
+            (delete-file (make-file-path dir "pkg" "Makefile.pkg"))
+            (call-with-output-file (make-file-path dir "pkg" "Makefile.pkg")
+               (lambda (op)
+                  (display "" op))))
+         (if (pair? r)
+             (for-each (lambda (d)
+                          (let ((p::Package (car d))
+                                (v::PackageVersion (cdr d)))
+                             (if (pkg-installed? dir p.name v)
+                                 (install-pkg-makefile p v (make-file-path dir "pkg"))
+                                 (begin
+                                    (when (old-pkg-installed? dir p.name)
+                                       (backup-old-pkg dir p.name))
+                                    (install-pkg dir p v)))))
+                (cdr (reverse r)))
+             (utils.error "update-dependencies" "cannot resolve dependencies"
+                p.name)))))
 
 ;*---------------------------------------------------------------------*/
 ;*    download-pkg-and-makefile ...                                    */
@@ -412,9 +426,29 @@
                   (pkg.pp sexp op)))))))
 
 ;*---------------------------------------------------------------------*/
+;*    lock-dependency! ...                                             */
+;*---------------------------------------------------------------------*/
+(define (lock-dependency! dir::bstring)
+   (with-trace 'project "lock-dependency!"
+      (trace-item "dir=" dir)
+      (call-with-output-file (make-file-name dir "package-lock.sexp")
+         (lambda (op)
+            (let ((p::Package (load dir)))
+               (display "(\n" op)
+               (for-each (lambda (d)
+                            (let ((p::Package (car d))
+                                  (v::PackageVersion (cdr d)))
+                               (fprintf op "  (name: ~s\n" p.name)
+                               (fprintf op "   version: ~s\n" v.version)
+                               (fprintf op "   url: ~s\n" v.url)
+                               (fprintf op "   checksuml: ~s)\n" v.checksum)))
+                  (solver.resolve-package p #f))
+               (display ")" op))))))
+
+;*---------------------------------------------------------------------*/
 ;*    load ...                                                         */
 ;*---------------------------------------------------------------------*/
-(define (load path::bstring)
+(define (load path::bstring #!key url)
    (with-trace 'project "load"
       (trace-item "path=" path)
       (if (is-a-project? path)
@@ -425,13 +459,20 @@
                              (note (utils.plist-get l :note ""))
                              (author (utils.plist-get l :author ""))
                              (homepage (utils.plist-get l :homage ""))
-                             (url (utils.plist-get l :url ""))
+                             (url (or url (utils.plist-get l :url "")))
                              (checksum (utils.plist-get l :checksum ""))
                              (backends (utils.plist-get l :backends '()))
                              (bigloo (utils.plist-get l :bigloo "5.0.0"))
-                             (dependencies (utils.plist-get l :dependencies '())))))
-             (instantiate::Package
-                (name (utils.plist-get l name: ""))
-                (description (utils.plist-get l description: ""))
-                (versions (list version))))
+                             (dependencies (utils.plist-get l :dependencies '()))))
+                 (name (utils.plist-get l name: (prefix (basename path)))))
+             (trace-item "name=" name)
+             (let ((old (db.get-package name)))
+                (if (isa? old pkg.Package)
+                    (let ((p::Package old))
+                       (set! p.versions (cons version p.versions))
+                       p)
+                    (instantiate::Package
+                       (name name)
+                       (description (utils.plist-get l description: ""))
+                       (versions (list version))))))
           (utils.error utils.command "Directory is not a bpm project" path))))

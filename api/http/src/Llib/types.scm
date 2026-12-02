@@ -3,7 +3,7 @@
 ;*    -------------------------------------------------------------    */
 ;*    Author      :  Manuel Serrano                                    */
 ;*    Creation    :  Tue May 14 09:04:28 2024                          */
-;*    Last change :  Thu Nov 12 07:41:17 2026 (serrano)                */
+;*    Last change :  Wed Dec  2 07:46:08 2026 (serrano)                */
 ;*    Copyright   :  2024-26 Manuel Serrano                            */
 ;*    -------------------------------------------------------------    */
 ;*    HTTP public types                                                */
@@ -14,14 +14,14 @@
 ;*---------------------------------------------------------------------*/
 (module __http_types
    
-   (export (abstract-class %http-message
+   (export (abstract-class HttpMessage
 	      (seconds::elong read-only (default (current-seconds)))
 	      (socket (default #f))
 	      (header::pair-nil (default '()))
 	      (content-length::elong read-only (default #e-1))
 	      (charset (default #f)))
 	   
-	   (class http-request::%http-message
+	   (class HttpRequest::HttpMessage
 	      (%user (default #f))
 	      (id::int read-only (default -1))
 	      (transfer-encoding (default #f))
@@ -38,16 +38,16 @@
 	      (authorization (default #f))
 	      (connection-timeout::int (default 0)))
 	   
-	   (final-class http-server-request::http-request)
+	   (final-class HttpServerRequest::HttpRequest)
 	   
-	   (class http-proxy-request::http-request)
+	   (class HttpProxyRequest::HttpRequest)
 	   
-	   (abstract-class %http-response::%http-message
+	   (abstract-class HttpResponse::HttpMessage
 	      (content-type::bstring (default "text/html"))
 	      (bodyp::bool read-only (default #t))
               (timeout::int (default 0)))
 	   
-	   (class http-response-proxy::%http-response
+	   (class HttpResponseProxy::HttpResponse
 	      (http::symbol read-only (default 'HTTP/1.1))
 	      (host::bstring read-only (default "localhost"))
 	      (scheme::symbol read-only (default 'http))
@@ -58,27 +58,27 @@
 	      (remote-timeout read-only)
 	      (connection-timeout read-only))
 	   
-	   (abstract-class %http-response-server::%http-response
+	   (abstract-class HttpResponseServer::HttpResponse
 	      (server::bstring (default "localhost"))
  	      (start-line::bstring (default "HTTP/1.1 200 Ok")))
 	   
-	   (class http-response-string::%http-response-server
+	   (class HttpResponseString::HttpResponseServer
 	      (body::bstring read-only (default "")))
 	   
-	   (class http-response-file::%http-response-server
+	   (class HttpResponseFile::HttpResponseServer
 	      (file::bstring read-only)
 	      (size::elong (default #e-1))
 	      (offset::elong (default #e-1))
 	      (connection (default #f)))
 	   
-	   (class http-response-async::%http-response
+	   (class HttpResponseAsync::HttpResponse
 	      (async::procedure read-only)
 	      (ctx::obj (default 'hop)))
 	   
-	   (class http-response-abort::%http-response)
+	   (class HttpResponseAbort::HttpResponse)
 	   
-	   (class http-response-error::%http-response
+	   (class HttpResponseError::HttpResponse
 	      (err::obj read-only))
 
-	   (class &io-parse-method-error::&io-parse-error)))
+	   (class IoParseMethodError::&io-parse-error)))
 

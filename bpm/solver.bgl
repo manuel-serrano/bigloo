@@ -3,7 +3,7 @@
 ;*    -------------------------------------------------------------    */
 ;*    Author      :  Manuel Serrano                                    */
 ;*    Creation    :  Mon Oct 12 09:14:11 2026                          */
-;*    Last change :  Wed Nov 18 07:14:50 2026 (serrano)                */
+;*    Last change :  Tue Dec  1 07:39:34 2026 (serrano)                */
 ;*    Copyright   :  2026 Manuel Serrano                               */
 ;*    -------------------------------------------------------------    */
 ;*    The dependencies solver.                                         */
@@ -25,12 +25,17 @@
 (define (resolve-package p::Package versions)
    (with-trace 'solver "resolve-package"
       (trace-item "p=" p)
-      (trace-item "v=" versions)
-      (resolve-package-version p
-         (if (not versions)
-             p.versions
-             (resolve-versions-flat p (list versions)))
-         '())))
+      (trace-item "versions=" (or versions p.versions))
+      (trace-item "dependencies=" (map (lambda (pv::PackageVersion)
+                                          pv.dependencies)
+                                     p.versions))
+      (filter (lambda (e)
+                 (not (eq? (car e) p)))
+         (resolve-package-version p
+            (if (not versions)
+                p.versions
+                (resolve-versions-flat p (list versions)))
+            '()))))
 
 ;*---------------------------------------------------------------------*/
 ;*    resolve-package-version ...                                      */
@@ -45,10 +50,10 @@
              (let ((pv (cdr e)))
                 (if (memq pv pvs)
                     env
-                    #f))
+                    pv))
              (let loop ((pvs pvs))
                 (if (null? pvs)
-                    #f
+                    p
                     (let* ((pv (car pvs))
                            (rdeps (resolve-package-version-dependencies pv
                                      (cons (cons p pv) env))))
@@ -99,6 +104,7 @@
    (with-trace 'solver "resolve-versions-flat"
       (trace-item "p=" p)
       (trace-item "constraints=" constraints)
+      (trace-item "versions=" p.versions)
       (let ((table (make-hashtable :keys 'string)))
          (filter (lambda (ctt::bstring)
                     (let ((c (versions.compile ctt)))
@@ -108,9 +114,9 @@
                                           (hashtable-put! table pv.version pv))))
                           p.versions)))
             constraints)
-         (let ((l (hashtable->list table)))
-            (trace-item l)
-            l))))
+         (let ((cvs (hashtable->list table)))
+            (trace-item "versions/c=" cvs)
+            cvs))))
 
 ;*---------------------------------------------------------------------*/
 ;*    cartesian-product ...                                            */

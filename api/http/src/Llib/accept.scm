@@ -3,7 +3,7 @@
 ;*    -------------------------------------------------------------    */
 ;*    Author      :  Manuel Serrano                                    */
 ;*    Creation    :  Mon Sep  1 08:35:47 2008                          */
-;*    Last change :  Mon Nov 16 06:19:47 2026 (serrano)                */
+;*    Last change :  Wed Dec  2 07:50:52 2026 (serrano)                */
 ;*    Copyright   :  2008-26 Manuel Serrano                            */
 ;*    -------------------------------------------------------------    */
 ;*    http accept loop                                                 */
@@ -27,13 +27,13 @@
 	    __http_scheduler-pool
 	    __http_pipeline)
 
-   (export  (generic http-server-run ::http-scheduler ::socket
+   (export  (generic http-server-run ::HttpScheduler ::socket
                #!key
                (wait::bool #f)
                (event-loop #f)
                (blacklist::pair-nil '()))
 
-            (generic http-server-abort ::http-scheduler)))
+            (generic http-server-abort ::HttpScheduler)))
 
 ;*---------------------------------------------------------------------*/
 ;*    tune-socket! ...                                                 */
@@ -44,7 +44,7 @@
 ;*---------------------------------------------------------------------*/
 ;*    server-exec ...                                                  */
 ;*---------------------------------------------------------------------*/
-(define (server-exec scd::http-scheduler event-loop proc)
+(define (server-exec scd::HttpScheduler event-loop proc)
    (when (procedure? proc)
       (if event-loop
           (event-loop-exec event-loop proc scd)
@@ -53,24 +53,24 @@
 ;*---------------------------------------------------------------------*/
 ;*    http-server-run ...                                              */
 ;*---------------------------------------------------------------------*/
-(define-generic (http-server-run scd::http-scheduler serv::socket
+(define-generic (http-server-run scd::HttpScheduler serv::socket
                    #!key
                    (wait::bool #f)
                    (event-loop #f)
                    (blacklist::pair-nil '()))
    (with-trace 'http "http-server-run"
       (trace-item "scd=" scd)
-      (with-access::http-scheduler scd (socket port)
+      (with-access::HttpScheduler scd (socket port)
          (if socket
-             (error "http-server-run" "http-scheduler already running" scd)
+             (error "http-server-run" "HttpScheduler already running" scd)
              (begin
                 (set! socket serv)
                 (set! port (socket-port-number socket)))))
       (when event-loop (event-loop-inc! event-loop))
       (tune-socket! serv)
-      (with-access::http-scheduler scd (onready)
+      (with-access::HttpScheduler scd (onready)
          (server-exec scd event-loop onready))
-      (with-access::http-scheduler scd (accept-timeout onend abort socket)
+      (with-access::HttpScheduler scd (accept-timeout onend abort socket)
          (let ((table (blacklist-table blacklist))
                (timeout accept-timeout))
             (let loop ((id 1))
@@ -93,10 +93,10 @@
                       (loop (+fx id 1))))))))))
 
 ;*---------------------------------------------------------------------*/
-;*    http-server-abort ::http-scheduler ...                           */
+;*    http-server-abort ::HttpScheduler ...                            */
 ;*---------------------------------------------------------------------*/
-(define-generic (http-server-abort scd::http-scheduler)
-   (with-access::http-scheduler scd (abort socket port)
+(define-generic (http-server-abort scd::HttpScheduler)
+   (with-access::HttpScheduler scd (abort socket port)
       (when socket
          (when (=fx abort 0)
             (socket-close socket)
@@ -120,7 +120,7 @@
 ;*---------------------------------------------------------------------*/
 ;*    http-server-run ::http-pool-scheduler ...                        */
 ;*---------------------------------------------------------------------*/
-(define-method (http-server-run scd::http-pool-scheduler serv::socket
+(define-method (http-server-run scd::HttpPoolScheduler serv::socket
                   #!key
                   (wait::bool #f)
                   (event-loop #f)
@@ -129,9 +129,9 @@
    (define dummybuf (make-string 512))
    (define idmutex (make-spinlock "pool-scheduler"))
    (define idcount 0)
-   (define nbthreads (with-access::http-pool-scheduler scd (nfree) nfree))
+   (define nbthreads (with-access::HttpPoolScheduler scd (nfree) nfree))
    (define table (blacklist-table blacklist))
-   (define timeout (with-access::http-pool-scheduler scd (accept-timeout) accept-timeout))
+   (define timeout (with-access::HttpPoolScheduler scd (accept-timeout) accept-timeout))
    
    (define (get-next-id)
       (if (=fx (trace-level) 0)
@@ -142,7 +142,7 @@
 		v))))
    
    (define (scheduler-load-add! scd inc)
-      (with-access::http-pool-scheduler scd (mutex naccept)
+      (with-access::HttpPoolScheduler scd (mutex naccept)
 	 (synchronize mutex
 	    (set! naccept (+fx naccept inc)))))
    
@@ -152,7 +152,7 @@
       (exception-notify e)
       #unspecified)
    
-   (define (connect-stage scd::http-pool-scheduler thread)
+   (define (connect-stage scd::HttpPoolScheduler thread)
       (with-trace 'http "connect-stage"
          (trace-item "scd=" scd)
          (trace-item "thread=" thread)
@@ -165,11 +165,11 @@
             (let loop ()
                (scheduler-load-add! scd 1)
                (with-stage-handler accept-error-handler (scd)
-                  (with-access::scdthread thread (inbuf outbuf flushbuf)
+                  (with-access::ScdThread thread (inbuf outbuf flushbuf)
                      (let ((sock (socket-accept serv
                                     :inbuf inbuf
                                     :outbuf outbuf)))
-                        (with-access::http-pool-scheduler scd (abort onend mutex)
+                        (with-access::HttpPoolScheduler scd (abort onend mutex)
                            (cond
                               ((socket-blacklist? sock table)
                                (notify-reject sock)
@@ -193,15 +193,15 @@
                                      timeout 'connect)
                                   ;; go back to the accept stage
                                   (loop))))))))))
-         (with-access::http-pool-scheduler scd (abort)
+         (with-access::HttpPoolScheduler scd (abort)
             (unless (>fx abort 0)
                (connect-stage scd thread)))))
    
    (with-trace 'http "http-server-run"
       (trace-item "scd=" scd)
-      (with-access::http-scheduler scd (socket port)
+      (with-access::HttpScheduler scd (socket port)
          (if socket
-             (error "http-server-run" "http-scheduler already running" scd)
+             (error "http-server-run" "HttpScheduler already running" scd)
              (begin
                 (set! socket serv)
                 (set! port (socket-port-number socket)))))
@@ -215,11 +215,11 @@
             (spawn scd connect-stage)
             (loop (-fx i 1))))
       ;; notify ready
-      (with-access::http-pool-scheduler scd (onready)
+      (with-access::HttpPoolScheduler scd (onready)
          (server-exec scd event-loop onready))
       ;; wait for the abort thread is waiting
       (when wait
-         (with-access::http-pool-scheduler scd (abort kthread mutex condv)
+         (with-access::HttpPoolScheduler scd (abort kthread mutex condv)
             (set! kthread
                (instantiate::pthread
                   (body (lambda ()
@@ -230,10 +230,10 @@
             (when event-loop (event-loop-dec! event-loop))))))
 
 ;*---------------------------------------------------------------------*/
-;*    http-server-abort ::http-pool-scheduler ...                      */
+;*    http-server-abort ::HttpPoolScheduler ...                        */
 ;*---------------------------------------------------------------------*/
-(define-method (http-server-abort scd::http-pool-scheduler)
-   (with-access::http-pool-scheduler scd (kthread mutex condv onerror)
+(define-method (http-server-abort scd::HttpPoolScheduler)
+   (with-access::HttpPoolScheduler scd (kthread mutex condv onerror)
       (synchronize mutex
          (call-next-method))
       (when kthread
@@ -243,20 +243,20 @@
 ;*---------------------------------------------------------------------*/
 ;*    http-server-run ...                                              */
 ;*---------------------------------------------------------------------*/
-(define-method (http-server-run scd::http-nothread-scheduler serv::socket
+(define-method (http-server-run scd::HttpNothreadScheduler serv::socket
                   #!key
                   (wait::bool #f)
                   (event-loop #f)
                   (blacklist::pair-nil '()))
    (with-trace 'http "http-server-run"
       (trace-item "scd=" scd)
-      (with-access::http-scheduler scd (socket port)
+      (with-access::HttpScheduler scd (socket port)
          (if socket
-             (error "http-server-run" "http-scheduler already running" scd)
+             (error "http-server-run" "HttpScheduler already running" scd)
              (begin
                 (set! socket serv)
                 (set! port (socket-port-number socket)))))
-      (with-access::http-scheduler scd (accept-timeout abort onend)
+      (with-access::HttpScheduler scd (accept-timeout abort onend)
          (letrec* ((table (blacklist-table blacklist))
                    (timeout accept-timeout)
                    (thread (nothread-scheduler-get-fake-thread
@@ -264,7 +264,7 @@
                                  (let loop ()
                                     (with-handler
                                        (make-scheduler-error-handler thread)
-                                       (with-access::scdthread thread (inbuf outbuf)
+                                       (with-access::ScdThread thread (inbuf outbuf)
                                           (let loop ((id 1))
                                              (let ((s (socket-accept
                                                          serv
@@ -289,7 +289,7 @@
                                                     (loop (+fx id 1)))))))
                                        (loop)))))))
             (tune-socket! serv)
-            (with-access::http-scheduler scd (onready)
+            (with-access::HttpScheduler scd (onready)
                (server-exec scd event-loop onready))
             (if wait
                 (thread-join! (thread-start-joinable! thread))

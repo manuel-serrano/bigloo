@@ -3,7 +3,7 @@
 ;*    -------------------------------------------------------------    */
 ;*    Author      :  Manuel Serrano                                    */
 ;*    Creation    :  Sat Sep 20 20:23:18 2008                          */
-;*    Last change :  Wed Nov  4 09:20:06 2026 (serrano)                */
+;*    Last change :  Wed Dec  2 07:58:01 2026 (serrano)                */
 ;*    Copyright   :  2008-26 Manuel Serrano                            */
 ;*    -------------------------------------------------------------    */
 ;*    Stage macros (optmization)                                       */
@@ -34,7 +34,7 @@
 			(eargs (map (lambda (x) (e x e)) args))
 			(stg (string->symbol (format "stage~a" (length args)))))
 		     `(let ((,s ,escd))
-			 (if (isa? ,s http-row-scheduler)
+			 (if (isa? ,s HttpRowScheduler)
 			     (,eproc ,s ,ethread ,@eargs)
 			     (,stg ,s ,ethread ,eproc ,@eargs)))))
 		 (else

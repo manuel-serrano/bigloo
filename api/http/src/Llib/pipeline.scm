@@ -3,7 +3,7 @@
 ;*    -------------------------------------------------------------    */
 ;*    Author      :  Manuel Serrano                                    */
 ;*    Creation    :  Thu Sep  4 09:28:11 2008                          */
-;*    Last change :  Wed Nov  4 09:11:10 2026 (serrano)                */
+;*    Last change :  Wed Dec  2 07:51:23 2026 (serrano)                */
 ;*    Copyright   :  2008-26 Manuel Serrano                            */
 ;*    -------------------------------------------------------------    */
 ;*    The pipeline into which requests transit.                        */
@@ -24,7 +24,7 @@
 	   __http_parser
            __http_response)
 
-   (export (stage-request ::http-scheduler ::thread ::obj ::int ::socket ::obj ::symbol)))
+   (export (stage-request ::HttpScheduler ::thread ::obj ::int ::socket ::obj ::symbol)))
 
 ;*---------------------------------------------------------------------*/
 ;*    *socket-mutex* ...                                               */
@@ -62,7 +62,7 @@
 ;*    This stage is in charge of parsing the request. It produces a    */
 ;*    request object which is passed to the next stage.                */
 ;*---------------------------------------------------------------------*/
-(define (stage-request scd::http-scheduler thread evloop id sock timeout mode)
+(define (stage-request scd::HttpScheduler thread evloop id sock timeout mode)
    (with-trace 'http "stage-request"
       (trace-item "scd=" scd)
       (trace-item "thread=" thread)
@@ -86,7 +86,7 @@
 ;*    debug-request ...                                                */
 ;*---------------------------------------------------------------------*/
 (define (debug-request req)
-   (with-access::http-request req (method scheme host port path header)
+   (with-access::HttpRequest req (method scheme host port path header)
       (with-output-to-port (current-error-port)
 	 (lambda ()
 	    (display* method " " scheme "://"
@@ -101,7 +101,7 @@
 ;*---------------------------------------------------------------------*/
 ;*    stage-request-error-handler ...                                  */
 ;*---------------------------------------------------------------------*/
-(define (stage-request-error-handler e scd::http-scheduler id sock mode)
+(define (stage-request-error-handler e scd::HttpScheduler id sock mode)
 
    ;; is the error raised of a timeout in a keep-alive connection?
    (define (keep-alive-ellapsed-error? e)
@@ -118,7 +118,7 @@
       (trace-item "sock=" sock)
 
       (unless (keep-alive-ellapsed-error? e)
-         (with-access::http-scheduler scd (onerror)
+         (with-access::HttpScheduler scd (onerror)
             (when onerror
                (onerror e #f)))
          (when (and (isa? e &io-unknown-host-error) (not (socket-down? sock)))
@@ -130,9 +130,9 @@
                   #unspecified)
                ;; we will try to answer the error to the client
                (unless (isa? e &io-sigpipe-error)
-                  (let* ((req (instantiate::http-request
+                  (let* ((req (instantiate::HttpRequest
                                  (socket sock)))
-                         (resp (instantiate::http-response-error
+                         (resp (instantiate::HttpResponseError
                                   (err e))))
                      (http-response resp req sock))))))
       
@@ -149,9 +149,9 @@
 ;*    http-response-static? ...                                        */
 ;*---------------------------------------------------------------------*/
 (define (http-response-static? resp)
-   (or (isa? resp http-response-file)
-       (isa? resp http-response-string)
-       (isa? resp http-response-abort)))
+   (or (isa? resp HttpResponseFile)
+       (isa? resp HttpResponseString)
+       (isa? resp HttpResponseAbort)))
 
 ;*---------------------------------------------------------------------*/
 ;*    stage-response ...                                               */
@@ -166,7 +166,7 @@
       (trace-item "id=" id)
       (trace-item "req=" req)
       (with-stage-handler response-error-handler (scd req)
-         (with-access::http-scheduler scd (onrequest)
+         (with-access::HttpScheduler scd (onrequest)
             (let ((res (if (isa? evloop event-loop)
                            (event-loop-call evloop onrequest req)
                            (onrequest req))))
@@ -174,17 +174,17 @@
                (cond
                   ((http-response-static? res)
                    (stage scd thread stage-static-answer id req res))
-                  ((isa? res http-response-async)
+                  ((isa? res HttpResponseAsync)
                    (stage scd thread stage-async-answer evloop id req res))
-                  ((isa? res %http-response)
+                  ((isa? res HttpResponse)
                    (stage scd thread stage-dynamic-answer id req res))
                   ((string? res)
                    (stage scd thread stage-static-answer id req
-                      (instantiate::http-response-string
+                      (instantiate::HttpResponseString
                          (body res))))
                   ((number? res)
                    (stage scd thread stage-static-answer id req
-                      (instantiate::http-response-string
+                      (instantiate::HttpResponseString
                          (body (number->string res)))))
                   (else
                    (error scd "Illegal response" res))))))))
@@ -192,9 +192,9 @@
 ;*---------------------------------------------------------------------*/
 ;*    response-error-handler ...                                       */
 ;*---------------------------------------------------------------------*/
-(define (response-error-handler e scd::http-scheduler req)
+(define (response-error-handler e scd::HttpScheduler req)
    ;; notify the error
-   (with-access::http-scheduler scd (onerror)
+   (with-access::HttpScheduler scd (onerror)
       (when onerror (onerror scd e)))
    ;; when the error is a response, we transmit it to the next stage
    ;; when the error is an exception, we create a response that it
@@ -203,19 +203,19 @@
       (lambda (e)
 	 (exception-notify e)
 	 ;; there is nothing we can do but aborting the request
-	 (socket-shutdown (with-access::http-request req (socket) socket))
+	 (socket-shutdown (with-access::HttpRequest req (socket) socket))
 	 #unspecified)
       ;; try to send the error message
-      (if (isa? e %http-response)
-	  (with-access::http-request req (socket)
+      (if (isa? e HttpResponse)
+	  (with-access::HttpRequest req (socket)
 	     (http-response e req socket))
 	  (begin
 	     (exception-notify e)
 	     ;; generate a legal response for the next stage (although
 	     ;; this response denotes the error).
-	     (let ((resp (instantiate::http-response-error
+	     (let ((resp (instantiate::HttpResponseError
 			    (err e))))
-		(with-access::http-request req (socket)
+		(with-access::HttpRequest req (socket)
 		   (http-response resp req socket)
 		   ;; abort this request
 		   (socket-shutdown socket)
@@ -256,7 +256,7 @@
       (trace-item "req=" req)
       (trace-item "res=" res)
       (with-stage-handler exec-error-handler (scd req)
-         (with-access::http-request req (socket method scheme port host path connection)
+         (with-access::HttpRequest req (socket method scheme port host path connection)
             (let* ((in (socket-input socket))
                    (out (socket-output socket))
                    (rtmt (input-port-timeout in))
@@ -268,7 +268,7 @@
                ;; next requests
                (input-port-buffer-set! in (string-copy (input-port-buffer in)))
                (output-port-buffer-set! out (string-copy (output-port-buffer out)))
-               (with-access::http-response-async res (async)
+               (with-access::HttpResponseAsync res (async)
                   (let ((mutex (make-mutex))
                         (condv (make-condition-variable)))
                      (let ((resps #f))
@@ -296,7 +296,7 @@
 ;*---------------------------------------------------------------------*/
 ;*    stage-exec ...                                                   */
 ;*---------------------------------------------------------------------*/
-(define (stage-exec scd thread id req res::%http-response)
+(define (stage-exec scd thread id req res::HttpResponse)
    (with-trace 'http "stage-exec"
       (trace-item "scd=" scd)
       (trace-item "thread=" thread)
@@ -304,7 +304,7 @@
       (trace-item "req=" req)
       (trace-item "res=" res)
       (with-stage-handler exec-error-handler (scd req)
-         (with-access::http-request req (socket method scheme port host path)
+         (with-access::HttpRequest req (socket method scheme port host path)
             (let ((conn (http-response res req socket)))
                (case conn
                   ((keep-alive)
@@ -318,7 +318,7 @@
                           1)
                          (else
                           (keep-alive++)
-                          (with-access::http-scheduler scd (keep-alive-timeout)
+                          (with-access::HttpScheduler scd (keep-alive-timeout)
                              keep-alive-timeout)))))
                   ((persistent)
                    #f)
@@ -330,7 +330,7 @@
 ;*    exec-error-handler ...                                           */
 ;*---------------------------------------------------------------------*/
 (define (exec-error-handler e scd req)
-   (with-access::http-request req (socket id)
+   (with-access::HttpRequest req (socket id)
       ;; first, close the socket, anycase
       (socket-shutdown socket)
       (unless (isa? e &io-sigpipe-error)
