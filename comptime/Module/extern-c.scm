@@ -3,7 +3,7 @@
 ;*    -------------------------------------------------------------    */
 ;*    Author      :  manuel serrano                                    */
 ;*    Creation    :  Thu Jun 11 08:51:54 2026                          */
-;*    Last change :  Tue Nov 17 15:05:53 2026 (serrano)                */
+;*    Last change :  Wed Dec  2 10:55:38 2026 (serrano)                */
 ;*    Copyright   :  2026 manuel serrano                               */
 ;*    -------------------------------------------------------------    */
 ;*    Module5 extern plugins                                           */
@@ -135,20 +135,21 @@
    
    (define (parse-type id affinity::symbol name clause mod::BglModule)
 
-      (define (add-affinity-coercion! from to c)
+      (define (add-affinity-coercion! id affinity from to c)
 	 (if (coercer? c)
-	     (let ((check (caar (coercer-check-op c)))
-		   (conv (caar (coercer-coerce-op c))))
-		(let ((nx (cond
-			     ((and (eq? check #t) (eq? conv #t))
-			      `(coerce ,from ,to () ()))
-			     ((eq? check #t)
-			      `(coerce ,from ,to () (,conv)))
-			     ((eq? conv #t)
-			      `(coerce ,from ,to (,check) ()))
-			     (else
-			      `(coerce ,from ,to (,check) (,conv))))))
-		   (type-parser #t (localize clause nx) (list clause))))
+             (add-coercion! (find-type from) (find-type to)
+                (map (lambda (check-op)
+                        (cons (car check-op)
+                           (if (eq? (cdr check-op) affinity)
+                               (find-type id)
+                               (cdr check-op))))
+                   (coercer-check-op c))
+                (map (lambda (coerce-op)
+                        (cons (car coerce-op)
+                           (if (eq? (cdr coerce-op) affinity)
+                               (find-type id)
+                               (cdr coerce-op))))
+                   (coercer-coerce-op c)))
 	     (error/loc mod
 		(format "Impossible type affinity from ~a to ~a"  from to)
 		clause x)))
@@ -159,14 +160,15 @@
 		    (obj (find-type 'obj))
 		    (->c (find-coercer obj aff))
 		    (c-> (find-coercer aff obj)))
-		(add-affinity-coercion! id 'obj c->)
-		(add-affinity-coercion! 'obj id ->c)
+		(add-affinity-coercion! id affinity id 'obj c->)
+		(add-affinity-coercion! id affinity 'obj id ->c)
 		(type-parser #t
 		   (localize clause
 		      `(coerce ,id ,affinity () ())) (list clause))
 		(type-parser #t
 		   (localize clause
-		      `(coerce ,affinity ,id () ())) (list clause)))
+		      `(coerce ,affinity ,id () ())) (list clause))
+                )
 	     (error/loc mod "Affinity type unknown" clause x)))
 
       (unless (type-exists? id)
