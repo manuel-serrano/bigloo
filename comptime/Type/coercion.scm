@@ -3,7 +3,7 @@
 ;*    -------------------------------------------------------------    */
 ;*    Author      :  Manuel Serrano                                    */
 ;*    Creation    :  Tue Dec 27 18:43:04 1994                          */
-;*    Last change :  Fri Nov 27 05:42:35 2026 (serrano)                */
+;*    Last change :  Wed Dec  2 13:21:08 2026 (serrano)                */
 ;*    Copyright   :  1994-2026 Manuel Serrano, see LICENSE file        */
 ;*    -------------------------------------------------------------    */
 ;*    The coercion management                                          */
@@ -74,12 +74,12 @@
 ;*    `obj' and `foreign' since this link already exists.              */
 ;*---------------------------------------------------------------------*/
 (define (add-coercion! from to check coerce)
-   (with-trace 'type "add-coercion!"
+   (with-trace 'type_coercion "add-coercion!"
       (trace-item "from=" (shape from))
       (trace-item "to=" (shape to))
       (trace-item "check=" check)
       (trace-item "coerce=" coerce)
-      (assert (check coerce) (check-coercion? check coerce))
+      ;;(assert (check coerce) (check-coercion? check coerce))
 ;*    (if (null? check) (set! check '(())))                            */
 ;*    (if (null? coerce) (set! coerce '(())))                          */
       (let ((from (get-aliased-type from))

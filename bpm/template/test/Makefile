@@ -11,9 +11,9 @@ OBJECTS = test.o @PKG@.o
 .SUFFIXES: .bgl .o .class .wasm
 
 check:
-	if [ "grep backends ../package.sexp | awk '{print $$2}' | grep c" -a "`$(BIGLOO) -config backend-c`" = "#t" ]; then $(MAKE) c; fi
-	if [ "grep backends ../package.sexp | grep jvm" -a "`$(BIGLOO) -config backend-jvm`" = "#t" ]; then $(MAKE) jvm; fi
-	if [ "grep backends ../package.sexp | grep wasm" -a "`$(BIGLOO) -config backend-wasm`" = "#t" ]; then $(MAKE) wasm; fi
+	if [ "`grep backends ../package.sexp | awk '{print $$2}' | grep c`" != "" -a "`$(BIGLOO) -config backend-c`" = "#t" ]; then $(MAKE) c; fi
+	if [ "`grep backends ../package.sexp | grep jvm`" != "" -a "`$(BIGLOO) -config backend-jvm`" = "#t" ]; then $(MAKE) jvm; fi
+	if [ "`grep backends ../package.sexp | grep wasm`" != "" -a "`$(BIGLOO) -config backend-wasm`" = "#t" ]; then $(MAKE) wasm; fi
 	  
 c: check_c
 jvm: check_jvm
