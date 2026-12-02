@@ -3,7 +3,7 @@
 ;*    -------------------------------------------------------------    */
 ;*    Author      :  Manuel Serrano                                    */
 ;*    Creation    :  Wed Apr 26 15:32:04 1995                          */
-;*    Last change :  Wed Dec  2 08:10:08 2026 (serrano)                */
+;*    Last change :  Wed Dec  2 08:30:28 2026 (serrano)                */
 ;*    -------------------------------------------------------------    */
 ;*    This module is only used to define all the interpeter primops.   */
 ;*=====================================================================*/
@@ -173,7 +173,7 @@
 	    (class thread)
 	    (class EventLoop)
 	    (class Promise)
-	    (class generator)
+	    (class Generator)
 	    ))
 
 

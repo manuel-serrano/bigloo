@@ -1,9 +1,9 @@
 ;*=====================================================================*/
-;*    serrano/prgm/project/bigloo/5.0a/runtime/Llib/generator.scm      */
+;*    serrano/prgm/project/bigloo/5.0.x/runtime/Llib/generator.scm     */
 ;*    -------------------------------------------------------------    */
 ;*    Author      :  manuel serrano                                    */
 ;*    Creation    :  Mon Feb  9 16:19:48 2026                          */
-;*    Last change :  Sat Mar  7 10:07:21 2026 (serrano)                */
+;*    Last change :  Wed Dec  2 08:30:04 2026 (serrano)                */
 ;*    Copyright   :  2026 manuel serrano                               */
 ;*    -------------------------------------------------------------    */
 ;*    Generators (aka lambda*)                                         */
@@ -48,32 +48,32 @@
 	    __foreign
 	    __evenv)
 
-   (export  (class generator
+   (export  (class Generator
 	       (kont::procedure (default list))
 	       (done::bool (default #f)))
-	    (inline generator-yield ::generator ::obj ::procedure)
-	    (inline next ::generator ::obj)
-	    (inline throw ::generator ::obj)
+	    (inline generator-yield ::Generator ::obj ::procedure)
+	    (inline next ::Generator ::obj)
+	    (inline throw ::Generator ::obj)
 	    (expand-lambda* x::pair e::procedure)
 	    (generator-cps x::obj g::symbol ck::procedure gensym::procedure)))
 
 ;*---------------------------------------------------------------------*/
 ;*    generator-yield ...                                              */
 ;*---------------------------------------------------------------------*/
-(define-inline (generator-yield g::generator value::obj kont::procedure)
+(define-inline (generator-yield g::Generator value::obj kont::procedure)
    (set! (-> g kont) kont)
    value)
 
 ;*---------------------------------------------------------------------*/
 ;*    next ...                                                         */
 ;*---------------------------------------------------------------------*/
-(define-inline (next g::generator value::obj)
+(define-inline (next g::Generator value::obj)
    ((-> g kont) value #f))
    
 ;*---------------------------------------------------------------------*/
 ;*    throw ...                                                        */
 ;*---------------------------------------------------------------------*/
-(define-inline (throw g::generator value::obj)
+(define-inline (throw g::Generator value::obj)
    ((-> g kont) value #t))
    
 ;*---------------------------------------------------------------------*/
@@ -99,13 +99,13 @@
 			   (else
 			    (e x ne)))))
 		 (k0 (lambda (x)
-			`(with-access::generator ,g (done)
+			`(with-access::Generator ,g (done)
 			    (set! done #t)
 			    ,x)))
 		 (cps-body (generator-cps (le `(begin ,@body) le) g k0 gensym)))
 	     (e `(lambda ,args
-		    (let ((,g (instantiate::generator)))
-		       (with-access::generator ,g (kont)
+		    (let ((,g (instantiate::Generator)))
+		       (with-access::Generator ,g (kont)
 			  (set! kont
 			     (lambda (,v ,t)
 				,cps-body)))

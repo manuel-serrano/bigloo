@@ -3,7 +3,7 @@
 ;*    -------------------------------------------------------------    */
 ;*    Author      :  Manuel Serrano                                    */
 ;*    Creation    :  Tue Feb 10 08:40:18 2026                          */
-;*    Last change :  Wed Dec  2 08:09:44 2026 (serrano)                */
+;*    Last change :  Wed Dec  2 08:30:46 2026 (serrano)                */
 ;*    Copyright   :  2026 Manuel Serrano                               */
 ;*    -------------------------------------------------------------    */
 ;*    Asynchronous functions                                           */
@@ -88,7 +88,7 @@
    (make-promise
       (lambda (resolve reject)
 
-	 (define (step g::generator action::procedure arg::obj)
+	 (define (step g::Generator action::procedure arg::obj)
 	    (let ((p (with-handler
 			(lambda (e)
 			   (reject e))
