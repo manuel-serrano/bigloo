@@ -3,7 +3,7 @@
       (macro printf::int ::string ::string ::long))
    (main))
 
-(define (main argv::pair-nil)
+(define (main argv::pair)
    (let ((arg (if (pair? (cdr argv)) (cadr argv) "30")))
       (printf "fib(%s)=%ld\n" arg (fib (string->integer arg)))))
 

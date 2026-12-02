@@ -23,7 +23,7 @@ asynchronous events, such as http events (see chapter [HTTP](./http.html)).
 Classes
 -------
 
-### event-loop ###
+### EventLoop ###
 The class that implements event loops. An event loop maintain an
 internal queue (the `queue` and `endqueue` properties) of actions to
 be executed and counter (the `count` property) that incremented and
@@ -33,7 +33,7 @@ loop executes while its counter is strictly positive.
   * `onready`, if provided, must be a procedure of one argument. It is invoked
   once when the event loop starts running passing itself as argument.
 
-### promise ###
+### Promise ###
 The class that implements promises.
 
 Event Loops

@@ -1,9 +1,9 @@
 ;*=====================================================================*/
-;*    serrano/prgm/project/bigloo/5.0a/runtime/Llib/async.scm          */
+;*    serrano/prgm/project/bigloo/5.0.x/runtime/Llib/async.scm         */
 ;*    -------------------------------------------------------------    */
 ;*    Author      :  Manuel Serrano                                    */
 ;*    Creation    :  Tue Feb 10 08:40:18 2026                          */
-;*    Last change :  Sat Mar  7 19:08:14 2026 (serrano)                */
+;*    Last change :  Wed Dec  2 08:09:44 2026 (serrano)                */
 ;*    Copyright   :  2026 Manuel Serrano                               */
 ;*    -------------------------------------------------------------    */
 ;*    Asynchronous functions                                           */
@@ -52,7 +52,7 @@
 
    (export  (expand-async x::pair e::procedure)
 	    (expand-define-async x::pair e::procedure)
-	    (spawn-async::promise ::procedure)))
+	    (spawn-async::Promise ::procedure)))
 
 ;*---------------------------------------------------------------------*/
 ;*    expand-async ...                                                 */
@@ -105,10 +105,3 @@
 		      (catch prom (lambda (e) (step g throw e))))))))
 
 	 (step (gen) next #unspecified))))
-
-		   
-	    
-
-   
-   
-

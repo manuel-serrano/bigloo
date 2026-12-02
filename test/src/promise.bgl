@@ -3,7 +3,7 @@
 ;*    -------------------------------------------------------------    */
 ;*    Author      :  manuel serrano                                    */
 ;*    Creation    :  Mon Apr 13 12:18:58 2026                          */
-;*    Last change :  Thu Nov  5 14:48:26 2026 (serrano)                */
+;*    Last change :  Wed Dec  2 08:09:15 2026 (serrano)                */
 ;*    Copyright   :  2026 manuel serrano                               */
 ;*    -------------------------------------------------------------    */
 ;*    Testing promises and event loops                                 */
@@ -32,16 +32,16 @@
 ;*---------------------------------------------------------------------*/
 ;*    tests                                                            */
 ;*---------------------------------------------------------------------*/
-(define-test event-loop
-   (isa? (instantiate::event-loop) event-loop)
+(define-test EventLoop
+   (isa? (instantiate::EventLoop) EventLoop)
    :result #t)
 
 (define-test default-event-loop
-   (isa? (default-event-loop) event-loop)
+   (isa? (default-event-loop) EventLoop)
    :result #t)
 
-(define-test promise
-   (isa? (make-promise list) promise)
+(define-test Promise
+   (isa? (make-promise list) Promise)
    :result #t)
 
 (define-test event-loop-abort
@@ -53,7 +53,7 @@
    :result #unspecified)
 
 (define-test event-loop-run
-   (let ((el (instantiate::event-loop)))
+   (let ((el (instantiate::EventLoop)))
       (then (make-promise (lambda (res rej) (res 45)) :event-loop el)
          (lambda (r)
             (event-loop-abort el)))
@@ -64,7 +64,7 @@
 (define-test event-loop-inc!
    (let* ((mutex (make-mutex))
           (condv (make-condition-variable))
-          (el (instantiate::event-loop)))
+          (el (instantiate::EventLoop)))
       (event-loop-inc! el)
       (thread-start!
          (instantiate::pthread
@@ -83,7 +83,7 @@
    :result #unspecified)
 
 (define-test event-loop-dec!
-   (let ((el (instantiate::event-loop)))
+   (let ((el (instantiate::EventLoop)))
       (event-loop-inc! el)
       (event-loop-dec! el)
       (event-loop-exec el (lambda (x) #f) 'done)
@@ -92,7 +92,7 @@
    :result #unspecified)
       
 (define-test event-loop-exec
-   (let ((el (instantiate::event-loop))
+   (let ((el (instantiate::EventLoop))
          (res #f))
       (event-loop-exec el (lambda (x) (set! res x)) 'done)
       (event-loop-run el)
@@ -100,7 +100,7 @@
    :result 'done)
 
 (define-test event-loop-exec/dec!
-   (let ((el (instantiate::event-loop))
+   (let ((el (instantiate::EventLoop))
          (res #f))
       (event-loop-inc! el)
       (event-loop-exec/dec! el (lambda (x) (set! res x)) 'done)
@@ -112,7 +112,7 @@
    (let* ((mutex (make-mutex))
           (condv (make-condition-variable))
           (init #f)
-          (el (instantiate::event-loop
+          (el (instantiate::EventLoop
                  (onready (lambda (el)
                              (synchronize mutex
                                 (set! init #t)
@@ -136,11 +136,11 @@
    :result 'done)
 
 (define-test make-promise
-   (isa? (make-promise (lambda (res rej) (res #t))) promise)
+   (isa? (make-promise (lambda (res rej) (res #t))) Promise)
    :result #t)
 
 (define-test then
-   (let* ((el (instantiate::event-loop))
+   (let* ((el (instantiate::EventLoop))
           (p (make-promise (lambda (res rej) (res 34)) :event-loop el))
           (res 0))
       (then p (lambda (x) (set! res (+fx x 100))))
@@ -150,7 +150,7 @@
    :result 134)
 
 (define-test then
-   (let* ((el (instantiate::event-loop))
+   (let* ((el (instantiate::EventLoop))
           (p (make-promise (lambda (res rej) (res 34)) :event-loop el))
           (res 0))
       (then (then p (lambda (x) (+fx x 100)))
@@ -161,7 +161,7 @@
    :result 1134)
 
 (define-test then*
-   (let* ((el (instantiate::event-loop))
+   (let* ((el (instantiate::EventLoop))
           (p (make-promise (lambda (res rej) (res 34)) :event-loop el))
           (res 0))
       (then* p
@@ -173,7 +173,7 @@
    :result 1134)
 
 (define-test catch
-   (let* ((el (instantiate::event-loop))
+   (let* ((el (instantiate::EventLoop))
           (p (make-promise (lambda (res rej) (rej 43)) :event-loop el))
           (res 0))
       (catch p (lambda (x) (set! res (+fx x 100))))
@@ -183,7 +183,7 @@
    :result 143)
          
 (define-test make-promise-resolved
-   (let ((el (instantiate::event-loop))
+   (let ((el (instantiate::EventLoop))
          (res 3))
       (then (make-promise-resolved 45 :event-loop el)
          (lambda (x) (set! res (+fx x 100))))
@@ -192,7 +192,7 @@
    :result 145)
 
 (define-test make-promise-resolved
-   (let ((el (instantiate::event-loop))
+   (let ((el (instantiate::EventLoop))
          (res 3))
       (then (make-promise-resolved
                (make-promise (lambda (res rej) (res 55)) :event-loop el))
@@ -202,7 +202,7 @@
    :result 255)
 
 (define-test make-promise-rejected
-   (let ((el (instantiate::event-loop))
+   (let ((el (instantiate::EventLoop))
          (res 3))
       (catch (make-promise-rejected 67 :event-loop el)
          (lambda (x) (set! res (+fx x 300))))
@@ -211,7 +211,7 @@
    :result 367)
    
 (define-test make-promise-all
-   (let* ((el (instantiate::event-loop))
+   (let* ((el (instantiate::EventLoop))
           (p1 (make-promise-resolved 43 :event-loop el))
           (p2 42)
           (p3 (make-promise (lambda (res rej) (res "foo")) :event-loop el))
@@ -224,7 +224,7 @@
    :result '#(43 42 "foo"))
 
 (define-test make-promise-all
-   (let* ((el (instantiate::event-loop))
+   (let* ((el (instantiate::EventLoop))
           (p1 (make-promise-resolved 43 :event-loop el))
           (p2 42)
           (p3 (make-promise (lambda (res rej) (rej "bar")) :event-loop el))
@@ -238,7 +238,7 @@
    :result "bar")
 
 (define-test make-promise-all
-   (let ((el (instantiate::event-loop))
+   (let ((el (instantiate::EventLoop))
          (res #unspecified))
       (then (make-promise-all '#() :event-loop el)
          (lambda (r) (set! res r)))
@@ -247,7 +247,7 @@
    :result '#())
 
 (define-test make-promise-any
-   (let* ((el (instantiate::event-loop))
+   (let* ((el (instantiate::EventLoop))
           (res #unspecified))
       (catch (make-promise-any '#() :event-loop el)
          (lambda (r) (set! res r)))
@@ -256,7 +256,7 @@
    :result '#())
 
 (define-test make-promise-any
-   (let* ((el (instantiate::event-loop))
+   (let* ((el (instantiate::EventLoop))
           (p1 (make-promise-rejected 'error :event-loop el))
           (p2 (make-promise (lambda (res rej) (res "quick")) :event-loop el))
           (p3 (make-promise (lambda (res rej) (res "slow")) :event-loop el))
@@ -268,7 +268,7 @@
    :result #t)
 
 (define-test make-promise-any
-   (let* ((el (instantiate::event-loop))
+   (let* ((el (instantiate::EventLoop))
           (p1 (make-promise-rejected 'error :event-loop el))
           (p2 (make-promise (lambda (res rej) (rej "quick")) :event-loop el))
           (p3 (make-promise (lambda (res rej) (rej "slow")) :event-loop el))
@@ -280,7 +280,7 @@
    :result '#(error "quick" "slow"))
 
 (define-test make-promise-race
-   (let* ((el (instantiate::event-loop))
+   (let* ((el (instantiate::EventLoop))
           (res #unspecified))
       (catch (make-promise-race '#() :event-loop el)
          (lambda (r) (set! res r)))
@@ -289,7 +289,7 @@
    :result #f)
 
 (define-test make-promise-race
-   (let* ((el (instantiate::event-loop))
+   (let* ((el (instantiate::EventLoop))
           (p1 (make-promise-rejected 'error :event-loop el))
           (res #unspecified))
       (catch (make-promise-race (vector p1) :event-loop el)
@@ -299,7 +299,7 @@
    :result 'error)
 
 (define-test make-promise-race
-   (let* ((el (instantiate::event-loop))
+   (let* ((el (instantiate::EventLoop))
           (p1 (make-promise (lambda (res rej) (rej 'error)) :event-loop el))
           (res #unspecified))
       (catch (make-promise-race (vector p1) :event-loop el)
@@ -309,7 +309,7 @@
    :result 'error)
 
 (define-test make-promise-race
-   (let* ((el (instantiate::event-loop))
+   (let* ((el (instantiate::EventLoop))
           (p1 (make-promise (lambda (res rej) (res 'success)) :event-loop el))
           (res #unspecified))
       (then (make-promise-race (vector p1) :event-loop el)

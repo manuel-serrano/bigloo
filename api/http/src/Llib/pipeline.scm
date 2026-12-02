@@ -3,7 +3,7 @@
 ;*    -------------------------------------------------------------    */
 ;*    Author      :  Manuel Serrano                                    */
 ;*    Creation    :  Thu Sep  4 09:28:11 2008                          */
-;*    Last change :  Wed Dec  2 07:51:23 2026 (serrano)                */
+;*    Last change :  Wed Dec  2 08:12:32 2026 (serrano)                */
 ;*    Copyright   :  2008-26 Manuel Serrano                            */
 ;*    -------------------------------------------------------------    */
 ;*    The pipeline into which requests transit.                        */
@@ -167,7 +167,7 @@
       (trace-item "req=" req)
       (with-stage-handler response-error-handler (scd req)
          (with-access::HttpScheduler scd (onrequest)
-            (let ((res (if (isa? evloop event-loop)
+            (let ((res (if (isa? evloop EventLoop)
                            (event-loop-call evloop onrequest req)
                            (onrequest req))))
                (trace-item "res=" (typeof res))

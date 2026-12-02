@@ -3,7 +3,7 @@
 ;*    -------------------------------------------------------------    */
 ;*    Author      :  manuel serrano                                    */
 ;*    Creation    :  Fri Nov  6 09:06:15 2026                          */
-;*    Last change :  Wed Dec  2 07:59:54 2026 (serrano)                */
+;*    Last change :  Wed Dec  2 08:09:16 2026 (serrano)                */
 ;*    Copyright   :  2026 manuel serrano                               */
 ;*    -------------------------------------------------------------    */
 ;*    Testing HTTP servers                                             */
@@ -280,7 +280,7 @@ X-Foo: 23\r\n"
                         (onrequest (lambda (req::HttpRequest)
                                       (instantiate::HttpResponseFile
                                          (file req.abspath))))))
-                (evl (instantiate::event-loop)))
+                (evl (instantiate::EventLoop)))
          (then* (make-promise
                    (lambda (res rej)
                       (thread-start!

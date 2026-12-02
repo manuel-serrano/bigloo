@@ -3,7 +3,7 @@
 ;*    -------------------------------------------------------------    */
 ;*    Author      :  Manuel Serrano                                    */
 ;*    Creation    :  Fri Oct  8 05:19:50 2004                          */
-;*    Last change :  Sat Nov 14 06:13:03 2026 (serrano)                */
+;*    Last change :  Wed Dec  2 08:09:12 2026 (serrano)                */
 ;*    Copyright   :  2004-26 Manuel Serrano                            */
 ;*    -------------------------------------------------------------    */
 ;*    JavaScript like promise for Bigloo.                              */
@@ -50,7 +50,7 @@
 	    __foreign
 	    __evenv)
 
-   (export  (class promise
+   (export  (class Promise
                (promise-init!)
 	       (state::symbol (default 'pending))
 	       (val::obj (default #unspecified))
@@ -59,9 +59,9 @@
 	       (name (default #f))
 	       (resolver (default #f))
 	       (rejecter (default #f))
-               (evloop::event-loop read-only))
+               (evloop::EventLoop read-only))
       
-            (class event-loop
+            (class EventLoop
                (event-loop-init!)
                (onready read-only (default #f))
                (mutex::mutex read-only (default (make-mutex)))
@@ -72,33 +72,33 @@
                (queue::pair (default (list 'head)))
                (endqueue::pair (default (list 'end))))
             
-	    (make-promise::promise ::procedure
-               #!key (event-loop::event-loop (default-event-loop)))
-	    (make-thread-promise::promise ::procedure
-               #!key (event-loop::event-loop (default-event-loop)) pool)
-	    (then ::promise ::procedure)
-	    (then* ::promise ::procedure . rest)
-	    (catch ::promise ::procedure)
-	    (make-promise-resolved::promise ::obj
-               #!key (event-loop::event-loop (default-event-loop)))
-	    (make-promise-rejected::promise ::obj
-               #!key (event-loop::event-loop (default-event-loop)))
-            (make-promise-all::promise ::vector
-               #!key (event-loop::event-loop (default-event-loop)))
-            (make-promise-any::promise ::vector
-               #!key (event-loop::event-loop (default-event-loop)))
-            (make-promise-race::promise ::vector
-               #!key (event-loop::event-loop (default-event-loop)))
+	    (make-promise::Promise ::procedure
+               #!key (event-loop::EventLoop (default-event-loop)))
+	    (make-thread-promise::Promise ::procedure
+               #!key (event-loop::EventLoop (default-event-loop)) pool)
+	    (then ::Promise ::procedure)
+	    (then* ::Promise ::procedure . rest)
+	    (catch ::Promise ::procedure)
+	    (make-promise-resolved::Promise ::obj
+               #!key (event-loop::EventLoop (default-event-loop)))
+	    (make-promise-rejected::Promise ::obj
+               #!key (event-loop::EventLoop (default-event-loop)))
+            (make-promise-all::Promise ::vector
+               #!key (event-loop::EventLoop (default-event-loop)))
+            (make-promise-any::Promise ::vector
+               #!key (event-loop::EventLoop (default-event-loop)))
+            (make-promise-race::Promise ::vector
+               #!key (event-loop::EventLoop (default-event-loop)))
    
-            (default-event-loop::event-loop)
-            (generic event-loop-init! ::event-loop)
-            (event-loop-inc! ::event-loop)
-            (event-loop-dec! ::event-loop)
-            (generic event-loop-run ::event-loop)
-            (generic event-loop-abort ::event-loop)
-            (generic event-loop-exec ::event-loop ::procedure ::obj)
-            (generic event-loop-exec/dec! ::event-loop ::procedure ::obj)
-            (generic event-loop-call ::event-loop ::procedure ::obj)))
+            (default-event-loop::EventLoop)
+            (generic event-loop-init! ::EventLoop)
+            (event-loop-inc! ::EventLoop)
+            (event-loop-dec! ::EventLoop)
+            (generic event-loop-run ::EventLoop)
+            (generic event-loop-abort ::EventLoop)
+            (generic event-loop-exec ::EventLoop ::procedure ::obj)
+            (generic event-loop-exec/dec! ::EventLoop ::procedure ::obj)
+            (generic event-loop-call ::EventLoop ::procedure ::obj)))
 
 ;*---------------------------------------------------------------------*/
 ;*    *promise-mutex* ...                                              */
@@ -109,17 +109,17 @@
 ;*---------------------------------------------------------------------*/
 ;*    promise-init! ...                                                */
 ;*---------------------------------------------------------------------*/
-(define (promise-init! o::promise)
+(define (promise-init! o::Promise)
    o)
 
 ;*---------------------------------------------------------------------*/
 ;*    make-promise ...                                                 */
 ;*---------------------------------------------------------------------*/
-(define (make-promise::promise executor::procedure
-           #!key (event-loop::event-loop (default-event-loop)))
-   (let ((o (instantiate::promise
+(define (make-promise::Promise executor::procedure
+           #!key (event-loop::EventLoop (default-event-loop)))
+   (let ((o (instantiate::Promise
                (evloop event-loop))))
-      (with-access::promise o (state resolver rejecter thens catches name)
+      (with-access::Promise o (state resolver rejecter thens catches name)
 	 (set! state 'pending)
 	 (set! thens '())
 	 (set! catches '())
@@ -141,8 +141,8 @@
 ;*---------------------------------------------------------------------*/
 ;*    make-thread-promise ...                                          */
 ;*---------------------------------------------------------------------*/
-(define (make-thread-promise::promise executor::procedure
-           #!key (event-loop::event-loop (default-event-loop)) pool)
+(define (make-thread-promise::Promise executor::procedure
+           #!key (event-loop::EventLoop (default-event-loop)) pool)
    (make-promise
       (lambda (res rej)
 	 (let ((proc (lambda () (executor res rej))))
@@ -154,7 +154,7 @@
 ;*---------------------------------------------------------------------*/
 ;*    create-resolving-functions ...                                   */
 ;*---------------------------------------------------------------------*/
-(define (create-resolving-functions o::promise)
+(define (create-resolving-functions o::Promise)
    (let* ((resolved #f)
 	  (resolver (lambda (resolution)
                        (unless resolved
@@ -172,7 +172,7 @@
 (define (promise-react reaction arg)
    (let ((promise (car reaction))
 	 (handler (cdr reaction)))
-      (with-access::promise promise (resolver)
+      (with-access::Promise promise (resolver)
 	 (cond
 	    ((eq? handler 'identity)
 	     (if (procedure? resolver)
@@ -190,23 +190,23 @@
 ;*---------------------------------------------------------------------*/
 ;*    trigger-reactions ...                                            */
 ;*---------------------------------------------------------------------*/
-(define (trigger-reactions o::promise reactions::pair-nil arg)
+(define (trigger-reactions o::Promise reactions::pair-nil arg)
    (if (pair? reactions)
        (for-each (lambda (reaction)
                     (promise-react reaction arg))
           (reverse! reactions))
-       (with-access::promise o (evloop)
+       (with-access::Promise o (evloop)
           (event-loop-dec! evloop)))
    #unspecified)
 
 ;*---------------------------------------------------------------------*/
 ;*    fullfill ...                                                     */
 ;*---------------------------------------------------------------------*/
-(define (fullfill o::promise result)
+(define (fullfill o::Promise result)
    (with-trace 'promise "fullfill"
       (trace-item "o=" o)
       (trace-item "result=" result)
-      (with-access::promise o (state val thens catches)
+      (with-access::Promise o (state val thens catches)
          (let ((reactions thens))
             (trace-item "reactions=" reactions)
             (set! val result)
@@ -218,9 +218,9 @@
 ;*---------------------------------------------------------------------*/
 ;*    promise-resolve ...                                              */
 ;*---------------------------------------------------------------------*/
-(define (promise-resolve o::promise resolution)
+(define (promise-resolve o::Promise resolution)
    
-   (define (promise-resolve-thenable o::promise thenable::promise)
+   (define (promise-resolve-thenable o::Promise thenable::Promise)
       (bind-values (res rej)
 	 (create-resolving-functions o)
 	 (with-handler rej
@@ -236,8 +236,8 @@
                 (proc "promise")
                 (msg "self resolution error")
                 (obj o))))
-         ((isa? resolution promise)
-          (with-access::promise o (evloop)
+         ((isa? resolution Promise)
+          (with-access::Promise o (evloop)
              (event-loop-exec evloop
                 (lambda (o)
                    (promise-resolve-thenable o resolution))
@@ -248,8 +248,8 @@
 ;*---------------------------------------------------------------------*/
 ;*    reject ...                                                       */
 ;*---------------------------------------------------------------------*/
-(define (reject o::promise reason)
-   (with-access::promise o (state val thens catches)
+(define (reject o::Promise reason)
+   (with-access::Promise o (state val thens catches)
       (let ((reactions catches))
          (set! val reason) 
          (set! thens '())
@@ -265,22 +265,22 @@
 ;*---------------------------------------------------------------------*/
 ;*    promise-reject ...                                               */
 ;*---------------------------------------------------------------------*/
-(define (promise-reject o::promise reason)
+(define (promise-reject o::Promise reason)
    (with-trace 'promise "promise-reject"
       (trace-item "o=" o)
       (trace-item "reason=" reason)
-      (with-access::promise o (state evloop)
+      (with-access::Promise o (state evloop)
          (when (eq? state 'pending)
             (reject o reason)))))
 
 ;*---------------------------------------------------------------------*/
 ;*    make-promise-resolved ...                                        */
 ;*---------------------------------------------------------------------*/
-(define (make-promise-resolved::promise val
-           #!key (event-loop::event-loop (default-event-loop)))
-   (if (isa? val promise)
+(define (make-promise-resolved::Promise val
+           #!key (event-loop::EventLoop (default-event-loop)))
+   (if (isa? val Promise)
        val
-       (let ((promise (instantiate::promise
+       (let ((promise (instantiate::Promise
                          (name "resolved")
                          (evloop event-loop))))
 	  (promise-resolve promise val)
@@ -289,9 +289,9 @@
 ;*---------------------------------------------------------------------*/
 ;*    make-promise-rejected ...                                        */
 ;*---------------------------------------------------------------------*/
-(define (make-promise-rejected::promise val
-           #!key (event-loop::event-loop (default-event-loop)))
-   (let ((promise (instantiate::promise
+(define (make-promise-rejected::Promise val
+           #!key (event-loop::EventLoop (default-event-loop)))
+   (let ((promise (instantiate::Promise
                      (name "rejected")
                      (evloop event-loop))))
       (promise-reject promise val)
@@ -300,9 +300,9 @@
 ;*---------------------------------------------------------------------*/
 ;*    make-promise-all ...                                             */
 ;*---------------------------------------------------------------------*/
-(define (make-promise-all::promise vec::vector
-           #!key (event-loop::event-loop (default-event-loop)))
-   (let ((o (instantiate::promise (evloop event-loop)))
+(define (make-promise-all::Promise vec::vector
+           #!key (event-loop::EventLoop (default-event-loop)))
+   (let ((o (instantiate::Promise (evloop event-loop)))
          (cnt (vector-length vec)))
       (if (=fx cnt 0)
           (begin
@@ -311,8 +311,8 @@
           (let ((res (make-vector cnt)))
              (vector-for-each3
                 (lambda (p i vec)
-                   (if (isa? p promise)
-                       (with-access::promise p (state val)
+                   (if (isa? p Promise)
+                       (with-access::Promise p (state val)
                           (case state
                              ((pending)
                               (promise-then-catch p
@@ -342,9 +342,9 @@
 ;*---------------------------------------------------------------------*/
 ;*    make-promise-any ...                                             */
 ;*---------------------------------------------------------------------*/
-(define (make-promise-any::promise vec::vector
-           #!key (event-loop::event-loop (default-event-loop)))
-   (let ((o (instantiate::promise (evloop event-loop)))
+(define (make-promise-any::Promise vec::vector
+           #!key (event-loop::EventLoop (default-event-loop)))
+   (let ((o (instantiate::Promise (evloop event-loop)))
          (cnt (vector-length vec)))
       (if (=fx cnt 0)
           (begin
@@ -353,8 +353,8 @@
           (let ((res (make-vector cnt)))
              (vector-for-each3
                 (lambda (p i vec)
-                   (if (isa? p promise)
-                       (with-access::promise p (state val)
+                   (if (isa? p Promise)
+                       (with-access::Promise p (state val)
                           (case state
                              ((pending)
                               (promise-then-catch p
@@ -381,9 +381,9 @@
 ;*---------------------------------------------------------------------*/
 ;*    make-promise-race ...                                            */
 ;*---------------------------------------------------------------------*/
-(define (make-promise-race::promise vec::vector
-           #!key (event-loop::event-loop (default-event-loop)))
-   (let ((o (instantiate::promise (evloop event-loop))))
+(define (make-promise-race::Promise vec::vector
+           #!key (event-loop::EventLoop (default-event-loop)))
+   (let ((o (instantiate::Promise (evloop event-loop))))
       (if (=fx (vector-length vec) 0)
           (begin
              (promise-reject o #f)
@@ -391,8 +391,8 @@
           (begin
              (vector-for-each3
                 (lambda (p i vec)
-                   (if (isa? p promise)
-                       (with-access::promise p (state val)
+                   (if (isa? p Promise)
+                       (with-access::Promise p (state val)
                           (case state
                              ((pending)
                               (promise-then-catch p
@@ -413,8 +413,8 @@
 ;*---------------------------------------------------------------------*/
 ;*    promise-then-catch ...                                           */
 ;*---------------------------------------------------------------------*/
-(define (promise-then-catch::promise o::promise proc fail no::promise)
-   (with-access::promise o (thens catches state val)
+(define (promise-then-catch::Promise o::Promise proc fail no::Promise)
+   (with-access::Promise o (thens catches state val)
       (let ((fullfill (cons no (if (procedure? proc) proc 'identity)))
 	    (reject (cons no (if (procedure? fail) fail 'thrower))))
 	 (case state
@@ -422,13 +422,13 @@
 	     (set! thens (cons fullfill thens))
 	     (set! catches (cons reject catches)))
 	    ((fullfilled)
-             (with-access::promise o (evloop)
+             (with-access::Promise o (evloop)
                 (event-loop-exec evloop
                    (lambda (o)
                       (promise-react fullfill val))
                    o)))
 	    ((rejected)
-             (with-access::promise o (evloop)
+             (with-access::Promise o (evloop)
                 (event-loop-exec evloop
                    (lambda (o)
                       (promise-react reject val))
@@ -438,20 +438,20 @@
 ;*---------------------------------------------------------------------*/
 ;*    then ...                                                         */
 ;*---------------------------------------------------------------------*/
-(define (then o::promise proc::procedure)
+(define (then o::Promise proc::procedure)
    (with-trace 'promise "then"
       (trace-item "o=" o)
-      (with-access::promise o (evloop)
-         (with-access::event-loop evloop (count queue)
+      (with-access::Promise o (evloop)
+         (with-access::EventLoop evloop (count queue)
             (trace-item "count=" count)
             (trace-item "q.len=" (length (cdr queue))))
          (promise-then-catch o proc #f
-            (instantiate::promise (evloop evloop))))))
+            (instantiate::Promise (evloop evloop))))))
 
 ;*---------------------------------------------------------------------*/
 ;*    then* ...                                                        */
 ;*---------------------------------------------------------------------*/
-(define (then* o::promise proc::procedure . rest)
+(define (then* o::Promise proc::procedure . rest)
    (let loop ((rest rest)
 	      (p (then o proc)))
       (if (null? rest)
@@ -461,31 +461,31 @@
 ;*---------------------------------------------------------------------*/
 ;*    catch ...                                                        */
 ;*---------------------------------------------------------------------*/
-(define (catch o::promise proc::procedure)
-   (with-access::promise o (evloop)
+(define (catch o::Promise proc::procedure)
+   (with-access::Promise o (evloop)
       (promise-then-catch o #f proc
-         (instantiate::promise (evloop evloop)))))
+         (instantiate::Promise (evloop evloop)))))
 
 ;*---------------------------------------------------------------------*/
 ;*    default-event-loop ...                                           */
 ;*---------------------------------------------------------------------*/
-(define (default-event-loop::event-loop)
+(define (default-event-loop::EventLoop)
    (synchronize *event-loop-mutex*
       (unless *default-event-loop*
-         (let ((el (instantiate::event-loop)))
+         (let ((el (instantiate::EventLoop)))
             (register-exit-function!
                (lambda (x)
-                  (with-access::event-loop el (mutex count queue)
+                  (with-access::EventLoop el (mutex count queue)
                      (when (or (>fx count 0) (pair? (cdr queue)))
                         (event-loop-run el)))))
             (set! *default-event-loop* el)))
       *default-event-loop*))
    
 ;*---------------------------------------------------------------------*/
-;*    event-loop-init! ::event-loop ...                                */
+;*    event-loop-init! ::EventLoop ...                                 */
 ;*---------------------------------------------------------------------*/
-(define-generic (event-loop-init! el::event-loop)
-   (with-access::event-loop el (endqueue queue onready)
+(define-generic (event-loop-init! el::EventLoop)
+   (with-access::EventLoop el (endqueue queue onready)
       (set! endqueue queue)
       (cond
          ((procedure? onready)
@@ -497,11 +497,11 @@
              (error el "Illegal onready value" onready))))))
 
 ;*---------------------------------------------------------------------*/
-;*    event-loop-run ::event-loop ...                                  */
+;*    event-loop-run ::EventLoop ...                                   */
 ;*---------------------------------------------------------------------*/
-(define-generic (event-loop-run el::event-loop)
+(define-generic (event-loop-run el::EventLoop)
    (with-trace 'promise "event-loop-run"
-      (with-access::event-loop el (mutex condv count queue endqueue onready)
+      (with-access::EventLoop el (mutex condv count queue endqueue onready)
          (let loop ()
             (with-trace 'promise "event-loop-run.loop"
                (trace-item "count=" count)
@@ -523,7 +523,7 @@
                                     (cons negfx 0)))))))
                   (let ((v ((car act) (cdr act))))
                      (when (epair? act)
-                        (with-access::event-loop el (retmutex retcondv)
+                        (with-access::EventLoop el (retmutex retcondv)
                            (synchronize retmutex
                               (cell-set! (cer act) v)
                               (condition-variable-broadcast! retcondv)))))
@@ -533,16 +533,16 @@
 ;*---------------------------------------------------------------------*/
 ;*    event-loop-inc! ...                                              */
 ;*---------------------------------------------------------------------*/
-(define (event-loop-inc! el::event-loop)
-   (with-access::event-loop el (mutex count)
+(define (event-loop-inc! el::EventLoop)
+   (with-access::EventLoop el (mutex count)
       (synchronize mutex
          (set! count (+fx count 1)))))
 
 ;*---------------------------------------------------------------------*/
 ;*    event-loop-dec! ...                                              */
 ;*---------------------------------------------------------------------*/
-(define (event-loop-dec! el::event-loop)
-   (with-access::event-loop el (mutex condv count queue endqueue)
+(define (event-loop-dec! el::EventLoop)
+   (with-access::EventLoop el (mutex condv count queue endqueue)
       (synchronize mutex
          (set! count (-fx count 1))
          (when (=fx count 0)
@@ -553,10 +553,10 @@
             (condition-variable-broadcast! condv)))))
 
 ;*---------------------------------------------------------------------*/
-;*    event-loop-abort ::event-loop ...                                */
+;*    event-loop-abort ::EventLoop ...                                 */
 ;*---------------------------------------------------------------------*/
-(define-generic (event-loop-abort el::event-loop)
-   (with-access::event-loop el (mutex condv count queue endqueue)
+(define-generic (event-loop-abort el::EventLoop)
+   (with-access::EventLoop el (mutex condv count queue endqueue)
       (synchronize mutex
          ;; reset the count
          (set! count 0)
@@ -569,11 +569,11 @@
          el)))
 
 ;*---------------------------------------------------------------------*/
-;*    event-loop-exec ::event-loop ...                                 */
+;*    event-loop-exec ::EventLoop ...                                  */
 ;*---------------------------------------------------------------------*/
-(define-generic (event-loop-exec el::event-loop proc::procedure arg::obj)
+(define-generic (event-loop-exec el::EventLoop proc::procedure arg::obj)
    (with-trace 'promise "event-loop-exec"
-      (with-access::event-loop el (mutex condv queue endqueue count)
+      (with-access::EventLoop el (mutex condv queue endqueue count)
          (synchronize mutex
             (trace-item "count=" count)
             (trace-item "q.len=" (length (cdr queue)))
@@ -581,11 +581,11 @@
             (condition-variable-broadcast! condv)))))
 
 ;*---------------------------------------------------------------------*/
-;*    event-loop-exec/dec! ::event-loop ...                            */
+;*    event-loop-exec/dec! ::EventLoop ...                             */
 ;*---------------------------------------------------------------------*/
-(define-generic (event-loop-exec/dec! el::event-loop proc::procedure arg::obj)
+(define-generic (event-loop-exec/dec! el::EventLoop proc::procedure arg::obj)
    (with-trace 'promise "event-loop-exec/dec!"
-      (with-access::event-loop el (mutex condv queue endqueue count)
+      (with-access::EventLoop el (mutex condv queue endqueue count)
          (synchronize mutex
             (trace-item "count=" count)
             (trace-item "q.len=" (length (cdr queue)))
@@ -599,10 +599,10 @@
 (define novalue (cons 1 2))
 
 ;*---------------------------------------------------------------------*/
-;*    event-loop-call ::event-loop ...                                 */
+;*    event-loop-call ::EventLoop ...                                  */
 ;*---------------------------------------------------------------------*/
-(define-generic (event-loop-call el::event-loop proc::procedure arg::obj)
-   (with-access::event-loop el (mutex condv endqueue retcondv retmutex)
+(define-generic (event-loop-call el::EventLoop proc::procedure arg::obj)
+   (with-access::EventLoop el (mutex condv endqueue retcondv retmutex)
       (let ((cell (make-cell novalue)))
          (with-trace 'promise "event-loop-call"
             (synchronize retmutex
