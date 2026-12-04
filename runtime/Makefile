@@ -3,7 +3,7 @@
 #*    -------------------------------------------------------------    */
 #*    Author      :  Manuel Serrano                                    */
 #*    Creation    :  Tue Mar 21 08:14:18 1995                          */
-#*    Last change :  Wed Nov 25 15:46:56 2026 (serrano)                */
+#*    Last change :  Fri Dec  4 05:32:29 2026 (serrano)                */
 #*    Copyright   :  1995-2026 Manuel Serrano, see LICENSE file        */
 #*    -------------------------------------------------------------    */
 #*    The (gnu) makefile to build the Bigloo's library.                */
@@ -302,7 +302,7 @@ C_SCM_READ	= $(READ:%=Read/%.c)
 #*    The unsafe                                                       */
 #*---------------------------------------------------------------------*/
 UNSAFE		= intext hmac md5 crc16 sha1 sha2 gunzip tar kmp \
-                  base64 bignumber aes rsa url http crc uuid ftp \
+                  base64 bignumber aes rsa url http crc uuid \
                   bm ssr regexp
 
 SCM_UNSAFE	= $(UNSAFE:%=Unsafe/%.scm)

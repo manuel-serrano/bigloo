@@ -1,9 +1,9 @@
 ;*=====================================================================*/
-;*    serrano/prgm/project/bigloo/5.0a/recette/main5.sch               */
+;*    serrano/prgm/project/bigloo/5.0.x/recette/main5.sch              */
 ;*    -------------------------------------------------------------    */
 ;*    Author      :  manuel serrano                                    */
 ;*    Creation    :  Wed Oct  8 14:12:11 2025                          */
-;*    Last change :  Fri Mar 13 09:48:19 2026 (serrano)                */
+;*    Last change :  Fri Dec  4 06:37:40 2026 (serrano)                */
 ;*    Copyright   :  2025-26 manuel serrano                            */
 ;*    -------------------------------------------------------------    */
 ;*    Module5 include file                                             */
@@ -12,27 +12,20 @@
 (main recette)
 
 (import :version 4 "utils.scm")
-(import :version 4 "vital.scm")
-(import :version 4 "bps.scm")
 (import :version 4 "hash.scm")
 (import :version 4 "bool.scm")
 (import :version 4 "list.scm")
-(import :version 4 "vector.scm")
 (import :version 4 "srfi4.scm")
 (import :version 4 "struct.scm")
 (import :version 4 "print.scm")
 (import :version 4 "bchar.scm")
 (import :version 4 "string.scm")
 (import :version 4 "kwote.scm")
-(import :version 4 "case.scm")
 (import :version 4 "bexit.scm")
 (import :version 4 "vararity.scm")
 (import :version 4 "apply.scm")
 (import :version 4 "globalis.scm")
-(import :version 4 "cell.scm")
 (import :version 4 "kapture.scm")
-(import :version 4 "filtre.scm")
-(import :version 4 "match.scm")
 (import :version 4 "rgc_trap.scm")
 (import :version 4 "rgc_jm.scm")
 (import :version 4 "rgc_eval.scm")
@@ -70,9 +63,6 @@
 (import :version 4 "object5.scm")
 (import :version 4 "object5_sans.scm")
 (import :version 4 "hygiene.scm")
-(import :version 4 "wind.scm")
-(import :version 4 "dsssl.scm")
-(import :version 4 "peek.scm")
 (import :version 4 "unicode.scm")
 (import :version 4 "optim.scm")
 (import :version 4 "pregexp.scm")

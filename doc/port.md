@@ -16,7 +16,6 @@
 ,(implementation-path "../runtime/Ieee/input.scm")
 ,(implementation-path "../runtime/Llib/binary.scm")
 ,(implementation-path "../runtime/Unsafe/gunzip.scm")
-,(implementation-path "../runtime/Unsafe/ftp.scm")
 ,(example-path "../test/src/port.bgl")
 
 Ports
@@ -70,12 +69,6 @@ differently. Here are the recognized prefixes:
 
   * `https:` opens an `https` connection similarly to an `http` connection.
   
-  * `ftp:` Opens an `ftp` connection on `server` and open an input file
-     on file `path`. Log in as anonymous.
-
-    * `ftp://server/path`
-    * `ftp://user:password@server/path`
-
   * `ressource:` opens a JVM `ressource` file. Opening a `ressource:` file in 
     non JVM backend always return `#f`. On the JVM backend it returns
     a input port if the ressource exists. Otherwise, it returns `#f`.

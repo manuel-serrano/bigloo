@@ -3,7 +3,7 @@
 ;*    -------------------------------------------------------------    */
 ;*    Author      :  manuel serrano                                    */
 ;*    Creation    :  Fri Jun  5 08:49:59 2026                          */
-;*    Last change :  Sun Jun 21 08:45:49 2026 (serrano)                */
+;*    Last change :  Fri Dec  4 05:50:44 2026 (serrano)                */
 ;*    Copyright   :  2026 manuel serrano                               */
 ;*    -------------------------------------------------------------    */
 ;*    Testing the ssl library.                                         */
@@ -14,7 +14,7 @@
 ;*---------------------------------------------------------------------*/
 (module ssl0
    (cond-expand ((library pthread) (library pthread)))
-   (library ssl)
+   (cond-expand ((library ssl) (library ssl)))
    (export test))
 
 ;*---------------------------------------------------------------------*/
@@ -49,6 +49,7 @@
 (define-test ssl-version
    (let ((v (ssl-version)))
       (and (string? v) (>fx (string-length v) 0)))
+   :cond-expand (library ssl)
    :result #t)
 
 ;*---------------------------------------------------------------------*/
@@ -57,23 +58,28 @@
 (define-test ssl-rand-bytes
    (let ((r (ssl-rand-bytes 32)))
       (and (string? r) (=fx (string-length r) 32)))
+   :cond-expand (library ssl)
    :result #t)
 
 (define-test ssl-rand-pseudo-bytes
    (let ((r (ssl-rand-pseudo-bytes 16)))
       (and (string? r) (=fx (string-length r) 16)))
+   :cond-expand (library ssl)
    :result #t)
 
 (define-test ssl-rand-status
    (ssl-rand-status)
+   :cond-expand (library ssl)
    :result #t)
 
 (define-test ssl-rand-poll
    (ssl-rand-poll)
+   :cond-expand (library ssl)
    :result #t)
 
 (define-test ssl-clear-error
    (ssl-clear-error)
+   :cond-expand (library ssl)
    :result #t)
 
 ;*---------------------------------------------------------------------*/
@@ -81,20 +87,24 @@
 ;*---------------------------------------------------------------------*/
 (define-test read-certificate
    (isa? (read-certificate "./scripts/recette-cert.pem") certificate)
+   :cond-expand (library ssl)
    :result #t)
 
 (define-test certificate-subject
    (let ((s (certificate-subject *cert*)))
       (and (string? s) (>=fx (string-contains s "test") 0)))
+   :cond-expand (library ssl)
    :result #t)
 
 (define-test certificate-issuer
    (string? (certificate-issuer *cert*))
+   :cond-expand (library ssl)
    :result #t)
 
 (define-test read-pem-file
    (let ((certs (read-pem-file "./scripts/recette-cert.pem")))
       (and (pair? certs) (isa? (car certs) certificate)))
+   :cond-expand (library ssl)
    :result #t)
 
 (define-test read-pem-file
@@ -103,14 +113,17 @@
          #t)
       (let ((certs (read-pem-file "./scripts/DOEST-NOT-EXISTS")))
          #f))
+   :cond-expand (library ssl)
    :result #t)
 
 (define-test read-private-key
    (isa? (read-private-key "./scripts/recette-key.pem") private-key)
+   :cond-expand (library ssl)
    :result #t)
 
 (define-test read-private-key
    (isa? (read-private-key "./scripts/recette-key-pkcs1.pem") private-key)
+   :cond-expand (library ssl)
    :result #t)
 
 ;*---------------------------------------------------------------------*/
@@ -123,30 +136,35 @@
    (let ((h (instantiate::ssl-hash (type "sha256"))))
       (ssl-hash-update! h "hello" 0 5)
       (string-length (ssl-hash-digest h)))
+   :cond-expand (library ssl)
    :result 32)
 
 (define-test ssl-hash-digest
    (let ((h (instantiate::ssl-hash (type "sha1"))))
       (ssl-hash-update! h "test" 0 4)
       (string-length (ssl-hash-digest h)))
+   :cond-expand (library ssl)
    :result 20)
 
 (define-test hash-sha384
    (let ((h (instantiate::ssl-hash (type "sha384"))))
       (ssl-hash-update! h "test" 0 4)
       (string-length (ssl-hash-digest h)))
+   :cond-expand (library ssl)
    :result 48)
 
 (define-test hash-sha512
    (let ((h (instantiate::ssl-hash (type "sha512"))))
       (ssl-hash-update! h "test" 0 4)
       (string-length (ssl-hash-digest h)))
+   :cond-expand (library ssl)
    :result 64)
 
 (define-test hash-md5
    (let ((h (instantiate::ssl-hash (type "md5"))))
       (ssl-hash-update! h "test" 0 4)
       (string-length (ssl-hash-digest h)))
+   :cond-expand (library ssl)
    :result 16)
 
 (define-test hash-sha3-256
@@ -155,6 +173,7 @@
       (let ((h (instantiate::ssl-hash (type "sha3-256"))))
 	 (ssl-hash-update! h "test" 0 4)
 	 (string-length (ssl-hash-digest h))))
+   :cond-expand (library ssl)
    :result 32)
 
 ;*---------------------------------------------------------------------*/
@@ -168,6 +187,7 @@
       (ssl-hmac-init h "sha256" "secret-key")
       (ssl-hmac-update! h "message" 0 7)
       (string-length (ssl-hmac-digest h)))
+   :cond-expand (library ssl)
    :result 32)
 
 (define-test ssl-hmac-update!
@@ -175,6 +195,7 @@
       (ssl-hmac-init h "sha1" "key")
       (ssl-hmac-update! h "data" 0 4)
       (string-length (ssl-hmac-digest h)))
+   :cond-expand (library ssl)
    :result 20)
 
 (define-test ssl-hmac-digest
@@ -184,6 +205,7 @@
       (let* ((h2 (instantiate::ssl-hash (type "sha256"))))
 	 (ssl-hash-update! h2 "hello world" 0 11)
 	 (string=? (ssl-hash-digest h) (ssl-hash-digest h2))))
+   :cond-expand (library ssl)
    :result #t)
 
 ;*---------------------------------------------------------------------*/
@@ -196,6 +218,7 @@
       (let* ((h2 (instantiate::ssl-hash (type "sha256"))))
 	 (ssl-hash-update! h2 "hello world" 0 11)
 	 (string=? (ssl-hash-digest h) (ssl-hash-digest h2))))
+   :cond-expand (library ssl)
    :result #t)
 
 ;*---------------------------------------------------------------------*/
@@ -218,6 +241,7 @@
       (ssl-verify-final verifier
 	 *cert-data* 0 (string-length *cert-data*)
 	 sig 0 (string-length sig)))
+   :cond-expand (library ssl)
    :result #t)
 
 (define-test ssl-sign-sign
@@ -231,6 +255,7 @@
       (ssl-verify-final verifier
 	 *cert-data* 0 (string-length *cert-data*)
 	 sig 0 (string-length sig)))
+   :cond-expand (library ssl)
    :result #f)
 
 (define-test sign-verify-pkcs1-key
@@ -245,6 +270,7 @@
       (ssl-verify-final verifier
 	 *cert-data* 0 (string-length *cert-data*)
 	 sig 0 (string-length sig)))
+   :cond-expand (library ssl)
    :result #t)
 
 ;*---------------------------------------------------------------------*/
@@ -267,6 +293,7 @@
 	       (let* ((dpart (ssl-cipher-update! dec ct 0 (string-length ct)))
 		      (dfinal (ssl-cipher-final dec)))
 		  (string-append dpart dfinal))))))
+   :cond-expand (library ssl)
    :result "hello world 1234")
 
 (define-test ssl-cipher-update!
@@ -283,6 +310,7 @@
 	       (let* ((dpart (ssl-cipher-update! dec ct 0 (string-length ct)))
 		      (dfinal (ssl-cipher-final dec)))
 		  (string-append dpart dfinal))))))
+   :cond-expand (library ssl)
    :result "test aes128 cbc!")
 
 (define-test ssl-cipher-final
@@ -301,6 +329,7 @@
 		  (let* ((dpart (ssl-cipher-update! dec ct 0 (string-length ct)))
 			 (dfinal (ssl-cipher-final dec)))
 		     (string-append dpart dfinal)))))))
+   :cond-expand (library ssl)
    :result "des test")
 
 (define-test cipher-des-ede3-cbc
@@ -317,6 +346,7 @@
 	       (let* ((dpart (ssl-cipher-update! dec ct 0 (string-length ct)))
 		      (dfinal (ssl-cipher-final dec)))
 		  (string-append dpart dfinal))))))
+   :cond-expand (library ssl)
    :result "3des tst")
 
 (define-test cipher-no-iv
@@ -332,6 +362,7 @@
 	       (let* ((dpart (ssl-cipher-update! dec ct 0 (string-length ct)))
 		      (dfinal (ssl-cipher-final dec)))
 		  (string-append dpart dfinal))))))
+   :cond-expand (library ssl)
    :result "hello world 1234")
 
 (define-test ssl-cipher-set-auto-padding
@@ -340,6 +371,7 @@
 	 (make-string 32 #\a) 0 32
 	 (make-string 16 #\b) 0 16 #t)
       (ssl-cipher-set-auto-padding enc #t))
+   :cond-expand (library ssl)
    :result #t)
 
 (define-test cipher-set-auto-padding-false
@@ -354,6 +386,7 @@
       (let* ((part (ssl-cipher-update! enc plaintext 0 16))
 	     (final (ssl-cipher-final enc)))
 	 (string-length (string-append part final))))
+   :cond-expand (library ssl)
    :result 16)
 
 (define-test cipher-aes-256-gcm
@@ -372,6 +405,7 @@
 		  (let* ((dpart (ssl-cipher-update! dec ct 0 (string-length ct)))
 			 (dfinal (ssl-cipher-final dec)))
 		     (string-append dpart dfinal)))))))
+   :cond-expand (library ssl)
    :result "gcm test data!!")
 
 ;; AES-256-CTR (stream mode, NoPadding)
@@ -391,6 +425,7 @@
 		  (let* ((dpart (ssl-cipher-update! dec ct 0 (string-length ct)))
 			 (dfinal (ssl-cipher-final dec)))
 		     (string-append dpart dfinal)))))))
+   :cond-expand (library ssl)
    :result "ctr test!")
 
 ;; DES-EDE3-CBC with EVP_BytesToKey (no explicit IV)
@@ -409,6 +444,7 @@
 		  (let* ((dpart (ssl-cipher-update! dec ct 0 (string-length ct)))
 			 (dfinal (ssl-cipher-final dec)))
 		     (string-append dpart dfinal)))))))
+   :cond-expand (library ssl)
    :result "3des no iv")
 
 ;*---------------------------------------------------------------------*/
@@ -416,6 +452,7 @@
 ;*---------------------------------------------------------------------*/
 (define-test pkcs5-pbkdf2-hmac-sha1
    (string-length (pkcs5-pbkdf2-hmac-sha1 "password" "salt" 1000 20))
+   :cond-expand (library ssl)
    :result 20)
 
 ;*---------------------------------------------------------------------*/
@@ -424,15 +461,18 @@
 (define-test ssl-get-ciphers
    (let ((c (ssl-get-ciphers)))
       (and (vector? c) (>fx (vector-length c) 0)))
+   :cond-expand (library ssl)
    :result #t)
 
 (define-test evp-get-hashes
    (let ((h (evp-get-hashes)))
       (and (pair? h) (not (null? h))))
+   :cond-expand (library ssl)
    :result #t)
 
 (define-test evp-get-ciphers
    (pair? (evp-get-ciphers))
+   :cond-expand (library ssl)
    :result #t)
 
 ;*---------------------------------------------------------------------*/
@@ -445,6 +485,7 @@
    (let ((sc (instantiate::secure-context)))
       (secure-context-close sc)
       #t)
+   :cond-expand (library ssl)
    :result #t)
 
 (define-test secure-context-add-root-certs!
@@ -452,6 +493,7 @@
       (let ((r (secure-context-add-root-certs! sc)))
 	 (secure-context-close sc)
 	 r))
+   :cond-expand (library ssl)
    :result #t)
 
 (define-test secure-context-add-ca-cert
@@ -460,6 +502,7 @@
 		  (string-length *cert-data*))))
 	 (secure-context-close sc)
 	 r))
+   :cond-expand (library ssl)
    :result #t)
 
 (define-test secure-context-set-cert!
@@ -470,6 +513,7 @@
 		   (string-length *key-data*))))
 	 (secure-context-close sc)
 	 (and r1 r2)))
+   :cond-expand (library ssl)
    :result #t)
 
 (define-test secure-context-set-key!
@@ -480,6 +524,7 @@
 		   (string-length *cert-data*))))
 	 (secure-context-close sc)
 	 (and r1 r2)))
+   :cond-expand (library ssl)
    :result #t)
 
 (define-test secure-context-set-ciphers!
@@ -487,6 +532,7 @@
       (let ((r (secure-context-set-ciphers! sc "TLS_AES_256_GCM_SHA384")))
 	 (secure-context-close sc)
 	 r))
+   :cond-expand (library ssl)
    :result #t)
 
 (define-test secure-context-set-session-id-context!
@@ -494,6 +540,7 @@
       (let ((r (secure-context-set-session-id-context! sc "mysession" 0 9)))
 	 (secure-context-close sc)
 	 r))
+   :cond-expand (library ssl)
    :result #t)
 
 ;; NOTE: CRL test omitted - secure-context-add-crl! causes a segfault
@@ -508,6 +555,7 @@
       (let ((r (secure-context-load-pkcs12 sc p12 "testpass")))
 	 (secure-context-close sc)
 	 r))
+   :cond-expand (library ssl)
    :result #t)
 
 ;*---------------------------------------------------------------------*/
@@ -519,24 +567,28 @@
 (define-test dh-generate-parameters-ex
    (let ((dh (instantiate::dh)))
       (dh-generate-parameters-ex dh 512 'DH-GENERATOR-2))
+   :cond-expand (library ssl)
    :result #t)
 
 (define-test dh-size
    (let ((dh (instantiate::dh)))
       (dh-generate-parameters-ex dh 512 'DH-GENERATOR-2)
       (>fx (dh-size dh) 0))
+   :cond-expand (library ssl)
    :result #t)
 
 (define-test dh-check
    (let ((dh (instantiate::dh)))
       (dh-generate-parameters-ex dh 512 'DH-GENERATOR-2)
       (dh-check dh))
+   :cond-expand (library ssl)
    :result #f)
 
 (define-test dh-generate-key
    (let ((dh (instantiate::dh)))
       (dh-generate-parameters-ex dh 512 'DH-GENERATOR-2)
       (dh-generate-key dh))
+   :cond-expand (library ssl)
    :result #t)
 
 (define-test dh-field-accessors
@@ -545,6 +597,7 @@
       (dh-generate-key dh)
       (with-access::dh dh (p g public-key private-key)
 	 (and p g public-key private-key #t)))
+   :cond-expand (library ssl)
    :result #t)
 
 (define-test dh-compute-key
@@ -562,6 +615,7 @@
 	    (s2 (with-access::dh dh1 (public-key)
 		   (dh-compute-key dh2 public-key))))
 	 (string=? s1 s2)))
+   :cond-expand (library ssl)
    :result #t)
 
 (define-test dh-check-pub-key
@@ -570,6 +624,7 @@
       (dh-generate-key dh)
       (with-access::dh dh (public-key)
 	 (dh-check-pub-key dh public-key)))
+   :cond-expand (library ssl)
    :result #f)
 
 (define-test dh-check-pub-key-invalid
@@ -577,6 +632,7 @@
       (dh-generate-parameters-ex dh 512 'DH-GENERATOR-2)
       (let ((zero (bn-bin2bn (make-string 1 #a000))))
 	 (not (not (dh-check-pub-key dh zero)))))
+   :cond-expand (library ssl)
    :result #t)
 
 ;*---------------------------------------------------------------------*/
@@ -585,22 +641,27 @@
 (define-test bn-bin2bn
    (let ((bn (bn-bin2bn "test")))
       (bn-bn2bin bn))
+   :cond-expand (library ssl)
    :result "test")
 
 (define-test bn-num-bytes
    (>fx (bn-num-bytes (bn-bin2bn "test")) 0)
+   :cond-expand (library ssl)
    :result #t)
 
 (define-test bn-new
    (not (not (bn-new)))
+   :cond-expand (library ssl)
    :result #t)
 
 (define-test bn-set-word
    (not (not (bn-set-word (bn-new) 42)))
+   :cond-expand (library ssl)
    :result #t)
 
 (define-test bn-free
    (begin (bn-free (bn-bin2bn "test")) #t)
+   :cond-expand (library ssl)
    :result #t)
 
 ;*---------------------------------------------------------------------*/
@@ -643,7 +704,7 @@
                   (thread-join! t)
                   (socket-close server)
                   reply)))))
-   :cond-expand (library pthread)
+   :cond-expand (and (library ssl) (library pthread))
    :result "tls12")
 
 (define-test ssl-client-socket-https
@@ -656,6 +717,7 @@
 	 (let ((line (read-line (socket-input s))))
 	    (socket-close s)
 	    (and (string? line) (>=fx (string-contains line "HTTP") 0)))))
+   :cond-expand (library ssl)
    :eq (lambda (x y) (or (eq? x 'skip) (equal? x y)))
    :result #t)
 
@@ -666,6 +728,7 @@
 	 (let ((r (ssl-socket? s)))
 	    (socket-close s)
 	    r)))
+   :cond-expand (library ssl)
    :eq (lambda (x y) (or (eq? x 'skip) (equal? x y)))
    :result #t)
 
@@ -692,7 +755,7 @@
 	       (thread-join! t)
 	       (socket-close server)
 	       reply))))
-   :cond-expand (library pthread)
+   :cond-expand (and (library ssl) (library pthread))
    :result "echo-test")
 
 (define-test make-ssl-server-socket
@@ -720,7 +783,7 @@
 	       (thread-join! t)
 	       (socket-close server)
 	       reply))))
-   :cond-expand (library pthread)
+   :cond-expand (and (library ssl) (library pthread))
    :result "named")
 
 (define-test client-socket-use-ssl!
@@ -746,7 +809,7 @@
 	       (thread-join! t)
 	       (socket-close server)
 	       reply))))
-   :cond-expand (library pthread)
+   :cond-expand (and (library ssl) (library pthread))
    :result "upgrade")
 
 (define-test make-ssl-client-socket
@@ -769,7 +832,7 @@
 	       (thread-join! t)
 	       (socket-close server)
 	       r))))
-   :cond-expand (library pthread)
+   :cond-expand (and (library ssl) (library pthread))
    :result #t)
 
 ;; 192.0.2.1 is RFC 5737 TEST-NET-1, guaranteed non-routable.
@@ -780,6 +843,7 @@
       (lambda (e) (isa? e &io-error))
       (make-client-socket "192.0.2.1" 12345 :timeout 1000000)
       #f)
+   :cond-expand (library ssl)
    :result #t)
 
 (define-test ssl-client-socket-timeout
@@ -787,4 +851,5 @@
       (lambda (e) (isa? e &io-error))
       (make-ssl-client-socket "192.0.2.1" 12345 :timeout 1000000)
       #f)
+   :cond-expand (library ssl)
    :result #t)

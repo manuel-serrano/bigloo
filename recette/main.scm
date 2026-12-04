@@ -1,9 +1,9 @@
 ;*=====================================================================*/
-;*    serrano/prgm/project/bigloo/5.0a/recette/main.scm                */
+;*    serrano/prgm/project/bigloo/5.0.x/recette/main.scm               */
 ;*    -------------------------------------------------------------    */
 ;*    Author      :  Manuel Serrano                                    */
 ;*    Creation    :  Mon Nov  2 17:24:13 1992                          */
-;*    Last change :  Sat Mar 14 09:31:01 2026 (serrano)                */
+;*    Last change :  Fri Dec  4 06:17:50 2026 (serrano)                */
 ;*    -------------------------------------------------------------    */
 ;*    The recette entry point                                          */
 ;*=====================================================================*/
@@ -120,9 +120,6 @@
 	  (set! *recette-port* (open-output-file "recette.log"))
 	  (if (not (output-port? *recette-port*))
 	      (error "recette-port" "Can't open output-file" "recette.log"))
-	  (if-module 'vital test-vital)
-	  (if-module 'bps test-bps)
-	  (if-module 'cell test-cell)
 	  (if-module 'modulel test-modulel)
 	  (if-module 'hash test-hash)
 	  (if-module 'bool test-bool)
@@ -130,14 +127,12 @@
 	  (if-module 'flonum test-flonum)
 	  (if-module 'bignum test-bignum)
 	  (if-module 'list test-list)
-	  (if-module 'vector test-vector)
 	  (if-module 'srfi4 test-srfi4)
 	  (if-module 'struct test-struct)
 	  (if-module 'print test-print)
 	  (if-module 'char test-char)
 	  (if-module 'string test-string)
 	  (if-module 'kwote test-kwote)
-	  (if-module 'case test-case)
 	  (if-module 'bind-exit test-bind-exit)
 	  (if-module 'vararity test-vararity)
 	  (if-module 'apply test-apply)
@@ -145,10 +140,7 @@
 	  (if-module 'kapture test-kapture)
 	  (when *callcc?*
 	     (if-module 'callcc test-callcc)
-	     (if-module 'fringe test-fringe)
-	     (if-module 'wind test-wind))
-	  (if-module 'filtre test-filtre)
-	  (if-module 'match test-match)
+	     (if-module 'fringe test-fringe))
 	  (if-module 'rgc test-rgc)
 	  (if-module 'rgc-trap test-rgc-trap)
 	  (if-module 'rgc-jm test-rgc-jm)
@@ -161,7 +153,6 @@
 	  (if-module 'read test-read)
 	  (if-module 'mmap test-mmap)
           (if-module 'input-mmap-port test-input-mmap-port)
-	  (if-module 'dsssl test-dsssl)
 	  (if-module 'tail test-tail)
 	  (if-module 'inline test-inline)
 	  (if-module 'letrec test-letrec)
@@ -178,7 +169,6 @@
 	  (if-module 'object5 test-object5)
 	  (if-module 'object5-sans test-object5-sans)
 	  (if-module 'hygiene test-hygiene)
-	  (if-module 'peek test-peek)
 	  (if-module 'optim test-optim)
 	  (if-module 'pregexp test-pregexp)
 	  (if-module 'system test-system)
@@ -190,5 +180,4 @@
 	  (if-module 'process test-process)
 	  (cond-expand (bigloo-module5 (if-module 'module5 test-module5)))
 	  (cond-expand (bigloo-jvm (if-module 'external test-external)))
-	  (if-module 'wind (lambda () (test-wind-sans-handler recette-resume)))
 	  (recette-resume 0))))

@@ -3,7 +3,7 @@
 #*    -------------------------------------------------------------    */
 #*    Author      :  Manuel Serrano                                    */
 #*    Creation    :  Wed Jan 14 13:40:15 1998                          */
-#*    Last change :  Wed Nov 25 15:25:45 2026 (serrano)                */
+#*    Last change :  Fri Dec  4 05:36:07 2026 (serrano)                */
 #*    Copyright   :  1998-2026 Manuel Serrano, see LICENSE file        */
 #*    -------------------------------------------------------------    */
 #*    This Makefile *requires* GNU-Make.                               */
@@ -71,8 +71,6 @@ DISTRIBDIR	= $$HOME/prgm/distrib
 BUILDDIRNAME 	= bigloo
 # The Bigloo html page directory
 HTMLPAGEDIR	= $$HOME/public_html/bigloo
-# The library to be installed on the ftp server
-FTP_LIBRARIES	= contrib/lib-example.tar.gz
 # the libc we are testing for version
 LIBC		= /usr/lib/libc.so
 # the library C version

@@ -3,7 +3,7 @@
 #*    -------------------------------------------------------------    */
 #*    Author      :  Manuel Serrano                                    */
 #*    Creation    :  Mon Nov  2 17:38:43 1992                          */
-#*    Last change :  Mon Oct 19 20:51:30 2026 (serrano)                */
+#*    Last change :  Fri Dec  4 06:17:58 2026 (serrano)                */
 #*    Copyright   :  1992-2026 Manuel Serrano, see LICENSE file        */
 #*    -------------------------------------------------------------    */
 #*    The Makefile to build the recette                                */
@@ -50,14 +50,14 @@ BWASMFLAGS      = $(BFLAGS) -afile .afile-wasm -g $(EWASMFLAGS)
 #*---------------------------------------------------------------------*/
 #*    Les objects destinations                                         */
 #*---------------------------------------------------------------------*/
-ICOMMON		= utils vital bps bool list vector srfi4 struct print \
-                  string kwote case bexit vararity apply \
-                  globalis filtre rgc_trap rgc_jm rgc_insert port \
-                  read tail sqic eval inline match letrec macro \
+ICOMMON		= utils bool list srfi4 struct print \
+                  string kwote bexit vararity apply \
+                  globalis rgc_trap rgc_jm rgc_insert port \
+                  read tail sqic eval inline letrec macro \
                   flonum number bignum bchar define error cse \
                   kapture include cfa alias alias_aux \
                   rgc_eval rgc hash module import1 import2 \
-                  cfa2 cell hygiene wind dsssl sua peek callcc fringe \
+                  cfa2 hygiene sua callcc fringe \
                   unicode optim pregexp lalr system date process \
                   mmap input_mmap_port weakptr crypto crc ssr
 

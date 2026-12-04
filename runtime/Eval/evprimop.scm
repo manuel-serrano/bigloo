@@ -3,7 +3,7 @@
 ;*    -------------------------------------------------------------    */
 ;*    Author      :  Manuel Serrano                                    */
 ;*    Creation    :  Wed Apr 26 15:32:04 1995                          */
-;*    Last change :  Wed Dec  2 08:58:01 2026 (serrano)                */
+;*    Last change :  Fri Dec  4 05:29:16 2026 (serrano)                */
 ;*    -------------------------------------------------------------    */
 ;*    This module is only used to define all the interpeter primops.   */
 ;*=====================================================================*/
@@ -65,7 +65,6 @@
 	    __aes
 	    __url
 	    __http
-	    __ftp
 	    __uuid
 	    __i18n
 	    __ssr
@@ -163,10 +162,6 @@
 	    (class &http-redirection-error)
 	    (class &http-status-error)
 	    (class &http-redirection)
-
-	    (class ftp)
-	    (class &ftp-error)
-	    (class &ftp-parse-error)
 
 	    (class TarHeader)
 

@@ -1,20 +1,24 @@
 ;*=====================================================================*/
-;*    serrano/prgm/project/bigloo/5.0.x/recette/dsssl.scm              */
+;*    .../prgm/project/bigloo/5.0.x/api/ftp/src/Misc/make_lib.scm      */
 ;*    -------------------------------------------------------------    */
 ;*    Author      :  Manuel Serrano                                    */
-;*    Creation    :  Tue Mar 31 09:21:59 1998                          */
-;*    Last change :  Mon Oct 26 11:10:59 2026 (serrano)                */
+;*    Creation    :  Tue Nov  6 15:09:37 2001                          */
+;*    Last change :  Fri Dec  4 05:27:20 2026 (serrano)                */
+;*    Copyright   :  2001-26 Manuel Serrano                            */
 ;*    -------------------------------------------------------------    */
-;*    DSSSL funcall tests                                              */
+;*    The module used to build the heap file.                          */
 ;*=====================================================================*/
 
 ;*---------------------------------------------------------------------*/
 ;*    The module                                                       */
 ;*---------------------------------------------------------------------*/
-(module dsssl
-   (import (utils "utils.scm"))
-   (include "test.sch")
-   (export (test-dsssl)))
+(module __ftp-makelib
 
-(define (test-dsssl)
-   (test-module "dsssl" "dsssl.scm"))
+   (import __ftp)
+
+   (eval   (export-all)
+	   (class Ftp)
+           (class FtpError)
+           (class FtpParseError)))
+
+

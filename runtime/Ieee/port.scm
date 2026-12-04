@@ -3,7 +3,7 @@
 ;*    -------------------------------------------------------------    */
 ;*    Author      :  Manuel Serrano                                    */
 ;*    Creation    :  Mon Feb 20 16:53:27 1995                          */
-;*    Last change :  Mon Nov  9 08:17:02 2026 (serrano)                */
+;*    Last change :  Fri Dec  4 05:31:37 2026 (serrano)                */
 ;*    -------------------------------------------------------------    */
 ;*    6.10.1 Ports (page 29, r4)                                       */
 ;*    -------------------------------------------------------------    */
@@ -25,8 +25,7 @@
 	    __param
 	    __gunzip
 	    __url
-	    __http
-	    __ftp)
+	    __http)
    
    (use     __type
 	    __bigloo
@@ -963,7 +962,6 @@
      ("zlib:" . ,open-input-zlib-file)
      ("inflate:" . ,open-input-inflate-file)
      ("/resource/" . ,%open-input-resource)
-     ("ftp://" . ,open-input-ftp-file)
      ("fd:" . ,%open-input-descriptor)))
 
 ;*---------------------------------------------------------------------*/
@@ -1097,7 +1095,7 @@
 ;*    open-input-file ...                                              */
 ;*    -------------------------------------------------------------    */
 ;*    This new version of open-input-file accept extended syntax.      */
-;*    It may open plain file, strings, pipes, http/ftp files. The      */
+;*    It may open plain file, strings, pipes, http files. The          */
 ;*    syntax is inspired by Web browsers, e.g.:                        */
 ;*        "/etc/passwd"                                                */
 ;*        "file:/etc/passwd"                                           */

@@ -3,7 +3,7 @@
 ;*    -------------------------------------------------------------    */
 ;*    Author      :  manuel serrano                                    */
 ;*    Creation    :  Tue Apr 14 16:23:19 2026                          */
-;*    Last change :  Wed Dec  2 20:00:48 2026 (serrano)                */
+;*    Last change :  Fri Dec  4 05:46:05 2026 (serrano)                */
 ;*    Copyright   :  2026 manuel serrano                               */
 ;*    -------------------------------------------------------------    */
 ;*    Documentation buildler                                           */
@@ -63,6 +63,7 @@
      ("digest & crc" . "digest.html")
      ("errors" . "error.html")
      ("eval" . "eval.html")
+     ("ftp" . "ftp.html")
      ("graphs" . "graph.html")
      ("hash" . "hash.html")
      ("http" . "http.html")

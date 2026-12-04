@@ -1,0 +1,63 @@
+;*=====================================================================*/
+;*    serrano/prgm/project/bigloo/5.0.x/test/src/ftp0.bgl              */
+;*    -------------------------------------------------------------    */
+;*    Author      :  manuel serrano                                    */
+;*    Creation    :  Mon Apr 27 17:49:14 2026                          */
+;*    Last change :  Fri Dec  4 06:48:42 2026 (serrano)                */
+;*    Copyright   :  2026 manuel serrano                               */
+;*    -------------------------------------------------------------    */
+;*    Testing ftp                                                      */
+;*=====================================================================*/
+
+;*---------------------------------------------------------------------*/
+;*    port                                                             */
+;*---------------------------------------------------------------------*/
+(module ftp0
+   (cond-expand ((library ftp) (library ftp)))
+   (export test))
+
+;*---------------------------------------------------------------------*/
+;*    test machinery                                                   */
+;*---------------------------------------------------------------------*/
+(include "./test.bgh")
+
+;*---------------------------------------------------------------------*/
+;*    test ...                                                         */
+;*---------------------------------------------------------------------*/
+(define (test verbose tests::pair-nil)
+   (when (or (null? tests) (member "ftp" tests))
+      (test-all verbose "ftp")))
+
+;*---------------------------------------------------------------------*/
+;*    tests ...                                                        */
+;*---------------------------------------------------------------------*/
+(define-test open-input-ftp-file
+   (let ((p (open-input-ftp-file "ftp-sop.inria.fr/ls-lR.gz")))
+      (if (input-port? p)
+          (unwind-protect
+             (string? (read-string p))
+             (close-input-port p))
+          #t))
+   :cond-expand (library ftp)
+   :result #t)
+
+(define-test open-input-ftp-file
+   (let ((p (open-input-ftp-file "anonymous:foo@ftp-sop.inria.fr/ls-lR.gz")))
+      (if (input-port? p)
+          (unwind-protect
+             (string? (read-string p))
+             (close-input-port p))
+          #t))
+   :cond-expand (library ftp)
+   :result #t)
+
+(define-test open-input-ftp-file
+   (let ((p (open-input-file "ftp://ftp-sop.inria.fr/ls-lR.gz")))
+      (if (input-port? p)
+          (unwind-protect
+             (string? (read-string p))
+             (close-input-port p))
+          #t))
+   :cond-expand (library ftp)
+   :result #t)
+

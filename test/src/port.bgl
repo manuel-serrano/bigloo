@@ -3,7 +3,7 @@
 ;*    -------------------------------------------------------------    */
 ;*    Author      :  manuel serrano                                    */
 ;*    Creation    :  Mon Apr 27 17:49:14 2026                          */
-;*    Last change :  Sat Nov  7 19:06:13 2026 (serrano)                */
+;*    Last change :  Fri Dec  4 05:46:36 2026 (serrano)                */
 ;*    Copyright   :  2026 manuel serrano                               */
 ;*    -------------------------------------------------------------    */
 ;*    Testing ports                                                    */
@@ -635,24 +635,6 @@
       res)
    :result #t)
       
-(define-test open-input-ftp-file
-   (let ((p (open-input-ftp-file "ftp-sop.inria.fr/ls-lR.gz")))
-      (if (input-port? p)
-          (unwind-protect
-             (string? (read-string p))
-             (close-input-port p))
-          #t))
-   :result #t)
-
-(define-test open-input-ftp-file
-   (let ((p (open-input-ftp-file "anonymous:foo@ftp-sop.inria.fr/ls-lR.gz")))
-      (if (input-port? p)
-          (unwind-protect
-             (string? (read-string p))
-             (close-input-port p))
-          #t))
-   :result #t)
-
 (define-test open-pipes
    (cond-expand
       (wasm #t)

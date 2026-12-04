@@ -3,7 +3,7 @@
 ;*    -------------------------------------------------------------    */
 ;*    Author      :  manuel serrano                                    */
 ;*    Creation    :  Mon Jul  6 16:06:56 2026                          */
-;*    Last change :  Fri Nov  6 09:07:49 2026 (serrano)                */
+;*    Last change :  Fri Dec  4 05:49:51 2026 (serrano)                */
 ;*    Copyright   :  2026 manuel serrano                               */
 ;*    -------------------------------------------------------------    */
 ;*    Testing CSV parsing                                              */
@@ -13,7 +13,7 @@
 ;*    csv0                                                             */
 ;*---------------------------------------------------------------------*/
 (module csv0
-   (library csv)
+   (cond-expand ((library csv) (library csv)))
    (export test))
 
 ;*---------------------------------------------------------------------*/
@@ -34,11 +34,13 @@
 (define-test read-csv-record
    (call-with-input-string "dog,cat,horse\npig,cow,squirrel"
       read-csv-record)
+   :cond-expand (library csv)
    :result '("dog" "cat" "horse"))
 
 (define-test read-csv-records
    (call-with-input-string "dog,cat,horse\npig,cow,squirrel"
       read-csv-records)
+   :cond-expand (library csv)
    :result '(("dog" "cat" "horse") ("pig" "cow" "squirrel")))
 
 (define-test csv-for-each
@@ -47,6 +49,7 @@
          (lambda (in)
             (csv-for-each (lambda (r) (set! rec r)) in)))
       rec)
+   :cond-expand (library csv)
    :result '("pig" "cow" "squirrel"))
 
 (define-test csv-map
@@ -54,24 +57,29 @@
       (call-with-input-string "dog,cat,horse\npig,cow,squirrel"
          (lambda (in)
             (csv-map (lambda (r) r) in))))
+   :cond-expand (library csv)
    :result '(("dog" "cat" "horse") ("pig" "cow" "squirrel")))
 
 (define-test +csv-lexer+
    (call-with-input-string "dog,cat,horse\npig,cow,squirrel"
       (lambda (in) (read-csv-record in +csv-lexer+)))
+   :cond-expand (library csv)
    :result '("dog" "cat" "horse"))
 
 (define-test +ssv-lexer+
    (call-with-input-string "dog;cat;horse\npig;cow;squirrel"
       (lambda (in) (read-csv-records in +ssv-lexer+)))
+   :cond-expand (library csv)
    :result '(("dog" "cat" "horse") ("pig" "cow" "squirrel")))
 
 (define-test +tsv-lexer+
    (call-with-input-string "dog\tcat\thorse\npig\tcow\tsquirrel"
       (lambda (in) (read-csv-record in +tsv-lexer+)))
+   :cond-expand (library csv)
    :result '("dog" "cat" "horse"))
 
 (define-test +psv-lexer+
    (call-with-input-string "dog|cat|horse\npig|cow|squirrel"
       (lambda (in) (read-csv-record in +psv-lexer+)))
+   :cond-expand (library csv)
    :result '("dog" "cat" "horse"))
