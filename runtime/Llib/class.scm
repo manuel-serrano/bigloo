@@ -3,7 +3,7 @@
 ;*    -------------------------------------------------------------    */
 ;*    Author      :  Manuel Serrano                                    */
 ;*    Creation    :  Tue Sep 23 09:51:35 2025                          */
-;*    Last change :  Sun Nov 29 17:39:39 2026 (serrano)                */
+;*    Last change :  Fri Dec  4 16:03:01 2026 (serrano)                */
 ;*    Copyright   :  2025-26 Manuel Serrano                            */
 ;*    -------------------------------------------------------------    */
 ;*    Tools for parsing and expanding classes                          */
@@ -289,6 +289,7 @@
    (cond
       ((memq ty '(obj unspec)) #unspecified)
       ((module5-get-class mod ty) `(class-nil ,ty))
+      ((module5-get-array mod ty) `($allocate-array ,ty 0))
       ((or (eq? ty 'bool) (eq? ty 'bbool)) #f)
       ((eq? ty 'cell) '(make-cell #unspecified))
       ((memq ty '(bint blong int long)) 0)

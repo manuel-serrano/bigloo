@@ -3,7 +3,7 @@
 ;*    -------------------------------------------------------------    */
 ;*    Author      :  manuel serrano                                    */
 ;*    Creation    :  Fri Sep 12 07:29:51 2025                          */
-;*    Last change :  Fri Dec  4 15:15:06 2026 (serrano)                */
+;*    Last change :  Fri Dec  4 16:05:27 2026 (serrano)                */
 ;*    Copyright   :  2025-26 manuel serrano                            */
 ;*    -------------------------------------------------------------    */
 ;*    module5 parser                                                   */
@@ -200,6 +200,7 @@
 	   (module5-get-def::Def ::BglModule ::symbol ::obj)
 	   (module5-get-export-def ::BglModule ::symbol #!optional src)
 	   (module5-get-class ::BglModule ::symbol)
+	   (module5-get-array ::BglModule ::symbol)
 	   (module5-get-native-class ::BglModule ::symbol)))
 
 ;*---------------------------------------------------------------------*/
@@ -2987,22 +2988,49 @@
                           (format "Identifier ~s has already been declared" name)
                           (with-access::Def old (expr) expr)
                           x)
-                       (hashtable-put! (-> mod defs) name
-                          (instantiate::ADef
-                             (kind 'array)
-                             (id id)
-                             (item ty)
-                             (expr x)))))
+                       (let ((def (instantiate::ADef
+                                     (kind 'array)
+                                     (id id)
+                                     (item ty)
+                                     (expr x))))
+                          (hashtable-put! (-> mod defs) name def)
+                          (install-array-expanders id ty xenv mod))))
                 #unspecified))
             (else
              (error/loc mod "Wrong array declaration" x x))))))
              
+;*---------------------------------------------------------------------*/
+;*    install-array-expanders ...                                      */
+;*---------------------------------------------------------------------*/
+(define (install-array-expanders id ty xenv mod::BglModule)
+   
+   (define (new-array-expander x e)
+      (let ((nx (match-case x
+                   ((?- ?val)
+                    (let ((v (gensym 'v))
+                          (a (gensym 'a)))
+                       `(let* ((,v ,val)
+                               (,a ($array-allocate ,id (vector-length ,v))))
+                           (array-fill-vector! ,a ,v))))
+                   ((?- ?val ?init)
+                    `(array-fill! ($array-allocate ,id ,val) ,init)))))
+         (e (localize x nx) e)))
+   
+   (install-module5-lazy-expander xenv
+      (string->symbol (format "new::~a" ty))
+      #f (lambda () new-array-expander)))
 
 ;*---------------------------------------------------------------------*/
 ;*    module5-get-class ...                                            */
 ;*---------------------------------------------------------------------*/
 (define (module5-get-class mod::BglModule id::symbol)
    (hashtable-get (-> mod classes) (symbol->string! id)))
+
+;*---------------------------------------------------------------------*/
+;*    module5-get-array ...                                            */
+;*---------------------------------------------------------------------*/
+(define (module5-get-array mod::BglModule id::symbol)
+   (hashtable-get (-> mod arrays) (symbol->string! id)))
 
 ;*---------------------------------------------------------------------*/
 ;*    module5-get-native-class ...                                     */
