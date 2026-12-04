@@ -3,7 +3,7 @@
 ;*    -------------------------------------------------------------    */
 ;*    Author      :  Manuel Serrano                                    */
 ;*    Creation    :  Wed Jun  5 10:52:20 1996                          */
-;*    Last change :  Sat Jun 13 17:58:45 2026 (serrano)                */
+;*    Last change :  Fri Dec  4 13:36:00 2026 (serrano)                */
 ;*    Copyright   :  1996-2026 Manuel Serrano, see LICENSE file        */
 ;*    -------------------------------------------------------------    */
 ;*    The class clause handling                                        */
@@ -33,7 +33,6 @@
 	    ast_ident
 	    ast_var
 	    ast_env
-	    ast_object
 	    ast_node
 	    object_class
 	    object_coercion

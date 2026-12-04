@@ -3,7 +3,7 @@
 ;*    -------------------------------------------------------------    */
 ;*    Author      :  Manuel Serrano                                    */
 ;*    Creation    :  Fri May 31 15:05:39 1996                          */
-;*    Last change :  Sun Nov 29 09:30:43 2026 (serrano)                */
+;*    Last change :  Fri Dec  4 13:30:39 2026 (serrano)                */
 ;*    -------------------------------------------------------------    */
 ;*    We build an `ast node' from a `sexp'                             */
 ;*---------------------------------------------------------------------*/
@@ -42,7 +42,7 @@
 	    ast_app
 	    ast_apply
 	    ast_private
-	    ast_object
+	    ast_dotnotation
 	    ast_dump
 	    ast_ident
 	    effect_feffect)
@@ -250,6 +250,14 @@
                      (error-sexp->node "Illegal ->" exp loc genv)))
                 (else
                  (error-sexp->node "Illegal ->" exp loc genv))))
+            ((eq? s '~>)
+             ;; vector ref
+             (match-case exp
+                ((~> ?e . ?indexes)
+                 (vector-ref->node (cdr exp) exp stack
+                    (find-location/loc exp loc) site genv))
+                (else
+                 (error-sexp->node "Illegal ~>" exp loc genv))))
             ;; quote
             ((eq? s 'quote)
              (match-case exp
@@ -689,6 +697,8 @@
        (if (and (list? fields) (every symbol? fields))
 	   (field-set->node (cdr (cadr exp)) val exp stack loc site genv)
 	   (error-sexp->node "Illegal ->" exp loc genv)))
+      ((set! (~> ?e . indexes) ?val)
+       (vector-set->node (cdr (cadr exp)) val exp stack loc site genv))
       ((?- ?var ?val)
        (let* ((loc (find-location/loc exp loc))
 	      (cdloc (find-location/loc (cdr exp) loc))

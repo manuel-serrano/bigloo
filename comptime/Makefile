@@ -3,7 +3,7 @@
 #*    -------------------------------------------------------------    */
 #*    Author      :  Manuel Serrano                                    */
 #*    Creation    :  Wed Jan 14 08:29:03 1998                          */
-#*    Last change :  Fri Nov 27 13:48:42 2026 (serrano)                */
+#*    Last change :  Fri Dec  4 13:33:32 2026 (serrano)                */
 #*    Copyright   :  1998-2026 Manuel Serrano, see LICENSE file        */
 #*    -------------------------------------------------------------    */
 #*    The Makefile to build the compiler part of Bigloo (bootstrap).   */
@@ -117,7 +117,7 @@ AST_FILE	= build venv glo_decl node unit dump glo_def pragma \
                   var find_gdefs ident remove local sexp labels let \
                   exit substitute alphatize occur toccur app apply lvtype \
                   hrtype shrinkify check_init private check_sharing init \
-                  check_type object toplevel walk
+                  check_type dot_notation toplevel walk
 
 AST_OBJ		= $(AST_FILE:%=Ast/%.o)
 
@@ -138,7 +138,7 @@ FOREIGN_FILE	= access cenum cptr ctype calias cfun cstruct copaque \
 FOREIGN_OBJ	= $(FOREIGN_FILE:%=Foreign/%.o)
 
 #*--- Type ------------------------------------------------------------*/
-TYPE_FILE	= cache tenv type coercion tools typeof pptype misc
+TYPE_FILE	= cache tenv type coercion tools typeof pptype misc array
 
 TYPE_OBJ	= $(TYPE_FILE:%=Type/%.o)
 

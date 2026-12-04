@@ -1,10 +1,10 @@
 ;*=====================================================================*/
-;*    .../prgm/project/bigloo/wasm/comptime/Object/classgen.scm        */
+;*    .../prgm/project/bigloo/5.0.x/comptime/Object/classgen.scm       */
 ;*    -------------------------------------------------------------    */
 ;*    Author      :  Manuel Serrano                                    */
 ;*    Creation    :  Sun Nov  6 06:14:12 2011                          */
-;*    Last change :  Thu Dec  5 15:18:42 2024 (serrano)                */
-;*    Copyright   :  2011-24 Manuel Serrano                            */
+;*    Last change :  Fri Dec  4 13:38:37 2026 (serrano)                */
+;*    Copyright   :  2011-26 Manuel Serrano                            */
 ;*    -------------------------------------------------------------    */
 ;*    Generate the class accessors.                                    */
 ;*=====================================================================*/
@@ -24,7 +24,7 @@
 	    ast_var
 	    ast_ident
 	    ast_private
-	    ast_object
+	    ast_dotnotation
 	    ast_node
 	    backend_backend
 	    module_module

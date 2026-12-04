@@ -3,7 +3,7 @@
 ;*    -------------------------------------------------------------    */
 ;*    Author      :  Manuel Serrano                                    */
 ;*    Creation    :  Fri Aug 26 09:16:36 1994                          */
-;*    Last change :  Fri Nov 27 13:54:10 2026 (serrano)                */
+;*    Last change :  Fri Dec  4 13:36:46 2026 (serrano)                */
 ;*    Copyright   :  1994-2026 Manuel Serrano, see LICENSE file        */
 ;*    -------------------------------------------------------------    */
 ;*    Les expandeurs arithmetiques (generiques)                        */
@@ -21,7 +21,6 @@
       ast_var
       ast_ident
       ast_private
-      ast_object
       ast_node
       ast_env)
    (export

@@ -3,7 +3,7 @@
 ;*    -------------------------------------------------------------    */
 ;*    Author      :  Manuel Serrano                                    */
 ;*    Creation    :  Fri May  3 10:13:58 1996                          */
-;*    Last change :  Thu Nov 19 08:59:53 2026 (serrano)                */
+;*    Last change :  Fri Dec  4 13:37:11 2026 (serrano)                */
 ;*    Copyright   :  1996-2026 Manuel Serrano, see LICENSE file        */
 ;*    -------------------------------------------------------------    */
 ;*    The Object expanders                                             */
@@ -26,7 +26,7 @@
 	    ast_var
 	    ast_ident
 	    ast_private
-	    ast_object
+	    ast_dotnotation
 	    ast_node
 	    ast_env
 	    read_inline
