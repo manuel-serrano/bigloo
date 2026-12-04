@@ -3,7 +3,7 @@
 ;*    -------------------------------------------------------------    */
 ;*    Author      :  manuel serrano                                    */
 ;*    Creation    :  Fri Sep 12 07:29:51 2025                          */
-;*    Last change :  Thu Nov 19 06:53:21 2026 (serrano)                */
+;*    Last change :  Fri Dec  4 14:49:04 2026 (serrano)                */
 ;*    Copyright   :  2025-26 manuel serrano                            */
 ;*    -------------------------------------------------------------    */
 ;*    module5 parser                                                   */
@@ -84,6 +84,8 @@
 	      (defs read-only (default (create-hashtable :size 32 :weak 'open-string)))
 	      ;; the visible classes
 	      (classes read-only (default (create-hashtable :size 16 :weak 'open-string)))
+              ;; the visible arrays
+              (arrays read-only (default (create-hashtable :size 16 :weak 'open-string)))
 	      ;; the optional program entry point
 	      (main (default #f))
 	      ;; the list of the modules to be initialized
@@ -1523,7 +1525,7 @@
 			   :default-package default-package
 			   :qualified-names qualified-names)
 			(let ((idef (module5-get-export-def imod (or xid id) expr)))
-			   (with-access::Def idef (kind expr ci)
+			   (with-access::Def idef (kind expr)
 			      (case kind
 				 ((macro)
 				  (trace-item "bind-macro alias="
@@ -1541,8 +1543,14 @@
 				  (set! def idef)
 				  (with-access::KDef idef (ci decl)
 				     (module5-bind-class! mod id ci)
-				     (install-class-expanders ci xenv mod)))))))))
-                (-> mod decls))
+				     (install-class-expanders ci xenv mod)))
+                                 ((array)
+                                  (trace-item "array-class alias="
+				     alias " id=" id)
+				  (set! def idef)
+				  (with-access::ADef idef (decl)
+				     (module5-bind-array! mod id '???)))))))))
+               (-> mod decls))
 	    ;; static binding of the module filename and dirname
 	    (set! (-> mod body)
 	       (let* ((id (string->symbol (format "~a.filename" (-> mod id))))
@@ -2913,13 +2921,6 @@
 (define (install-class-expanders ci xenv mod::BglModule)
    (with-trace '__module5 "install-class-expanders"
       (trace-item "ci=" (class-info-id ci))
-      #;(let ((d (hashtable-get (-> mod imports)
-                  (symbol->string! (class-info-id ci)))))
-         (when (isa? d Decl)
-            (let ((d::Decl d))
-               (tprint "MO=" (-> mod id) " " 
-                  (-> d id) " " (-> d xid) " " (-> d alias)
-                  " " (-> d scope)))))
       (install-module5-lazy-expander xenv
 	 (string->symbol (format "instantiate::~a" (class-info-id ci)))
 	 #f (lambda () (instantiate-expander ci mod)))
@@ -3043,6 +3044,14 @@
    (with-trace '__module5 "module5-bind-class!"
       (trace-item "class=" id " module=" (-> mod id))
       (hashtable-put! (-> mod classes) (symbol->string! id) ci)))
+
+;*---------------------------------------------------------------------*/
+;*    module5-bind-array! ...                                          */
+;*---------------------------------------------------------------------*/
+(define (module5-bind-array! mod::BglModule id::symbol of)
+   (with-trace '__module5 "module5-bind-array"
+      (trace-item "array=" id " module=" (-> mod id))
+      (hashtable-put! (-> mod arrays) (symbol->string! id) of)))
 
 ;*---------------------------------------------------------------------*/
 ;*    localize ...                                                     */

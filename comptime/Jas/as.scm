@@ -413,7 +413,7 @@
    (cond ((null? l)
 	  (when (and *jvm-char-info* (>fx **maxchar** 65535))
 	     (warning "*jvm-char-info*" "Source file too large for generating character information (current size: " **maxchar**
-		      #", limit size: 65535).\n"
+		      ", limit size: 65535).\n"
 		      "You should consider splitting this source file in small pieces.")
 	     (set! *jvm-char-info* #f))
 	  l)
