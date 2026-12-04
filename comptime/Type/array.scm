@@ -3,7 +3,7 @@
 ;*    -------------------------------------------------------------    */
 ;*    Author      :  Manuel Serrano                                    */
 ;*    Creation    :  Fri Dec  4 13:44:16 2026                          */
-;*    Last change :  Fri Dec  4 14:34:16 2026 (serrano)                */
+;*    Last change :  Fri Dec  4 15:43:28 2026 (serrano)                */
 ;*    Copyright   :  2026 Manuel Serrano                               */
 ;*    -------------------------------------------------------------    */
 ;*    Array type                                                       */
@@ -28,6 +28,19 @@
 	    (find-location tools_location))
 
    (export  (wide-class tarray::type
-               (tyitem::type read-only))))
+               (item::type read-only))
+
+      (declare-array-type!::type ::symbol ::symbol ::pair)))
+
+;*---------------------------------------------------------------------*/
+;*    declare-array-type! ...                                          */
+;*---------------------------------------------------------------------*/
+(define (declare-array-type! id item expr)
+   (let* ((name (id->name id))
+          (sizeof (string-append "struct " name "_bgl"))
+          (t-name (string-append name "_bglt"))
+          (ty (declare-type! id t-name 'bigloo)))
+      (widen!::tarray ty
+         (item (find-type/expr item expr)))))
 
    

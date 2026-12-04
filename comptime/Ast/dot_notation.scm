@@ -3,7 +3,7 @@
 ;*    -------------------------------------------------------------    */
 ;*    Author      :  Manuel Serrano                                    */
 ;*    Creation    :  Thu Nov  3 10:23:30 2011                          */
-;*    Last change :  Fri Dec  4 14:33:43 2026 (serrano)                */
+;*    Last change :  Fri Dec  4 15:45:59 2026 (serrano)                */
 ;*    Last change :  Sun Apr 12 18:55:04 2026 (serrano)                */
 ;*    Copyright   :  2011-26 Manuel Serrano                            */
 ;*    -------------------------------------------------------------    */
@@ -374,13 +374,13 @@
                 exp
                 (or (node-loc node) loc) genv))
 	    (else
-             (with-access::tarray array (tyitem)
+             (with-access::tarray array (item)
                 (let* ((inode (sexp->node (car indexes) stack loc site genv))
                        (vnode (make-private-sexp 'vref (type-id array)
-                                 (type-id tyitem) 'long node inode)))
+                                 (type-id item) 'long node inode)))
                    (if (null? (cdr indexes))
                        vnode
-                       (loop vnode tyitem (cdr indexes)))))))))
+                       (loop vnode item (cdr indexes)))))))))
 
    (with-trace 'ast_dotnotationn "vref->node"
       (trace-item "l=" l)
@@ -442,10 +442,10 @@
                 (if (null? (cdr indexes))
                     (make-private-sexp 'vset! (type-id array)
                        *obj* 'long node inode val)
-                    (with-access::tarray array (tyitem)
+                    (with-access::tarray array (item)
                        (let ((vnode (make-private-sexp 'verf (type-id array)
-                                       (type-id tyitem) 'long node inode)))
-                          (loop vnode tyitem (cdr indexes))))))))))
+                                       (type-id item) 'long node inode)))
+                          (loop vnode item (cdr indexes))))))))))
    
    (with-trace 'ast_dotnotationn "vset->node"
       (trace-item "l=" l)

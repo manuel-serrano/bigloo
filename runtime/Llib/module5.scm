@@ -3,7 +3,7 @@
 ;*    -------------------------------------------------------------    */
 ;*    Author      :  manuel serrano                                    */
 ;*    Creation    :  Fri Sep 12 07:29:51 2025                          */
-;*    Last change :  Fri Dec  4 14:49:04 2026 (serrano)                */
+;*    Last change :  Fri Dec  4 15:15:06 2026 (serrano)                */
 ;*    Copyright   :  2025-26 manuel serrano                            */
 ;*    -------------------------------------------------------------    */
 ;*    module5 parser                                                   */
@@ -173,7 +173,8 @@
 	      (package::bstring read-only)
               (abstract?::bool read-only))
 
-	   (class ADef::Def)
+	   (class ADef::Def
+              (item read-only (default #f)))
 	   
 	   (module5-default-version::long)
 	   (module5-default-version-set! ::long)
@@ -1498,7 +1499,8 @@
 	 (let* ((xenv (init-xenv (make-module5-xenv) mod))
 		(kx (define-class-expander mod xenv))
 		(ko (co-instantiate-expander mod))
-		(ki (include-expander mod)))
+		(ki (include-expander mod))
+                (ka (define-array-expander mod xenv)))
 	    (install-module5-expander xenv 'define-class
 	       '(define-class) kx)
 	    (install-module5-expander xenv 'define-wide-class
@@ -1511,6 +1513,8 @@
 	       '(co-instantiate) ko)
 	    (install-module5-expander xenv 'include
 	       '(include) ki)
+            (install-module5-expander xenv 'define-array
+               '(define-array) ka)
 	    (hashtable-for-each
 	       (lambda (k d::Decl)
 		  (with-access::Decl d ((imod mod) alias id xid def scope expr)
@@ -2663,6 +2667,18 @@
 			  (begin
 			     (set! ronly #t)
 			     (set! kind 'class)))))))
+            ((define-array (and (? symbol?) ?id) . ?-)
+             (bind-values (name type)
+		(parse-ident id (cdr expr))
+		(let ((def (hashtable-get defs (symbol->string! name))))
+		   (if (isa? def Def)
+		       (with-access::Def def (ronly kind)
+			  (unless (eq? ronly #unspecified)
+			     (error/loc mod "Illegal array assignment"
+				id expr))
+			  (begin
+			     (set! ronly #t)
+			     (set! kind 'array)))))))
 	    ((begin . ?exprs)
 	     (ronly-exprs! exprs env defs))
 	    ((lambda ?args . ?exprs)
@@ -2912,7 +2928,6 @@
 	 (install-class-expanders ci xenv mod)
 	 ;; expanded class registration form (move to expand-and-resolve
 	 ;; after all class expansions).
-	 ;;(class-info-registration-set! ci (e (registration-expand ci mod) e))
 	 #unspecified)))
 
 ;*---------------------------------------------------------------------*/
@@ -2954,6 +2969,34 @@
 	      (error/loc mod "Cannot find include file" path x))))
 	 (else
 	  (error/loc mod "Wrong include format" x x)))))
+
+;*---------------------------------------------------------------------*/
+;*    define-array-expander ...                                        */
+;*---------------------------------------------------------------------*/
+(define (define-array-expander mod::BglModule xenv)
+   (with-trace '__module5 "define-array-expander"
+      (lambda (x e)
+         (match-case x
+            ((define-array (and ?id (? symbol?)) (and ?item (? symbol?)))
+             (bind-values (id ty)
+                (parse-ident item x)
+                (let* ((name (symbol->string! id))
+                       (old (hashtable-get (-> mod defs) name)))
+                   (if old
+                       (error/loc mod
+                          (format "Identifier ~s has already been declared" name)
+                          (with-access::Def old (expr) expr)
+                          x)
+                       (hashtable-put! (-> mod defs) name
+                          (instantiate::ADef
+                             (kind 'array)
+                             (id id)
+                             (item ty)
+                             (expr x)))))
+                #unspecified))
+            (else
+             (error/loc mod "Wrong array declaration" x x))))))
+             
 
 ;*---------------------------------------------------------------------*/
 ;*    module5-get-class ...                                            */
@@ -3051,6 +3094,7 @@
 (define (module5-bind-array! mod::BglModule id::symbol of)
    (with-trace '__module5 "module5-bind-array"
       (trace-item "array=" id " module=" (-> mod id))
+      (tprint "MODULE5-BIND-ARRAY id=" id " of=" of)
       (hashtable-put! (-> mod arrays) (symbol->string! id) of)))
 
 ;*---------------------------------------------------------------------*/

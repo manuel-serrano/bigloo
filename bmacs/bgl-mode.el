@@ -3,7 +3,7 @@
 ;*    -------------------------------------------------------------    */
 ;*    Author      :  Manuel Serrano                                    */
 ;*    Creation    :  Mon May 25 07:49:23 1998                          */
-;*    Last change :  Wed Nov  4 08:46:55 2026 (serrano)                */
+;*    Last change :  Fri Dec  4 15:15:26 2026 (serrano)                */
 ;*    -------------------------------------------------------------    */
 ;*    Emacs bgl-mode                                                   */
 ;*=====================================================================*/
@@ -119,7 +119,7 @@
 		 "\\|define-macro\\|define-generic\\|define-method\\|define-walk-method"
 		 "\\|define-syntax\\|define-expander"
 		 "\\|define-class\\|define-abstract-class\\|define-final-class"
-		 "\\|define-wide-class\\|define-parameter\\)[ ]")
+		 "\\|define-wide-class\\|define-array\\)[ ]")
 	 'font-lock-function-name-face)
    (list (concat "^\(\\(?:define\\|define-inline"
 		 "\\|define-struct\\|define-record-type\\|define-record"

@@ -3,7 +3,7 @@
 ;*    -------------------------------------------------------------    */
 ;*    Author      :  manuel serrano                                    */
 ;*    Creation    :  Fri Sep 12 17:14:08 2025                          */
-;*    Last change :  Fri Nov 27 14:12:21 2026 (serrano)                */
+;*    Last change :  Fri Dec  4 15:33:50 2026 (serrano)                */
 ;*    Copyright   :  2025-26 manuel serrano                            */
 ;*    -------------------------------------------------------------    */
 ;*    Compilation of a Module5 clause.                                 */
@@ -358,6 +358,11 @@
 	    ((class)
 	     ;; postponed classes, do nothing
 	     #unspecified)
+            ((array)
+             ;; don't know yet
+             (with-access::ADef def (id item)
+                (tprint "MODULE5-AST! array: " id " " item)
+                #unspecified))
 	    (else
 	     (error "module5-ast"
 		(format "Unsupported definition kind \"~a\"" kind)
