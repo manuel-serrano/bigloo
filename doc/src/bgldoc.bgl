@@ -3,7 +3,7 @@
 ;*    -------------------------------------------------------------    */
 ;*    Author      :  manuel serrano                                    */
 ;*    Creation    :  Tue Apr 14 16:23:19 2026                          */
-;*    Last change :  Mon Nov  9 09:23:18 2026 (serrano)                */
+;*    Last change :  Wed Dec  2 20:00:48 2026 (serrano)                */
 ;*    Copyright   :  2026 manuel serrano                               */
 ;*    -------------------------------------------------------------    */
 ;*    Documentation buildler                                           */
@@ -66,6 +66,7 @@
      ("graphs" . "graph.html")
      ("hash" . "hash.html")
      ("http" . "http.html")
+     ("image" . "image.html")
      ("integers" . "int.html")
      ("internet" . "internet.html")
      ("i/o" . "io.html")

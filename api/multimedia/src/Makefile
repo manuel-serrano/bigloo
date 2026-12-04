@@ -3,7 +3,7 @@
 #*    -------------------------------------------------------------    */
 #*    Author      :  Manuel Serrano                                    */
 #*    Creation    :  Wed Apr  1 18:45:46 1998                          */
-#*    Last change :  Thu Nov 12 17:55:59 2026 (serrano)                */
+#*    Last change :  Wed Dec  2 20:03:56 2026 (serrano)                */
 #*    -------------------------------------------------------------    */
 #*    The makefile to build the library.                               */
 #*=====================================================================*/
@@ -43,9 +43,9 @@ BHEAPFLAGS	= -unsafe -q -mkaddheap -mkaddlib -L $(BOOTLIBDIR) -I Llib \
 #*---------------------------------------------------------------------*/
 #*    Scheme extended objects                                          */
 #*---------------------------------------------------------------------*/
-_BGL_OBJECTS	= exif id3 mp3 m3u flac \
+_BGL_OBJECTS	= id3 mp3 m3u flac \
                   music mpd mpc musicproc mplayer mpg123 \
-                  mixer soundcard color musicbuf midi jpeg
+                  mixer soundcard musicbuf midi
 _BGL5_OBJECTS   = make_lib5
 
 _UNIX_OBJECTS	= bglmixer

@@ -3,7 +3,7 @@
 ;*    -------------------------------------------------------------    */
 ;*    Author      :  Manuel Serrano                                    */
 ;*    Creation    :  Fri Nov 27 08:15:14 2026                          */
-;*    Last change :  Fri Nov 27 14:12:40 2026 (serrano)                */
+;*    Last change :  Thu Dec  3 20:22:14 2026 (serrano)                */
 ;*    Copyright   :  2026 Manuel Serrano                               */
 ;*    -------------------------------------------------------------    */
 ;*    Delayed arithmetic operator expansion                            */
@@ -298,6 +298,12 @@
    (instantiate::ref (type (variable-type var)) (variable var)))
 
 ;*---------------------------------------------------------------------*/
+;*    dup-ref ...                                                      */
+;*---------------------------------------------------------------------*/
+(define (dup-ref r::ref)
+   (duplicate::ref r))
+
+;*---------------------------------------------------------------------*/
 ;*    new-app ...                                                      */
 ;*---------------------------------------------------------------------*/
 (define (new-app::app loc ty::type var::variable . args::pair-nil)
@@ -311,7 +317,7 @@
 ;*---------------------------------------------------------------------*/
 (define (new-if::conditional loc test::node true::node false::node)
    (instantiate::conditional
-      (type *bool*)
+      (type *_*)
       (loc loc)
       (test test)
       (true true)
@@ -354,11 +360,11 @@
                               (arithop! a *fx-type*) (arithop! b *fx-type*))))
                       ((isa? b ref)
                        (new-if loc
-                          (new-app loc *bool* *fixnum?* b)
+                          (new-app loc *bool* *fixnum?* (dup-ref b))
                           (if (eq? ty *long*)
-                              (new-app loc *long* $fx (arithop! a *long*) b)
-                              (new-app loc *fx-type* fx (arithop! a *fx-type*) b))
-                          (new-app loc *obj* gen (arithop! a *obj*) b)))
+                              (new-app loc *long* $fx (arithop! a *long*) (dup-ref b))
+                              (new-app loc *fx-type* fx (arithop! a *fx-type*) (dup-ref b)))
+                          (new-app loc *obj* gen (arithop! a *obj*) (dup-ref b))))
                       ((and (isa? b arith-op) (eq? ty *long*))
                        (new-app loc *long* $fx
                           (arithop! a *long*) (arithop! b *long*)))
@@ -374,11 +380,11 @@
                    (cond
                       ((isa? a ref)
                        (new-if loc
-                          (new-app loc *bool* *fixnum?* a)
+                          (new-app loc *bool* *fixnum?* (dup-ref a))
                           (if (eq? ty *long*)
-                              (new-app loc *long* $fx a (arithop! b *long*))
-                              (new-app loc *fx-type* fx a (arithop! b *fx-type*)))
-                          (new-app loc *obj* gen a (arithop! b *obj*))))
+                              (new-app loc *long* $fx (dup-ref a) (arithop! b *long*))
+                              (new-app loc *fx-type* fx (dup-ref a) (arithop! b *fx-type*)))
+                          (new-app loc *obj* gen (dup-ref a) (arithop! b *obj*))))
                       ((and (isa? a arith-op) (eq? ty *long*))
                        (new-app loc *long* $fx
                           (arithop! a *long*) (arithop! b *long*)))
@@ -399,10 +405,11 @@
                           (arithop! a *real*) (arithop! b *real*)))
                       ((isa? b ref)
                        (new-if loc
-                          (new-app loc *bool* *fast-flonum?* b)
+                          (new-app loc *bool* *fast-flonum?*
+                             (dup-ref b))
                           (new-app loc *real* fl (arithop! a *real*)
-                             (new-app loc *real* *fast-real->double* b))
-                          (new-app loc *obj* gen (arithop! a *obj*) b)))
+                             (new-app loc *real* *fast-real->double* (dup-ref b)))
+                          (new-app loc *obj* gen (arithop! a *obj*) (dup-ref b))))
                       ((and (isa? b arith-op) (eq? ty *real*))
                        (new-app loc *real* fl
                           (arithop! a *real*) (arithop! b *real*)))
@@ -418,11 +425,11 @@
                    (cond
                       ((isa? a ref)
                        (new-if loc
-                          (new-app loc *bool* *fast-flonum?* a)
-                          (new-app loc *real* fl a
+                          (new-app loc *bool* *fast-flonum?* (dup-ref a))
+                          (new-app loc *real* fl (dup-ref a)
                              (new-app loc *real* *fast-real->double*
                                 (arithop! b *real*)))
-                          (new-app loc *obj* gen a (arithop! b *obj*))))
+                          (new-app loc *obj* gen (dup-ref a) (arithop! b *obj*))))
                       ((and (isa? a arith-op) (eq? ty *real*))
                        (new-app loc *real* fl
                           (arithop! a *real*) (arithop! b *real*)))
@@ -439,29 +446,29 @@
                   ((and (isa? a ref) (isa? b ref))
                    (if (eq? (ref-variable a) (ref-variable b))
                        (new-if loc
-                          (new-app loc *bool* *fixnum?* a)
-                          (new-app loc *fx-type* fx a b)
+                          (new-app loc *bool* *fixnum?* (dup-ref a))
+                          (new-app loc *fx-type* fx (dup-ref a) (dup-ref b))
                           (new-if loc
-                             (new-app loc *bool* *fast-flonum?* a)
+                             (new-app loc *bool* *fast-flonum?* (dup-ref a))
                              (new-app loc *real* fl
-                                (new-app loc *real* *fast-real->double* a)
-                                (new-app loc *real* *fast-real->double* b))
-                             (new-app loc *obj* gen a b)))
+                                (new-app loc *real* *fast-real->double* (dup-ref a))
+                                (new-app loc *real* *fast-real->double* (dup-ref b)))
+                             (new-app loc *obj* gen (dup-ref a) (dup-ref b))))
                        (new-if loc
-                          (new-app loc *bool* *fixnum?* a)
+                          (new-app loc *bool* *fixnum?* (dup-ref a))
                           (new-if loc
-                             (new-app loc *bool* *fixnum?* b)
-                             (new-app loc *fx-type* fx a b)
-                             (new-app loc *obj* gen a b))
+                             (new-app loc *bool* *fixnum?* (dup-ref b))
+                             (new-app loc *fx-type* fx (dup-ref a) (dup-ref b))
+                             (new-app loc *obj* gen (dup-ref a) (dup-ref b)))
                           (new-if loc
-                             (new-app loc *bool* *fast-flonum?* a)
+                             (new-app loc *bool* *fast-flonum?* (dup-ref a))
                              (new-if loc
-                                (new-app loc *bool* *fast-flonum?* b)
+                                (new-app loc *bool* *fast-flonum?* (dup-ref b))
                                 (new-app loc *real* fl
-                                   (new-app loc *real* *fast-real->double* a)
-                                   (new-app loc *real* *fast-real->double* b))
-                                (new-app loc *obj* gen a b))
-                             (new-app loc *obj* gen a b)))))
+                                   (new-app loc *real* *fast-real->double* (dup-ref a))
+                                   (new-app loc *real* *fast-real->double* (dup-ref b)))
+                                (new-app loc *obj* gen (dup-ref a) (dup-ref b)))
+                             (new-app loc *obj* gen (dup-ref a) (dup-ref b))))))
 
                   ;; ref
                   ((isa? a ref)
@@ -470,7 +477,7 @@
                          (new-let loc type
                             (list (cons nb b))
                             (duplicate::arith-op node
-                               (expr* (list a (new-ref (node-loc b) nb)))))
+                               (expr* (list (dup-ref a) (new-ref (node-loc b) nb)))))
                          ty)))
                   ((isa? b ref)
                    (let ((na (make-local-svar (gensym 'a) (get-type a #t))))
@@ -478,7 +485,7 @@
                          (new-let loc type
                             (list (cons na a))
                             (duplicate::arith-op node
-                               (expr* (list (new-ref (node-loc a) na) b))))
+                               (expr* (list (new-ref (node-loc a) na) (dup-ref b)))))
                          ty)))
                   (else
                    (let ((na (make-local-svar (gensym 'a) (get-type a #t)))

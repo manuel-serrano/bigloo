@@ -3,7 +3,7 @@
 ;*    -------------------------------------------------------------    */
 ;*    Author      :  Manuel Serrano                                    */
 ;*    Creation    :  Tue Nov  6 15:09:37 2001                          */
-;*    Last change :  Tue Aug 25 22:57:00 2026 (serrano)                */
+;*    Last change :  Wed Dec  2 20:04:38 2026 (serrano)                */
 ;*    Copyright   :  2001-26 Manuel Serrano                            */
 ;*    -------------------------------------------------------------    */
 ;*    The module used to build the heap file.                          */
@@ -13,7 +13,6 @@
 ;*    The module                                                       */
 ;*---------------------------------------------------------------------*/
 (module multimedia
-   (export :version 4 "../Llib/exif.scm")
    (export :version 4 "../Llib/m3u.scm")
    (export :version 4 "../Llib/id3.scm")
    (export :version 4 "../Llib/mp3.scm")
@@ -27,6 +26,4 @@
    (export :version 4 "../Llib/mplayer.scm")
    (export :version 4 "../Llib/mixer.scm")
    (export :version 4 "../Llib/soundcard.scm")
-   (export :version 4 "../Llib/color.scm")
-   (export :version 4 "../Llib/midi.scm")
-   (export :version 4 "../Llib/jpeg.scm"))
+   (export :version 4 "../Llib/midi.scm"))

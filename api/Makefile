@@ -3,7 +3,7 @@
 #*    -------------------------------------------------------------    */
 #*    Author      :  Manuel Serrano                                    */
 #*    Creation    :  Thu Mar 24 05:30:44 2005                          */
-#*    Last change :  Sat Oct 31 21:27:23 2026 (serrano)                */
+#*    Last change :  Wed Dec  2 19:57:27 2026 (serrano)                */
 #*    Copyright   :  2005-26 Manuel Serrano                            */
 #*    -------------------------------------------------------------    */
 #*    The API Makefile                                                 */
@@ -21,7 +21,7 @@ include ../Makefile.config
 DIRECTORIES=pthread srfi18 mail ssl web multimedia sqlite calendar \
             srfi1 pkgcomp pkglib text packrat srfi27 crypto \
             openpgp phone alsa mpg123 flac wav avahi csv upnp libuv \
-            pulseaudio libbacktrace mqtt browser http
+            pulseaudio libbacktrace mqtt browser http image ftp
 
 #*---------------------------------------------------------------------*/
 #*    Booting on a bare system                                         */

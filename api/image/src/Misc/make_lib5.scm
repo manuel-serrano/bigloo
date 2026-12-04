@@ -3,7 +3,7 @@
 ;*    -------------------------------------------------------------    */
 ;*    Author      :  Manuel Serrano                                    */
 ;*    Creation    :  Tue Nov  6 15:09:37 2001                          */
-;*    Last change :  Wed Dec  2 19:55:57 2026 (serrano)                */
+;*    Last change :  Thu Dec  3 21:21:18 2026 (serrano)                */
 ;*    Copyright   :  2001-26 Manuel Serrano                            */
 ;*    -------------------------------------------------------------    */
 ;*    The module used to build the heap file.                          */
@@ -12,7 +12,7 @@
 ;*---------------------------------------------------------------------*/
 ;*    The module                                                       */
 ;*---------------------------------------------------------------------*/
-(module multimedia
+(module image
    (export :version 4 "../Llib/exif.scm")
    (export :version 4 "../Llib/color.scm")
    (export :version 4 "../Llib/jpeg.scm"))

@@ -3,7 +3,7 @@
 #*    -------------------------------------------------------------    */
 #*    Author      :  Manuel Serrano                                    */
 #*    Creation    :  Wed Oct  3 05:37:54 2001                          */
-#*    Last change :  Wed Dec  2 19:54:11 2026 (serrano)                */
+#*    Last change :  Wed Dec  2 20:19:24 2026 (serrano)                */
 #*    Copyright   :  2001-26 Manuel Serrano                            */
 #*    -------------------------------------------------------------    */
 #*    This Makefile *requires* GNU-Make.                               */
@@ -54,11 +54,9 @@ build-wasm:
 #*---------------------------------------------------------------------*/
 clean:
 	(cd src && $(MAKE) clean)
-	(cd examples && $(MAKE) clean)
 
 distclean: clean
 	(cd src && $(MAKE) distclean)
-	(cd examples && $(MAKE) distclean)
 
 cleanall: distclean
 	(cd src && $(MAKE) cleanall)

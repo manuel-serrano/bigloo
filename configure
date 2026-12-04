@@ -4,7 +4,7 @@
 #*    -------------------------------------------------------------    */
 #*    Author      :  Manuel Serrano                                    */
 #*    Creation    :  Tue Jan 25 16:05:10 1994                          */
-#*    Last change :  Thu Nov 12 18:42:52 2026 (serrano)                */
+#*    Last change :  Wed Dec  2 19:57:44 2026 (serrano)                */
 #*    Copyright   :  1994-2026 Manuel Serrano, see LICENSE file        */
 #*    -------------------------------------------------------------    */
 #*    The Bigloo configuration file                                    */
@@ -46,7 +46,7 @@ rpath=
 
 #*--- api -------------------------------------------------------------*/
 importantapis="pthread srfi18 ssl sqlite web multimedia mail srfi1 calendar text crypto openpgp csv upnp libuv libbacktrace"
-apis="$importantapis alsa pulseaudio wav flac mpg123 phone avahi srfi27 packrat mqtt browser http async webdav"
+apis="$importantapis alsa pulseaudio wav flac mpg123 phone avahi srfi27 packrat mqtt browser http async webdav image ftp"
 
 #*--- bee configuration -----------------------------------------------*/
 bee=partial # "partial" or "full"
@@ -1557,6 +1557,8 @@ if [ "$action" != "bigloo_config_el" ]; then
   webdav_is_enabled=no
   web_is_enabled=no
   async_is_enabled=no
+  image_is_enabled=no
+  ftp_is_enabled=no
   
   for a in $apis; do
     case $a in
@@ -1576,6 +1578,8 @@ if [ "$action" != "bigloo_config_el" ]; then
       web) web_is_enabled="yes";;
       webdav) webdav_is_enabled="yes";;
       async) async_is_enabled="yes";;
+      image) image_is_enabled="yes";;
+      ftp) ftp_is_enabled="yes";;
     esac
   done
   

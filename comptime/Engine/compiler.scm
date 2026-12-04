@@ -3,7 +3,7 @@
 ;*    -------------------------------------------------------------    */
 ;*    Author      :  Manuel Serrano                                    */
 ;*    Creation    :  Fri May 31 08:22:54 1996                          */
-;*    Last change :  Fri Nov 27 13:48:54 2026 (serrano)                */
+;*    Last change :  Thu Dec  3 20:16:30 2026 (serrano)                */
 ;*    Copyright   :  1996-2026 Manuel Serrano, see LICENSE file        */
 ;*    -------------------------------------------------------------    */
 ;*    The compiler driver                                              */
@@ -347,12 +347,11 @@
 		   (set! ast (profile reduce- (reduce-walk! ast "Reduce0" #t)))
 		   (stop-on-pass 'reduce0 (lambda () (write-ast ast)))
 		   (set! ast (profile dataflow (dataflow-walk! ast "Dataflow")))
+                   (stop-on-pass 'dataflow (lambda () (write-ast ast)))
+                   (check-sharing "dataflow" ast)
+                   (check-type "dataflow" ast #f #f)
                    (set! ast (profile reduce- (reduce-walk! ast "Reduce1" #t)))
-		   (stop-on-pass 'reduce0 (lambda () (write-ast ast))))))
-         
-	 (stop-on-pass 'dataflow (lambda () (write-ast ast)))
-	 (check-sharing "dataflow" ast)
-	 (check-type "dataflow" ast #f #f)
+                   (stop-on-pass 'reduce1 (lambda () (write-ast ast))))))
 	 
 	 ;; the globalization stage
 	 (set! ast (profile glo (globalize-walk! ast 'closure)))

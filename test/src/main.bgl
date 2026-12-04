@@ -3,7 +3,7 @@
 ;*    -------------------------------------------------------------    */
 ;*    Author      :  manuel serrano                                    */
 ;*    Creation    :  Mon Apr 13 12:36:07 2026                          */
-;*    Last change :  Sat Nov  7 08:39:56 2026 (serrano)                */
+;*    Last change :  Wed Dec  2 20:03:09 2026 (serrano)                */
 ;*    Copyright   :  2026 manuel serrano                               */
 ;*    -------------------------------------------------------------    */
 ;*    Bgl regression tests                                             */
@@ -78,6 +78,7 @@
    (cond-expand ((library csv) (import "./csv0.bgl" . csv0)))
    (cond-expand ((library http) (import "./http0.bgl" . http0)))
 
+   (cond-expand ((library image) (import "./image0.bgl" . image0)))
    (cond-expand ((library mail) (import "./mail0.bgl" . mail0)))
    (cond-expand ((library multimedia) (import "./multimedia0.bgl" . multimedia0)))
    (cond-expand ((library sqlite) (import "./sqlite0.bgl" . sqlite0)))
@@ -178,6 +179,8 @@
                              ((library csv) (csv0.test verbose tests)))
                           (cond-expand
                              ((library http) (http0.test verbose tests)))
+                          (cond-expand
+                             ((library image) (image0.test verbose tests)))
                           (cond-expand
                              ((library mail) (mail0.test verbose tests)))
                           (cond-expand

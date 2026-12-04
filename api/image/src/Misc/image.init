@@ -14,5 +14,5 @@
 ;*---------------------------------------------------------------------*/
 (declare-library! 'image
    :basename "biglooimage"
-   :module-init '__image-music
+   :module-init '__image-exif
    :module-eval '__image-makelib)
