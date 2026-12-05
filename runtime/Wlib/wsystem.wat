@@ -3,7 +3,7 @@
 ;*    -------------------------------------------------------------    */
 ;*    Author      :  Manuel Serrano                                    */
 ;*    Creation    :  Mon Sep 30 10:49:20 2024                          */
-;*    Last change :  Sat Dec  5 07:05:30 2026 (serrano)                */
+;*    Last change :  Sat Dec  5 14:10:16 2026 (serrano)                */
 ;*    Copyright   :  2024-26 Manuel Serrano                            */
 ;*    -------------------------------------------------------------    */
 ;*    WASM system ops                                                  */
@@ -34,6 +34,9 @@
    (import "__js_system" "sleep" (func $js_sleep (param i32)))
    (import "__js_system" "signal" (func $js_signal (param i32)))
    (import "__js_system" "js_os_version" (func $js_os_version (param i32) (result i32)))
+   (import "__js_system" "js_os_name" (func $js_os_name (param i32) (result i32)))
+   (import "__js_system" "js_os_arch" (func $js_os_arch (param i32) (result i32)))
+   (import "__js_system" "js_os_class" (func $js_os_class (param i32) (result i32)))
    
    (import "__bigloo" "BUNSPEC" (global $BUNSPEC (ref eq)))
    (import "__bigloo" "BFALSE" (global $BFALSE (ref eq)))
@@ -102,6 +105,24 @@
       (return_call $load_string
 	 (i32.const 128)
 	 (call $js_os_version (i32.const 128))))
+
+   (func $bgl_os_name (export "bgl_os_name")
+      (result (ref $bstring))
+      (return_call $load_string
+	 (i32.const 128)
+	 (call $js_os_name (i32.const 128))))
+
+   (func $bgl_os_arch (export "bgl_os_arch")
+      (result (ref $bstring))
+      (return_call $load_string
+	 (i32.const 128)
+	 (call $js_os_arch (i32.const 128))))
+
+   (func $bgl_os_class (export "bgl_os_class")
+      (result (ref $bstring))
+      (return_call $load_string
+	 (i32.const 128)
+	 (call $js_os_class (i32.const 128))))
 
    ;; -----------------------------------------------------------------
    ;; Misc OS functions

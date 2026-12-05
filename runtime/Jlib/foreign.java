@@ -3,7 +3,7 @@
 /*    -------------------------------------------------------------    */
 /*    Author      :  Manuel Serrano                                    */
 /*    Creation    :  Mon Feb  2 13:01:18 2026                          */
-/*    Last change :  Sat Dec  5 09:48:28 2026 (serrano)                */
+/*    Last change :  Sat Dec  5 14:08:56 2026 (serrano)                */
 /*    Copyright   :  2026 Manuel Serrano                               */
 /*    -------------------------------------------------------------    */
 /*    Java global interface file                                       */
@@ -6961,5 +6961,14 @@ public final class foreign {
    // ------------------------------------------------------------------
    public static byte[] bgl_os_version() {
       return System.getProperty("os.name").getBytes();
+   }
+   public static byte[] bgl_os_name() {
+      return System.getProperty("os.version").getBytes();
+   }
+   public static byte[] bgl_os_arch() {
+      return System.getProperty("os.arch").getBytes();
+   }
+   public static byte[] bgl_os_class() {
+      return "jvm".getBytes();
    }
 }

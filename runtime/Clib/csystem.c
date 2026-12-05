@@ -3,7 +3,7 @@
 /*    -------------------------------------------------------------    */
 /*    Author      :  Manuel Serrano                                    */
 /*    Creation    :  Wed Jan 20 08:45:23 1993                          */
-/*    Last change :  Sat Dec  5 09:34:38 2026 (serrano)                */
+/*    Last change :  Sat Dec  5 14:12:02 2026 (serrano)                */
 /*    Copyright   :  2002-26 Manuel Serrano                            */
 /*    -------------------------------------------------------------    */
 /*    System interface                                                 */
@@ -116,6 +116,50 @@ char *bgl_os_version() {
 #else
    return "";
 #endif
+}
+
+/*---------------------------------------------------------------------*/
+/*    char *                                                           */
+/*    bgl_os_name ...                                                  */
+/*---------------------------------------------------------------------*/
+char *bgl_os_name() {
+#if BGL_HAVE_UNAME
+   struct utsname *uinfo = get_uinfo();
+
+   if (uinfo) {
+      return uinfo->sysname;
+   } else {
+      return "";
+   }
+#else
+   return "";
+#endif
+}
+
+/*---------------------------------------------------------------------*/
+/*    char *                                                           */
+/*    bgl_os_arch ...                                                  */
+/*---------------------------------------------------------------------*/
+char *bgl_os_arch() {
+#if BGL_HAVE_UNAME
+   struct utsname *uinfo = get_uinfo();
+
+   if (uinfo) {
+      return uinfo->machine;
+   } else {
+      return "";
+   }
+#else
+   return "";
+#endif
+}
+
+/*---------------------------------------------------------------------*/
+/*    char *                                                           */
+/*    bgl_os_class ...                                                 */
+/*---------------------------------------------------------------------*/
+char *bgl_os_class() {
+   return OS_CLASS;
 }
 
 /*---------------------------------------------------------------------*/

@@ -3,7 +3,7 @@
 /*    -------------------------------------------------------------    */
 /*    Author      :  manuel serrano                                    */
 /*    Creation    :  Wed Sep  4 06:42:43 2024                          */
-/*    Last change :  Sat Dec  5 07:06:44 2026 (serrano)                */
+/*    Last change :  Sat Dec  5 14:11:09 2026 (serrano)                */
 /*    Copyright   :  2024-26 manuel serrano                            */
 /*    -------------------------------------------------------------    */
 /*    Bigloo-wasm JavaScript binding, node specific                    */
@@ -18,7 +18,7 @@ import { dirname, extname, sep as file_sep, delimiter } from "node:path";
 import { format } from "node:util";
 import { execSync, spawnSync, spawn } from "node:child_process";
 import { createServer, createConnection, Socket } from "node:net";
-import { hostname, release } from "node:os";
+import { hostname, release, type, arch, platform } from "node:os";
 
 import { BglRuntime, bglParseArgs, Days, Months } from "./bigloo-common.mjs";
 
@@ -598,16 +598,23 @@ class BglNodeRuntime extends BglRuntime {
 	 
 	 executable_name: (addr) => self.storeString(argv[0], addr),
 
-         // console.log({
-         // platform: os.platform(),
-         // type: os.type(),
-         // release: os.release(),
-         // architecture: os.arch(),
-         // hostname: os.hostname(),
-         // endianness: os.endianness(),
-         // eol: JSON.stringify(os.EOL)
          js_os_version: (addr) => {
             const s = release();
+            self.storeString(s, addr);
+            return s.length;
+         },
+         js_os_name: (addr) => {
+            const s = type();
+            self.storeString(s, addr);
+            return s.length;
+         },
+         js_os_arch: (addr) => {
+            const s = arch();
+            self.storeString(s, addr);
+            return s.length;
+         },
+         js_os_class: (addr) => {
+            const s = platform();
             self.storeString(s, addr);
             return s.length;
          },

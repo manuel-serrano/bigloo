@@ -3,7 +3,7 @@
 ;*    -------------------------------------------------------------    */
 ;*    Author      :  SERRANO Manuel                                    */
 ;*    Creation    :  Tue Aug  5 10:57:59 1997                          */
-;*    Last change :  Sat Dec  5 09:11:19 2026 (serrano)                */
+;*    Last change :  Sat Dec  5 14:09:25 2026 (serrano)                */
 ;*    -------------------------------------------------------------    */
 ;*    Os dependant variables (setup by configure).                     */
 ;*    -------------------------------------------------------------    */
@@ -92,9 +92,9 @@
 	    (macro $chmod-int::bool (::bytes ::int) "chmod")
 	    (macro runtime-default-executable-name::bytes "BGL_DEFAULT_A_OUT")
 	    (macro runtime-default-script-name::bytes "BGL_DEFAULT_A_BAT")
-	    (macro runtime-os-class::bytes "OS_CLASS")
-	    (macro runtime-os-name::bytes "OS_NAME")
-	    (macro runtime-os-arch::bytes "OS_ARCH")
+	    ($os-class::bytes () "bgl_os_class")
+	    ($os-arch::bytes () "bgl_os_arch")
+	    ($os-name::bytes () "bgl_os_name")
 	    ($os-version::bytes () "bgl_os_version")
 	    (macro runtime-os-tmp::bytes "OS_TMP")
 	    (macro runtime-file-separator::char "FILE_SEPARATOR")
@@ -231,20 +231,20 @@
 		  "bgl_dlsym_get")
 	       (method static $bgl-dlsym-set::obj (::custom ::obj)
 		  "bgl_dlsym_set")
+               (method static $os-class::bytes ()
+                  "bgl_os_class")
+               (method static $os-arch::bytes ()
+                  "bgl_os_arch")
                (method static $os-version::bytes ()
-                  "bgl_os_version"))
+                  "bgl_os_version")
+               (method static $os-name::bytes ()
+                  "bgl_os_name"))
       
             (class runtime
                (field static default-executable-name::bytes
                   "BGL_DEFAULT_A_OUT")
                (field static default-script-name::bytes
                   "BGL_DEFAULT_A_BAT")
-               (field static os-class::bytes
-                  "OS_CLASS")
-               (field static os-name::bytes
-                  "OS_NAME")
-               (field static os-arch::bytes
-                  "OS_ARCH")
                (field static os-tmp::bytes
                   "OS_TMP")
                (field static file-separator::char
@@ -356,9 +356,9 @@
 ;*---------------------------------------------------------------------*/
 (define-inline (default-executable-name) runtime-default-executable-name)
 (define-inline (default-script-name) runtime-default-script-name)
-(define-inline (os-class::bstring) runtime-os-class)
-(define-inline (os-name::bstring) runtime-os-name)
-(define-inline (os-arch::bstring) runtime-os-arch)
+(define-inline (os-class::bstring) ($os-class))
+(define-inline (os-name::bstring) ($os-name))
+(define-inline (os-arch::bstring) ($os-arch))
 (define-inline (os-version::bstring) ($os-version))
 (define-inline (os-tmp::bstring) runtime-os-tmp)
 (define-inline (file-separator::char) runtime-file-separator)
