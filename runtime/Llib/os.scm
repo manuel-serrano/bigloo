@@ -3,7 +3,7 @@
 ;*    -------------------------------------------------------------    */
 ;*    Author      :  SERRANO Manuel                                    */
 ;*    Creation    :  Tue Aug  5 10:57:59 1997                          */
-;*    Last change :  Sat Nov  7 08:24:37 2026 (serrano)                */
+;*    Last change :  Sat Dec  5 09:11:19 2026 (serrano)                */
 ;*    -------------------------------------------------------------    */
 ;*    Os dependant variables (setup by configure).                     */
 ;*    -------------------------------------------------------------    */
@@ -95,13 +95,12 @@
 	    (macro runtime-os-class::bytes "OS_CLASS")
 	    (macro runtime-os-name::bytes "OS_NAME")
 	    (macro runtime-os-arch::bytes "OS_ARCH")
-	    (macro runtime-os-version::bytes "OS_VERSION")
+	    ($os-version::bytes () "bgl_os_version")
 	    (macro runtime-os-tmp::bytes "OS_TMP")
 	    (macro runtime-file-separator::char "FILE_SEPARATOR")
 	    (macro runtime-path-separator::char "PATH_SEPARATOR")
 	    (macro runtime-static-library-suffix::bytes "STATIC_LIB_SUFFIX")
 	    (macro runtime-shared-library-suffix::bytes "SHARED_LIB_SUFFIX")
-	    (macro runtime-os-charset::bytes "OS_CHARSET")
 	    ($sleep::void (::long) "bgl_sleep")
 	    (macro %dload-init-sym::bytes "BGL_DYNAMIC_LOAD_INIT")
 	    (%dload::obj (::bytes ::bytes ::bytes) "bgl_dload")
@@ -231,128 +230,126 @@
 	       (method static $bgl-dlsym-get::obj (::custom)
 		  "bgl_dlsym_get")
 	       (method static $bgl-dlsym-set::obj (::custom ::obj)
-		  "bgl_dlsym_set"))
+		  "bgl_dlsym_set")
+               (method static $os-version::bytes ()
+                  "bgl_os_version"))
       
-      (class runtime
-	 (field static default-executable-name::bytes
-	    "BGL_DEFAULT_A_OUT")
-	 (field static default-script-name::bytes
-	    "BGL_DEFAULT_A_BAT")
-	 (field static os-class::bytes
-	    "OS_CLASS")
-	 (field static os-name::bytes
-	    "OS_NAME")
-	 (field static os-arch::bytes
-	    "OS_ARCH")
-	 (field static os-version::bytes
-	    "OS_VERSION")
-	 (field static os-tmp::bytes
-	    "OS_TMP")
-	 (field static os-charset::bytes
-	    "OS_CHARSET")
-	 (field static file-separator::char
-	    "FILE_SEPARATOR")
-	 (field static path-separator::char
-	    "PATH_SEPARATOR")
-	 (field static static-library-suffix::bytes
-	    "STATIC_LIB_SUFFIX")
-	 (field static shared-library-suffix::bytes
-	    "SHARED_LIB_SUFFIX")
-	 "bigloo.os"))
-   
-   (export  (signal num::int ::obj)
-            
-            sighup
-	    sigquit
-	    sigill
-	    sigabrt
-	    sigfpe
-	    sigkill
-	    sigbus
-	    sigsegv
-	    sigpipe
-	    sigalrm
-	    sigterm
-	    sigint
-	    sigusr1
-	    sigusr2
-	    sigwinch
-	    sigtrap
-
-	    (get-signal-handler::obj ::int)
-	    (inline sigsetmask::int ::int)
-	    
-	    (getenv #!optional name)
-	    (putenv ::bstring ::bstring)
-	    (inline chdir::bool string::bytes)
-	    (system::int . strings)
-	    (system->string::bstring . strings)
-	    (pwd::bstring)
-	    (command-line::pair)
-	    (executable-name::bytes)
-	    (basename::bstring ::bstring)
-	    (dirname::bstring ::bstring)
-	    (prefix::bstring ::bstring)
-	    (suffix::bstring ::bstring)
-	    (chmod::bool ::bstring . opts)
-	    (file-name-absolute?::bool ::bstring)
-	    (make-file-name::bstring ::bstring ::bstring)
-	    (make-file-path::bstring ::bstring ::bstring . obj)
-	    (make-static-lib-name::bstring ::bstring ::symbol)
-	    (make-shared-lib-name::bstring ::bstring ::symbol)
-	    (file-name->list::pair-nil ::bstring)
-	    (file-name-canonicalize::bstring ::bstring)
-	    (file-name-canonicalize!::bstring ::bstring)
-	    (file-name-unix-canonicalize::bstring ::bstring)
-	    (file-name-unix-canonicalize!::bstring ::bstring)
-	    (relative-file-name::bstring ::bstring ::bstring)
-	    (find-file/path ::bstring ::pair-nil)
-	    (make-static-library-name::bstring ::bstring)
-	    (make-shared-library-name::bstring ::bstring)
-            (inline default-executable-name)
-            (inline default-script-name)
-	    (inline os-class::bstring)
-            (inline os-name::bstring)
-	    (inline os-arch::bstring)
-	    (inline os-version::bstring)
-	    (inline os-tmp::bstring)
-	    (inline file-separator::char)
-	    (inline path-separator::char)
-	    (inline static-library-suffix)
-	    (inline shared-library-suffix)
-	    (os-charset::bstring)
-	    *dynamic-load-path*
-	    *default-java-package*
-	    (inline sleep ::long)
-	    (dynamic-load ::bstring
-			  #!optional
-			  (init %dload-init-sym)
-			  (module #f))
-	    (dynamic-unload ::bstring)
-	    (dynamic-load-symbol::obj ::bstring ::bstring #!optional module)
-	    (inline dynamic-load-symbol-get::obj ::custom)
-	    (inline dynamic-load-symbol-set::obj ::custom ::obj)
-	    (unix-path->list::pair-nil ::bstring)
-	    (inline getuid::int)
-	    (setuid ::int)
-	    (inline getgid::int)
-	    (setgid ::int)
-	    (getpwnam ::bstring)
-	    (getpwuid ::int)
-	    (inline getpid::int)
-	    (inline getppid::int)
-	    (inline getgroups::vector)
-	    (ioctl-register-request! ::bstring ::uint64)
-	    (ioctl::bool ::obj ::obj ::obj)
-	    (umask::int #!optional mask)
-	    (inline openlog ::bstring ::int ::int)
-	    (syslog ::int . args)
-	    (inline closelog)
-	    (syslog-option::int . opts)
-	    (syslog-facility::int ::symbol)
-	    (syslog-level::int ::symbol)
-	    (getrlimit::obj ::obj)
-	    (setrlimit!::bool ::obj ::obj ::obj)))
+            (class runtime
+               (field static default-executable-name::bytes
+                  "BGL_DEFAULT_A_OUT")
+               (field static default-script-name::bytes
+                  "BGL_DEFAULT_A_BAT")
+               (field static os-class::bytes
+                  "OS_CLASS")
+               (field static os-name::bytes
+                  "OS_NAME")
+               (field static os-arch::bytes
+                  "OS_ARCH")
+               (field static os-tmp::bytes
+                  "OS_TMP")
+               (field static file-separator::char
+                  "FILE_SEPARATOR")
+               (field static path-separator::char
+                  "PATH_SEPARATOR")
+               (field static static-library-suffix::bytes
+                  "STATIC_LIB_SUFFIX")
+               (field static shared-library-suffix::bytes
+                  "SHARED_LIB_SUFFIX")
+               "bigloo.os"))
+      
+      (export  (signal num::int ::obj)
+         
+         sighup
+         sigquit
+         sigill
+         sigabrt
+         sigfpe
+         sigkill
+         sigbus
+         sigsegv
+         sigpipe
+         sigalrm
+         sigterm
+         sigint
+         sigusr1
+         sigusr2
+         sigwinch
+         sigtrap
+         
+         (get-signal-handler::obj ::int)
+         (inline sigsetmask::int ::int)
+         
+         (getenv #!optional name)
+         (putenv ::bstring ::bstring)
+         (inline chdir::bool string::bytes)
+         (system::int . strings)
+         (system->string::bstring . strings)
+         (pwd::bstring)
+         (command-line::pair)
+         (executable-name::bytes)
+         (basename::bstring ::bstring)
+         (dirname::bstring ::bstring)
+         (prefix::bstring ::bstring)
+         (suffix::bstring ::bstring)
+         (chmod::bool ::bstring . opts)
+         (file-name-absolute?::bool ::bstring)
+         (make-file-name::bstring ::bstring ::bstring)
+         (make-file-path::bstring ::bstring ::bstring . obj)
+         (make-static-lib-name::bstring ::bstring ::symbol)
+         (make-shared-lib-name::bstring ::bstring ::symbol)
+         (file-name->list::pair-nil ::bstring)
+         (file-name-canonicalize::bstring ::bstring)
+         (file-name-canonicalize!::bstring ::bstring)
+         (file-name-unix-canonicalize::bstring ::bstring)
+         (file-name-unix-canonicalize!::bstring ::bstring)
+         (relative-file-name::bstring ::bstring ::bstring)
+         (find-file/path ::bstring ::pair-nil)
+         (make-static-library-name::bstring ::bstring)
+         (make-shared-library-name::bstring ::bstring)
+         (inline default-executable-name)
+         (inline default-script-name)
+         (inline os-class::bstring)
+         (inline os-name::bstring)
+         (inline os-arch::bstring)
+         (inline os-version::bstring)
+         (inline os-tmp::bstring)
+         (inline file-separator::char)
+         (inline path-separator::char)
+         (inline static-library-suffix)
+         (inline shared-library-suffix)
+         (os-charset::bstring)
+         *dynamic-load-path*
+         *default-java-package*
+         (inline sleep ::long)
+         (dynamic-load ::bstring
+            #!optional
+            (init %dload-init-sym)
+            (module #f))
+         (dynamic-unload ::bstring)
+         (dynamic-load-symbol::obj ::bstring ::bstring #!optional module)
+         (inline dynamic-load-symbol-get::obj ::custom)
+         (inline dynamic-load-symbol-set::obj ::custom ::obj)
+         (unix-path->list::pair-nil ::bstring)
+         (inline getuid::int)
+         (setuid ::int)
+         (inline getgid::int)
+         (setgid ::int)
+         (getpwnam ::bstring)
+         (getpwuid ::int)
+         (inline getpid::int)
+         (inline getppid::int)
+         (inline getgroups::vector)
+         (ioctl-register-request! ::bstring ::uint64)
+         (ioctl::bool ::obj ::obj ::obj)
+         (umask::int #!optional mask)
+         (inline openlog ::bstring ::int ::int)
+         (syslog ::int . args)
+         (inline closelog)
+         (syslog-option::int . opts)
+         (syslog-facility::int ::symbol)
+         (syslog-level::int ::symbol)
+         (getrlimit::obj ::obj)
+         (setrlimit!::bool ::obj ::obj ::obj)))
 
 ;*---------------------------------------------------------------------*/
 ;*    Variables setup ...                                              */
@@ -362,7 +359,7 @@
 (define-inline (os-class::bstring) runtime-os-class)
 (define-inline (os-name::bstring) runtime-os-name)
 (define-inline (os-arch::bstring) runtime-os-arch)
-(define-inline (os-version::bstring) runtime-os-version)
+(define-inline (os-version::bstring) ($os-version))
 (define-inline (os-tmp::bstring) runtime-os-tmp)
 (define-inline (file-separator::char) runtime-file-separator)
 (define-inline (path-separator::char) runtime-path-separator)
@@ -377,7 +374,7 @@
       ((getenv "LANG") => (lambda (x) x))
       ((getenv "LC_CTYPE") => (lambda (x) x))
       ((getenv "LC_ALL") => (lambda (x) x))
-      (else runtime-os-charset)))
+      (else "")))
 
 ;*---------------------------------------------------------------------*/
 ;*    command-line ...                                                 */

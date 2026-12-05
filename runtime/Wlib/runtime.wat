@@ -4,7 +4,7 @@
 ;*    -------------------------------------------------------------    */
 ;*    Author      :  Manuel Serrano                                    */
 ;*    Creation    :  Fri Sep 13 10:34:00 2024                          */
-;*    Last change :  Fri Jul 10 09:19:18 2026 (serrano)                */
+;*    Last change :  Sat Dec  5 07:05:57 2026 (serrano)                */
 ;*    Copyright   :  2024-26 Manuel Serrano                            */
 ;*    -------------------------------------------------------------    */
 ;*    Bigloo WASM builtin runtime                                      */
@@ -41,7 +41,6 @@
    (import "__js_math" "pow" (func $pow (param f64 f64) (result f64)))
    (import "__js_math" "randomf" (func $RANDOMFL (result f64)))
    
-   (import "__js_system" "signal" (func $js_signal (param i32) (param (ref eq))))   
    (import "__js_system" "argc" (global $js_argc i32))
    (import "__js_system" "get_arg" (func $js_get_arg (param i32 i32) (result i32)))
    (import "__js_system" "exit" (func $js_exit (param i32)))
@@ -297,6 +296,12 @@
    (global $OS_CLASS (export "OS_CLASS") (ref $bstring)
       (array.new_fixed $bstring 4 (i32.const 0x77) (i32.const 0x61) (i32.const 0x73) (i32.const 0x6D)))
 
+   (global $OS_VERSION (export "OS_VERSION") (ref $bstring)
+      (array.new_fixed $bstring 4 (i32.const 0x77) (i32.const 0x61) (i32.const 0x73) (i32.const 0x6D)))
+
+   (global $OS_CHARSET (export "OS_CHARSET") (ref $bstring)
+      (array.new_fixed $bstring 4 (i32.const 0x77) (i32.const 0x61) (i32.const 0x73) (i32.const 0x6D)))
+
    (global $OS_NAME (export "OS_NAME") (ref $bstring)
       ;; ASCII for 'wasm'
       (array.new_fixed $bstring 4 (i32.const 0x77) (i32.const 0x61) (i32.const 0x73) (i32.const 0x6D)))
@@ -475,21 +480,6 @@
    (export "atan2" (func $atan2))
    (export "pow" (func $pow))
    (export "RANDOMFL" (func $RANDOMFL))
-   
-   ;; --------------------------------------------------------
-   ;; OS
-   ;; --------------------------------------------------------
-   (func $bgl_signal (export "bgl_signal")
-      (param $sig i32)
-      (param $hdl (ref eq))
-      (result (ref eq))
-      (call $js_signal (local.get $sig) (local.get $hdl))
-      (return (global.get $BUNSPEC)))
-   
-   (func $BGL_SIGSETMASK (export "BGL_SIGSETMASK")
-      (param $i i32)
-      (result i32)
-      (return (i32.const 0)))
    
    ;; --------------------------------------------------------
    ;; Eval

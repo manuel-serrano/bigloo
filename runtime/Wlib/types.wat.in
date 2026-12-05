@@ -4,7 +4,7 @@
 ;*    -------------------------------------------------------------    */
 ;*    Author      :  Manuel Serrano                                    */
 ;*    Creation    :  Fri Sep 27 15:08:01 2024                          */
-;*    Last change :  Sat Dec  5 05:54:31 2026 (serrano)                */
+;*    Last change :  Sat Dec  5 07:46:14 2026 (serrano)                */
 ;*    Copyright   :  2024-26 Manuel Serrano                            */
 ;*    -------------------------------------------------------------    */
 ;*    Bigloo type declarations                                         */
@@ -89,7 +89,6 @@
    
    ;; misc
    (type $tvector (struct (field $descr (ref eq))))
-   (type $array (struct (field $descr (ref eq))))
    
    (@include "./wrgc.wat" type)
    (@include "./wports.wat" type)

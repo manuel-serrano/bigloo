@@ -3,7 +3,7 @@
 /*    -------------------------------------------------------------    */
 /*    Author      :  manuel serrano                                    */
 /*    Creation    :  Wed Sep  4 06:42:43 2024                          */
-/*    Last change :  Mon Nov  9 09:36:29 2026 (serrano)                */
+/*    Last change :  Sat Dec  5 07:06:44 2026 (serrano)                */
 /*    Copyright   :  2024-26 manuel serrano                            */
 /*    -------------------------------------------------------------    */
 /*    Bigloo-wasm JavaScript binding, node specific                    */
@@ -18,7 +18,7 @@ import { dirname, extname, sep as file_sep, delimiter } from "node:path";
 import { format } from "node:util";
 import { execSync, spawnSync, spawn } from "node:child_process";
 import { createServer, createConnection, Socket } from "node:net";
-import { hostname } from "node:os";
+import { hostname, release } from "node:os";
 
 import { BglRuntime, bglParseArgs, Days, Months } from "./bigloo-common.mjs";
 
@@ -100,7 +100,11 @@ class BglNodeRuntime extends BglRuntime {
                throw WebAssembly.RuntimeError("invalid file descriptor");
 	    }
 	    const buffer = new Uint8Array(self.memory.buffer, offset, length);
-	    return readSync(fd, buffer, 0, length, position < 0 ? -1 : position);
+            if (fd === 1) {
+	       return readSync(fd, buffer, 0, length);
+            } else {
+	       return readSync(fd, buffer, 0, length, position < 0 ? -1 : position);
+            }
 	 },
 
 	 read_socket: (socket, addr, size) => {
@@ -593,7 +597,21 @@ class BglNodeRuntime extends BglRuntime {
 	 command_line_entry: (num, addr) => self.storeString(argv[num], addr),
 	 
 	 executable_name: (addr) => self.storeString(argv[0], addr),
-	 
+
+         // console.log({
+         // platform: os.platform(),
+         // type: os.type(),
+         // release: os.release(),
+         // architecture: os.arch(),
+         // hostname: os.hostname(),
+         // endianness: os.endianness(),
+         // eol: JSON.stringify(os.EOL)
+         js_os_version: (addr) => {
+            const s = release();
+            self.storeString(s, addr);
+            return s.length;
+         },
+         
 	 get_arg: (idx, addr) => {
 	    let real_idx = idx;
 	    let arg = argv[real_idx];
@@ -674,9 +692,11 @@ class BglNodeRuntime extends BglRuntime {
 
 	 sleep: async (tmt) => new Promise((res, rej) => setTimeout(res, tmt)),
 	 
-	 signal: (sig, hdl) => {
-	    // console.log("NOT IMPLEMENTED SIGNAL sig=", sig, "hdl=", hdl);
-	 }
+	 signal: (sig) => {
+            process.on(sig, () => {
+               self.exports.bgl_invoke_signal_handler(sig);
+            });
+	 },
       };
       return self;
    }

@@ -4,7 +4,7 @@
 #*    -------------------------------------------------------------    */
 #*    Author      :  Manuel Serrano                                    */
 #*    Creation    :  Tue Jan 25 16:05:10 1994                          */
-#*    Last change :  Wed Dec  2 19:57:44 2026 (serrano)                */
+#*    Last change :  Sat Dec  5 09:46:25 2026 (serrano)                */
 #*    Copyright   :  1994-2026 Manuel Serrano, see LICENSE file        */
 #*    -------------------------------------------------------------    */
 #*    The Bigloo configuration file                                    */
@@ -3123,6 +3123,11 @@ if [ $action = "all" -o $action = "bigloo_config" ]; then
     getprotoent=`$autoconf getprotoent` || exit 1
   fi
 
+  # uname
+  if [ "$uname " = " " ]; then
+    uname=`$autoconf uname` || exit 1
+  fi
+
   # setjmp/longjmp
   if [ "$HOSTOS " = "cygwin " ]; then
     setjmpprefix="_";
@@ -3814,6 +3819,7 @@ if [ $action = "all" -o $action = "bigloo_config" ]; then
               -e "s|@HAVE_GETGID@|$getgid|" \
               -e "s|@HAVE_GECOS@|$gecos|" \
               -e "s|@HAVE_GETPROTOENT@|$getprotoent|" \
+              -e "s|@HAVE_UNAME@|$uname|" \
               -e "s|@SETJMP@|$setjmp|" \
               -e "s|@JMP_BUF@|$jmpbuf|" \
               -e "s|@LONGJMP@|$longjmp|" \

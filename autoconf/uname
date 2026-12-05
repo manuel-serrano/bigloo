@@ -1,0 +1,86 @@
+#!/bin/sh
+#*=====================================================================*/
+#*    serrano/prgm/project/bigloo/5.0.x/autoconf/uname                 */
+#*    -------------------------------------------------------------    */
+#*    Author      :  Manuel Serrano                                    */
+#*    Creation    :  Wed Aug  9 13:27:23 1995                          */
+#*    Last change :  Sat Dec  5 09:45:37 2026 (serrano)                */
+#*    -------------------------------------------------------------    */
+#*    Check if getrlimit exists. Return 0, 1.                          */
+#*=====================================================================*/
+
+#*---------------------------------------------------------------------*/
+#*    flags                                                            */
+#*---------------------------------------------------------------------*/
+cflags=
+
+#*---------------------------------------------------------------------*/
+#*    We parse the arguments                                           */
+#*---------------------------------------------------------------------*/
+while : ; do
+  case $1 in
+    "")
+      break;;
+
+    --cflags=*|-cflags=*)
+      cflags="`echo $1 | sed 's/^[-a-z]*=//'`";;
+
+    -*)
+      echo "Unknown option \"$1\", ignored" >&2;;
+  esac
+  shift
+done
+
+file=$TMP/actest$USER
+aout=$TMP/Xactest$USER
+
+#*---------------------------------------------------------------------*/
+#*    compile                                                          */
+#*---------------------------------------------------------------------*/
+compile="$CC $cflags $file.c -o $aout >/dev/null"
+
+#*---------------------------------------------------------------------*/
+#*    The test C file                                                  */
+#*---------------------------------------------------------------------*/
+if( test -f $file.c ); then
+   rm -f $file.c || exit $?
+fi
+
+#*---------------------------------------------------------------------*/
+#*    Test                                                             */
+#*---------------------------------------------------------------------*/
+cat > $file.c <<EOF
+#include <stdio.h>
+#include <sys/utsname.h>
+
+int main(int argc, char *argv[]) {
+    struct utsname info;
+
+    if (uname(&info) == -1) {
+        perror("uname");
+        return 1;
+    }
+
+    printf("System:       %s\n", info.sysname);
+    printf("Hostname:     %s\n", info.nodename);
+    printf("Release:      %s\n", info.release);
+    printf("Version:      %s\n", info.version);
+    printf("Architecture: %s\n", info.machine);
+
+    return 0;
+}
+EOF
+
+#*---------------------------------------------------------------------*/
+#*    Compilation test                                                 */
+#*---------------------------------------------------------------------*/
+if eval "$BUILDSH $compile"; then
+   \rm -f $file.*
+   rm -f $aout
+   rm -rf $aout*
+   echo 1
+else
+   echo 0
+fi
+
+exit 0

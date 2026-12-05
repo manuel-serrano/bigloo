@@ -3,7 +3,7 @@
 /*    -------------------------------------------------------------    */
 /*    Author      :  Manuel Serrano                                    */
 /*    Creation    :  Mon Feb  2 13:01:18 2026                          */
-/*    Last change :  Sun Nov 29 07:25:06 2026 (serrano)                */
+/*    Last change :  Sat Dec  5 09:48:28 2026 (serrano)                */
 /*    Copyright   :  2026 Manuel Serrano                               */
 /*    -------------------------------------------------------------    */
 /*    Java global interface file                                       */
@@ -6954,5 +6954,12 @@ public final class foreign {
    
    public static void BGL_MMAP_WP_SET(mmap o, long i) {
       o.wp = i;
+   }
+
+   // ------------------------------------------------------------------
+   // System
+   // ------------------------------------------------------------------
+   public static byte[] bgl_os_version() {
+      return System.getProperty("os.name").getBytes();
    }
 }

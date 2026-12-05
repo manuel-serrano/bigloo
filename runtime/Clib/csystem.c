@@ -3,7 +3,7 @@
 /*    -------------------------------------------------------------    */
 /*    Author      :  Manuel Serrano                                    */
 /*    Creation    :  Wed Jan 20 08:45:23 1993                          */
-/*    Last change :  Fri Jun 26 14:44:08 2026 (serrano)                */
+/*    Last change :  Sat Dec  5 09:34:38 2026 (serrano)                */
 /*    Copyright   :  2002-26 Manuel Serrano                            */
 /*    -------------------------------------------------------------    */
 /*    System interface                                                 */
@@ -52,6 +52,11 @@
 #include <sys/resource.h>
 #endif
 
+#if BGL_HAVE_UNAME
+#include <sys/utsname.h>
+static struct utsname *uinfo = 0L;
+#endif
+
 /*---------------------------------------------------------------------*/
 /*    stack overflow constants                                         */
 /*---------------------------------------------------------------------*/
@@ -76,6 +81,42 @@ DEFINE_STRING(getuid_mutex_name, _2, "getuid-mutex", 12);
 #if HAVE_SIGPROCMASK
 extern int (*bgl_sigprocmask)(int, const sigset_t *, sigset_t *);
 #endif
+
+/*---------------------------------------------------------------------*/
+/*    struct utsname *                                                 */
+/*    get_uinfo ...                                                    */
+/*---------------------------------------------------------------------*/
+#if BGL_HAVE_UNAME
+static struct utsname *get_uinfo() {
+   if (!uinfo) {
+      uinfo = malloc(sizeof(struct utsname));
+
+      if (uname(uinfo) == -1) {
+         free(uinfo);
+         uinfo = 0L;
+      }
+   }
+   return uinfo;
+}
+#endif
+   
+/*---------------------------------------------------------------------*/
+/*    char *                                                           */
+/*    bgl_os_version ...                                               */
+/*---------------------------------------------------------------------*/
+char *bgl_os_version() {
+#if BGL_HAVE_UNAME
+   struct utsname *uinfo = get_uinfo();
+
+   if (uinfo) {
+      return uinfo->release;
+   } else {
+      return "";
+   }
+#else
+   return "";
+#endif
+}
 
 /*---------------------------------------------------------------------*/
 /*    bgl_init_signal ...                                              */
