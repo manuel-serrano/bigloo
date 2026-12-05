@@ -3,7 +3,7 @@
 ;*    -------------------------------------------------------------    */
 ;*    Author      :  manuel serrano                                    */
 ;*    Creation    :  Fri Sep 12 17:14:08 2025                          */
-;*    Last change :  Fri Dec  4 15:33:50 2026 (serrano)                */
+;*    Last change :  Fri Dec  4 19:04:09 2026 (serrano)                */
 ;*    Copyright   :  2025-26 manuel serrano                            */
 ;*    -------------------------------------------------------------    */
 ;*    Compilation of a Module5 clause.                                 */
@@ -51,6 +51,7 @@
 	   type_type
 	   type_env
 	   type_cache
+           type_array
 	   object_class
 	   object_slots
 	   object_coercion
@@ -63,6 +64,7 @@
 	   (module5-main ::BglModule ::obj)
 	   (module5-imported-unit ::BglModule ::procedure ::obj)
 	   (module5-object-unit ::BglModule)
+           (module5-array-unit ::BglModule)
 	   (module5-imported-inline mod::BglModule ::obj)
 	   (module5-resolve-pragma! ::BglModule ::obj)
 	   (module5-heap4-modules::pair-nil)
@@ -167,6 +169,7 @@
 	     ((define-macro (?- . ?args) . ?-) 'macro)
 	     ((define-expander (?- . ?args) . ?-) 'expander)
 	     ((define-class . ?-) 'class)
+	     ((define-array . ?-) 'array)
 	     (else 'variable))))
    
    (define (make-class-slot p i ty expr)
@@ -393,6 +396,7 @@
    (define (split-local-definitions mid defs)
       (let ((types '())
 	    (classes '())
+            (arrays '())
 	    (others '()))
 	 (hashtable-for-each 
 	    (lambda (k def)
@@ -401,15 +405,17 @@
 		     (unless (eq? scope 'import)
 			(let ((e (vector def mid id scope)))
 			   (cond
+                              ((isa? def ADef) (set! arrays (cons e arrays)))
 			      ((isa? def KDef) (set! classes (cons e classes)))
 			      ((isa? def TDef) (set! types (cons e types)))
 			      (else (set! others (cons e others)))))))))
             defs)
-	 (values types classes others)))
+	 (values types classes arrays others)))
    
    (define (split-imported-declarations mid decls)
       (let ((types '())
 	    (classes '())
+            (arrays '())
 	    (others '()))
 	 (hashtable-for-each 
 	    (lambda (k decl)
@@ -430,21 +436,22 @@
 			      ;; This is used by bgl-mode.el to browse the source code.
 			      (set! def d))
 			   (cond
-			      ((isa? d ADef) #unspecified)
+			      ((isa? d ADef) (set! arrays (cons d arrays)))
 			      ((isa? d KDef) (set! classes (cons e classes)))
 			      ((isa? d TDef) (set! types (cons e types)))
 			      (else (set! others (cons e others)))))))))
             decls)
-	 (values types classes others)))
+	 (values types classes arrays others)))
    
    (define (split-definitions mid defs decls)
       (with-trace 'module_module5 "module5-ast!.split-definitions"
-	 (bind-values (deft defc defo)
+	 (bind-values (deft defc defa defo)
 	    (split-local-definitions mid defs)
-	    (bind-values (declt declc declo)
+	    (bind-values (declt declc decla declo)
 	       (split-imported-declarations mid decls)
 	       (values (append declt deft)
 		  (append declc defc)
+                  (append decla defa)
 		  (append declo defo))))))
    
    (define (super-kdef k::KDef)
@@ -538,7 +545,7 @@
       (with-access::BglModule mod (defs imports (mid id))
 	 (trace-item "mid=" mid)
 
-	 (bind-values (types classes others)
+	 (bind-values (types classes arrays others)
 	    (split-definitions mid defs imports)
 
 	    ;; declare extern types
@@ -581,7 +588,16 @@
 				     (with-access::KDef def (expr kind id depth)
 					(declare-class-slots! id alias expr def ty)))))
 		     cs ts)))
-	    
+
+            ;; declare arrays
+            (for-each (lambda (e)
+                         (let ((def (vector-ref e 0)))
+                            (with-access::ADef def (id item expr)
+                               (when item
+                                  (declare-array-type! id (string->symbol item)
+                                     expr)))))
+               arrays)
+
 	    ;; other declarations
 	    (for-each (lambda (e)
 			 (let ((def (vector-ref e 0))
@@ -699,6 +715,28 @@
 		      defs)))
 	 (when (pair? body)
 	    (unit 'object 19 body #f #f)))))
+
+;*---------------------------------------------------------------------*/
+;*    module5-array-unit ...                                           */
+;*---------------------------------------------------------------------*/
+(define (module5-array-unit mod::BglModule)
+   (with-access::BglModule mod (decls)
+      (let* ((defs (filter-map (lambda (xdecl)
+                                  (when xdecl
+                                     (with-access::Decl xdecl (def)
+                                        def)))
+                      (hashtable-map 
+                         (lambda (k decl)
+                            (with-access::Decl decl ((dmod mod) def)
+                               (when (and (eq? dmod mod) (isa? def ADef))
+                                  decl)))
+                         decls)))
+             (body (map (lambda (def)
+                           (with-access::ADef def (id registration)
+                              `(define ,id 'todo)))
+                      defs)))
+         (when (pair? body)
+            (unit 'array 20 body #f #f)))))
 
 ;*---------------------------------------------------------------------*/
 ;*    *module5-envs* ...                                               */
@@ -1045,6 +1083,8 @@
 	  `(expander ,x))
 	 ((define-macro ?x ?-)
 	  `(macro ,x))
+         ((define-array ?x ?-)
+          `(array ,x))
 	 (else
 	  expr)))
    

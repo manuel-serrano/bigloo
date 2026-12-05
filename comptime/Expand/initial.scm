@@ -3,7 +3,7 @@
 ;*    -------------------------------------------------------------    */
 ;*    Author      :  Manuel Serrano                                    */
 ;*    Creation    :  Wed Dec 28 15:41:05 1994                          */
-;*    Last change :  Thu Sep 17 09:17:55 2026 (serrano)                */
+;*    Last change :  Fri Dec  4 18:48:37 2026 (serrano)                */
 ;*    Copyright   :  1994-2026 Manuel Serrano, see LICENSE file        */
 ;*    -------------------------------------------------------------    */
 ;*    Initial compiler expanders.                                      */
@@ -29,6 +29,7 @@
 	    expand_map
 	    expand_assert
 	    expand_object
+	    expand_array
 	    expand_multiple-values
 	    expand_callcc
 	    tools_misc
@@ -1006,6 +1007,9 @@
    
    ;; shrink!
    (install-compiler-expander 'shrink! expand-shrink!)
+
+   ;; $array-allocate
+   (install-compiler-expander '$array-allocate expand-array-allocate)
    
    ;; cond-expand
    (install-compiler-expander 'cond-expand expand-compile-cond-expand)

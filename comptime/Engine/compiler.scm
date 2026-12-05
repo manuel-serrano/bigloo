@@ -3,7 +3,7 @@
 ;*    -------------------------------------------------------------    */
 ;*    Author      :  Manuel Serrano                                    */
 ;*    Creation    :  Fri May 31 08:22:54 1996                          */
-;*    Last change :  Thu Dec  3 20:16:30 2026 (serrano)                */
+;*    Last change :  Fri Dec  4 18:58:09 2026 (serrano)                */
 ;*    Copyright   :  1996-2026 Manuel Serrano, see LICENSE file        */
 ;*    -------------------------------------------------------------    */
 ;*    The compiler driver                                              */
@@ -670,6 +670,10 @@
 	 (let ((u (module5-object-unit mod)))
 	    (when u (set! units (cons u units))))
 
+	 ;; object unit
+	 (let ((u (module5-array-unit mod)))
+	    (when u (set! units (cons u units))))
+
 	 ;; ... and the global user-defined macro expansion
 	 (profile expand (expand-units units))
 	 (stop-on-pass 'expand (lambda () (write-unit units)))
@@ -695,22 +699,12 @@
 	     (let ((u (java-finalizer-sans-exports)))
 	       (when (pair? u) (set! units (cons (car u) units))))))
 	 
-;* 	 ;; foreign unit                                               */
-;* 	 (let ((u (foreign-finalizer)))                                */
-;* 	    (when (pair? u) (set! units (cons (car u) units))))        */
-
 	 ;; build the variable and function ast
 	 (module5-ast! mod genv 'compile)
 
 	 ;; export global variables to java
 	 (java-finalizer-exports)
 	 (wasm-finalizer-exports mod)
-	 
-;* 	 ;; java finalizer                                             */
-;* 	 ;; cannot be executed before module5-ast! because of jvm exports */
-;* 	 (when (eq? *target-language* 'jvm)                            */
-;* 	    (let ((u (java-finalizer)))                                */
-;* 	       (when (pair? u) (set! units (cons (car u) units)))))    */
 	 
 	 ;; check if all types are defined
 	 (profile ctype (when (check-types) (exit 1)))

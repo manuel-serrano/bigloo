@@ -357,7 +357,7 @@
 	 (call $js_gethostname
 	    (i32.const 128))))
 
-   (func $bgl_socket_host_addr
+   (func $bgl_socket_host_addr (export "bgl_socket_host_addr")
       (param $s (ref $socket))
       (result (ref eq))
       

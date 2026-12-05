@@ -3,7 +3,7 @@
 ;*    -------------------------------------------------------------    */
 ;*    Author      :  Manuel Serrano                                    */
 ;*    Creation    :  Thu Jul 13 14:11:36 2000                          */
-;*    Last change :  Fri Nov 27 07:42:40 2026 (serrano)                */
+;*    Last change :  Fri Dec  4 19:18:42 2026 (serrano)                */
 ;*    Copyright   :  2000-26 Manuel Serrano                            */
 ;*    -------------------------------------------------------------    */
 ;*    Private constructino of the AST.                                 */
@@ -18,6 +18,7 @@
 	   type_type
 	   type_cache
 	   type_env
+           type_array
 	   tools_shape
 	   tools_error
 	   object_class
@@ -310,6 +311,17 @@
              (c-format "")
              (op op)
 	     (expr* (sexp*->node args stack loc 'value genv))))
+         ((?- new/array ?id ?size)
+          (let ((ty (use-type! id loc)))
+             (if (isa? ty tarray)
+                 (with-access::tarray ty (item)
+                 (instantiate::valloc
+                    (loc loc)
+                    (type ty)
+                    (ftype item)
+                    (otype *long*)
+                    (c-format "xxx")
+                    (expr* (list (sexp->node size stack loc 'value genv))))))))
 	 (else
 	  (error "private-node"
 	     "Illegal private kind"
@@ -331,7 +343,7 @@
    (assert (kind) (memq kind '(getfield setfield new new/args
 			       cast cast-null
 			       instanceof
-			       vlength vref vset! valloc unsafe
+			       new-array vlength vref vset! valloc unsafe
 			       vref-ur vset-ur! meta
                                arith-op)))
    (cons* *private-stamp* kind type-id objs))

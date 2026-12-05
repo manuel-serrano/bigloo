@@ -3,7 +3,7 @@
 ;*    -------------------------------------------------------------    */
 ;*    Author      :  Manuel Serrano                                    */
 ;*    Creation    :  Sun Jan  8 10:11:38 1995                          */
-;*    Last change :  Fri Dec  4 05:32:10 2026 (serrano)                */
+;*    Last change :  Sat Dec  5 05:35:36 2026 (serrano)                */
 ;*    -------------------------------------------------------------    */
 ;*    The construction of the library                                  */
 ;*=====================================================================*/
@@ -27,6 +27,7 @@
 	    __structure
 	    __hash
 	    __tvector
+	    __array
             __weakptr
 	    __bit
 	    __binary

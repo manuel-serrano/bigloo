@@ -1,10 +1,10 @@
 /*=====================================================================*/
-/*    .../prgm/project/bigloo/wasm/runtime/Include/bigloo_vector.h     */
+/*    .../project/bigloo/5.0.x/runtime/Include/bigloo_vector.h         */
 /*    -------------------------------------------------------------    */
 /*    Author      :  Manuel Serrano                                    */
 /*    Creation    :  Sat Mar  5 08:05:01 2016                          */
-/*    Last change :  Mon Jun 30 15:41:08 2025 (serrano)                */
-/*    Copyright   :  2016-25 Manuel Serrano                            */
+/*    Last change :  Sat Dec  5 05:16:15 2026 (serrano)                */
+/*    Copyright   :  2016-26 Manuel Serrano                            */
 /*    -------------------------------------------------------------    */
 /*    Bigloo VECTORs                                                   */
 /*=====================================================================*/
@@ -65,13 +65,22 @@ struct bgl_hvector {
    unsigned long length;
 };
 
+struct bgl_array {
+   header_t header;
+   unsigned long length;
+   obj_t descr;
+};
+
+
 #define VECTOR_SIZE (sizeof(struct bgl_vector))
 #define TVECTOR_SIZE (sizeof(struct bgl_tvector))
 #define HVECTOR_SIZE (sizeof(struct bgl_hvector))
+#define ARRAY_SIZE (sizeof(struct bgl_array))
 
 #define VECTOR(o) CVECTOR(o)->vector
 #define TVECTOR(tv) CREF(tv)->tvector
 #define HVECTOR(o) CREF(o)->hvector
+#define BGL_ARRAY(o) CREF(o)->array
 
 /*---------------------------------------------------------------------*/
 /*    tagging                                                          */
@@ -93,6 +102,7 @@ struct bgl_hvector {
     (POINTERP(v) \
      && (TYPE(v) >= S8VECTOR_TYPE) \
      && (TYPE(v) <= F64VECTOR_TYPE))
+#define BGL_ARRAYP(o) (POINTERP(o) && (TYPE(o) == ARRAY_TYPE))
 
 /* VECTOR_SIZE_TAG is used by the Camloo compiler for representing */
 /* structures. For Camloo it must be set to 8.                     */
@@ -219,6 +229,19 @@ struct bgl_hvector {
    
 #define TVECTOR_SET(it, tv, o, v) \
      (TVECTOR_REF(it, tv, o) = (v), BUNSPEC)
+
+/*---------------------------------------------------------------------*/
+/*    ARRAY                                                            */
+/*---------------------------------------------------------------------*/
+#define BGL_ARRAY_LENGTH(arr) BGL_ARRAY(arr).length
+#define BGL_ARRAY_DESCR(arr) BGL_ARRAY(arr).descr
+#define BGL_ARRAY_DESCR_SET(arr, d) (TVECTOR_DESCR(arr) = d, BUNSPEC)
+
+#define BGL_ARRAY_REF(arr, idx, ty) \
+   (&(((struct bgl_array_of_##ty *) CREF(arr))->el0))[idx]
+   
+#define BGL_ARRAY_SET(arr, idx, ty, val) \
+   (BGL_ARRAY_REF(arr, idx, ty) = (val), BUNSPEC)
 
 /*---------------------------------------------------------------------*/
 /*    HVECTOR                                                          */

@@ -3,7 +3,7 @@
 ;*    -------------------------------------------------------------    */
 ;*    Author      :  Manuel Serrano                                    */
 ;*    Creation    :  Mon Sep 30 10:49:20 2024                          */
-;*    Last change :  Mon Nov  9 09:52:32 2026 (serrano)                */
+;*    Last change :  Sat Dec  5 06:20:21 2026 (serrano)                */
 ;*    Copyright   :  2024-26 Manuel Serrano                            */
 ;*    -------------------------------------------------------------    */
 ;*    WASM threads                                                     */
@@ -19,11 +19,13 @@
       (struct
 	 (field $name (ref eq))
 	 (field $backend (ref eq))
-	 (field $state (ref eq))))
+	 (field $state (ref eq))
+         (field $mut externref)))
    
    (type $condvar
       (struct
-	 (field $name (ref eq))))
+	 (field $name (ref eq))
+         (field $condv externref)))
    
    (type $semaphore (struct))
    
@@ -49,6 +51,12 @@
    (import "__bigloo" "BINT" (func $BINT (param i64) (result (ref eq))))
    (import "__bigloo" "the_failure" (func $the_failure (param (ref eq)) (param (ref eq)) (param (ref eq)) (result (ref eq))))
 
+   (import "__js_thread" "nullcondv" (global $nullcondv externref))
+   (import "__js_thread" "nullmutex" (global $nullmutex externref))
+   (import "__js_thread" "make_mutex" (func $js_make_mutex (result externref)))
+   (import "__js_thread" "make_condvar" (func $js_make_condvar (result externref)))
+   (import "__js_thread" "BGL_CONDVAR_BROADCAST" (func $JS_CONDVAR_BROADCAST (param externref) (result i32)))
+
    ;; -----------------------------------------------------------------
    ;; Global variables 
    ;; -----------------------------------------------------------------
@@ -61,13 +69,17 @@
 	 ;; backend
 	 (global.get $BUNSPEC)
 	 ;; state
-	 (global.get $BUNSPEC)))
+	 (global.get $BUNSPEC)
+         ;; mutex
+         (global.get $nullmutex)))
    
    (global $condvar-default-value
       (export "BGL_CONDVAR_DEFAULT_VALUE") (ref $condvar)
       (struct.new $condvar
 	 ;; name
-	 (global.get $BUNSPEC)))
+	 (global.get $BUNSPEC)
+         ;; condv
+         (global.get $nullcondv)))
    
    ;; -----------------------------------------------------------------
    ;; Macros
@@ -106,10 +118,10 @@
 
    (func $BGL_CONDVAR_BROADCAST
       (export "BGL_CONDVAR_BROADCAST")
-      (param (ref $condvar))
+      (param $o (ref $condvar))
       (result i32)
-      (call $js_unsupported (i32.const 1001))
-      (i32.const 0))
+      (return_call $JS_CONDVAR_BROADCAST
+         (struct.get $condvar $condv (local.get $o))))
    
    (func $BGL_CONDVAR_TIMED_WAIT
       (export "BGL_CONDVAR_TIMED_WAIT")
@@ -149,7 +161,9 @@
 	 ;; backend
 	 (global.get $BUNSPEC)
 	 ;; state
-	 (global.get $BUNSPEC)))
+	 (global.get $BUNSPEC)
+         ;; mutex
+         (call $js_make_mutex)))
 
    (func $bgl_make_spinlock
       (export "bgl_make_spinlock")
@@ -163,7 +177,9 @@
       (result (ref $condvar))
       (struct.new $condvar
 	 ;; name
-	 (local.get $name)))
+	 (local.get $name)
+         ;; condv
+         (call $js_make_condvar)))
    
    ;; -----------------------------------------------------------------
    ;; Library functions

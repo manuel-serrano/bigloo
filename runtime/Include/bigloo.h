@@ -3,7 +3,7 @@
 /*    -------------------------------------------------------------    */
 /*    Author      :  Manuel Serrano                                    */
 /*    Creation    :  Thu Mar 16 18:48:21 1995                          */
-/*    Last change :  Mon Sep 21 13:40:32 2026 (serrano)                */
+/*    Last change :  Sat Dec  5 05:16:29 2026 (serrano)                */
 /*    -------------------------------------------------------------    */
 /*    Bigloo's stuff                                                   */
 /*=====================================================================*/
@@ -600,6 +600,7 @@ extern "C" {
 #define INT64_TYPE 50
 #define UINT64_TYPE 51
 #define SEMAPHORE_TYPE 52
+#define ARRAY_TYPE 53
        
 /* OBJECT must be the last defined type because new classes   */
 /* will be allocated TYPE number starting at OBJECT_TYPE + 1. */
@@ -681,6 +682,7 @@ union scmobj {
    struct bgl_vector vector;
    struct bgl_tvector tvector;
    struct bgl_hvector hvector;
+   struct bgl_array array;
 
    /* procedure (closures) */
    struct procedure {

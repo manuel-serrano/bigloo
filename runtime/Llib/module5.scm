@@ -3,7 +3,7 @@
 ;*    -------------------------------------------------------------    */
 ;*    Author      :  manuel serrano                                    */
 ;*    Creation    :  Fri Sep 12 07:29:51 2025                          */
-;*    Last change :  Fri Dec  4 16:05:27 2026 (serrano)                */
+;*    Last change :  Fri Dec  4 18:37:13 2026 (serrano)                */
 ;*    Copyright   :  2025-26 manuel serrano                            */
 ;*    -------------------------------------------------------------    */
 ;*    module5 parser                                                   */
@@ -2979,7 +2979,7 @@
       (lambda (x e)
          (match-case x
             ((define-array (and ?id (? symbol?)) (and ?item (? symbol?)))
-             (bind-values (id ty)
+             (bind-values (_ ty)
                 (parse-ident item x)
                 (let* ((name (symbol->string! id))
                        (old (hashtable-get (-> mod defs) name)))
@@ -3006,18 +3006,14 @@
    
    (define (new-array-expander x e)
       (let ((nx (match-case x
-                   ((?- ?val)
-                    (let ((v (gensym 'v))
-                          (a (gensym 'a)))
-                       `(let* ((,v ,val)
-                               (,a ($array-allocate ,id (vector-length ,v))))
-                           (array-fill-vector! ,a ,v))))
                    ((?- ?val ?init)
-                    `(array-fill! ($array-allocate ,id ,val) ,init)))))
-         (e (localize x nx) e)))
+                    `($array-allocate ,id ,val ,init))
+                   (else
+                    (error/loc mod "Illegal form" x x)))))
+         (e (localize nx x) e)))
    
    (install-module5-lazy-expander xenv
-      (string->symbol (format "new::~a" ty))
+      (string->symbol (format "new::~a" id))
       #f (lambda () new-array-expander)))
 
 ;*---------------------------------------------------------------------*/

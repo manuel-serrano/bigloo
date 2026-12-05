@@ -3,7 +3,7 @@
 ;*    -------------------------------------------------------------    */
 ;*    Author      :  Manuel Serrano                                    */
 ;*    Creation    :  Sun Jan  8 08:52:32 1995                          */
-;*    Last change :  Thu Nov 26 05:14:17 2026 (serrano)                */
+;*    Last change :  Sat Dec  5 05:44:09 2026 (serrano)                */
 ;*    -------------------------------------------------------------    */
 ;*    The type description                                             */
 ;*=====================================================================*/
@@ -16,6 +16,7 @@
    (use __error
 	__bigloo
 	__tvector
+	__array
         __weakptr
 	__ucs2
 	__unicode
@@ -84,6 +85,7 @@
       (subtype real "obj_t" (obj))
       (subtype vector "obj_t" (obj))
       (subtype tvector "obj_t" (obj))
+      (subtype array "obj_t" (obj))
       (subtype weakptr "obj_t" (obj))
       (subtype struct "obj_t" (obj))
       (subtype tstruct "obj_t" (obj))
@@ -204,6 +206,7 @@
       (coerce obj f32vector ($f32vector?) ())
       (coerce obj f64vector ($f64vector?) ())
       (coerce obj tvector ($tvector?) ())
+      (coerce obj array ($array?) ())
       (coerce obj weakptr ($weakptr?) ())
       (coerce obj dynamic-env ($dynamic-env?) ())
       (coerce obj procedure ($procedure?) ())
@@ -342,6 +345,7 @@
       (coerce buint64 obj () ())
       (coerce real obj () ())
       (coerce tvector obj () ())
+      (coerce array obj () ())
       (coerce weakptr obj () ())
       (coerce dynamic-env obj () ())
       (coerce procedure obj () ())
@@ -744,6 +748,9 @@
       
       ;; tvector
       (coerce tvector bool () ((lambda (x) #t)))
+      
+      ;; array
+      (coerce array bool () ((lambda (x) #t)))
       
       ;; weakptr
       (coerce weakptr bool () ((lambda (x) #t)))

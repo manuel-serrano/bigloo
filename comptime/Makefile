@@ -3,7 +3,7 @@
 #*    -------------------------------------------------------------    */
 #*    Author      :  Manuel Serrano                                    */
 #*    Creation    :  Wed Jan 14 08:29:03 1998                          */
-#*    Last change :  Fri Dec  4 13:33:32 2026 (serrano)                */
+#*    Last change :  Fri Dec  4 18:52:31 2026 (serrano)                */
 #*    Copyright   :  1998-2026 Manuel Serrano, see LICENSE file        */
 #*    -------------------------------------------------------------    */
 #*    The Makefile to build the compiler part of Bigloo (bootstrap).   */
@@ -145,7 +145,7 @@ TYPE_OBJ	= $(TYPE_FILE:%=Type/%.o)
 #*--- expand ----------------------------------------------------------*/
 EXPAND_FILE	= eps assert case define expander garith iarith farith \
                   if initial lambda let map struct exit object mvalue \
-                  callcc
+                  callcc array
 
 EXPAND_OBJ	= $(EXPAND_FILE:%=Expand/%.o)
 

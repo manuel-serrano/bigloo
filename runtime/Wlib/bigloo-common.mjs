@@ -3,7 +3,7 @@
 /*    -------------------------------------------------------------    */
 /*    Author      :  Manuel Serrano                                    */
 /*    Creation    :  Fri Sep  5 09:06:38 2025                          */
-/*    Last change :  Mon Nov  9 10:31:00 2026 (serrano)                */
+/*    Last change :  Sat Dec  5 06:17:25 2026 (serrano)                */
 /*    Copyright   :  2025-26 Manuel Serrano                            */
 /*    -------------------------------------------------------------    */
 /*    Bigloo WASM/JS runtime system, common to all JS engines.         */
@@ -98,6 +98,7 @@ export class BglRuntime {
    __js_bignum;
    __js_math;
    __js_date;
+   __js_thread;
 
    constructor() {
       this.__js = this.js(this);
@@ -109,6 +110,7 @@ export class BglRuntime {
       this.__js_bignum = this.js_bignum(this);
       this.__js_math = this.js_math(this);
       this.__js_date = this.js_date(this);
+      this.__js_thread = this.js_thread(this);
       this.locale = this.getCurrentLocale();
    }
 
@@ -526,6 +528,24 @@ export class BglRuntime {
       };
    }
 
+   js_thread(self) {
+      return {
+	 instance: undefined,
+	 nullcondv: () => {
+	    return undefined;
+	 },
+	 nullmutex: () => {
+	    return undefined;
+	 },
+         make_mutex: () => {
+            return {};
+         },
+         make_condvar: () => {
+            return {};
+         },
+         BGL_CONDVAR_BROADCAST: (condv) => 0
+      }
+   }
 }
 
 /*---------------------------------------------------------------------*/

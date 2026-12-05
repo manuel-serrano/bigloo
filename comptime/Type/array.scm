@@ -3,7 +3,7 @@
 ;*    -------------------------------------------------------------    */
 ;*    Author      :  Manuel Serrano                                    */
 ;*    Creation    :  Fri Dec  4 13:44:16 2026                          */
-;*    Last change :  Fri Dec  4 15:43:28 2026 (serrano)                */
+;*    Last change :  Fri Dec  4 18:50:52 2026 (serrano)                */
 ;*    Copyright   :  2026 Manuel Serrano                               */
 ;*    -------------------------------------------------------------    */
 ;*    Array type                                                       */
@@ -13,23 +13,25 @@
 ;*    The module                                                       */
 ;*---------------------------------------------------------------------*/
 (module type_array
-
-   (import  tools_error
-	    tools_shape
-	    type_type
-	    type_cache
-	    type_env
-	    type_coercion
-	    module_module
-	    module_pragma
-	    engine_param
-	    ast_var
-	    ast_ident
-	    (find-location tools_location))
-
-   (export  (wide-class tarray::type
-               (item::type read-only))
-
+   
+   (import
+      tools_error
+      tools_shape
+      type_type
+      type_cache
+      type_env
+      type_coercion
+      module_module
+      module_pragma
+      engine_param
+      ast_var
+      ast_ident
+      (find-location tools_location))
+   
+   (export
+      (wide-class tarray::type
+         (item::type read-only))
+      
       (declare-array-type!::type ::symbol ::symbol ::pair)))
 
 ;*---------------------------------------------------------------------*/
