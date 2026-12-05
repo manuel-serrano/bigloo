@@ -3,7 +3,7 @@
 ;*    -------------------------------------------------------------    */
 ;*    Author      :  Manuel Serrano                                    */
 ;*    Creation    :  Sun Jan  1 11:37:29 1995                          */
-;*    Last change :  Sun Nov 29 17:39:42 2026 (serrano)                */
+;*    Last change :  Sat Dec  5 18:49:19 2026 (serrano)                */
 ;*    -------------------------------------------------------------    */
 ;*    The `let->ast' translator                                        */
 ;*=====================================================================*/
@@ -59,6 +59,7 @@
 (define (let->node exp stack oloc site genv)
    (with-trace 'ast_let "let->node"
       (trace-item "exp=" exp)
+      (trace-item "stack=" (map shape stack))
       (match-case exp
          ((?- () . ?body)
           ;; don't remove explicit user let
@@ -99,6 +100,7 @@
 (define (make-generic-let exp stack oloc site genv)
    (with-trace 'ast_let "make-generic-let"
       (trace-item "exp=" exp)
+      (trace-item "stack=" (map shape stack))
       (let* ((bindings (cadr exp))
              (loc (find-location/loc exp oloc))
              (bloc (when (pair? (cddr exp)) (find-location/loc (caddr exp) #f)))
@@ -730,6 +732,13 @@
    
    (define (untyped-id id)
       (fast-id-of-id id #f))
+
+   (define (dot-ident sym::symbol)
+      (let ((s (symbol->string! sym)))
+         (let ((i (string-index s #\.)))
+            (if i
+                (string->symbol (substring s 0 i))
+                sym))))
    
    (define (append* pair lst)
       (cond
@@ -739,7 +748,7 @@
 	  (cons (untyped-id (car pair)) (append* (cdr pair) lst)))
 	 (else
 	  (cons (untyped-id pair) lst))))
-   
+
    (define (free-vars sexp v vars env)
       ;; compute an over-approximation of all the
       ;; free vars appearing in sexp
@@ -748,11 +757,12 @@
 		 (env env))
 	 (match-case sexp
 	    ((? symbol?)
-	     (cond
-		((not (memq sexp vars)) res)
-		((memq sexp env) res)
-		((memq sexp res) res)
-		(else (cons sexp res))))
+             (let ((id (dot-ident sexp)))
+                (cond
+                   ((not (memq id vars)) res)
+                   ((memq id env) res)
+                   ((memq id res) res)
+                   (else (cons id res)))))
 	    ((not (? pair?))
 	     res)
 	    (((kwote quote) ?-) res)

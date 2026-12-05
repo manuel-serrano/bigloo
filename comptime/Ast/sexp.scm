@@ -3,7 +3,7 @@
 ;*    -------------------------------------------------------------    */
 ;*    Author      :  Manuel Serrano                                    */
 ;*    Creation    :  Fri May 31 15:05:39 1996                          */
-;*    Last change :  Fri Dec  4 13:30:39 2026 (serrano)                */
+;*    Last change :  Sat Dec  5 18:15:34 2026 (serrano)                */
 ;*    -------------------------------------------------------------    */
 ;*    We build an `ast node' from a `sexp'                             */
 ;*---------------------------------------------------------------------*/
@@ -180,16 +180,18 @@
 ;*    global->node ...                                                 */
 ;*---------------------------------------------------------------------*/
 (define (global->node expr atom::symbol stack::pair-nil loc site genv)
-   (let ((global (find-global genv atom))
-	 (loc (find-location/loc atom loc)))
-      (cond
-	 ((or (not (global? global)) (global-hidden? global))
-	  (trace-item  "*** UNBOUND VARIALBLE " expr " " loc)
-	  (error-sexp->node "Unbound variable" expr loc genv))
-	 ((eq? (global-import global) 'eval)
-	  (sexp->node `(eval ',atom) stack loc site genv))
-	 (else
-	  (variable->node global loc site genv)))))
+   (with-trace 'ast_sexp "global->node"
+      (trace-item "expr=" expr)
+      (trace-item "atom=" atom)
+      (let ((global (find-global genv atom))
+            (loc (find-location/loc atom loc)))
+         (cond
+            ((or (not (global? global)) (global-hidden? global))
+             (error-sexp->node "Unbound variable" expr loc genv))
+            ((eq? (global-import global) 'eval)
+             (sexp->node `(eval ',atom) stack loc site genv))
+            (else
+             (variable->node global loc site genv))))))
 
 ;*---------------------------------------------------------------------*/
 ;*    special-form->node ...                                           */

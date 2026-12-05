@@ -3,7 +3,7 @@
 ;*    -------------------------------------------------------------    */
 ;*    Author      :  manuel serrano                                    */
 ;*    Creation    :  Mon Apr 27 17:49:14 2026                          */
-;*    Last change :  Sun Nov 29 17:55:11 2026 (serrano)                */
+;*    Last change :  Sat Dec  5 19:35:40 2026 (serrano)                */
 ;*    Copyright   :  2026 manuel serrano                               */
 ;*    -------------------------------------------------------------    */
 ;*    Testing Objects and Classes                                      */
@@ -373,3 +373,11 @@
       (o.f))
    :result 445)
                 
+(define-test bug-0fbfe32a9-letrec*
+   (let ((args '(3)))
+      (letrec* ((a args)
+                (c::Point (instantiate::Point
+                             (x (lambda () c.y))
+                             (y 66))))
+         (c.x)))
+   :result 66)
