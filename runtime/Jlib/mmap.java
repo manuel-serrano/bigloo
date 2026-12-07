@@ -3,7 +3,7 @@
 /*    -------------------------------------------------------------    */
 /*    Author      :  Manuel Serrano                                    */
 /*    Creation    :  Wed Oct  7 11:25:14 2026                          */
-/*    Last change :                                                    */
+/*    Last change :  Mon Dec  7 06:46:42 2026 (serrano)                */
 /*    Copyright   :  2026 Manuel Serrano                               */
 /*    -------------------------------------------------------------    */
 /*    mmap java implementation                                         */
@@ -51,24 +51,20 @@ public class mmap extends obj {
    
    public mmap(final byte[] file, boolean r, boolean w) {
       try {
-	 raf = new RandomAccessFile(new String (file),
-                                    (r && w) ? "rw" : (r?"r":"w"));
+	 name = file;
+	 raf = new RandomAccessFile(
+            new String (file), (r && w) ? "rw" : (r?"r":"w"));
 	 fc = raf.getChannel();
-      
 	 len = raf.length();
-
 	 in = null;
 	 
 	 if (r && w) {
 	    map = fc.map (FileChannel.MapMode.READ_WRITE, 0, len);
-	 } else {
-	    if (r) {
-	       map = fc.map (FileChannel.MapMode.READ_ONLY, 0, len);
-	    } else {
-	       map = fc.map (FileChannel.MapMode.READ_WRITE, 0, len);
-	    }
+	 } else if (r) {
+            map = fc.map (FileChannel.MapMode.READ_ONLY, 0, len);
+         } else {
+            map = fc.map (FileChannel.MapMode.READ_WRITE, 0, len);
 	 }
-	 name = file;
 	 
 	 map.load();
 	 
@@ -80,12 +76,46 @@ public class mmap extends obj {
       }
    }
 
+   public mmap(FileInputStream in, byte[] name, boolean r, boolean w) {
+      // not directly used by the Bigloo runtime but to enable
+      // third party libraries or applications
+      this.name = name;
+      this.in = in;
+      
+      try {
+	 raf = null;
+	 fc = in.getChannel();
+
+         if (fc != null) {
+            len = fc.size();
+            in = null;
+	 
+            if (r && w) {
+               map = fc.map (FileChannel.MapMode.READ_WRITE, 0, len);
+            } else if (r) {
+               map = fc.map (FileChannel.MapMode.READ_ONLY, 0, len);
+            } else {
+               map = fc.map (FileChannel.MapMode.READ_WRITE, 0, len);
+            }
+	 
+            rp = 0; wp = 0;
+         } else {
+            foreign.fail("mmap", "Cannot mmap input stream", name);
+         }
+      } catch (IOException e) {
+         foreign.fail("mmap", "Cannot mmap input stream", name);	 
+      }
+   }
+
    public Object close() {
-      if (map !=null) {
+      if (map != null) {
 	 map = null;
 	 try {
 	    fc.close();
-	    raf.close();
+            if (raf != null) {
+               raf.close();
+               raf = null;
+            }
 	 } catch (IOException _i) {
 	    return bbool.faux;
 	 }
@@ -136,7 +166,7 @@ public class mmap extends obj {
       ;
    }
    
-   public void write (final output_port  p) {
-      p.write("#<mmap:" + new String (name) + ":" + len + ">");
+   public void write (final output_port p) {
+      p.write("#<mmap:" + new String(name) + ":" + len + ">");
    }
 }

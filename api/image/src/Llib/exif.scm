@@ -3,7 +3,7 @@
 ;*    -------------------------------------------------------------    */
 ;*    Author      :  Manuel Serrano                                    */
 ;*    Creation    :  Thu Apr 29 05:30:36 2004                          */
-;*    Last change :  Wed Dec  2 19:56:52 2026 (serrano)                */
+;*    Last change :  Sun Dec  6 19:35:08 2026 (serrano)                */
 ;*    Copyright   :  2004-26 Manuel Serrano                            */
 ;*    -------------------------------------------------------------    */
 ;*    Jpeg Exif information                                            */
@@ -202,9 +202,6 @@
 
 ;*---------------------------------------------------------------------*/
 ;*    getbuffer ...                                                    */
-;*    -------------------------------------------------------------    */
-;*    This is a plain alias to substring in order to let hop2js        */
-;*    compiles this using a Buffer instead of a string.                */
 ;*---------------------------------------------------------------------*/
 (define-inline (getbuffer bytes start end)
    (if (string? bytes)
