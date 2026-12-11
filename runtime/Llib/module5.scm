@@ -3,7 +3,7 @@
 ;*    -------------------------------------------------------------    */
 ;*    Author      :  manuel serrano                                    */
 ;*    Creation    :  Fri Sep 12 07:29:51 2025                          */
-;*    Last change :  Fri Dec 11 09:23:34 2026 (serrano)                */
+;*    Last change :  Fri Dec 11 15:19:14 2026 (serrano)                */
 ;*    Copyright   :  2025-26 manuel serrano                            */
 ;*    -------------------------------------------------------------    */
 ;*    module5 parser                                                   */
@@ -2573,44 +2573,44 @@
    (define talias (create-hashtable :size 64 :weak 'open-string))
    
    (with-trace '__module5 "collect-arrays!"
-      (trace-item "mod=" (-> mod id)
-         (hashtable-for-each
-            (lambda (name def::ADef)
-               (with-access::BglModule mod (defs decls)
-                  (let* ((alias (or (hashtable-get talias name) name))
-                         (old (hashtable-get defs alias))
-                         (decl (hashtable-get decls alias)))
-                     (if decl
-                         (warning/loc mod
-                            (format "Identifier ~s has already been declared" alias)
-                            (with-access::Def old (expr) expr)
-                            (with-access::Decl decl (expr) expr))
-                         (begin
-                            (hashtable-put! defs alias def)
-                            (if decl
-                                (with-access::Decl decl (scope ronly (ddef def))
-                                   (set! ronly #t)
-                                   (with-access::Def def ((ddecl decl))
-                                      (set! ddef def)
-                                      (set! ddecl decl)))
-                                ;; array needs to preserve the invariant that
-                                ;; all array definitions have an associated
-                                ;; declaration
-                                (let* ((id (string->symbol name))
-                                       (aid (string->symbol alias))
-                                       (decl (instantiate::Decl
-                                                (id id)
-                                                (alias aid)
-                                                (expr def.expr)
-                                                (mod mod)
-                                                (scope 'static)
-                                                (ronly #t)
-                                                (def def))))
-                                   (hashtable-put! decls alias decl)
-                                   (with-access::Def def ((ddecl decl))
-                                      (set! ddecl decl))))
-                            def)))))
-            (-> mod arrays)))))
+      (trace-item "mod=" (-> mod id))
+      (hashtable-for-each
+         (lambda (name def::ADef)
+            (with-access::BglModule mod (defs decls)
+               (let* ((alias (or (hashtable-get talias name) name))
+                      (old (hashtable-get defs alias))
+                      (decl (hashtable-get decls alias)))
+                  (if decl
+                      (warning/loc mod
+                         (format "Identifier ~s has already been declared" alias)
+                         (with-access::Def old (expr) expr)
+                         (with-access::Decl decl (expr) expr))
+                      (begin
+                         (hashtable-put! defs alias def)
+                         (if decl
+                             (with-access::Decl decl (scope ronly (ddef def))
+                                (set! ronly #t)
+                                (with-access::Def def ((ddecl decl))
+                                   (set! ddef def)
+                                   (set! ddecl decl)))
+                             ;; array needs to preserve the invariant that
+                             ;; all array definitions have an associated
+                             ;; declaration
+                             (let* ((id (string->symbol name))
+                                    (aid (string->symbol alias))
+                                    (decl (instantiate::Decl
+                                             (id id)
+                                             (alias aid)
+                                             (expr def.expr)
+                                             (mod mod)
+                                             (scope 'static)
+                                             (ronly #t)
+                                             (def def))))
+                                (hashtable-put! decls alias decl)
+                                (with-access::Def def ((ddecl decl))
+                                   (set! ddecl decl))))
+                         def)))))
+         (-> mod arrays))))
 
 ;*---------------------------------------------------------------------*/
 ;*    ronly! ...                                                       */

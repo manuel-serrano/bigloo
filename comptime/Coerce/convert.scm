@@ -3,7 +3,7 @@
 ;*    -------------------------------------------------------------    */
 ;*    Author      :  Manuel Serrano                                    */
 ;*    Creation    :  Thu Jan 19 10:19:33 1995                          */
-;*    Last change :  Fri Dec 11 09:00:43 2026 (serrano)                */
+;*    Last change :  Fri Dec 11 18:25:40 2026 (serrano)                */
 ;*    Copyright   :  1995-2026 Manuel Serrano, see LICENSE file        */
 ;*    -------------------------------------------------------------    */
 ;*    The convertion. The coercion and type checks are generated       */
@@ -212,6 +212,7 @@
 	      (eq? to *uint32*)
 	      (eq? to *int64*)
 	      (eq? to *uint64*))
+
 	  (let ((node (runtime-type-error loc (type-id to) node)))
 	     (type-warning/location loc (current-function) from to)
 	     (lvtype-node! node)
@@ -248,9 +249,11 @@
 	     (type-warning/location loc (current-function) from to)
 	     (lvtype-node! node)
 	     (instantiate::sequence
-		(type *char*)
+		(type to)
 		(nodes (list (coerce! node #unspecified from #f)
-			  (instantiate::literal (type *char*) (value #a000)))))))
+                          (instantiate::cast-null
+                             (c-format "")
+                             (type to)))))))
 	 ((eq? to *string*)
 	  (let ((node (runtime-type-error loc (type-id to) node)))
 	     (type-warning/location loc (current-function) from to)

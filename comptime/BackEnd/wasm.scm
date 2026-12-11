@@ -3,7 +3,7 @@
 ;*    -------------------------------------------------------------    */
 ;*    Author      :  Hubert Gruniaux                                   */
 ;*    Creation    :  Thu Aug 29 16:30:13 2024                          */
-;*    Last change :  Tue Nov  3 18:04:44 2026 (serrano)                */
+;*    Last change :  Fri Dec 11 19:08:09 2026 (serrano)                */
 ;*    Copyright   :  2024-26 Hubert Gruniaux and Manuel Serrano        */
 ;*    -------------------------------------------------------------    */
 ;*    Bigloo WASM backend driver                                       */
@@ -1856,6 +1856,8 @@ esac")
        (import ,($bigloo) "BGL_S64VECTOR_DEFAULT_VALUE" (global $s64vector-default-value (ref $s64vector)))
        (import ,($bigloo) "BGL_F32VECTOR_DEFAULT_VALUE" (global $f32vector-default-value (ref $f32vector)))
        (import ,($bigloo) "BGL_F64VECTOR_DEFAULT_VALUE" (global $f64vector-default-value (ref $f64vector)))
+       (import ,($bigloo) "BGL_ARRAY_DEFAULT_VALUE" (global $array-default-value (ref $array)))
+       (import ,($bigloo) "BGL_ARRAY_TYPE_DEFAULT_VALUE" (global $array-type-default-value (ref $array-type)))
        (import ,($bigloo) "BGL_STRUCT_DEFAULT_VALUE" (global $struct-default-value (ref $struct)))
        (import ,($bigloo) "BGL_CLASS_DEFAULT_VALUE" (global $class-default-value (ref $class)))
        (import ,($bigloo) "BGL_PROCEDURE_DEFAULT_VALUE" (global $procedure-default-value (ref $procedure)))

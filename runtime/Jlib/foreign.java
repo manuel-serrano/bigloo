@@ -3,7 +3,7 @@
 /*    -------------------------------------------------------------    */
 /*    Author      :  Manuel Serrano                                    */
 /*    Creation    :  Mon Feb  2 13:01:18 2026                          */
-/*    Last change :  Fri Dec 11 11:29:03 2026 (serrano)                */
+/*    Last change :  Fri Dec 11 17:27:42 2026 (serrano)                */
 /*    Copyright   :  2026 Manuel Serrano                               */
 /*    -------------------------------------------------------------    */
 /*    Java global interface file                                       */
@@ -4109,8 +4109,8 @@ public final class foreign {
    //////
    // ARRAY
    //////
-   public static Object bgl_make_array(symbol name) {
-      return new array.array_type(name);
+   public static array_type bgl_make_array_type(symbol name) {
+      return new array_type(name);
    }
    
    //////

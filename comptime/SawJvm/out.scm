@@ -261,7 +261,8 @@
      (datagram-socket (class () "bigloo.datagram_socket"))
      (regexp (class () "bigloo.regexp"))
      ;; arrays
-     (array-type (class () "java.lang.Object"))
+     (array-type (class () "bigloo.array_type"))
+     (c_bigloo.array-type (class () "bigloo.array_type"))
      (array (class () "bigloo.array"))
      ;; homogeneous vectors
      (s8vector (class () "bigloo.s8vector"))
