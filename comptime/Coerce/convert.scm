@@ -3,7 +3,7 @@
 ;*    -------------------------------------------------------------    */
 ;*    Author      :  Manuel Serrano                                    */
 ;*    Creation    :  Thu Jan 19 10:19:33 1995                          */
-;*    Last change :  Tue Nov 24 13:17:16 2026 (serrano)                */
+;*    Last change :  Fri Dec 11 09:00:43 2026 (serrano)                */
 ;*    Copyright   :  1995-2026 Manuel Serrano, see LICENSE file        */
 ;*    -------------------------------------------------------------    */
 ;*    The convertion. The coercion and type checks are generated       */
@@ -341,11 +341,14 @@
 ;* 	       (type-error)))                                          */
 ;*---------------------------------------------------------------------*/
 (define (make-one-conversion from to checkop coerceop node safe)
-   (if (or (eq? checkop #t) (not safe))
-       (do-convert coerceop node from to)
-       (if (tclass? from)
-	   (make-one-class-conversion from to checkop coerceop node)
-	   (make-one-type-conversion from to checkop coerceop node))))
+   (with-trace 'coerce_convert "make-one-conversion"
+      (trace-item "from=" (shape from))
+      (trace-item "to=" (shape to))
+      (if (or (eq? checkop #t) (not safe))
+          (do-convert coerceop node from to)
+          (if (tclass? from)
+              (make-one-class-conversion from to checkop coerceop node)
+              (make-one-type-conversion from to checkop coerceop node)))))
 
 ;*---------------------------------------------------------------------*/
 ;*    skip-let-var ...                                                 */

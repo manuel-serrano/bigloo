@@ -3,7 +3,7 @@
 ;*    -------------------------------------------------------------    */
 ;*    Author      :  Manuel Serrano                                    */
 ;*    Creation    :  Wed Jan 18 11:28:43 1995                          */
-;*    Last change :  Fri Nov 27 05:20:50 2026 (serrano)                */
+;*    Last change :  Fri Dec 11 08:28:21 2026 (serrano)                */
 ;*    Copyright   :  1995-2026 Manuel Serrano, see LICENSE file        */
 ;*    -------------------------------------------------------------    */
 ;*    A small type cache to avoid to many lookup in Tenv.              */
@@ -65,6 +65,7 @@
 	   *symbol*
 	   *keyword*
 	   *vector*
+           *array*
 	   *hvectors*
 	   *s8vector*
 	   *u8vector*
@@ -150,6 +151,7 @@
    (set! *symbol* (use-type! 'symbol #f))
    (set! *keyword* (use-type! 'keyword #f))
    (set! *vector* (use-type! 'vector #f))
+   (set! *array* (use-type! 'array #f))
    (set! *s8vector* (use-type! 's8vector #f))
    (set! *u8vector* (use-type! 'u8vector #f))
    (set! *s16vector* (use-type! 's16vector #f))
@@ -237,6 +239,7 @@
 (define *list* 'no-type-yet)
 (define *bnil* 'no-type-yet)
 (define *vector* 'no-type-yet)
+(define *array* 'no-type-yet)
 (define *hvectors* 'no-type-yet)
 (define *s8vector* 'no-type-yet)
 (define *u8vector* 'no-type-yet)

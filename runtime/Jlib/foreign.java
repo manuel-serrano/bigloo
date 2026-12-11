@@ -3,7 +3,7 @@
 /*    -------------------------------------------------------------    */
 /*    Author      :  Manuel Serrano                                    */
 /*    Creation    :  Mon Feb  2 13:01:18 2026                          */
-/*    Last change :  Sat Dec  5 14:08:56 2026 (serrano)                */
+/*    Last change :  Fri Dec 11 11:29:03 2026 (serrano)                */
 /*    Copyright   :  2026 Manuel Serrano                               */
 /*    -------------------------------------------------------------    */
 /*    Java global interface file                                       */
@@ -4106,6 +4106,13 @@ public final class foreign {
       return BGL_CLASS_EVDATA_SET((bclass)c, d);
    }
 
+   //////
+   // ARRAY
+   //////
+   public static Object bgl_make_array(symbol name) {
+      return new array.array_type(name);
+   }
+   
    //////
    // PROCEDURE
    //////

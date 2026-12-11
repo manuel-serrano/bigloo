@@ -3,7 +3,7 @@
 ;*    -------------------------------------------------------------    */
 ;*    Author      :  Manuel Serrano                                    */
 ;*    Creation    :  Sun Jan  8 08:52:32 1995                          */
-;*    Last change :  Sat Dec  5 05:44:09 2026 (serrano)                */
+;*    Last change :  Fri Dec 11 08:38:00 2026 (serrano)                */
 ;*    -------------------------------------------------------------    */
 ;*    The type description                                             */
 ;*=====================================================================*/
@@ -128,6 +128,9 @@
       ;; classes
       (subtype class "obj_t" (obj))
       (subtype class-field "obj_t" (obj))
+
+      ;; array-type
+      (subtype array-type "obj_t" (obj))
       
       ;; we give now the foreign hierarchy
       (cobj "long" C)
@@ -236,6 +239,7 @@
       (coerce obj semaphore ($semaphore?) ())
       (coerce obj class ((@ class? __object)) ())
       (coerce obj class-field ((@ class-field? __object)) ())
+      (coerce obj array-type ((@ array-type? __array)) ())
       (coerce obj opaque ($opaque?) ())
       (coerce obj foreign (foreign?) ())
       
@@ -382,6 +386,9 @@
       (coerce class-field obj () ())
       (coerce class-field vector () ())
       (coerce vector class-field () ())
+      (coerce array-type obj () ())
+      (coerce array-type vector () ())
+      (coerce vector array-type () ())
       
       ;; bool
       (coerce bool bbool () ($bool->bbool))
@@ -841,6 +848,9 @@
       ;; class
       (coerce class bool () ((lambda (x) #t)))
       (coerce class-field bool () ((lambda (x) #t)))
+      
+      ;; array-type
+      (coerce array-type bool () ((lambda (x) #t)))
       
       ;; opaque
       (coerce opaque bool () ((lambda (x) #t)))

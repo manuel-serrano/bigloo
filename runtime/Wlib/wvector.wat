@@ -16,7 +16,6 @@
    ;; -----------------------------------------------------------------
    (type $vector (array (mut (ref eq))))
    (type $hvector (array (mut i8)))
-   (type $array (array (mut (ref eq))))
    
    (rec
       (type $s8vector (array (mut i8)))

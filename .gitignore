@@ -33,6 +33,7 @@ doc/bin
 doc/index.sexp
 doc/src/flycheck*.sexp
 doc/examples/*/flycheck*.sexp
+doc/index.json
 
 # test
 test/src/flycheck*.sexp
@@ -116,6 +117,11 @@ recette/objs_c
 test/objs_c
 test/objs_wasm
 test/objs_jvm
+test/scripts/recette-cert.pem
+test/scripts/recette-key-pkcs1.pem
+test/scripts/recette-key.pem
+test/scripts/recette.crl
+test/scripts/recette.p12
 
 # jas
 bde/jas/as.scm

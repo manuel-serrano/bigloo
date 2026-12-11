@@ -3,7 +3,7 @@
 ;*    -------------------------------------------------------------    */
 ;*    Author      :  manuel serrano                                    */
 ;*    Creation    :  Mon Apr 13 12:36:07 2026                          */
-;*    Last change :  Fri Dec  4 05:47:43 2026 (serrano)                */
+;*    Last change :  Fri Dec 11 14:20:32 2026 (serrano)                */
 ;*    Copyright   :  2026 manuel serrano                               */
 ;*    -------------------------------------------------------------    */
 ;*    Bgl regression tests                                             */
@@ -14,6 +14,7 @@
 ;*---------------------------------------------------------------------*/
 (module main
    (import "./argsparse.bgl" . argsparse)
+   (import "./array.bgl" . array)
    (import "./bool.bgl" . bool)
    (import "./bigloo.bgl" . bigloo)
    (import "./bignum.bgl" . bignum)
@@ -114,6 +115,7 @@
 
    (let* ((res-core (list
                        (argsparse.test verbose tests)
+                       (array.test verbose tests)
                        (bool.test verbose tests)
                        (bigloo.test verbose tests)
                        (bignum.test verbose tests)

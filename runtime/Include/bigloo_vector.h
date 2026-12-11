@@ -3,7 +3,7 @@
 /*    -------------------------------------------------------------    */
 /*    Author      :  Manuel Serrano                                    */
 /*    Creation    :  Sat Mar  5 08:05:01 2016                          */
-/*    Last change :  Sat Dec  5 05:16:15 2026 (serrano)                */
+/*    Last change :  Fri Dec 11 08:51:09 2026 (serrano)                */
 /*    Copyright   :  2016-26 Manuel Serrano                            */
 /*    -------------------------------------------------------------    */
 /*    Bigloo VECTORs                                                   */
@@ -103,6 +103,7 @@ struct bgl_array {
      && (TYPE(v) >= S8VECTOR_TYPE) \
      && (TYPE(v) <= F64VECTOR_TYPE))
 #define BGL_ARRAYP(o) (POINTERP(o) && (TYPE(o) == ARRAY_TYPE))
+#define BGL_ARRAYOFP(o, a) (1)
 
 /* VECTOR_SIZE_TAG is used by the Camloo compiler for representing */
 /* structures. For Camloo it must be set to 8.                     */

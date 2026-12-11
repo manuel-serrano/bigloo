@@ -3,7 +3,7 @@
 ;*    -------------------------------------------------------------    */
 ;*    Author      :  manuel serrano                                    */
 ;*    Creation    :  Fri Sep 12 17:14:08 2025                          */
-;*    Last change :  Fri Dec  4 19:04:09 2026 (serrano)                */
+;*    Last change :  Fri Dec 11 09:11:03 2026 (serrano)                */
 ;*    Copyright   :  2025-26 manuel serrano                            */
 ;*    -------------------------------------------------------------    */
 ;*    Compilation of a Module5 clause.                                 */
@@ -694,49 +694,59 @@
 ;*    module5-object-unit ...                                          */
 ;*---------------------------------------------------------------------*/
 (define (module5-object-unit mod::BglModule)
-   (with-access::BglModule mod (decls)
-      (let* ((defs (sort (lambda (x y)
-			    (with-access::KDef x ((xdepth depth))
-			       (with-access::KDef y ((ydepth depth))
-				  (<fx xdepth ydepth))))
-		      (filter-map (lambda (xdecl)
-				     (when xdecl
-					(with-access::Decl xdecl (def)
-					   def)))
-			 (hashtable-map 
-			    (lambda (k decl)
-			       (with-access::Decl decl ((dmod mod) def)
-				  (when (and (eq? dmod mod) (isa? def KDef))
-				     decl)))
-                            decls))))
-	     (body (map (lambda (def)
-			   (with-access::KDef def (id registration)
-			      `(define ,id ,registration)))
-		      defs)))
-	 (when (pair? body)
-	    (unit 'object 19 body #f #f)))))
+   (with-trace 'module_module5 "module5-object-unit"
+      (with-access::BglModule mod (decls)
+         (let* ((defs (sort (lambda (x y)
+                               (with-access::KDef x ((xdepth depth))
+                                  (with-access::KDef y ((ydepth depth))
+                                     (<fx xdepth ydepth))))
+                         (filter-map (lambda (xdecl)
+                                        (when xdecl
+                                           (with-access::Decl xdecl (def)
+                                              def)))
+                            (hashtable-map 
+                               (lambda (k decl)
+                                  (with-access::Decl decl ((dmod mod) def)
+                                     (when (and (eq? dmod mod) (isa? def KDef))
+                                        decl)))
+                               decls))))
+                (body (map (lambda (def)
+                              (with-access::KDef def (id registration)
+                                 (trace-item "KDef id=" id)
+                                 `(define ,id ,registration)))
+                         defs)))
+            (when (pair? body)
+               (unit 'object 19 body #f #f))))))
 
 ;*---------------------------------------------------------------------*/
 ;*    module5-array-unit ...                                           */
 ;*---------------------------------------------------------------------*/
 (define (module5-array-unit mod::BglModule)
-   (with-access::BglModule mod (decls)
-      (let* ((defs (filter-map (lambda (xdecl)
-                                  (when xdecl
-                                     (with-access::Decl xdecl (def)
-                                        def)))
-                      (hashtable-map 
-                         (lambda (k decl)
-                            (with-access::Decl decl ((dmod mod) def)
-                               (when (and (eq? dmod mod) (isa? def ADef))
-                                  decl)))
-                         decls)))
-             (body (map (lambda (def)
-                           (with-access::ADef def (id registration)
-                              `(define ,id 'todo)))
-                      defs)))
-         (when (pair? body)
-            (unit 'array 20 body #f #f)))))
+   (with-trace 'module_module5 "module5-array-unit"
+      (with-access::BglModule mod (decls)
+         (let* ((defs (filter-map (lambda (xdecl)
+                                     (when xdecl
+                                        (with-access::Decl xdecl (def)
+                                           def)))
+                         (hashtable-map 
+                            (lambda (k decl)
+                               (with-access::Decl decl ((dmod mod) def id)
+                                  (when (and (eq? dmod mod) (isa? def ADef))
+                                     (with-access::ADef def (item)
+                                        ;; Java array are also instances of
+                                        ;; the ADef class but the item
+                                        ;; property is #f
+                                        (tprint "ID=" id " item=" (typeof item))
+                                        (when item decl)))))
+                            decls)))
+                (body (map (lambda (def)
+                              (with-access::ADef def (id registration)
+                                 (trace-item "ADef id=" id)
+                                 `(define ,(symbol-append id '::array-type)
+                                     ((@ register-array-type! __array) ',id))))
+                         defs)))
+            (when (pair? body)
+               (unit 'array 20 body #f #f))))))
 
 ;*---------------------------------------------------------------------*/
 ;*    *module5-envs* ...                                               */

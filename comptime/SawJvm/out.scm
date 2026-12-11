@@ -260,6 +260,9 @@
      (binary-port (class () "bigloo.binary_port"))
      (datagram-socket (class () "bigloo.datagram_socket"))
      (regexp (class () "bigloo.regexp"))
+     ;; arrays
+     (array-type (class () "java.lang.Object"))
+     (array (class () "bigloo.array"))
      ;; homogeneous vectors
      (s8vector (class () "bigloo.s8vector"))
      (u8vector (class () "bigloo.u8vector"))
@@ -271,11 +274,9 @@
      (u64vector (class () "bigloo.u64vector"))
      (f32vector (class () "bigloo.f32vector"))
      (f64vector (class () "bigloo.f64vector"))
-;*      (condvar (class () "bigloo.condvar"))                          */
      (mutex (class () "bigloo.mutex"))
      (semaphore (class () "bigloo.semaphore"))
      ;; Fields/Methods of bigloo.class
-;*      (class (class () "bigloo.bclass"))                             */
      (class (class () "java.lang.Object"))
      ;; Fields/Methods of bigloo.foreign
      (foreign (class () "bigloo.foreign"))

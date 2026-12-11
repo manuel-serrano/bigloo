@@ -3,7 +3,7 @@
 ;*    -------------------------------------------------------------    */
 ;*    Author      :  Manuel Serrano                                    */
 ;*    Creation    :  Thu Jul 13 14:11:36 2000                          */
-;*    Last change :  Fri Dec  4 19:18:42 2026 (serrano)                */
+;*    Last change :  Fri Dec 11 08:23:46 2026 (serrano)                */
 ;*    Copyright   :  2000-26 Manuel Serrano                            */
 ;*    -------------------------------------------------------------    */
 ;*    Private constructino of the AST.                                 */
@@ -315,13 +315,17 @@
           (let ((ty (use-type! id loc)))
              (if (isa? ty tarray)
                  (with-access::tarray ty (item)
-                 (instantiate::valloc
-                    (loc loc)
-                    (type ty)
-                    (ftype item)
-                    (otype *long*)
-                    (c-format "xxx")
-                    (expr* (list (sexp->node size stack loc 'value genv))))))))
+                    (instantiate::valloc
+                       (loc loc)
+                       (type ty)
+                       (ftype item)
+                       (otype *long*)
+                       (c-format "bgl_make_array($1, $2)")
+                       (expr* (list (sexp->node size stack loc 'value genv)
+                                 (sexp->node id stack loc 'value genv)))))
+                 (error "private-node"
+                    (format "Type \"~a\" is not a tarray" id)
+                    (shape ty)))))
 	 (else
 	  (error "private-node"
 	     "Illegal private kind"
@@ -345,7 +349,7 @@
 			       instanceof
 			       new-array vlength vref vset! valloc unsafe
 			       vref-ur vset-ur! meta
-                               arith-op)))
+                               arith-op new/array)))
    (cons* *private-stamp* kind type-id objs))
 
 ;*---------------------------------------------------------------------*/

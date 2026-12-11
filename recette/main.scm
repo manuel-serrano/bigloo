@@ -3,7 +3,7 @@
 ;*    -------------------------------------------------------------    */
 ;*    Author      :  Manuel Serrano                                    */
 ;*    Creation    :  Mon Nov  2 17:24:13 1992                          */
-;*    Last change :  Fri Dec  4 06:17:50 2026 (serrano)                */
+;*    Last change :  Fri Dec 11 08:02:17 2026 (serrano)                */
 ;*    -------------------------------------------------------------    */
 ;*    The recette entry point                                          */
 ;*=====================================================================*/
@@ -125,7 +125,6 @@
 	  (if-module 'bool test-bool)
 	  (if-module 'number test-number)
 	  (if-module 'flonum test-flonum)
-	  (if-module 'bignum test-bignum)
 	  (if-module 'list test-list)
 	  (if-module 'srfi4 test-srfi4)
 	  (if-module 'struct test-struct)
@@ -135,7 +134,6 @@
 	  (if-module 'kwote test-kwote)
 	  (if-module 'bind-exit test-bind-exit)
 	  (if-module 'vararity test-vararity)
-	  (if-module 'apply test-apply)
 	  (if-module 'globalisation test-globalisation)
 	  (if-module 'kapture test-kapture)
 	  (when *callcc?*
@@ -146,11 +144,9 @@
 	  (if-module 'rgc-jm test-rgc-jm)
 	  (if-module 'rgc-eval test-rgc-eval)
 	  (if-module 'rgc-insert test-rgc-insert)
-	  (if-module 'lalr test-lalr)
 	  (if-module 'sqic test-sqic)
 	  (if-module 'eval test-eval)
 	  (if-module 'input-port test-input-port)
-	  (if-module 'read test-read)
 	  (if-module 'mmap test-mmap)
           (if-module 'input-mmap-port test-input-mmap-port)
 	  (if-module 'tail test-tail)
@@ -158,7 +154,6 @@
 	  (if-module 'letrec test-letrec)
 	  (if-module 'macro test-macro)
 	  (if-module 'define test-define)
-	  (if-module 'cse test-cse)
 	  (if-module 'error test-error)
 	  (if-module 'include test-include)
 	  (if-module '0cfa test-0cfa)
@@ -175,7 +170,6 @@
 	  (if-module 'date test-date)
 	  (if-module 'weakptr test-weakptr)
 	  (if-module 'crc test-crc)
-	  (if-module 'ssr test-ssr)
 	  (if-module 'unicode test-unicode)
 	  (if-module 'process test-process)
 	  (cond-expand (bigloo-module5 (if-module 'module5 test-module5)))

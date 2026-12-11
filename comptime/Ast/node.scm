@@ -3,7 +3,7 @@
 ;*    -------------------------------------------------------------    */
 ;*    Author      :  Manuel Serrano                                    */
 ;*    Creation    :  Thu May 30 16:14:41 1996                          */
-;*    Last change :  Fri Nov 27 07:38:14 2026 (serrano)                */
+;*    Last change :  Fri Dec 11 10:38:39 2026 (serrano)                */
 ;*    -------------------------------------------------------------    */
 ;*    The ast's node class definition                                  */
 ;*=====================================================================*/
@@ -159,7 +159,7 @@
 	   (final-class valloc::private
 	      ;; the vector fields type
 	      ftype::type
-	      ;; the type of the dimension
+	      ;; the type of the dimension (the first argument to valloc)
 	      otype::type)
 
 	   ;; vector reference

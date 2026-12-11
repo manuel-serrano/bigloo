@@ -3,7 +3,7 @@
 #*    -------------------------------------------------------------    */
 #*    Author      :  Manuel Serrano                                    */
 #*    Creation    :  Tue Mar 21 08:14:18 1995                          */
-#*    Last change :  Sat Dec  5 05:35:22 2026 (serrano)                */
+#*    Last change :  Fri Dec 11 10:55:12 2026 (serrano)                */
 #*    Copyright   :  1995-2026 Manuel Serrano, see LICENSE file        */
 #*    -------------------------------------------------------------    */
 #*    The (gnu) makefile to build the Bigloo's library.                */
@@ -112,7 +112,7 @@ CLIB		= cinit_obj cmain cerror cports cstring csymbol cvector \
                   ctrace callcc cbinary cforeign cdsssl \
                   cucs2 cunicode cprocess csocket crgc ccustom cdlopen \
                   cdate csleep cthread cmmap csrfi4 cweakptr cbignum cregexp \
-                  cobject ci18n cresolv csaw cselect coverflow
+                  cobject ci18n cresolv csaw cselect coverflow carray
 
 C_CLIB		= $(CLIB:%=Clib/%.c)
 
@@ -122,7 +122,7 @@ C_CLIB		= $(CLIB:%=Clib/%.c)
 WLIB		= wcnst wvector javascript runtime wprocedure wwriter wfixnum \
                   wstring wsymbols wpair wrgc wports wintegers wbignum wsystem \
                   wreal wdate wobject wcustom wforeign wweakptr wregexp \
-                  wmmap wdenv wbinary wthread wunicode wsocket wprocess
+                  wmmap wdenv wbinary wthread wunicode wsocket wprocess warray
 
 W_WLIB		= $(WLIB:%=Wlib/%.wat)
 
@@ -211,7 +211,7 @@ JLIB		= callable foreign buffer configure stackwriter\
                   bucs2 ucs2string bgldynamic date os \
                   input_procedure_port input_gzip_port input_resource_port \
                   mutex condvar mmap mmaps semaphore \
-                  hvector \
+                  hvector array \
                   s8vector u8vector s16vector u16vector \
                   s32vector u32vector s64vector u64vector \
                   f32vector f64vector \

@@ -3,7 +3,7 @@
 ;*    -------------------------------------------------------------    */
 ;*    Author      :  Hubert Gruniaux                                   */
 ;*    Creation    :  Sat Sep 14 08:29:47 2024                          */
-;*    Last change :  Fri Nov 27 05:41:34 2026 (serrano)                */
+;*    Last change :  Fri Dec 11 11:41:24 2026 (serrano)                */
 ;*    Copyright   :  2024-26 Manuel Serrano                            */
 ;*    -------------------------------------------------------------    */
 ;*    Wasm code generation                                             */
@@ -476,6 +476,8 @@
       ((obj) (wasm-cnst-unspec))
       ((tvector) '(global.get $tvector-default-value))
       ((semaphore) '(global.get $semaphore-default-value))
+      ((array-type) '(global.get $array-type-default-value))
+      ((array) '(global.get $array-default-value))
       (else
        (cond
 	  ((isa? ty tclass)

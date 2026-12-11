@@ -3,7 +3,7 @@
 #*    -------------------------------------------------------------    */
 #*    Author      :  manuel serrano                                    */
 #*    Creation    :  Mon Apr 13 12:38:34 2026                          */
-#*    Last change :  Fri Dec  4 06:16:00 2026 (serrano)                */
+#*    Last change :  Fri Dec 11 14:17:39 2026 (serrano)                */
 #*    Copyright   :  2026 manuel serrano                               */
 #*    -------------------------------------------------------------    */
 #*    The Makefile to build the non-regression tests                   */
@@ -38,7 +38,7 @@ BJFLAGS = -jvm
 #*---------------------------------------------------------------------*/
 #*    objects                                                          */
 #*---------------------------------------------------------------------*/
-TESTS = main argsparse bigloo bignum bit bool callcc case char closure \
+TESTS = main argsparse array bigloo bignum bit bool callcc case char closure \
   compiler condexpand core crc cse csv0 date digest dsssl error eval exn \
   ftp0 hash http0 hygiene image0 int1 int2 internet lalr io macro mail0 \
   match mmap module multimedia0 net number object optim4 os pair port \

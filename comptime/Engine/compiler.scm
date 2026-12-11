@@ -3,7 +3,7 @@
 ;*    -------------------------------------------------------------    */
 ;*    Author      :  Manuel Serrano                                    */
 ;*    Creation    :  Fri May 31 08:22:54 1996                          */
-;*    Last change :  Fri Dec  4 18:58:09 2026 (serrano)                */
+;*    Last change :  Fri Dec 11 09:09:16 2026 (serrano)                */
 ;*    Copyright   :  1996-2026 Manuel Serrano, see LICENSE file        */
 ;*    -------------------------------------------------------------    */
 ;*    The compiler driver                                              */
@@ -670,7 +670,7 @@
 	 (let ((u (module5-object-unit mod)))
 	    (when u (set! units (cons u units))))
 
-	 ;; object unit
+	 ;; array unit
 	 (let ((u (module5-array-unit mod)))
 	    (when u (set! units (cons u units))))
 

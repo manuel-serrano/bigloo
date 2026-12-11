@@ -3,7 +3,7 @@
 ;*    -------------------------------------------------------------    */
 ;*    Author      :  manuel serrano                                    */
 ;*    Creation    :  Wed Oct  8 14:12:11 2025                          */
-;*    Last change :  Fri Dec  4 06:36:25 2026 (serrano)                */
+;*    Last change :  Fri Dec 11 08:02:27 2026 (serrano)                */
 ;*    Copyright   :  2025-26 manuel serrano                            */
 ;*    -------------------------------------------------------------    */
 ;*    Module4 directives                                               */
@@ -24,7 +24,6 @@
 	   kwote
 	   bind-exit
 	   vararity
-	   apply
 	   globalisation
 	   kapture
 	   rgc-trap
@@ -32,11 +31,9 @@
 	   rgc-eval
 	   rgc-insert
 	   rgc
-	   lalr
 	   input-port
 	   mmap
            input-mmap-port
-	   read
 	   callcc
 	   fringe
 	   tail
@@ -47,9 +44,7 @@
 	   macro
 	   flonum
 	   number
-	   bignum
 	   define
-	   cse
 	   error
 	   include
 	   0cfa
@@ -72,8 +67,7 @@
            process
            weakptr
 	   crypto
-	   crc
-	   ssr)
+	   crc)
    
    (cond-expand
       (bigloo-jvm (import external_jvm)))
