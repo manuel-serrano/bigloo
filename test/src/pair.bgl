@@ -3,7 +3,7 @@
 ;*    -------------------------------------------------------------    */
 ;*    Author      :  manuel serrano                                    */
 ;*    Creation    :  Tue Apr 14 08:32:16 2026                          */
-;*    Last change :  Fri Oct 23 08:39:43 2026 (serrano)                */
+;*    Last change :  Sat Dec 12 09:41:25 2026 (serrano)                */
 ;*    Copyright   :  2026 manuel serrano                               */
 ;*    -------------------------------------------------------------    */
 ;*    Testing pair functions                                           */
@@ -291,6 +291,8 @@
    :result '(1 2 3))
 (define-test drop (drop '(1 2 3 4) 2)
    :result '(3 4))
+(define-test drop (drop '(1 2 3 4) 10)
+   :result '())
 (define-test drop-last (drop-last '(1 2 3 4) 2)
    :result '(1 2))
 (define-test drop-last (drop-last '(1 2 3 4) 0)

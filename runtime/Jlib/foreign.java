@@ -3,7 +3,7 @@
 /*    -------------------------------------------------------------    */
 /*    Author      :  Manuel Serrano                                    */
 /*    Creation    :  Mon Feb  2 13:01:18 2026                          */
-/*    Last change :  Fri Dec 11 17:27:42 2026 (serrano)                */
+/*    Last change :  Sat Dec 12 09:29:11 2026 (serrano)                */
 /*    Copyright   :  2026 Manuel Serrano                               */
 /*    -------------------------------------------------------------    */
 /*    Java global interface file                                       */
@@ -15,6 +15,7 @@
 package bigloo;
 
 import java.io.*;
+import java.nio.ByteBuffer;
 import java.lang.reflect.*;
 import java.math.BigInteger;
 import java.util.*;
@@ -6909,7 +6910,17 @@ public final class foreign {
       if (m instanceof mmaps) {
          return m.name;
       } else {
-         return m.map.array();
+         if (m.map.hasArray()) {
+            return m.map.array();
+         } else {
+            ByteBuffer copy = ((ByteBuffer) m.map).duplicate();
+            copy.clear();
+
+            byte[] data = new byte[copy.remaining()];
+            copy.get(data);
+
+            return data;
+         }
       }
    }
 

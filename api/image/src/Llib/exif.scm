@@ -3,7 +3,7 @@
 ;*    -------------------------------------------------------------    */
 ;*    Author      :  Manuel Serrano                                    */
 ;*    Creation    :  Thu Apr 29 05:30:36 2004                          */
-;*    Last change :  Sun Dec  6 19:35:08 2026 (serrano)                */
+;*    Last change :  Sat Dec 12 06:25:53 2026 (serrano)                */
 ;*    Copyright   :  2004-26 Manuel Serrano                            */
 ;*    -------------------------------------------------------------    */
 ;*    Jpeg Exif information                                            */
@@ -636,6 +636,7 @@
              (set! %gps-longitude-ref (strncpy valptr bcount)))
           #t)
          ((#x10004)
+          
           ;; TAG_GPS_LONGITUDE
           (with-access::Exif exif (gps-longitude)
              (cond
@@ -1617,10 +1618,14 @@
                                                 (=fx %gps-altitude-ref 1))
                                         (set-car! gps-altitude
                                            (- (car gps-altitude))))
-                                     (when (equal? %gps-latitude-ref "S")
-                                        (set! gps-latitude (negfl gps-latitude)))
-                                     (when (equal? %gps-longitude-ref "W")
-                                        (set! gps-longitude (negfl gps-longitude))))))))
+                                     (when (and (equal? %gps-latitude-ref "S")
+                                                (real? gps-latitude))
+                                        (set! gps-latitude
+                                           (negfl gps-latitude)))
+                                     (when (and (equal? %gps-longitude-ref "W")
+                                                (real? gps-longitude))
+                                        (set! gps-longitude
+                                           (negfl gps-longitude))))))))
                        ((substring=? bytes "http://ns.adobe.com/xap/1.0/" 28)
                         ;; APP1 segment
                         (cond

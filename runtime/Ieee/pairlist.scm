@@ -1,9 +1,9 @@
 ;*=====================================================================*/
-;*    serrano/prgm/project/bigloo/5.0a/runtime/Ieee/pairlist.scm       */
+;*    serrano/prgm/project/bigloo/5.0.x/runtime/Ieee/pairlist.scm      */
 ;*    -------------------------------------------------------------    */
 ;*    Author      :  Manuel Serrano                                    */
 ;*    Creation    :  Fri Jan 20 09:58:09 1995                          */
-;*    Last change :  Fri Apr 24 08:55:01 2026 (serrano)                */
+;*    Last change :  Sat Dec 12 09:39:51 2026 (serrano)                */
 ;*    -------------------------------------------------------------    */
 ;*    6.3. Pairs and Lists (page 15, r4)                               */
 ;*    -------------------------------------------------------------    */
@@ -655,9 +655,10 @@
 ;*    drop ...                                                         */
 ;*---------------------------------------------------------------------*/
 (define (drop::pair-nil list::pair-nil k::long)
-   (if (zerofx? k)
-       list
-       (drop (cdr list) (-fx k 1))))
+   (cond
+      ((zerofx? k) list)
+      ((null? list) list)
+      (else (drop (cdr list) (-fx k 1)))))
 
 ;*---------------------------------------------------------------------*/
 ;*    drop-last ...                                                    */
