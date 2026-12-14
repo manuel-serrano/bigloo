@@ -1,10 +1,10 @@
 ;*=====================================================================*/
-;*    serrano/prgm/project/bigloo/bigloo/comptime/Hgen/walk.scm        */
+;*    serrano/prgm/project/bigloo/5.0.x/comptime/Hgen/walk.scm         */
 ;*    -------------------------------------------------------------    */
 ;*    Author      :  Manuel Serrano                                    */
 ;*    Creation    :  Tue Feb 21 08:37:48 1995                          */
-;*    Last change :  Fri Nov 17 19:24:00 2023 (serrano)                */
-;*    Copyright   :  1995-2023 Manuel Serrano, see LICENSE file        */
+;*    Last change :  Mon Dec 14 07:37:33 2026 (serrano)                */
+;*    Copyright   :  1995-2026 Manuel Serrano, see LICENSE file        */
 ;*    -------------------------------------------------------------    */
 ;*    The `C generation' pass.                                         */
 ;*=====================================================================*/
@@ -16,6 +16,7 @@
    (include "Engine/pass.sch")
    (import  tools_error
 	    type_type
+            type_array
 	    object_class
 	    ast_var
 	    ast_node
@@ -37,12 +38,17 @@
 			   (and (tclass? c)
 				(eq? (global-module (tclass-holder c))
 				   *module*)))
-		   (get-class-list))))
+		   (get-class-list)))
+         (alist (filter (lambda (t)
+                           (with-access::tarray t (module)
+                              (eq? module *module*)))
+		   (get-array-list))))
       (let ((name (module->id *module*)))
 	 (newline *c-port*)
 	 (fprintf *c-port* "#ifndef __BGL_~a_H\n" name)
 	 (fprintf *c-port* "#define __BGL_~a_H\n" name)
 	 (emit-class-types clist *c-port*)
+	 (emit-array-types alist *c-port*)
 	 (newline *c-port*)
 	 (fprintf *c-port* "#endif // __BGL_~a_H\n" name)))
    (stop-emission!))

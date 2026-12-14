@@ -3,7 +3,7 @@
 ;*    -------------------------------------------------------------    */
 ;*    Author      :  manuel serrano                                    */
 ;*    Creation    :  Fri Sep 12 17:14:08 2025                          */
-;*    Last change :  Fri Dec 11 17:07:52 2026 (serrano)                */
+;*    Last change :  Mon Dec 14 07:39:32 2026 (serrano)                */
 ;*    Copyright   :  2025-26 manuel serrano                            */
 ;*    -------------------------------------------------------------    */
 ;*    Compilation of a Module5 clause.                                 */
@@ -595,7 +595,7 @@
                             (with-access::ADef def (id item expr)
                                (when item
                                   (declare-array-type! id (string->symbol item)
-                                     expr)))))
+                                     expr mid)))))
                arrays)
 
 	    ;; other declarations

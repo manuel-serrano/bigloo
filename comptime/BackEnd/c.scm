@@ -3,7 +3,7 @@
 ;*    -------------------------------------------------------------    */
 ;*    Author      :  Manuel Serrano                                    */
 ;*    Creation    :  Mon Aug  4 14:10:06 2003                          */
-;*    Last change :  Mon Jun 22 14:00:26 2026 (serrano)                */
+;*    Last change :  Mon Dec 14 07:38:13 2026 (serrano)                */
 ;*    Copyright   :  2003-26 Manuel Serrano                            */
 ;*    -------------------------------------------------------------    */
 ;*    The C back-end                                                   */
@@ -31,6 +31,7 @@
 	    type_type
 	    type_cache
 	    type_env
+            type_array
 	    type_typeof
 	    ast_var
 	    ast_node
@@ -137,15 +138,15 @@
    
    ;; emit the GC selection
    (emit-garbage-collector-selection)
-
+   
    ;; if we are in debugging mode, we generate a macro
    (when (or (>fx *compiler-debug* 0) *c-debug*)
       (emit-debug-activation))
-
+   
    ;; unsafe mode?
    (when *unsafe-library*
       (emit-unsafe-activation))
-
+   
    ;; debug traces
    (emit-trace-activation)
    
@@ -205,6 +206,10 @@
 				(>fx (type-occurrence t) 0))
 			(get-class-list))))
 	 (emit-class-types classes *c-port*))
+      (let ((arrays (filter (lambda (t)
+                               (>fx (type-occurrence t) 0))
+                       (get-array-list))))
+	 (emit-array-types arrays *c-port*))
       
       (fprintf *c-port* "#endif // BGL_~a_TYPE_DEFINITIONS\n" name)
       (fprintf *c-port* "#endif // BGL_MODULE_TYPE_DEFINITIONS\n" name)

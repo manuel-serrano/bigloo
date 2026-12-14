@@ -3,7 +3,7 @@
 ;*    -------------------------------------------------------------    */
 ;*    Author      :  Manuel Serrano                                    */
 ;*    Creation    :  Fri May 31 08:22:54 1996                          */
-;*    Last change :  Fri Dec 11 09:09:16 2026 (serrano)                */
+;*    Last change :  Mon Dec 14 07:47:03 2026 (serrano)                */
 ;*    Copyright   :  1996-2026 Manuel Serrano, see LICENSE file        */
 ;*    -------------------------------------------------------------    */
 ;*    The compiler driver                                              */
@@ -637,9 +637,6 @@
 	 ;; SCH class accessor generation
 	 (stop-on-pass 'classgen classgen-walk)
 	 
-	 ;; C header generation
-	 (stop-on-pass 'hgen hgen-walk)
-	 
 	 ;; load the library init files. This must be done after
 	 ;; regular macros have been installed in order to enable these
 	 ;; macro redefinitions
@@ -708,6 +705,9 @@
 	 
 	 ;; check if all types are defined
 	 (profile ctype (when (check-types) (exit 1)))
+	 
+	 ;; C header generation
+	 (stop-on-pass 'hgen hgen-walk)
 	 
 	 ;; bind the imported inline in the module environment
 	 (module5-imported-inline mod genv)

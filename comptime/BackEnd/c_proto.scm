@@ -3,7 +3,7 @@
 ;*    -------------------------------------------------------------    */
 ;*    Author      :  Manuel Serrano                                    */
 ;*    Creation    :  Tue Jul  2 09:57:04 1996                          */
-;*    Last change :  Thu Nov 26 09:42:10 2026 (serrano)                */
+;*    Last change :  Mon Dec 14 07:37:21 2026 (serrano)                */
 ;*    Copyright   :  1996-2026 Manuel Serrano, see LICENSE file        */
 ;*    -------------------------------------------------------------    */
 ;*    The emission of prototypes                                       */
@@ -23,6 +23,7 @@
 	    type_cache
 	    type_tools
 	    type_env
+            type_array
 	    object_class
 	    object_slots
 	    ast_var
@@ -42,7 +43,8 @@
 	    (emit-prototypes)
 	    (emit-cnsts)
 	    (emit-cnsts-bindings)
-	    (emit-class-types ::pair-nil ::output-port)))
+	    (emit-class-types ::pair-nil ::output-port)
+            (emit-array-types ::pair-nil ::output-port)))
 
 ;*---------------------------------------------------------------------*/
 ;*    require-prototype? ...                                           */
@@ -669,6 +671,26 @@
 			  (emit-wide-class class)
 			  (emit-plain-class class))))
 	 (reverse! class-list))
+      (newline oport)))
+
+;*---------------------------------------------------------------------*/
+;*    emit-array-types ...                                             */
+;*---------------------------------------------------------------------*/
+(define (emit-array-types array-list oport)
+   
+   (define (emit-array-type ty)
+      ;; see bgl_array in runtine/Include/bigloo_vector.h
+      (with-access::tarray ty (item)
+         (fprint oport "typedef struct " (type-name ty) " {")
+         (fprint oport "   header_t header;")
+         (fprint oport "   struct bgl_array_type *atype;")
+         (fprint oport "   unsigned long length;")
+         (fprint oport "   " (cross-name item) " el0;")
+         (fprint oport "} *" (type-name ty) ";\n")))
+   
+   (when (pair? array-list)
+      (fprint oport #\Newline "/* array type definitions */")
+      (for-each emit-array-type (reverse array-list))
       (newline oport)))
 
 ;*---------------------------------------------------------------------*/
