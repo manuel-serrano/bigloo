@@ -3,7 +3,7 @@
 /*    -------------------------------------------------------------    */
 /*    Author      :  Manuel Serrano                                    */
 /*    Creation    :  Sat Mar  5 08:05:01 2016                          */
-/*    Last change :  Fri Dec 11 08:51:09 2026 (serrano)                */
+/*    Last change :  Mon Dec 14 06:14:14 2026 (serrano)                */
 /*    Copyright   :  2016-26 Manuel Serrano                            */
 /*    -------------------------------------------------------------    */
 /*    Bigloo VECTORs                                                   */
@@ -67,20 +67,31 @@ struct bgl_hvector {
 
 struct bgl_array {
    header_t header;
+   struct bgl_array_type *atype;
    unsigned long length;
-   obj_t descr;
 };
 
+struct bgl_array_type {
+   header_t header;
+   union scmobj *name;
+   obj_t (*fill)(obj_t, obj_t);
+   obj_t (*ref)(obj_t, long);
+   obj_t (*set)(obj_t, long, obj_t);
+   obj_t (*map)(obj_t, obj_t (*)(obj_t));
+   obj_t (*foreach)(obj_t, obj_t (*)(obj_t));
+};
 
 #define VECTOR_SIZE (sizeof(struct bgl_vector))
 #define TVECTOR_SIZE (sizeof(struct bgl_tvector))
 #define HVECTOR_SIZE (sizeof(struct bgl_hvector))
 #define ARRAY_SIZE (sizeof(struct bgl_array))
+#define ARRAY_TYPE_SIZE (sizeof(struct bgl_array_type))
 
 #define VECTOR(o) CVECTOR(o)->vector
 #define TVECTOR(tv) CREF(tv)->tvector
 #define HVECTOR(o) CREF(o)->hvector
 #define BGL_ARRAY(o) CREF(o)->array
+#define BGL_ARRAY_TYPE(o) CREF(o)->array_type
 
 /*---------------------------------------------------------------------*/
 /*    tagging                                                          */
@@ -102,8 +113,9 @@ struct bgl_array {
     (POINTERP(v) \
      && (TYPE(v) >= S8VECTOR_TYPE) \
      && (TYPE(v) <= F64VECTOR_TYPE))
+
 #define BGL_ARRAYP(o) (POINTERP(o) && (TYPE(o) == ARRAY_TYPE))
-#define BGL_ARRAYOFP(o, a) (1)
+#define BGL_ARRAYOFP(o, at) (BGL_ARRAY(o)->type == at)
 
 /* VECTOR_SIZE_TAG is used by the Camloo compiler for representing */
 /* structures. For Camloo it must be set to 8.                     */
@@ -230,19 +242,6 @@ struct bgl_array {
    
 #define TVECTOR_SET(it, tv, o, v) \
      (TVECTOR_REF(it, tv, o) = (v), BUNSPEC)
-
-/*---------------------------------------------------------------------*/
-/*    ARRAY                                                            */
-/*---------------------------------------------------------------------*/
-#define BGL_ARRAY_LENGTH(arr) BGL_ARRAY(arr).length
-#define BGL_ARRAY_DESCR(arr) BGL_ARRAY(arr).descr
-#define BGL_ARRAY_DESCR_SET(arr, d) (TVECTOR_DESCR(arr) = d, BUNSPEC)
-
-#define BGL_ARRAY_REF(arr, idx, ty) \
-   (&(((struct bgl_array_of_##ty *) CREF(arr))->el0))[idx]
-   
-#define BGL_ARRAY_SET(arr, idx, ty, val) \
-   (BGL_ARRAY_REF(arr, idx, ty) = (val), BUNSPEC)
 
 /*---------------------------------------------------------------------*/
 /*    HVECTOR                                                          */
@@ -435,6 +434,27 @@ BGL_RUNTIME_DECL obj_t alloc_hvector(int, int, int);
 #else
 #  define BGL_CREATE_STACK_VECTOR(len) create_vector(len)
 #endif   
+
+/*---------------------------------------------------------------------*/
+/*    Arrrays                                                          */
+/*---------------------------------------------------------------------*/
+#define BGL_ARRAY_LENGTH(a) (BGL_ARRAY(a).length)
+
+#define BGL_ARRAY_TYPE_FILL(at) ((obj_t)(BGL_ARRAY_TYPE(at).fill))
+#define BGL_ARRAY_TYPE_REF(at) ((obj_t)(BGL_ARRAY_TYPE(at).ref))
+#define BGL_ARRAY_TYPE_SET(at) ((obj_t)(BGL_ARRAY_TYPE(at).set))
+#define BGL_ARRAY_TYPE_MAP(at) ((obj_t)(BGL_ARRAY_TYPE(at).map))
+#define BGL_ARRAY_TYPE_FOREACH(at) ((obj_t)(BGL_ARRAY_TYPE(at).foreach))
+
+#define BGL_ARRAY_ATYPE(arr) \
+   ((obj_t)BGL_ARRAY(arr).atype)
+#define BGL_ARRAY_ATYPE_SET(arr, at) \
+   (BGL_ARRAY(arr).atype = ((struct bgl_array_type *)at), BUNSPEC)
+
+#define BGL_ARRAY_REF(arr, idx, ty) \
+   (&(((struct bgl_array_of_##ty *) CREF(arr)).el0))[idx]
+#define BGL_ARRAY_SET(arr, idx, ty, val) \
+   (BGL_ARRAY_REF(arr, idx, ty) = (val), BUNSPEC)
 
 /*---------------------------------------------------------------------*/
 /*    C++                                                              */

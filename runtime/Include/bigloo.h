@@ -3,7 +3,7 @@
 /*    -------------------------------------------------------------    */
 /*    Author      :  Manuel Serrano                                    */
 /*    Creation    :  Thu Mar 16 18:48:21 1995                          */
-/*    Last change :  Sat Dec  5 05:16:29 2026 (serrano)                */
+/*    Last change :  Mon Dec 14 06:45:32 2026 (serrano)                */
 /*    -------------------------------------------------------------    */
 /*    Bigloo's stuff                                                   */
 /*=====================================================================*/
@@ -678,11 +678,13 @@ union scmobj {
    /* ucs2/utf16 strings */
    struct bgl_ucs2_string ucs2_string; 
 
-   /* vectors */
+   /* vectors and array */
    struct bgl_vector vector;
    struct bgl_tvector tvector;
    struct bgl_hvector hvector;
+   
    struct bgl_array array;
+   struct bgl_array_type array_type;
 
    /* procedure (closures) */
    struct procedure {
