@@ -3,7 +3,7 @@
 ;*    -------------------------------------------------------------    */
 ;*    Author      :  Manuel Serrano                                    */
 ;*    Creation    :  Mon Mar 27 09:38:41 1995                          */
-;*    Last change :  Mon Dec 14 06:15:36 2026 (serrano)                */
+;*    Last change :  Mon Dec 14 10:38:25 2026 (serrano)                */
 ;*    -------------------------------------------------------------    */
 ;*    Typed Arrays (array replacement).                                */
 ;*=====================================================================*/
@@ -71,21 +71,21 @@
                  "bgl_make_array_type")
               (method static $array-of?::bool (::array ::array-type)
                  "BGL_ARRAYOFP")
-              (method $array-atype::array-type (::array)
+              (method static $array-atype::array-type (::array)
                  "BGL_ARRAY_ATYPE")
-              (method $array-atype-set!::void (::array ::array-type)
+              (method static $array-atype-set!::void (::array ::array-type)
                  "BGL_ARRAY_ATYPE_SET")
-	      (method static $array-length::int (::array)
+	      (method static static $array-length::int (::array)
                  "BGL_ARRAY_LENGTH")
-              (method $array-type-fill::obj (::array-type)
+              (method static $array-type-fill::obj (::array-type)
                  "BGL_ARRAY_TYPE_FILL")
-              (method $array-type-ref::obj (::array-type)
+              (method static $array-type-ref::obj (::array-type)
                  "BGL_ARRAY_TYPE_REF")
-              (method $array-type-set::obj (::array-type)
+              (method static $array-type-set::obj (::array-type)
                  "BGL_ARRAY_TYPE_SET")
-              (method $array-map::obj (::array-type)
+              (method static $array-type-map::obj (::array-type)
                  "BGL_ARRAY_TYPE_MAP")
-              (method $array-for-each::obj (::array-type)
+              (method static $array-type-for-each::obj (::array-type)
                  "BGL_ARRAY_TYPE_FOREACH")))
 
    (export  (register-array-type!::array-type ::symbol)
