@@ -3,7 +3,7 @@
 /*    -------------------------------------------------------------    */
 /*    Author      :  Manuel Serrano                                    */
 /*    Creation    :  Sat Mar  5 08:05:01 2016                          */
-/*    Last change :  Mon Dec 14 06:14:14 2026 (serrano)                */
+/*    Last change :  Mon Dec 14 18:55:45 2026 (serrano)                */
 /*    Copyright   :  2016-26 Manuel Serrano                            */
 /*    -------------------------------------------------------------    */
 /*    Bigloo VECTORs                                                   */
@@ -452,7 +452,7 @@ BGL_RUNTIME_DECL obj_t alloc_hvector(int, int, int);
    (BGL_ARRAY(arr).atype = ((struct bgl_array_type *)at), BUNSPEC)
 
 #define BGL_ARRAY_REF(arr, idx, ty) \
-   (&(((struct bgl_array_of_##ty *) CREF(arr)).el0))[idx]
+   (&(arr->el0)[idx])
 #define BGL_ARRAY_SET(arr, idx, ty, val) \
    (BGL_ARRAY_REF(arr, idx, ty) = (val), BUNSPEC)
 

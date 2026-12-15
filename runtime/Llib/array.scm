@@ -3,7 +3,7 @@
 ;*    -------------------------------------------------------------    */
 ;*    Author      :  Manuel Serrano                                    */
 ;*    Creation    :  Mon Mar 27 09:38:41 1995                          */
-;*    Last change :  Mon Dec 14 10:38:25 2026 (serrano)                */
+;*    Last change :  Mon Dec 14 18:21:40 2026 (serrano)                */
 ;*    -------------------------------------------------------------    */
 ;*    Typed Arrays (array replacement).                                */
 ;*=====================================================================*/
@@ -88,7 +88,8 @@
               (method static $array-type-for-each::obj (::array-type)
                  "BGL_ARRAY_TYPE_FOREACH")))
 
-   (export  (register-array-type!::array-type ::symbol)
+   (export  (register-array-type!::array-type ::symbol ::procedure
+               ::procedure ::procedure ::procedure ::procedure)
             (inline array-type?::bool ::obj)
             (inline array?::bool ::obj)
             (inline array-of?::bool ::array ::array-type)
@@ -113,7 +114,12 @@
 ;*---------------------------------------------------------------------*/
 ;*    register-array-type! ...                                         */
 ;*---------------------------------------------------------------------*/
-(define (register-array-type!::array-type id::symbol)
+(define (register-array-type!::array-type id::symbol
+           fill::procedure
+           ref::procedure
+           set::procedure
+           map::procedure
+           for-each::procedure)
    ($make-array-type id))
 
 ;*---------------------------------------------------------------------*/

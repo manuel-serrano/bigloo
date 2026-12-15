@@ -3,7 +3,7 @@
 ;*    -------------------------------------------------------------    */
 ;*    Author      :  Manuel Serrano                                    */
 ;*    Creation    :  Fri Dec  4 13:44:16 2026                          */
-;*    Last change :  Mon Dec 14 07:37:11 2026 (serrano)                */
+;*    Last change :  Mon Dec 14 18:03:59 2026 (serrano)                */
 ;*    Copyright   :  2026 Manuel Serrano                               */
 ;*    -------------------------------------------------------------    */
 ;*    Array type                                                       */
@@ -17,6 +17,7 @@
    (import
       tools_error
       tools_shape
+      tools_location
       type_type
       type_cache
       type_env
@@ -35,7 +36,8 @@
          (item::type read-only))
       
       (declare-array-type!::type ::symbol ::symbol ::pair ::symbol)
-      (get-array-list::pair-nil)))
+      (get-array-list::pair-nil)
+      (generate-array-definitions::pair ::symbol ::bstring ::pair)))
 
 ;*---------------------------------------------------------------------*/
 ;*    *array-type-list* ...                                            */
@@ -77,51 +79,101 @@
 ;*---------------------------------------------------------------------*/
 ;*    generate-type-array-fill ...                                     */
 ;*---------------------------------------------------------------------*/
-(define (generate-type-array-fill ty::tarray)
-   (with-access::tarray ty (id item)
-      (let ((ta (string->symbol
-                   (format "arr::~a" id)))
-            (to (string->symbol
-                   (format "obj::~a" (type-id item))))
-            (fill (string->symbol
-                     (format "~a-fill!::~a" id id)))
-            (set (string->symbol
-                    (format "~a-set!" id))))
-         `(define (,fill ,ta to)
+(define (generate-type-array-fill id item expr)
+   (let ((ta (string->symbol (format "arr::~a" id)))
+         (to (string->symbol (format "obj::~a" item)))
+         (fill (string->symbol (format "~a-fill!::~a" id id)))
+         (set (string->symbol (format "~a-set!" id))))
+      (localize expr
+         `(define (,fill ,ta ,to)
              (let loop ((i (-fx (array-length arr) 1)))
                 (when (>=fx i 0)
                    (,set arr i obj)
                    (loop (-fx i 1))))))))
 
 ;*---------------------------------------------------------------------*/
-;*    generate-array-ref ...                                           */
+;*    generate-type-array-ref ...                                      */
 ;*---------------------------------------------------------------------*/
-(define (generate-array-ref ty::tarray)
-   (with-access::tarray ty (id item)
-      (let ((ta (string->symbol
-                   (format "arr::~a" id)))
-            (ref (string->symbol
-                    (format "~a-ref::~a" (type-id id) (type-id item))))
-            (set (string->symbol
-                    (format "~a-set!" (type-id id))))
-            (op (if *unsafe-range* 'vref_ur 'vref)))
-         `(define (,ref ,ta index::long)
-             ,(make-private-sexp op 'arr id (type-id item) 'int)))))
+(define (generate-type-array-ref id::symbol item::bstring expr)
+   (let ((ta (string->symbol (format "arr::~a" id)))
+         (ref (string->symbol (format "~a-ref::~a" id item)))
+         (vref (if *unsafe-range* 'vref-ur 'vref)))
+      (localize expr
+         `(define-inline (,ref ,ta index::int)
+             ,(make-private-sexp vref id (string->symbol item) 'int 
+                 "ARRAY_REF($1, $2)" 'arr 'index)))))
    
 ;*---------------------------------------------------------------------*/
-;*    generate-array-set ...                                           */
+;*    generate-type-array-set ...                                      */
 ;*---------------------------------------------------------------------*/
-(define (generate-array-set ty::tarray)
-   (with-access::tarray ty (id item)
-      (let ((ta (string->symbol
-                   (format "arr::~a" id)))
-            (to (string->symbol
-                   (format "obj::~a" (type-id item))))
-            (ref (string->symbol
-                    (format "~a-ref::~a" (type-id id) (type-id item))))
-            (set (string->symbol
-                    (format "~a-set!" (type-id id))))
-            (op (if *unsafe-range* 'vset_ur 'vet)))
-         `(define (,ref ,ta index::long ,to)
-             ,(make-private-sexp op 'arr id (type-id item) 'int 'ob)))))
+(define (generate-type-array-set id::symbol item::bstring expr)
+   (let ((ta (string->symbol (format "arr::~a" id)))
+         (to (string->symbol (format "obj::~a" item)))
+         (set (string->symbol (format "~a-set!" id)))
+         (vset (if *unsafe-range* 'vset-ur! 'vset!)))
+      (localize expr
+         `(define-inline (,set ,ta index::int ,to)
+             ,(make-private-sexp vset id (string->symbol item) 'int
+                 "ARRAY_SET($1, $2, $3)" 'arr 'index 'obj)))))
+
+;*---------------------------------------------------------------------*/
+;*    generate-type-array-map ...                                      */
+;*---------------------------------------------------------------------*/
+(define (generate-type-array-map id::symbol item::bstring expr)
+   (let ((ta (string->symbol (format "arr::~a" id)))
+         (map (string->symbol (format "~a-map::~a" id id)))
+         (ref (string->symbol (format "~a-ref" id)))
+         (set (string->symbol (format "~a-set!" id))))
+      (localize expr
+         `(define (,map ,ta proc::procedure)
+             (let* ((len (array-length arr))
+                    (new ,(make-private-sexp 'valloc id (string->symbol item) 'int
+                             "glop" "glip" #f 'len)))
+                (let loop ((i 0))
+                   (if (<fx i len)
+                       (begin
+                          (,set new i (proc (,ref arr i)))
+                          (loop (+fx i 1)))
+                       new)))))))
+
+;*---------------------------------------------------------------------*/
+;*    generate-type-array-for-each ...                                 */
+;*---------------------------------------------------------------------*/
+(define (generate-type-array-for-each id::symbol item::bstring expr)
+   (let ((ta (string->symbol (format "arr::~a" id)))
+         (for-each (string->symbol (format "~a-for-each::~a" id id)))
+         (ref (string->symbol (format "~a-ref" id))))
+      (localize expr
+         `(define (,for-each ,ta proc::procedure)
+             (let ((len (array-length arr)))
+                (let loop ((i 0))
+                   (when (<fx i len)
+                      (proc (,ref arr i))
+                      (loop (+fx i 1)))))))))
+
+;*---------------------------------------------------------------------*/
+;*    generate-type-array-registration ...                             */
+;*---------------------------------------------------------------------*/
+(define (generate-type-array-registration id::symbol expr)
+   (localize expr
+      `(define ,(symbol-append id '::array-type)
+          ((@ register-array-type! __array)
+           ',id
+           ,(string->symbol (format "~a-fill!" id))
+           ,(string->symbol (format "~a-ref" id))
+           ,(string->symbol (format "~a-set!" id))
+           ,(string->symbol (format "~a-map" id))
+           ,(string->symbol (format "~a-for-each" id))))))
+
+;*---------------------------------------------------------------------*/
+;*    generate-array-definitions ...                                   */
+;*---------------------------------------------------------------------*/
+(define (generate-array-definitions id::symbol item::bstring expr::pair)
+   (list
+      (generate-type-array-ref id item expr)
+      (generate-type-array-set id item expr)
+      (generate-type-array-map id item expr)
+      (generate-type-array-for-each id item expr)
+      (generate-type-array-fill id item expr)
+      (generate-type-array-registration id expr)))
    

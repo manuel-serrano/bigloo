@@ -3,7 +3,7 @@
 ;*    -------------------------------------------------------------    */
 ;*    Author      :  manuel serrano                                    */
 ;*    Creation    :  Fri Sep 12 17:14:08 2025                          */
-;*    Last change :  Mon Dec 14 07:39:32 2026 (serrano)                */
+;*    Last change :  Mon Dec 14 18:06:06 2026 (serrano)                */
 ;*    Copyright   :  2025-26 manuel serrano                            */
 ;*    -------------------------------------------------------------    */
 ;*    Compilation of a Module5 clause.                                 */
@@ -51,6 +51,7 @@
 	   type_type
 	   type_env
 	   type_cache
+           type_array
            type_array
 	   object_class
 	   object_slots
@@ -738,12 +739,13 @@
                                         ;; property is #f
                                         (when item decl)))))
                             decls)))
-                (body (map (lambda (def)
-                              (with-access::ADef def (id registration)
-                                 (trace-item "ADef id=" id)
-                                 `(define ,(symbol-append id '::array-type)
-                                     ((@ register-array-type! __array) ',id))))
+                (body (append-map
+                         (lambda (def)
+                            (with-access::ADef def (id item expr)
+                               (trace-item "ADef id=" id)
+                               (generate-array-definitions id item expr)))
                          defs)))
+            (tprint "B=" body)
             (when (pair? body)
                (unit 'array 20 body #f #f))))))
 
