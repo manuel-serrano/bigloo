@@ -3,7 +3,7 @@
 ;*    -------------------------------------------------------------    */
 ;*    Author      :  manuel serrano                                    */
 ;*    Creation    :  Fri Sep 12 17:14:08 2025                          */
-;*    Last change :  Mon Dec 14 18:06:06 2026 (serrano)                */
+;*    Last change :  Wed Dec 16 16:42:58 2026 (serrano)                */
 ;*    Copyright   :  2025-26 manuel serrano                            */
 ;*    -------------------------------------------------------------    */
 ;*    Compilation of a Module5 clause.                                 */
@@ -745,7 +745,6 @@
                                (trace-item "ADef id=" id)
                                (generate-array-definitions id item expr)))
                          defs)))
-            (tprint "B=" body)
             (when (pair? body)
                (unit 'array 20 body #f #f))))))
 

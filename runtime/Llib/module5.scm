@@ -3,7 +3,7 @@
 ;*    -------------------------------------------------------------    */
 ;*    Author      :  manuel serrano                                    */
 ;*    Creation    :  Fri Sep 12 07:29:51 2025                          */
-;*    Last change :  Fri Dec 11 15:19:14 2026 (serrano)                */
+;*    Last change :  Wed Dec 16 15:43:47 2026 (serrano)                */
 ;*    Copyright   :  2025-26 manuel serrano                            */
 ;*    -------------------------------------------------------------    */
 ;*    module5 parser                                                   */
@@ -3058,7 +3058,11 @@
    (define (new-array-expander x e)
       (let ((nx (match-case x
                    ((?- ?val ?init)
-                    `($array-allocate ,id ,val ,init))
+                    (let* ((a (gensym))
+                           (ta (string->symbol (format "~a::~a" a id))))
+                       `(let ((,ta ($array-allocate ,id ,val)))
+                           (array-fill! ,a ,init)
+                           ,a)))
                    (else
                     (error/loc mod "Illegal form" x x)))))
          (e (localize nx x) e)))

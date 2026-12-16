@@ -3,7 +3,7 @@
 /*    -------------------------------------------------------------    */
 /*    Author      :  Manuel Serrano                                    */
 /*    Creation    :  Thu Mar 16 18:48:21 1995                          */
-/*    Last change :  Mon Dec 14 06:45:32 2026 (serrano)                */
+/*    Last change :  Wed Dec 16 16:51:18 2026 (serrano)                */
 /*    -------------------------------------------------------------    */
 /*    Bigloo's stuff                                                   */
 /*=====================================================================*/
@@ -601,6 +601,7 @@ extern "C" {
 #define UINT64_TYPE 51
 #define SEMAPHORE_TYPE 52
 #define ARRAY_TYPE 53
+#define ARRAY_TYPE_TYPE 54
        
 /* OBJECT must be the last defined type because new classes   */
 /* will be allocated TYPE number starting at OBJECT_TYPE + 1. */

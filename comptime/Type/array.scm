@@ -3,7 +3,7 @@
 ;*    -------------------------------------------------------------    */
 ;*    Author      :  Manuel Serrano                                    */
 ;*    Creation    :  Fri Dec  4 13:44:16 2026                          */
-;*    Last change :  Mon Dec 14 18:03:59 2026 (serrano)                */
+;*    Last change :  Wed Dec 16 13:53:41 2026 (serrano)                */
 ;*    Copyright   :  2026 Manuel Serrano                               */
 ;*    -------------------------------------------------------------    */
 ;*    Array type                                                       */
@@ -45,6 +45,13 @@
 (define *array-type-list* '())
 
 ;*---------------------------------------------------------------------*/
+;*    array-type-c-name ...                                            */
+;*---------------------------------------------------------------------*/
+(define (array-type-c-name id)
+   (let ((name (id->name id)))
+      (string-append name "_bglt")))
+
+;*---------------------------------------------------------------------*/
 ;*    declare-array-type! ...                                          */
 ;*---------------------------------------------------------------------*/
 (define (declare-array-type! id item expr module)
@@ -54,7 +61,7 @@
       (trace-item "expr=" expr)
       (let* ((name (id->name id))
              (sizeof (string-append "struct " name "_bgl"))
-             (t-name (string-append name "_bglt"))
+             (t-name (array-type-c-name id))
              (ty (declare-subtype! id t-name '(array obj) 'bigloo))
              (pred `(lambda (a::array) (array-of? a ,id))))
          
@@ -87,9 +94,32 @@
       (localize expr
          `(define (,fill ,ta ,to)
              (let loop ((i (-fx (array-length arr) 1)))
-                (when (>=fx i 0)
-                   (,set arr i obj)
-                   (loop (-fx i 1))))))))
+                (if (>=fx i 0)
+                    (begin
+                       (,set arr i obj)
+                       (loop (-fx i 1)))
+                    arr))))))
+
+;*---------------------------------------------------------------------*/
+;*    generate-type-array-allocate ...                                 */
+;*---------------------------------------------------------------------*/
+(define (generate-type-array-allocate id item expr)
+   (let ((alloc (string->symbol (format "~a-allocate::~a" id id))))
+      (localize expr
+         `(define-inline (,alloc len::int)
+             ($array-allocate ,id len)))))
+
+;*---------------------------------------------------------------------*/
+;*    generate-type-array-copy ...                                     */
+;*---------------------------------------------------------------------*/
+(define (generate-type-array-copy id item expr)
+   (let ((copy (string->symbol (format "~a-copy" id)))
+         (ts (string->symbol (format "src::~a" id)))
+         (tt (string->symbol (format "tgt::~a" id))))
+      (localize expr
+         `(define (,copy ,tt tstart::int ,ts sstart::int send::int)
+             'todo
+             tgt))))
 
 ;*---------------------------------------------------------------------*/
 ;*    generate-type-array-ref ...                                      */
@@ -101,7 +131,8 @@
       (localize expr
          `(define-inline (,ref ,ta index::int)
              ,(make-private-sexp vref id (string->symbol item) 'int 
-                 "ARRAY_REF($1, $2)" 'arr 'index)))))
+                 (format "BGL_ARRAY_REF(~a, $1, $2)" (array-type-c-name id))
+                 'arr 'index)))))
    
 ;*---------------------------------------------------------------------*/
 ;*    generate-type-array-set ...                                      */
@@ -114,42 +145,8 @@
       (localize expr
          `(define-inline (,set ,ta index::int ,to)
              ,(make-private-sexp vset id (string->symbol item) 'int
-                 "ARRAY_SET($1, $2, $3)" 'arr 'index 'obj)))))
-
-;*---------------------------------------------------------------------*/
-;*    generate-type-array-map ...                                      */
-;*---------------------------------------------------------------------*/
-(define (generate-type-array-map id::symbol item::bstring expr)
-   (let ((ta (string->symbol (format "arr::~a" id)))
-         (map (string->symbol (format "~a-map::~a" id id)))
-         (ref (string->symbol (format "~a-ref" id)))
-         (set (string->symbol (format "~a-set!" id))))
-      (localize expr
-         `(define (,map ,ta proc::procedure)
-             (let* ((len (array-length arr))
-                    (new ,(make-private-sexp 'valloc id (string->symbol item) 'int
-                             "glop" "glip" #f 'len)))
-                (let loop ((i 0))
-                   (if (<fx i len)
-                       (begin
-                          (,set new i (proc (,ref arr i)))
-                          (loop (+fx i 1)))
-                       new)))))))
-
-;*---------------------------------------------------------------------*/
-;*    generate-type-array-for-each ...                                 */
-;*---------------------------------------------------------------------*/
-(define (generate-type-array-for-each id::symbol item::bstring expr)
-   (let ((ta (string->symbol (format "arr::~a" id)))
-         (for-each (string->symbol (format "~a-for-each::~a" id id)))
-         (ref (string->symbol (format "~a-ref" id))))
-      (localize expr
-         `(define (,for-each ,ta proc::procedure)
-             (let ((len (array-length arr)))
-                (let loop ((i 0))
-                   (when (<fx i len)
-                      (proc (,ref arr i))
-                      (loop (+fx i 1)))))))))
+                 (format "BGL_ARRAY_SET(~a, $1, $2, $3)" (array-type-c-name id))
+                 'arr 'index 'obj)))))
 
 ;*---------------------------------------------------------------------*/
 ;*    generate-type-array-registration ...                             */
@@ -159,11 +156,11 @@
       `(define ,(symbol-append id '::array-type)
           ((@ register-array-type! __array)
            ',id
+           ,(string->symbol (format "~a-allocate" id))
+           ,(string->symbol (format "~a-copy" id))
            ,(string->symbol (format "~a-fill!" id))
            ,(string->symbol (format "~a-ref" id))
-           ,(string->symbol (format "~a-set!" id))
-           ,(string->symbol (format "~a-map" id))
-           ,(string->symbol (format "~a-for-each" id))))))
+           ,(string->symbol (format "~a-set!" id))))))
 
 ;*---------------------------------------------------------------------*/
 ;*    generate-array-definitions ...                                   */
@@ -172,8 +169,8 @@
    (list
       (generate-type-array-ref id item expr)
       (generate-type-array-set id item expr)
-      (generate-type-array-map id item expr)
-      (generate-type-array-for-each id item expr)
+      (generate-type-array-copy id item expr)
       (generate-type-array-fill id item expr)
+      (generate-type-array-allocate id item expr)
       (generate-type-array-registration id expr)))
    

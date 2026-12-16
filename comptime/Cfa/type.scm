@@ -3,7 +3,7 @@
 ;*    -------------------------------------------------------------    */
 ;*    Author      :  Manuel Serrano                                    */
 ;*    Creation    :  Thu Jun 27 10:33:17 1996                          */
-;*    Last change :  Tue Nov 24 11:16:13 2026 (serrano)                */
+;*    Last change :  Wed Dec 16 16:03:16 2026 (serrano)                */
 ;*    Copyright   :  1996-2026 Manuel Serrano, see LICENSE file        */
 ;*    -------------------------------------------------------------    */
 ;*    Type election (taking care of tvectors).                         */
@@ -18,6 +18,7 @@
    (import  type_type
 	    type_cache
 	    type_typeof
+            type_array
 	    tools_shape
 	    tools_error
 	    engine_param
@@ -523,7 +524,8 @@
 	  (set! ftype *obj*)
 	  (set! type *obj*)
 	  node)
-	 ((backend-strict-type-cast (the-backend))
+	 ((and (backend-strict-type-cast (the-backend))
+               (not (isa? vtype tarray)))
 	  (let ((ctype ftype))
 	     (set! type *obj*)
 	     (set! ftype *obj*)

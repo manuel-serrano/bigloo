@@ -3,7 +3,7 @@
 ;*    -------------------------------------------------------------    */
 ;*    Author      :  Manuel Serrano                                    */
 ;*    Creation    :  Fri May  3 10:13:58 1996                          */
-;*    Last change :  Fri Dec 11 08:21:44 2026 (serrano)                */
+;*    Last change :  Wed Dec 16 15:41:54 2026 (serrano)                */
 ;*    Copyright   :  1996-2026 Manuel Serrano, see LICENSE file        */
 ;*    -------------------------------------------------------------    */
 ;*    The Array expanders                                              */
@@ -49,7 +49,7 @@
 ;*---------------------------------------------------------------------*/
 (define (expand-array-allocate x e)
    (match-case x
-      (($array-allocate ?array ?size ?init)
+      (($array-allocate ?array ?size)
        (e (make-private-sexp 'new/array array size) e))
       (else
        (error "$array-allocate" "Illegal form" x))))

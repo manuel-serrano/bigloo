@@ -3,7 +3,7 @@
 ;*    -------------------------------------------------------------    */
 ;*    Author      :  Manuel Serrano                                    */
 ;*    Creation    :  Tue Sep  7 05:11:17 2010                          */
-;*    Last change :  Wed Sep 23 08:06:29 2026 (serrano)                */
+;*    Last change :  Wed Dec 16 16:41:20 2026 (serrano)                */
 ;*    Copyright   :  2010-26 Manuel Serrano                            */
 ;*    -------------------------------------------------------------    */
 ;*    Introduce array bound checks                                     */
@@ -21,6 +21,7 @@
 	    tools_location
 	    type_cache
             type_type
+            type_array
             foreign_jtype
 	    ast_ident
 	    ast_local
@@ -321,6 +322,8 @@
                             (type-id (jarray-item-type vtype))
                             'int
                             "" v))
+                        ((isa? vtype tarray)
+                         `(array-length ,v))
 			(else
 			 `($tvector-length ,v)))))
 		(if ($vector-bound-check? ,i ,l)
@@ -379,6 +382,8 @@
                             (type-id (jarray-item-type vtype))
                             'int
                             "" v))
+                        ((isa? vtype tarray)
+                         `(array-length ,v))
 			(else
 			 `($tvector-length ,v)))))
 		(if ($vector-bound-check? ,i ,l)

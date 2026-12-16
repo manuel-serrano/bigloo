@@ -3,7 +3,7 @@
 ;*    -------------------------------------------------------------    */
 ;*    Author      :  Manuel Serrano                                    */
 ;*    Creation    :  Thu Jul 13 14:11:36 2000                          */
-;*    Last change :  Fri Dec 11 08:23:46 2026 (serrano)                */
+;*    Last change :  Wed Dec 16 16:20:23 2026 (serrano)                */
 ;*    Copyright   :  2000-26 Manuel Serrano                            */
 ;*    -------------------------------------------------------------    */
 ;*    Private constructino of the AST.                                 */
@@ -320,7 +320,10 @@
                        (type ty)
                        (ftype item)
                        (otype *long*)
-                       (c-format "bgl_make_array($1, $2)")
+                       (c-format
+                          (format "BGL_MAKE_ARRAY(~a, ~a, $2, $1)"
+                             (type-name ty)
+                             (type-name item)))
                        (expr* (list (sexp->node size stack loc 'value genv)
                                  (sexp->node id stack loc 'value genv)))))
                  (error "private-node"

@@ -3,7 +3,7 @@
 /*    -------------------------------------------------------------    */
 /*    Author      :  Manuel Serrano                                    */
 /*    Creation    :  Mon Feb  2 13:01:18 2026                          */
-/*    Last change :  Sat Dec 12 09:29:11 2026 (serrano)                */
+/*    Last change :  Wed Dec 16 17:26:46 2026 (serrano)                */
 /*    Copyright   :  2026 Manuel Serrano                               */
 /*    -------------------------------------------------------------    */
 /*    Java global interface file                                       */
@@ -3404,6 +3404,18 @@ public final class foreign {
       return v;
    }
 
+   //////
+   // ARRAY
+   //////
+   // Predicates
+   public static boolean BGL_ARRAY_TYPEP(Object o) {
+      return (o instanceof array_type);
+   }
+   
+   public static boolean BGL_ARRAYP(Object o) {
+      return (o instanceof array);
+   }
+   
    //////
    // HVECTOR
    //////

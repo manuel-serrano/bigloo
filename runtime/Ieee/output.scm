@@ -3,7 +3,7 @@
 ;*    -------------------------------------------------------------    */
 ;*    Author      :  Manuel Serrano                                    */
 ;*    Creation    :  Sun Jul  5 11:13:01 1992                          */
-;*    Last change :  Sun Nov  1 07:40:15 2026 (serrano)                */
+;*    Last change :  Wed Dec 16 17:06:13 2026 (serrano)                */
 ;*    -------------------------------------------------------------    */
 ;*    6.10.3 Output (page 31, r4)                                      */
 ;*    -------------------------------------------------------------    */
@@ -43,6 +43,7 @@
    
    (use     __type
 	    __tvector
+            __array
             __weakptr
 	    __structure
 	    __bexit
@@ -739,6 +740,8 @@
 	   (write/display-hvector ,obj ,port ,write/display-2))
 	  ((tvector? ,obj)
 	   (write/display-tvector ,obj ,port ,write/display-2))
+	  ((array? ,obj)
+	   (write/display-array ,obj ,port ,write/display-2))
 	  ((weakptr? ,obj)
 	   (write/display-weakptr ,obj ,port ,write/display-2))
 	  ((foreign? ,obj)
@@ -1138,6 +1141,26 @@
 			   (disp (tvector-ref tvec i) port)
 			   ($display-char #\space port)
 			   (loop (+fx 1 i)))))))))))
+
+;*---------------------------------------------------------------------*/
+;*    write/display-array ...                                          */
+;*---------------------------------------------------------------------*/
+(define (write/display-array arr port disp)
+   ($display-char #\# port)
+   (disp (array-type-name (array-type arr)) port)
+   ($display-char #\( port)
+   (if (=fx 0 (array-length arr))
+       ($display-char #\) port)
+       (let ((len (-fx (array-length arr) 1)))
+          (let loop ((i 0))
+             (cond
+                ((=fx i len)
+                 (disp (array-ref arr i) port)
+                 ($display-char #\) port))
+                (else
+                 (disp (array-ref arr i) port)
+                 ($display-char #\space port)
+                 (loop (+fx 1 i))))))))
 
 ;*---------------------------------------------------------------------*/
 ;*    write/display-hvector ...                                        */

@@ -3,7 +3,7 @@
 /*    -------------------------------------------------------------    */
 /*    Author      :  Manuel Serrano                                    */
 /*    Creation    :  Fri Dec 11 11:34:47 2026                          */
-/*    Last change :  Fri Dec 11 11:35:21 2026 (serrano)                */
+/*    Last change :  Wed Dec 16 16:45:30 2026 (serrano)                */
 /*    Copyright   :  2026 Manuel Serrano                               */
 /*    -------------------------------------------------------------    */
 /*    Array implementation                                             */
@@ -15,7 +15,35 @@
 /*    bgl_make_array_type ...                                          */
 /*---------------------------------------------------------------------*/
 BGL_RUNTIME_DEF obj_t
-bgl_make_array_type(obj_t name) {
-   return 0L;
+bgl_make_array_type(obj_t name,
+                    obj_t (*fill)(obj_t, obj_t),
+                    obj_t (*ref)(obj_t, obj_t)) {
+   obj_t tarray = GC_MALLOC(sizeof(struct bgl_array_type));
+   
+   tarray->array_type.header = BGL_MAKE_HEADER(ARRAY_TYPE_TYPE, 0);
+   tarray->array_type.name = name;
+   tarray->array_type.fill = fill;
+   tarray->array_type.ref = ref;
+
+   return BOBJECT(tarray);
 }
 
+/*---------------------------------------------------------------------*/
+/*    BGL_RUNTIME_DEF obj_t                                            */
+/*    bgl_make_array ...                                               */
+/*---------------------------------------------------------------------*/
+BGL_RUNTIME_DEF obj_t
+bgl_make_array(obj_t atype, int sizeofel, int len) {
+   long byte_size = VECTOR_SIZE + ((len-1) * OBJ_SIZE);
+   obj_t array = GC_MALLOC(sizeof(struct bgl_array) + (len * sizeofel));
+
+   array->array.header = BGL_MAKE_VECTOR_HEADER(array, ARRAY_TYPE, len);
+   
+#if BGL_VECTOR_LENGTH_FIELDP
+   array->array.length = len;
+#endif		
+
+   array->array.atype = (struct bgl_array_type *)atype;
+   return BOBJECT(array);
+}
+   

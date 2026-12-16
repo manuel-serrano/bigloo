@@ -3,7 +3,7 @@
 ;*    -------------------------------------------------------------    */
 ;*    Author      :  Manuel Serrano                                    */
 ;*    Creation    :  Fri Jan 20 08:19:23 1995                          */
-;*    Last change :  Thu Nov 26 09:47:50 2026 (serrano)                */
+;*    Last change :  Wed Dec 16 16:59:31 2026 (serrano)                */
 ;*    -------------------------------------------------------------    */
 ;*    The error machinery                                              */
 ;*    -------------------------------------------------------------    */
@@ -177,6 +177,7 @@
  	    __structure
 	    __dsssl
 	    __tvector
+            __array
 	    __socket
 	    __process
 	    __custom
@@ -1353,6 +1354,8 @@
        "bcnst")
       ((weakptr? obj)
        "weakptr")
+      ((array? obj)
+       (symbol->string (array-type-name (array-type obj))))
       (else
        ($foreign-typeof obj))))
 
