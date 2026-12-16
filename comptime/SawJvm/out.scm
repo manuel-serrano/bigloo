@@ -1,23 +1,28 @@
 (module saw_jvm_out
-   (import type_type ast_var ast_node
-			     engine_param
-			     engine_configure
-			     module_module
-			     type_env
-			     foreign_jtype
-			     object_class
-			     object_slots
-			     tvector_tvector
-			     read_jvm
-			     backend_backend
-			     backend_bvm
-			     backend_jvm_class
-			     backend_cplib
-			     saw_defs
-			     saw_jvm_names 
-			     tools_shape)
+   (import type_type
+           ast_var
+           ast_node
+           engine_param
+           engine_configure
+           module_module
+           type_env
+           type_array
+           foreign_jtype
+           object_class
+           object_slots
+           tvector_tvector
+           read_jvm
+           backend_backend
+           backend_bvm
+           backend_jvm_class
+           backend_cplib
+           saw_defs
+           saw_jvm_names 
+           tools_shape)
    (export (open-class me::jvm class::type super)
 	   (close-class me::jvm class::type)
+           (open-array me::jvm array::tarray)
+	   (close-array me::jvm array::tarray)
 	   (open-module me::jvm)
 	   (close-module me::jvm)
 	   (declare-method me::jvm id owner mod type name args)
@@ -94,6 +99,40 @@
 					 (sde ,bfile ,file)
 					 ,@methods )
 				classes ))))))
+
+(define (open-array me::jvm array::tarray);
+   (with-access::jvm me (declarations fields methods)
+      (set! declarations
+         (reverse (cons*
+                     `(me (class (public) ,(type-name array)))
+                     `(super (class () "bigloo.array"))
+                     (declare-lib 'class) )))
+      (set! fields
+         (list
+            (declare-field me 'me '(public)
+               (with-access::tarray array (item) item)
+               "elements")))
+      (set! methods '())))
+
+(define (close-array me::jvm array::tarray);
+   (define (unqualified name)
+      (let ( (u (suffix name)) )
+	 (if (string=? u "") 
+	     (string->symbol name)
+	     (string->symbol u) )))
+   (with-access::jvm me (classes declarations fields methods)
+      (let ( (file (car *src-files*)) (name (type-name array)) )
+	 (let ( (bfile (basename file)) )
+	    (set! classes
+               (cons
+                  `((class ,(unqualified name))
+                    me super ()
+                    (declare ,@(reverse! declarations))
+                    (fields ,@fields)
+                    (sourcefile ,bfile)
+                    (sde ,bfile ,file)
+                    ,@methods )
+                  classes ))))))
 
 (define (declare-module me::jvm module::symbol)
    (if (eq? module *module*)

@@ -3,7 +3,7 @@
 ;*    -------------------------------------------------------------    */
 ;*    Author      :  Manuel Serrano                                    */
 ;*    Creation    :  Fri Dec  4 13:44:16 2026                          */
-;*    Last change :  Wed Dec 16 13:53:41 2026 (serrano)                */
+;*    Last change :  Wed Dec 16 18:42:30 2026 (serrano)                */
 ;*    Copyright   :  2026 Manuel Serrano                               */
 ;*    -------------------------------------------------------------    */
 ;*    Array type                                                       */
@@ -37,6 +37,7 @@
       
       (declare-array-type!::type ::symbol ::symbol ::pair ::symbol)
       (get-array-list::pair-nil)
+      (get-declared-arrays::pair-nil)
       (generate-array-definitions::pair ::symbol ::bstring ::pair)))
 
 ;*---------------------------------------------------------------------*/
@@ -82,6 +83,15 @@
 ;*---------------------------------------------------------------------*/
 (define (get-array-list)
    *array-type-list*)
+
+;*---------------------------------------------------------------------*/
+;*    get-declared-arrays ...                                          */
+;*---------------------------------------------------------------------*/
+(define (get-declared-arrays)
+   (filter (lambda (t)
+              (with-access::tarray t (module)
+                 (eq? module *module*)))
+      *array-type-list*))
 
 ;*---------------------------------------------------------------------*/
 ;*    generate-type-array-fill ...                                     */

@@ -1,3 +1,17 @@
+;*=====================================================================*/
+;*    .../prgm/project/bigloo/5.0.x/comptime/SawJvm/compile.scm        */
+;*    -------------------------------------------------------------    */
+;*    Author      :  Bernard Serpette                                  */
+;*    Creation    :  Mon Dec  8 10:40:16 2003                          */
+;*    Last change :                                                    */
+;*    Copyright   :  2026 Manuel Serrano                               */
+;*    -------------------------------------------------------------    */
+;*    Generating jas code                                              */
+;*=====================================================================*/
+
+;*---------------------------------------------------------------------*/
+;*    The module                                                       */
+;*---------------------------------------------------------------------*/
 (module saw_jvm_compile
    (include "Tvector/tvector.sch"
 	    "Tools/trace.sch")
@@ -6,6 +20,7 @@
 	    type_type
 	    type_cache
 	    type_env
+            type_array
 	    ast_node
 	    ast_var
 	    ast_env
@@ -41,6 +56,7 @@
 (define (saw_jvm-compile me::jvm)
    (names-initialization me)
    (for-each (lambda (c) (compile-class me c)) (get-declared-classes))
+   (for-each (lambda (a) (compile-array me a)) (get-declared-arrays))
    (compile-module me) )
    
 ;;
@@ -51,6 +67,14 @@
    (for-each (lambda (f) (compile-slot me f)) (get-declared-fields c))
    (constructor me)
    (close-class me c) ) 
+
+;;
+;; Assembly of an array
+;;
+(define (compile-array me a)
+   (open-array me a)
+   (constructor me)
+   (close-array me a) ) 
 
 ;;
 ;; Assembly of a module
