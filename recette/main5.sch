@@ -3,7 +3,7 @@
 ;*    -------------------------------------------------------------    */
 ;*    Author      :  manuel serrano                                    */
 ;*    Creation    :  Wed Oct  8 14:12:11 2025                          */
-;*    Last change :  Fri Dec 11 08:02:30 2026 (serrano)                */
+;*    Last change :  Thu Dec 17 07:43:05 2026 (serrano)                */
 ;*    Copyright   :  2025-26 manuel serrano                            */
 ;*    -------------------------------------------------------------    */
 ;*    Module5 include file                                             */
@@ -12,9 +12,6 @@
 (main recette)
 
 (import :version 4 "utils.scm")
-(import :version 4 "hash.scm")
-(import :version 4 "bool.scm")
-(import :version 4 "list.scm")
 (import :version 4 "srfi4.scm")
 (import :version 4 "struct.scm")
 (import :version 4 "print.scm")
@@ -41,7 +38,6 @@
 (import :version 4 "inline.scm")
 (import :version 4 "letrec.scm")
 (import :version 4 "macro.scm")
-(import :version 4 "flonum.scm")
 (import :version 4 "number.scm")
 (import :version 4 "define.scm")
 (import :version 4 "error.scm")

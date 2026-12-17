@@ -3,7 +3,7 @@
 ;*    -------------------------------------------------------------    */
 ;*    Author      :  manuel serrano                                    */
 ;*    Creation    :  Wed Oct  8 14:12:11 2025                          */
-;*    Last change :  Fri Dec 11 08:02:27 2026 (serrano)                */
+;*    Last change :  Thu Dec 17 07:42:48 2026 (serrano)                */
 ;*    Copyright   :  2025-26 manuel serrano                            */
 ;*    -------------------------------------------------------------    */
 ;*    Module4 directives                                               */
@@ -13,9 +13,6 @@
    (main recette)
    
    (import utils
-	   hash
-	   bool
-	   list
 	   srfi4
 	   struct
 	   print
@@ -42,7 +39,6 @@
 	   inline
 	   letrec
 	   macro
-	   flonum
 	   number
 	   define
 	   error

@@ -1,7 +1,11 @@
 (module saw_jvm_funcall
-   (import type_type ast_var ast_node ast_env
+   (import ast_var
+           ast_node
+           ast_env
+           type_type 
 	   type_env
 	   type_cache
+           type_array
 	   tools_shape
 	   object_class
 	   object_slots

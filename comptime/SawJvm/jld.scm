@@ -3,7 +3,7 @@
 ;*    -------------------------------------------------------------    */
 ;*    Author      :  Manuel Serrano                                    */
 ;*    Creation    :  Tue Oct 24 10:32:46 2000                          */
-;*    Last change :  Thu Nov 26 09:42:49 2026 (serrano)                */
+;*    Last change :  Thu Dec 17 08:55:11 2026 (serrano)                */
 ;*    Copyright   :  2000-26 Manuel Serrano                            */
 ;*    -------------------------------------------------------------    */
 ;*    The pseudo Jvm link (generation of a script shell that will run  */
@@ -26,6 +26,7 @@
 	   ast_var
 	   ast_node
 	   type_type
+           type_array
 	   read_jvm
 	   type_type
 	   object_class

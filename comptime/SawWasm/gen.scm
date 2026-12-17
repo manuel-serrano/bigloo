@@ -3,7 +3,7 @@
 ;*    -------------------------------------------------------------    */
 ;*    Author      :  Hubert Gruniaux                                   */
 ;*    Creation    :  Sat Sep 14 08:29:47 2024                          */
-;*    Last change :  Fri Dec 11 18:46:50 2026 (serrano)                */
+;*    Last change :  Thu Dec 17 08:54:51 2026 (serrano)                */
 ;*    Copyright   :  2024-26 Manuel Serrano                            */
 ;*    -------------------------------------------------------------    */
 ;*    Wasm code generation                                             */
@@ -27,6 +27,7 @@
 	   type_tools
 	   type_cache
 	   type_typeof
+           type_array
 	   tvector_tvector
 	   object_class
 	   object_slots

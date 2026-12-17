@@ -3,7 +3,7 @@
 ;*    -------------------------------------------------------------    */
 ;*    Author      :  Manuel Serrano                                    */
 ;*    Creation    :  Mon Dec  8 10:40:16 2003                          */
-;*    Last change :  Thu Oct 22 09:02:59 2026 (serrano)                */
+;*    Last change :  Thu Dec 17 08:17:03 2026 (serrano)                */
 ;*    Copyright   :  2026 Manuel Serrano                               */
 ;*    -------------------------------------------------------------    */
 ;*    JVM standard names                                               */
@@ -16,6 +16,7 @@
    (import type_type ast_var ast_node
 	   ast_env
 	   type_env
+           type_array
 	   object_class
 	   object_slots
 	   tvector_tvector
@@ -136,13 +137,16 @@
 	   (qualified-tclass-name type)))
       ((wclass? type)
        (qualified-wclass-name type))
-      ((jclass? type) (qualified-jclass-name type))
+      ((jclass? type)
+       (qualified-jclass-name type))
       ((tvec? type)
        (get-jvmtype (tvec-item-type type))
        "Zector")
       ((jarray? type)
        (get-jvmtype (jarray-item-type type))
        "Zector")
+      ((isa? type tarray)
+       (qualified-tarray-name type))
       (else
        (qualified-type-name type))))
 

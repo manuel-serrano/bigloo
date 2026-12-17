@@ -3,7 +3,7 @@
 ;*    -------------------------------------------------------------    */
 ;*    Author      :  Manuel Serrano                                    */
 ;*    Creation    :  Thu Mar 16 18:14:47 1995                          */
-;*    Last change :  Fri Nov 20 07:32:20 2026 (serrano)                */
+;*    Last change :  Thu Dec 17 08:53:49 2026 (serrano)                */
 ;*    Copyright   :  1995-2026 Manuel Serrano, see LICENSE file        */
 ;*    -------------------------------------------------------------    */
 ;*    The emission of the C code                                       */
@@ -155,10 +155,10 @@
    (fprint *c-port* "/* GC selection */")
    (case *garbage-collector*
       ((boehm)
-       (fprint *c-port* #"#define THE_GC BOEHM_GC\n"))
+       (fprint *c-port* "#define THE_GC BOEHM_GC\n"))
       ((bumpy)
        (fprint *c-port* "#define THE_GC BOEHM_GC")
-       (fprint *c-port* #"#define BUMPY_GC\n"))
+       (fprint *c-port* "#define BUMPY_GC\n"))
       (else
        (error "emit-garbage-collector-selection"
 	      "Can't emit code for gc"

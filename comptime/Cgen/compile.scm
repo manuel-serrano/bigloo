@@ -1,10 +1,10 @@
 ;*=====================================================================*/
-;*    serrano/prgm/project/bigloo/comptime/Cgen/compile.scm            */
+;*    serrano/prgm/project/bigloo/5.0.x/comptime/Cgen/compile.scm      */
 ;*    -------------------------------------------------------------    */
 ;*    Author      :  Manuel Serrano                                    */
 ;*    Creation    :  Tue Feb 21 08:37:48 1995                          */
-;*    Last change :  Mon Feb 28 14:22:13 2005 (serrano)                */
-;*    Copyright   :  1995-2005 Manuel Serrano, see LICENSE file        */
+;*    Last change :  Thu Dec 17 08:51:41 2026 (serrano)                */
+;*    Copyright   :  1995-2026 Manuel Serrano, see LICENSE file        */
 ;*    -------------------------------------------------------------    */
 ;*    The `C generation' pass.                                         */
 ;*=====================================================================*/
@@ -22,6 +22,7 @@
 	    module_library
 	    type_type
 	    type_cache
+            type_array
 	    object_class
 	    object_slots
 	    ast_var

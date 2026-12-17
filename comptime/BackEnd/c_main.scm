@@ -3,7 +3,7 @@
 ;*    -------------------------------------------------------------    */
 ;*    Author      :  Manuel Serrano                                    */
 ;*    Creation    :  Thu Mar 16 17:59:38 1995                          */
-;*    Last change :  Wed May 13 14:27:09 2026 (serrano)                */
+;*    Last change :  Thu Dec 17 08:53:32 2026 (serrano)                */
 ;*    Copyright   :  1995-2026 Manuel Serrano, see LICENSE file        */
 ;*    -------------------------------------------------------------    */
 ;*    The Bigloo's `main' function.                                    */
@@ -17,6 +17,7 @@
 	    module_module
 	    type_type
 	    type_cache
+            type_array
 	    object_class
 	    object_slots
 	    ast_var

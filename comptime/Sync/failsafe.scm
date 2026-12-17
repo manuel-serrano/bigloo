@@ -1,10 +1,10 @@
 ;*=====================================================================*/
-;*    serrano/prgm/project/bigloo/comptime/Sync/failsafe.scm           */
+;*    serrano/prgm/project/bigloo/5.0.x/comptime/Sync/failsafe.scm     */
 ;*    -------------------------------------------------------------    */
 ;*    Author      :  Manuel Serrano                                    */
 ;*    Creation    :  Sun Nov 18 08:49:33 2012                          */
-;*    Last change :  Fri Apr 21 18:40:29 2017 (serrano)                */
-;*    Copyright   :  2012-17 Manuel Serrano                            */
+;*    Last change :  Thu Dec 17 08:55:45 2026 (serrano)                */
+;*    Copyright   :  2012-26 Manuel Serrano                            */
 ;*    -------------------------------------------------------------    */
 ;*    The property FAILSAFE for a node is true, IFF that node cannot   */
 ;*    raise an exception or invoke an exit.                            */
@@ -25,6 +25,7 @@
 	    type_tools
 	    type_cache
 	    type_typeof
+            type_array
 	    object_class
 	    object_slots
 	    ast_var

@@ -3,7 +3,7 @@
 ;*    -------------------------------------------------------------    */
 ;*    Author      :  Manuel Serrano                                    */
 ;*    Creation    :  Tue Feb 21 08:37:48 1995                          */
-;*    Last change :  Fri May 22 07:53:14 2026 (serrano)                */
+;*    Last change :  Thu Dec 17 08:58:49 2026 (serrano)                */
 ;*    Copyright   :  1995-2026 Manuel Serrano, see LICENSE file        */
 ;*    -------------------------------------------------------------    */
 ;*    The `C generation' pass.                                         */
@@ -23,6 +23,7 @@
 	    module_module
 	    module_library
 	    type_type
+            type_array
 	    ast_var
 	    ast_node
 	    ast_occur

@@ -3,7 +3,7 @@
 ;*    -------------------------------------------------------------    */
 ;*    Author      :  Manuel Serrano                                    */
 ;*    Creation    :  Tue Jul  2 13:17:04 1996                          */
-;*    Last change :  Thu May 21 08:53:47 2026 (serrano)                */
+;*    Last change :  Thu Dec 17 08:51:56 2026 (serrano)                */
 ;*    Copyright   :  1996-2026 Manuel Serrano, see LICENSE file        */
 ;*    -------------------------------------------------------------    */
 ;*    The C production code.                                           */
@@ -25,6 +25,7 @@
 	    type_tools
 	    type_cache
 	    type_typeof
+            type_array
 	    object_class
 	    object_slots
 	    ast_var

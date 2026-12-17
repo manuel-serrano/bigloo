@@ -3,7 +3,7 @@
 ;*    -------------------------------------------------------------    */
 ;*    Author      :  Manuel Serrano                                    */
 ;*    Creation    :  Tue Jul  2 09:57:04 1996                          */
-;*    Last change :  Mon Dec 14 07:37:21 2026 (serrano)                */
+;*    Last change :  Thu Dec 17 08:06:01 2026 (serrano)                */
 ;*    Copyright   :  1996-2026 Manuel Serrano, see LICENSE file        */
 ;*    -------------------------------------------------------------    */
 ;*    The emission of prototypes                                       */
@@ -681,7 +681,7 @@
    (define (emit-array-type ty)
       ;; see bgl_array in runtine/Include/bigloo_vector.h
       (with-access::tarray ty (item)
-         (fprint oport "typedef struct " (type-name ty) " {")
+         (fprint oport "typedef " (type-size ty) " {")
          (fprint oport "   header_t header;")
          (fprint oport "   struct bgl_array_type *atype;")
          (fprint oport "   unsigned long length;")

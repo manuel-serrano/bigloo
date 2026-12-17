@@ -1,10 +1,10 @@
 ;*=====================================================================*/
-;*    serrano/prgm/project/bigloo/wasm/comptime/Sync/node.scm          */
+;*    serrano/prgm/project/bigloo/5.0.x/comptime/Sync/node.scm         */
 ;*    -------------------------------------------------------------    */
 ;*    Author      :  Manuel Serrano                                    */
 ;*    Creation    :  Sun Nov 18 08:38:02 2012                          */
-;*    Last change :  Mon Oct 20 14:26:08 2025 (serrano)                */
-;*    Copyright   :  2012-25 Manuel Serrano                            */
+;*    Last change :  Thu Dec 17 08:55:55 2026 (serrano)                */
+;*    Copyright   :  2012-26 Manuel Serrano                            */
 ;*    -------------------------------------------------------------    */
 ;*    SYNC2NODE, this expands a SYNC node into a plain node using      */
 ;*    explicitly lock/unlock and push/pop operations. Used by the      */
@@ -27,6 +27,7 @@
 	    type_tools
 	    type_cache
 	    type_typeof
+            type_array
 	    object_class
 	    object_slots
 	    ast_var

@@ -1,7 +1,10 @@
 (module saw_jvm_inline
-   (import type_type ast_var ast_node
-	   engine_param
+   (import type_type
+           type_array        
 	   type_env
+           ast_var
+           ast_node
+           engine_param
 	   object_class
 	   object_slots
 	   module_module

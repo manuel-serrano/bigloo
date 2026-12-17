@@ -110,7 +110,11 @@
       (set! fields
          (list
             (declare-field me 'me '(public)
-               (with-access::tarray array (item) item)
+               (with-access::tarray array (item)
+                  (instantiate::jarray
+                     (id (gensym 'jarray))
+                     (init? #f)
+                     (item-type item)))
                "elements")))
       (set! methods '())))
 
@@ -384,7 +388,7 @@
 ;;
 ;; Fields & Globals
 ;;
-(define (declare-field::symbol me::jvm owner::symbol mod t name::bstring);
+(define (declare-field::symbol me::jvm owner::symbol mod t::type name::bstring);
    (let ((id (symbol-append 'f_ owner '_ (string->symbol name))) )
       (with-access::jvm me (declarations)
 	 (unless (assq id declarations)

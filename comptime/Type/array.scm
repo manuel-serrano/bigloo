@@ -3,7 +3,7 @@
 ;*    -------------------------------------------------------------    */
 ;*    Author      :  Manuel Serrano                                    */
 ;*    Creation    :  Fri Dec  4 13:44:16 2026                          */
-;*    Last change :  Wed Dec 16 18:42:30 2026 (serrano)                */
+;*    Last change :  Thu Dec 17 08:01:46 2026 (serrano)                */
 ;*    Copyright   :  2026 Manuel Serrano                               */
 ;*    -------------------------------------------------------------    */
 ;*    Array type                                                       */
@@ -74,6 +74,7 @@
 
          (set! *array-type-list* (cons ty *array-type-list*))
 
+         (type-size-set! ty sizeof)
          (widen!::tarray ty
             (module module)
             (item (find-type/expr item expr))))))

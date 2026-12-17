@@ -1,10 +1,10 @@
 ;*=====================================================================*/
-;*    serrano/prgm/project/bigloo/bigloo/comptime/Integrate/g.scm      */
+;*    serrano/prgm/project/bigloo/5.0.x/comptime/Integrate/g.scm       */
 ;*    -------------------------------------------------------------    */
 ;*    Author      :  Manuel Serrano                                    */
 ;*    Creation    :  Wed Mar 15 14:53:50 1995                          */
-;*    Last change :  Wed Oct 13 11:20:16 2021 (serrano)                */
-;*    Copyright   :  1995-2021 Manuel Serrano, see LICENSE file        */
+;*    Last change :  Thu Dec 17 08:51:28 2026 (serrano)                */
+;*    Copyright   :  1995-2026 Manuel Serrano, see LICENSE file        */
 ;*    -------------------------------------------------------------    */
 ;*    Compute the set of globalized functions.                         */
 ;*=====================================================================*/
@@ -44,7 +44,7 @@
 		*phi*)
 	     (integrate-remaining-local-functions!)
 	     (trace integrate "G: " (shape Gs) #\Newline)
-	     (trace (integrate 2) "   " stamp #" iteration(s) to fix point\n")
+	     (trace (integrate 2) "   " stamp " iteration(s) to fix point\n")
 	     Gs)
 	  (let liip ((phi *phi*)
 		     (stop? #t) 

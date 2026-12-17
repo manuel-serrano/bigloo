@@ -3,7 +3,7 @@
 ;*    -------------------------------------------------------------    */
 ;*    Author      :  Manuel Serrano                                    */
 ;*    Creation    :  Mon May 25 07:49:23 1998                          */
-;*    Last change :  Fri Dec  4 15:15:26 2026 (serrano)                */
+;*    Last change :  Thu Dec 17 07:58:44 2026 (serrano)                */
 ;*    -------------------------------------------------------------    */
 ;*    Emacs bgl-mode                                                   */
 ;*=====================================================================*/
@@ -157,7 +157,7 @@
    (cons "[$][^( \t\n]*" 'bgl-font-lock-face-10)
    (list (concat "\(\\(let\\|let[*]\\|letrec\\|letrec[*]\\|co-instantiate"
 		 "\\|let-values\\|let*-values"
-		 "\\|set[!]\\|with-access\\|instantiate\\|duplicate"
+		 "\\|set[!]\\|with-access\\|instantiate\\|duplicate\\|new"
 		 "\\|widen[!]\\|shrink!\\|lambda\\|service\\|labels"
 		 "\\|let-syntax\\|letrec-syntax"
 		 "\\|regular-grammar\\|lalr-grammar"

@@ -4,6 +4,7 @@
    (import type_type	;; needed for ast_var !!
 	   type_typeof  ;; needed for ::new
 	   type_cache
+           type_array
 	   ast_var	;; local/global
 	   ast_node	;; node
 	   ast_env
@@ -525,7 +526,7 @@
 
 ;;
 (define-method (node->rtl::area e::valloc) ; ()
-   (with-access::valloc e (expr* ftype)
+   (with-access::valloc e (expr* ftype type)
       (call* e (instantiate::rtl_valloc (type ftype) (vtype (get-type e #f)))
 	     expr* )))
 

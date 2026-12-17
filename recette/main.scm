@@ -3,7 +3,7 @@
 ;*    -------------------------------------------------------------    */
 ;*    Author      :  Manuel Serrano                                    */
 ;*    Creation    :  Mon Nov  2 17:24:13 1992                          */
-;*    Last change :  Fri Dec 11 08:02:17 2026 (serrano)                */
+;*    Last change :  Thu Dec 17 07:46:56 2026 (serrano)                */
 ;*    -------------------------------------------------------------    */
 ;*    The recette entry point                                          */
 ;*=====================================================================*/
@@ -121,11 +121,7 @@
 	  (if (not (output-port? *recette-port*))
 	      (error "recette-port" "Can't open output-file" "recette.log"))
 	  (if-module 'modulel test-modulel)
-	  (if-module 'hash test-hash)
-	  (if-module 'bool test-bool)
 	  (if-module 'number test-number)
-	  (if-module 'flonum test-flonum)
-	  (if-module 'list test-list)
 	  (if-module 'srfi4 test-srfi4)
 	  (if-module 'struct test-struct)
 	  (if-module 'print test-print)

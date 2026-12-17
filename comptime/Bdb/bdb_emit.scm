@@ -3,7 +3,7 @@
 ;*    -------------------------------------------------------------    */
 ;*    Author      :  Manuel Serrano                                    */
 ;*    Creation    :  Wed Apr  8 17:32:59 1998                          */
-;*    Last change :  Thu Nov 26 09:41:27 2026 (serrano)                */
+;*    Last change :  Thu Dec 17 08:52:35 2026 (serrano)                */
 ;*    Copyright   :  1992-2026 Manuel Serrano, see LICENSE file        */
 ;*    -------------------------------------------------------------    */
 ;*    The emission of the Bdb identifier translation table.            */
@@ -22,6 +22,7 @@
 	    tools_location
 	    type_env
 	    type_cache
+            type_array
 	    object_class
 	    object_slots
 	    ast_sexp

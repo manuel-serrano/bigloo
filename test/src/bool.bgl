@@ -3,7 +3,7 @@
 ;*    -------------------------------------------------------------    */
 ;*    Author      :  manuel serrano                                    */
 ;*    Creation    :  Mon Apr 13 12:18:58 2026                          */
-;*    Last change :  Sun Jul  5 06:34:38 2026 (serrano)                */
+;*    Last change :  Thu Dec 17 07:44:21 2026 (serrano)                */
 ;*    Copyright   :  2026 manuel serrano                               */
 ;*    -------------------------------------------------------------    */
 ;*    Testing boolean and equivalence functions                        */
@@ -132,3 +132,64 @@
 
 (define-test equal? (equal? #z3201054679788660373 #l3201054679788660373))
 
+;*---------------------------------------------------------------------*/
+;*    old tests ...                                                    */
+;*---------------------------------------------------------------------*/
+(define (predicat x)
+   (> x 5))
+
+(define (faux-predicat x)
+   (> x 5))
+(define (encore-faux x)
+   (> x 5))
+
+(define (local-pred-1 x)
+   (labels ((pred (x) (< x 3)))
+      (if (pred x) #t #f)))
+
+(define (local-pred-2 x)
+   (labels ((foo (x) (< x 3))
+            (bar (x) (if (foo x) 3 4))
+            (gee (x) (if (foo x) 3 4)))
+      bar
+      gee
+      (if (foo x) #t #f)))
+
+(define (local-pred-3 x)
+   (labels ((pred (x) (< x 3)))
+      (pred x)))
+
+(define-test or (or #f #f)
+   :result #f)
+(define-test not (not #f)
+   :result #t)
+(define-test and (and #t #t)
+   :result #t)
+(define-test and (and #t #f)
+   :result #f)
+
+(define-test if (let ((x 1)) (if x x))
+   :result 1)
+(define-test ifnot (let ((x 1)) (if (not x) #t #f))
+   :result #f)
+(define-test ifor (let ((x 1) (y #f)) (if (or x y) x y))
+   :result 1)
+(define-test ifand (let ((x 1) (y #f)) (if (and x y) #t #f))
+   :result #f)
+
+(define-test pred (if (predicat 6) #t #f)
+   :result #t)
+
+(define-test faux (if (faux-predicat 6) (faux-predicat 7) (faux-predicat 3))
+   :result #t)
+(define-test encore-faux (if (encore-faux 6) #t #f)
+   :result #t)
+
+(define-test local-pred-1 (local-pred-1 1)
+   :result #t)
+(define-test local-pred-2 (local-pred-2 1)
+   :result #t)
+(define-test local-pred-3 (if (local-pred-3 1) #t #f)
+   :result #t)
+
+ 

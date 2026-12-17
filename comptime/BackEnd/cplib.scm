@@ -3,7 +3,7 @@
 ;*    -------------------------------------------------------------    */
 ;*    Author      :  Manuel Serrano                                    */
 ;*    Creation    :  Mon Dec  8 10:40:16 2003                          */
-;*    Last change :  Sun May 17 09:08:13 2026 (serrano)                */
+;*    Last change :  Thu Dec 17 08:19:23 2026 (serrano)                */
 ;*    Copyright   :  2003-26 Manuel Serrano                            */
 ;*    -------------------------------------------------------------    */
 ;*    BackEnd common facilities                                        */
@@ -17,6 +17,7 @@
    (import  tools_shape
 	    type_type
 	    type_env
+            type_array
 	    ast_var
 	    ast_node
 	    ast_env
@@ -32,8 +33,10 @@
 	    backend_c_prototype
 	    tools_error)
    (export  (class-id->type-name::bstring ::symbol ::symbol)
+            (array-id->type-name::bstring ::symbol ::symbol)
 	    (qualified-tclass-name::bstring ::tclass)
 	    (qualified-wclass-name::bstring ::wclass)
+	    (qualified-tarray-name::bstring ::tarray)
 	    (qualified-jclass-name::bstring ::jclass)
 	    (qualified-type-name::bstring ::type)
 	    (reset-global! ::global)
@@ -85,6 +88,43 @@
    
    (on-package (class-qualified-name (global-module (tclass-holder class)))
       (tclass-id-mangling class)))
+
+;*---------------------------------------------------------------------*/
+;*    array-id->type-name ...                                          */
+;*    -------------------------------------------------------------    */
+;*    Constructs a type name from an array identifier + a module       */
+;*    identifier.                                                      */
+;*---------------------------------------------------------------------*/
+(define (array-id->type-name tid mid)
+   (let ((id (bigloo-module-mangle (symbol->string tid) (symbol->string mid))))
+      (string-append "_T" id)))
+
+;*---------------------------------------------------------------------*/
+;*    qualified-tarray-name ...                                        */
+;*---------------------------------------------------------------------*/
+(define (qualified-tarray-name::bstring array::tarray)
+   
+   (define (on-package pkg::bstring name::bstring)
+      (assert (name) (not (bigloo-need-mangling? name)))
+      (if (string=? pkg "")
+	  name
+	  (string-append pkg "$" name)))
+   
+   (define (tarray-id-mangling::bstring array::tarray module)
+      (if (eq? array (get-object-type))
+	  "object"
+	  (with-access::tarray array (id)
+             (array-id->type-name id module))))
+   
+   (define (array-qualified-name module)
+      (let ((pkg (jvm-qualified-name-get module)))
+	 (if pkg
+	     (symbol->string! pkg)
+	     "")))
+   
+   (with-access::tarray array (module)
+      (on-package (array-qualified-name module)
+         (tarray-id-mangling array module))))
 
 ;*---------------------------------------------------------------------*/
 ;*    qualified-tclass-name ...                                        */

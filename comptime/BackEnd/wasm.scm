@@ -3,7 +3,7 @@
 ;*    -------------------------------------------------------------    */
 ;*    Author      :  Hubert Gruniaux                                   */
 ;*    Creation    :  Thu Aug 29 16:30:13 2024                          */
-;*    Last change :  Fri Dec 11 19:08:09 2026 (serrano)                */
+;*    Last change :  Thu Dec 17 08:53:58 2026 (serrano)                */
 ;*    Copyright   :  2024-26 Hubert Gruniaux and Manuel Serrano        */
 ;*    -------------------------------------------------------------    */
 ;*    Bigloo WASM backend driver                                       */
@@ -38,6 +38,7 @@
 	   type_cache
 	   type_tools
 	   type_env
+           type_array
 	   object_class
 	   object_slots
 	   ast_var

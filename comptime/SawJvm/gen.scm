@@ -1,8 +1,11 @@
 (module saw_jvm_gen
    (include "Tools/location.sch")
-   (import type_type ast_var ast_node
+   (import type_type 
 	   type_env
 	   type_typeof
+           type_array
+           ast_var
+           ast_node
 	   tools_shape
 	   engine_param
 	   module_module
@@ -558,12 +561,12 @@
    (code! me '(arraylength)) )
 
 (define-method (gen-fun fun::rtl_valloc me);
-   (let ( (type (compile-type me (rtl_valloc-type fun))) )
-      (code! me `(,(case type
-		      ((boolean byte char short int long float double)
-		       'newarray )
-		      (else 'anewarray) )
-		  ,type ))))
+   (let ((type (compile-type me (rtl_valloc-type fun))))
+      (code! me
+         `(,(case type
+               ((boolean byte char short int long float double) 'newarray )
+               (else 'anewarray) )
+           ,type ))))
 
 ;;
 ;; Objects
