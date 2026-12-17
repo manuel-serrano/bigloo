@@ -349,7 +349,11 @@
      (java_exception_handler (method foreign () obj "java_exception_handler" throwable exit))
      (setexit (method foreign () exit "setexit"))
      (bgl_string_to_bignum (method foreign () bignum "bgl_string_to_bignum" string))
-     (BINT (method foreign () obj "BINT" int))))
+     ;; MS17dec2026, wy declaring BINT (which is lower to bint and that
+     ;; causes jas to report an error about the re-declaration of the
+     ;; identifier bint, the previous one being a class).
+     ;;(BINT (method foreign () obj "BINT" int))
+     ))
 
 (define (declare-lib module-or-class::symbol)
    (if (eq? module-or-class 'module)
