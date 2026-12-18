@@ -3,7 +3,7 @@
 #*    -------------------------------------------------------------    */
 #*    Author      :  Manuel Serrano                                    */
 #*    Creation    :  Wed Apr  1 18:45:46 1998                          */
-#*    Last change :  Thu Nov 12 17:57:11 2026 (serrano)                */
+#*    Last change :  Fri Dec 18 17:40:38 2026 (serrano)                */
 #*    -------------------------------------------------------------    */
 #*    The makefile to build the library.                               */
 #*=====================================================================*/
@@ -38,6 +38,8 @@ BAPIFLAGS	= $(BFLAGS) -I Llib -lib-dir $(BOOTLIBDIR) -srfi $(API) $(BAPISAFE)
 BHEAPFLAGS	= -unsafe -q \
                   -mkaddheap -mkaddlib -L $(BOOTLIBDIR) -I Llib \
                   -heap-library $(API)
+
+BIGLOOEXTRALIBS	+= bigloopthread
 
 #*---------------------------------------------------------------------*/
 #*    Scheme extended objects                                          */

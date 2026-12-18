@@ -3,7 +3,7 @@
 ;*    -------------------------------------------------------------    */
 ;*    Author      :  Manuel Serrano                                    */
 ;*    Creation    :  Tue Feb 21 08:37:48 1995                          */
-;*    Last change :  Thu Dec 17 08:54:36 2026 (serrano)                */
+;*    Last change :  Fri Dec 18 18:30:17 2026 (serrano)                */
 ;*    Copyright   :  1995-2026 Manuel Serrano, see LICENSE file        */
 ;*    -------------------------------------------------------------    */
 ;*    The `C generation' pass.                                         */
@@ -40,7 +40,6 @@
 	    backend_c_prototype
 	    backend_c_main
 	    backend_cplib
-	    object_class
 	    object_slots
 	    saw_defs
 	    saw_wasm_gen))

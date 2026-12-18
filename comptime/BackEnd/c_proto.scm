@@ -3,7 +3,7 @@
 ;*    -------------------------------------------------------------    */
 ;*    Author      :  Manuel Serrano                                    */
 ;*    Creation    :  Tue Jul  2 09:57:04 1996                          */
-;*    Last change :  Thu Dec 17 08:06:01 2026 (serrano)                */
+;*    Last change :  Fri Dec 18 17:19:38 2026 (serrano)                */
 ;*    Copyright   :  1996-2026 Manuel Serrano, see LICENSE file        */
 ;*    -------------------------------------------------------------    */
 ;*    The emission of prototypes                                       */
@@ -185,15 +185,22 @@
 	     (string-append " = " (variable-name null) ";")
 	     " = BUNSPEC;")))
 
+   (define (array-null-value t)
+      (with-access::type t (null)
+	 (if (isa? null global)
+	     (string-append " = " (variable-name null) ";")
+	     " = 0L;")))
+
    (define (foreign-null-value t::type)
       (with-access::type t (null)
 	 (if (isa? null global)
 	     (string-append " = " (variable-name null) ";")
 	     ";")))
-   
-   (if (sub-type? t *obj*)
-       (obj-null-value t)
-       (foreign-null-value t)))
+
+   (cond
+      ((isa? t tarray) (array-null-value t))
+      ((sub-type? t *obj*) (obj-null-value t))
+      (else (foreign-null-value t))))
 
 ;*---------------------------------------------------------------------*/
 ;*    emit-prototype ::sfun ...                                        */

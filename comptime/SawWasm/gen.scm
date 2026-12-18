@@ -3,7 +3,7 @@
 ;*    -------------------------------------------------------------    */
 ;*    Author      :  Hubert Gruniaux                                   */
 ;*    Creation    :  Sat Sep 14 08:29:47 2024                          */
-;*    Last change :  Thu Dec 17 08:54:51 2026 (serrano)                */
+;*    Last change :  Fri Dec 18 18:13:20 2026 (serrano)                */
 ;*    Copyright   :  2024-26 Manuel Serrano                            */
 ;*    -------------------------------------------------------------    */
 ;*    Wasm code generation                                             */
@@ -356,13 +356,13 @@
 		 (if (string=? name "void *")
 		     'externref
 		     `(ref ,(symbol-append '$ (type-id t)))))
-		;; Classes
-		((or (tclass? t) (wclass? t))
+		;; Classes & Arrays
+		((or (tclass? t) (wclass? t) (isa? t tarray))
 		 (if nullable
 		     `(ref null ,(wasm-sym name))
 		     `(ref ,(wasm-sym name))))
 		((string-suffix? "_bglt" name)
-		 (error "wasm-type" (format "expected be a tclass ~s" name)
+		 (error "wasm-type" (format "Expected to be a tclass ~s" name)
 		    (typeof t)))
 		((tvec? t)
 		 (if nullable
@@ -513,6 +513,8 @@
                                     slots)))))
                     ((isa? ty tvec)
                      `(array.new_fixed ,(wasm-vector-type ty) 0))
+                    ((isa? ty tarray)
+                     '(global.get $array-default-value))
                     ((foreign-type? ty)
                      '(global.get $externref-default-value))
                     (else
@@ -522,9 +524,15 @@
 ;*    wasm-vector-type ...                                             */
 ;*---------------------------------------------------------------------*/
 (define (wasm-vector-type vtype::type)
-  (if (eq? (type-id vtype) 'vector)
-    '$vector
-    (get-ref-tvector-type (tvec-item-type vtype))))
+   (cond
+      ((eq? (type-id vtype) 'vector)
+       '$vector)
+      ((tvec? vtype)
+       (get-ref-tvector-type (tvec-item-type vtype)))
+      ((isa? vtype tarray)
+       (with-access::tarray vtype (id) (symbol-append '$ id)))
+      (else
+       (error "wwasm-vector-type" "Illegal vector type" (shape vtype)))))
 
 (define *tvector-types* '())
 

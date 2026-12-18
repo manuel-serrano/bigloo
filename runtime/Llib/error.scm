@@ -3,7 +3,7 @@
 ;*    -------------------------------------------------------------    */
 ;*    Author      :  Manuel Serrano                                    */
 ;*    Creation    :  Fri Jan 20 08:19:23 1995                          */
-;*    Last change :  Wed Dec 16 16:59:31 2026 (serrano)                */
+;*    Last change :  Fri Dec 18 16:57:28 2026 (serrano)                */
 ;*    -------------------------------------------------------------    */
 ;*    The error machinery                                              */
 ;*    -------------------------------------------------------------    */
@@ -1356,6 +1356,8 @@
        "weakptr")
       ((array? obj)
        (symbol->string (array-type-name (array-type obj))))
+      ((array-type? obj)
+       "array-type")
       (else
        ($foreign-typeof obj))))
 

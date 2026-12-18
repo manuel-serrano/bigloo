@@ -1,10 +1,10 @@
 ;*=====================================================================*/
-;*    serrano/prgm/project/bigloo/wasm/comptime/Initflow/walk.scm      */
+;*    serrano/prgm/project/bigloo/5.0.x/comptime/Initflow/walk.scm     */
 ;*    -------------------------------------------------------------    */
 ;*    Author      :  Manuel Serrano                                    */
 ;*    Creation    :  Sat Mar 12 06:58:13 2011                          */
-;*    Last change :  Mon Oct 20 08:52:31 2025 (serrano)                */
-;*    Copyright   :  2011-25 Manuel Serrano                            */
+;*    Last change :  Fri Dec 18 18:08:28 2026 (serrano)                */
+;*    Copyright   :  2011-26 Manuel Serrano                            */
 ;*    -------------------------------------------------------------    */
 ;*    Compute the initialization property for global variables. The    */
 ;*    init property of a global can be one of:                         */
@@ -108,7 +108,8 @@
 	    ((eq? (global-type variable) *obj*)
 	     #unspecified)
 	    ((and (global-read-only? variable)
-		  (eq? (global-type variable) (get-class-type)))
+		  (or (eq? (global-type variable) (get-class-type))
+                      (eq? (global-type variable) (get-array-type-type))))
 	     #unspecified)
 	    (else
 	     (user-error/location

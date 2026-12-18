@@ -534,11 +534,15 @@
 ;; Vectors
 ;;
 (define-method (gen-args-gen-fun fun::rtl_vref me args)
-   (when (isa? (rtl_vref-vtype fun) tarray)
-      (tprint "VREF vtype=" (shape (rtl_vref-vtype fun))
-         " type=" (shape (rtl_vref-type fun)))
-      (load-field me (rtl_vref-vtype fun) (rtl_vref-vtype fun) "elements"))
-   (call-next-method))
+   (if (isa? (rtl_vref-vtype fun) tarray)
+       (begin
+          (gen-expr me (car args))
+          (load-field me (tarray->jarray (rtl_vref-vtype fun))
+             (rtl_vref-vtype fun) "elements")
+          (gen-expr me (cadr args))
+          (out-line me fun)
+          (gen-fun-with-args fun me args))
+       (call-next-method)))
    
 (define-method (gen-fun fun::rtl_vref me);
    (let ((ty (compile-type me (rtl_vref-type fun))))
@@ -553,18 +557,20 @@
                    (else '(aaload))))))
 
 (define-method (gen-args-gen-fun fun::rtl_vset me args)
-   (when (isa? (rtl_vset-vtype fun) tarray)
-      (tprint "VSET type=" (shape (rtl_vset-type fun)))
-      (load-field me (instantiate::jarray
-                        (id (gensym 'jarray))
-                        (init? #f)
-                        (item-type (rtl_vset-type fun)))
-         (rtl_vset-vtype fun) "elements"))
-   (call-next-method))
+   (if (isa? (rtl_vset-vtype fun) tarray)
+       (begin
+          (gen-expr me (car args))
+          (load-field me (tarray->jarray (rtl_vset-vtype fun))
+             (rtl_vset-vtype fun) "elements")
+          (gen-expr me (cadr args))
+          (gen-expr me (caddr args))
+          (out-line me fun)
+          (gen-fun-with-args fun me args))
+       (call-next-method)))
    
 (define-method (gen-fun fun::rtl_vset me);
    (let ((ty (compile-type me (rtl_vset-type fun))))
-      (code! me (case type
+      (code! me (case ty
 		   ((boolean byte) '(bastore))
 		   ((char) '(castore))
 		   ((short) '(sastore))

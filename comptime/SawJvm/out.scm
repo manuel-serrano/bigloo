@@ -46,7 +46,8 @@
 	   (label me::jvm lab)
 	   (branch me::jvm cop lab)
 	   (open-lib-method me::jvm id)
-	   (compile-type me::jvm type::type)))
+	   (compile-type me::jvm type::type)
+           (tarray->jarray::jarray ::tarray)))
 
 (define bgl-module-root-class '(procedure (class () "bigloo.procedure")))
 (define bgl-module-implements '(serializable))
@@ -113,18 +114,18 @@
                         `(super (class () "bigloo.array"))
                         '(init_elements (method me (public) void "<init>"
                                            int array-type))
+                        '(length (method me (public) int "length"))
+                        `(,(field-id (compile-type me array) 'atype)
+                         (field ,(compile-type me array)
+                            (public final) c_bigloo.array-type "atype"))
                         (declare-lib 'class))))
          (set! fields
             (list
+;;;                (declare-field me (compile-type me array) '(public final)
+;;;                   (find-type 'array-type)
+;;;                   "atype")
                (declare-field me (compile-type me array) '(public final)
-                  (find-type 'array-type)
-                  "array_type")
-               (declare-field me (compile-type me array) '(public final)
-                  (instantiate::jarray
-                     (id (gensym 'jarray))
-                     (init? #f)
-                     (item-type item))
-                  "elements")))
+                  (tarray->jarray array) "elements")))
          (let ((ty (compile-type me item)))
             (set! methods
                `((method
@@ -136,14 +137,24 @@
                     (invokespecial super-init)
                     (aload this)
                     (aload p1)
-                    (putfield f_me_array_type)
+                    (putfield ,(field-id (compile-type me array) 'atype))
                     (aload this)
                     (iload p0)
                     ,(if (memq ty '(boolean byte char short int long float double))
                          `(newarray ,ty)
                          `(anewarray ,ty))
-                    (putfield f_me_elements)
-                    (return))))))))
+                    (putfield ,(field-id (compile-type me array) 'elements))
+                    (return))
+                 (method
+                    length
+                    (this)
+                    ()
+                    lo
+                    (aload this)
+                    (getfield ,(field-id (compile-type me array) 'elements))
+                    (arraylength)
+                    (ireturn))))))))
+                    
 
 (define (close-array me::jvm array::tarray);
    (define (unqualified name)
@@ -418,11 +429,29 @@
        (string-append "*" (id-type (cadr type)))
        (symbol->string type) ))
 
+(define (tarray->jarray type::tarray)
+   (let* ((id (type-id type))
+          (o (assq id *jarrays*)))
+      (if (pair? o)
+          (cdr o)
+          (with-access::tarray type (item)
+             (let ((j (instantiate::jarray
+                         (id (gensym 'jarray))
+                         (init? #f)
+                         (item-type item))))
+                (set! *jarrays* (cons (cons id j) *jarrays*))
+                j)))))
+
+(define *jarrays* '())
+
 ;;
 ;; Fields & Globals
 ;;
+(define (field-id owner::symbol name::symbol)
+   (symbol-append 'f_ owner '_ name))
+
 (define (declare-field::symbol me::jvm owner::symbol mod t::type name::bstring);
-   (let ((id (symbol-append 'f_ owner '_ (string->symbol name))) )
+   (let ((id (field-id owner (string->symbol name))))
       (with-access::jvm me (declarations)
 	 (unless (assq id declarations)
 	    (set! declarations
@@ -512,7 +541,7 @@
            (let ((name (string->symbol (type-name arr))))
               `(,(symbol-append 'c_ name '_init)
                 (method ,(symbol-append 'c_ name)
-                   (public static) void "<init>" array-type int))))
+                   (public static) void "<init>" int array-type))))
       arrays))
 
 ;;

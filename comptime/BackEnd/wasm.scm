@@ -3,7 +3,7 @@
 ;*    -------------------------------------------------------------    */
 ;*    Author      :  Hubert Gruniaux                                   */
 ;*    Creation    :  Thu Aug 29 16:30:13 2024                          */
-;*    Last change :  Thu Dec 17 08:53:58 2026 (serrano)                */
+;*    Last change :  Fri Dec 18 18:32:24 2026 (serrano)                */
 ;*    Copyright   :  2024-26 Hubert Gruniaux and Manuel Serrano        */
 ;*    -------------------------------------------------------------    */
 ;*    Bigloo WASM backend driver                                       */
@@ -794,7 +794,8 @@ esac")
       (cvm-functions me))
    
    (let ((compiled-funcs (backend-compile-functions me))
-	 (classes (filter class-used? (get-class-list))))
+	 (classes (filter class-used? (get-class-list)))
+         (arrays (get-array-list)))
 
       (unless (eq? *pass* 'sawmill)
 	 (pass-prelude "Wat"
@@ -810,6 +811,7 @@ esac")
 		      (comment "memory" ,@(emit-memory))
 		      (comment "types and tags" ,@(emit-types-and-tags))
 		      (comment "Elements" ,@(emit-elements))
+		      (comment "Array types" ,@(emit-array-types arrays))
 		      (comment "Class types" ,@(emit-class-types classes))
 		      (comment "Extra types" ,@(reverse *extra-types*))
 		      (comment "Globals" ,@(emit-prototypes))
@@ -1247,7 +1249,30 @@ esac")
       (if widening
 	  (emit-wide-class class)
 	  (emit-regular-class class))))
+
+;*---------------------------------------------------------------------*/
+;*    emit-array-types ...                                             */
+;*---------------------------------------------------------------------*/
+(define (emit-array-types array-list)
    
+   (define (item-type-array-name item)
+      (symbol-append '$ (wasm-type item) '*))
+   
+   (define (emit-array-type array)
+      (with-access::tarray array (item)
+         (let ((name (type-name array)))
+            (list
+               `(type ,(item-type-array-name item)
+                   (array (mut ,(wasm-type item))))
+               `(type ,(wasm-sym name)
+                   (sub $array
+                      (struct
+                         (field $atype (ref $array-type))
+                         ;;(field $elements (array (mut ,(wasm-type item))))
+                         (field $elements (ref ,(item-type-array-name item))))))))))
+   
+   (append-map emit-array-type array-list))
+
 ;*---------------------------------------------------------------------*/
 ;*    emit-prototypes ...                                              */
 ;*---------------------------------------------------------------------*/

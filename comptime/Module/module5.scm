@@ -3,7 +3,7 @@
 ;*    -------------------------------------------------------------    */
 ;*    Author      :  manuel serrano                                    */
 ;*    Creation    :  Fri Sep 12 17:14:08 2025                          */
-;*    Last change :  Wed Dec 16 16:42:58 2026 (serrano)                */
+;*    Last change :  Fri Dec 18 17:30:30 2026 (serrano)                */
 ;*    Copyright   :  2025-26 manuel serrano                            */
 ;*    -------------------------------------------------------------    */
 ;*    Compilation of a Module5 clause.                                 */
@@ -593,8 +593,12 @@
             ;; declare arrays
             (for-each (lambda (e)
                          (let ((def (vector-ref e 0)))
-                            (with-access::ADef def (id item expr)
+                            (with-access::ADef def (id item expr decl)
                                (when item
+                                  (with-access::Decl decl (scope)
+                                     (let ((var (declare-global-svar! env id id mid scope expr expr)))
+                                        (global-type-set! var (get-array-type-type))
+                                        (global-set-read-only! var)))
                                   (declare-array-type! id (string->symbol item)
                                      expr mid)))))
                arrays)
@@ -743,10 +747,11 @@
                          (lambda (def)
                             (with-access::ADef def (id item expr)
                                (trace-item "ADef id=" id)
+                               
                                (generate-array-definitions id item expr)))
                          defs)))
             (when (pair? body)
-               (unit 'array 20 body #f #f))))))
+               (unit 'array 18 body #f #f))))))
 
 ;*---------------------------------------------------------------------*/
 ;*    *module5-envs* ...                                               */

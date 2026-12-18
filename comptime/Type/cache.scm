@@ -3,7 +3,7 @@
 ;*    -------------------------------------------------------------    */
 ;*    Author      :  Manuel Serrano                                    */
 ;*    Creation    :  Wed Jan 18 11:28:43 1995                          */
-;*    Last change :  Fri Dec 11 08:28:21 2026 (serrano)                */
+;*    Last change :  Fri Dec 18 18:09:33 2026 (serrano)                */
 ;*    Copyright   :  1995-2026 Manuel Serrano, see LICENSE file        */
 ;*    -------------------------------------------------------------    */
 ;*    A small type cache to avoid to many lookup in Tenv.              */
@@ -93,6 +93,7 @@
 	   (set-default-type! ::type)
 	   (get-object-type)
 	   (get-class-type)
+	   (get-array-type-type)
 	   (get-default-c-type::type)
 	   (get-bigloo-type::type ::type)
 	   (get-bigloo-defined-type::type ::type)
@@ -180,6 +181,9 @@
    (set! *class* (if (type-exists? 'class) 
 		     (find-type 'class)
 		     #f))
+   (set! *array-type* (if (type-exists? 'array-type) 
+                          (find-type 'array-type)
+                          #f))
    (set! *foreign* (use-type! 'foreign #f))
    (set! *mutex* (use-type! 'mutex #f))
    (set! *output-port* (use-type! 'output-port #f))
@@ -260,6 +264,7 @@
 (define *exit* 'no-type-yet)
 (define *object* 'no-type-yet)
 (define *class* 'no-type-yet)
+(define *array-type* 'no-type-yet)
 (define *foreign* 'no-type-yet)
 (define *mutex* 'no-type-yet)
 (define *output-port* 'no-type-yet)
@@ -304,6 +309,17 @@
       (else
        (set! *class* (find-type 'class))
        *class*)))
+
+;*---------------------------------------------------------------------*/
+;*    get-array-type-type ...                                          */
+;*---------------------------------------------------------------------*/
+(define (get-array-type-type)
+   (cond
+      ((type? *array-type*)
+       *array-type*)
+      (else
+       (set! *array-type* (find-type 'array-type))
+       *array-type*)))
 
 ;*---------------------------------------------------------------------*/
 ;*    get-default-c-type ...                                           */

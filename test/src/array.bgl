@@ -3,7 +3,7 @@
 ;*    -------------------------------------------------------------    */
 ;*    Author      :  manuel serrano                                    */
 ;*    Creation    :  Mon Apr 27 17:49:14 2026                          */
-;*    Last change :  Wed Dec 16 17:15:23 2026 (serrano)                */
+;*    Last change :  Fri Dec 18 17:05:17 2026 (serrano)                */
 ;*    Copyright   :  2026 manuel serrano                               */
 ;*    -------------------------------------------------------------    */
 ;*    Testing Arrays                                                   */
@@ -35,6 +35,6 @@
 ;*---------------------------------------------------------------------*/
 ;*    tests                                                            */
 ;*---------------------------------------------------------------------*/
-;;; (define-test new
-;;;    (array? (new::doubles 10 0.0) double*)
+;;; (define-test array?
+;;;    (array? (new::doubles 10 0.0))
 ;;;    :result #t)

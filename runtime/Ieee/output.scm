@@ -3,7 +3,7 @@
 ;*    -------------------------------------------------------------    */
 ;*    Author      :  Manuel Serrano                                    */
 ;*    Creation    :  Sun Jul  5 11:13:01 1992                          */
-;*    Last change :  Wed Dec 16 17:06:13 2026 (serrano)                */
+;*    Last change :  Fri Dec 18 16:59:15 2026 (serrano)                */
 ;*    -------------------------------------------------------------    */
 ;*    6.10.3 Output (page 31, r4)                                      */
 ;*    -------------------------------------------------------------    */
@@ -742,6 +742,8 @@
 	   (write/display-tvector ,obj ,port ,write/display-2))
 	  ((array? ,obj)
 	   (write/display-array ,obj ,port ,write/display-2))
+	  ((array-type? ,obj)
+	   (write/display-array-type ,obj ,port ,write/display-2))
 	  ((weakptr? ,obj)
 	   (write/display-weakptr ,obj ,port ,write/display-2))
 	  ((foreign? ,obj)
@@ -1161,6 +1163,15 @@
                  (disp (array-ref arr i) port)
                  ($display-char #\space port)
                  (loop (+fx 1 i))))))))
+
+;*---------------------------------------------------------------------*/
+;*    write/display-array-type ...                                     */
+;*---------------------------------------------------------------------*/
+(define (write/display-array-type at port disp)
+   ($display-char #\# port)
+   ($display-char #\< port)
+   (disp (array-type-name at) port)
+   ($display-char #\> port))
 
 ;*---------------------------------------------------------------------*/
 ;*    write/display-hvector ...                                        */
