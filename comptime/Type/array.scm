@@ -3,7 +3,7 @@
 ;*    -------------------------------------------------------------    */
 ;*    Author      :  Manuel Serrano                                    */
 ;*    Creation    :  Fri Dec  4 13:44:16 2026                          */
-;*    Last change :  Thu Dec 17 08:01:46 2026 (serrano)                */
+;*    Last change :  Fri Dec 18 10:36:42 2026 (serrano)                */
 ;*    Copyright   :  2026 Manuel Serrano                               */
 ;*    -------------------------------------------------------------    */
 ;*    Array type                                                       */
@@ -64,17 +64,22 @@
              (sizeof (string-append "struct " name "_bgl"))
              (t-name (array-type-c-name id))
              (ty (declare-subtype! id t-name '(array obj) 'bigloo))
-             (pred `(lambda (a::array) (array-of? a ,id))))
+             (predarr `(lambda (a::array) (array-of? a ,id)))
+             (predobj `(lambda (o::obj) (is-array-of? o ,id))))
          
          (add-coercion! ty *array*
             (list (cons #t ty)) (list (cons #t *array*)))
          
+         (add-coercion! *obj* ty
+            (list (cons predobj *obj*)) (list (cons #t ty)))
+         
          (add-coercion! *array* ty
-            (list (cons pred *array*)) (list (cons #t ty)))
-
+            (list (cons predarr *array*)) (list (cons #t ty)))
+         
          (set! *array-type-list* (cons ty *array-type-list*))
-
+         
          (type-size-set! ty sizeof)
+         
          (widen!::tarray ty
             (module module)
             (item (find-type/expr item expr))))))

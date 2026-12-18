@@ -4,6 +4,7 @@
 	   type_env
 	   type_typeof
            type_array
+           foreign_jtype
            ast_var
            ast_node
 	   tools_shape
@@ -532,20 +533,37 @@
 ;;
 ;; Vectors
 ;;
+(define-method (gen-args-gen-fun fun::rtl_vref me args)
+   (when (isa? (rtl_vref-vtype fun) tarray)
+      (tprint "VREF vtype=" (shape (rtl_vref-vtype fun))
+         " type=" (shape (rtl_vref-type fun)))
+      (load-field me (rtl_vref-vtype fun) (rtl_vref-vtype fun) "elements"))
+   (call-next-method))
+   
 (define-method (gen-fun fun::rtl_vref me);
-   (let ( (type (compile-type me (rtl_vref-type fun))) )
-      (code! me (case type
-		   ((boolean byte) '(baload))
-		   ((char) '(caload))
-		   ((short) '(saload))
-		   ((int) '(iaload))
-		   ((long) '(laload))
-		   ((float) '(faload))
-		   ((double) '(daload))
-		   (else '(aaload)) ))))
+   (let ((ty (compile-type me (rtl_vref-type fun))))
+      (code! me (case ty
+                   ((boolean byte) '(baload))
+                   ((char) '(caload))
+                   ((short) '(saload))
+                   ((int) '(iaload))
+                   ((long) '(laload))
+                   ((float) '(faload))
+                   ((double) '(daload))
+                   (else '(aaload))))))
 
+(define-method (gen-args-gen-fun fun::rtl_vset me args)
+   (when (isa? (rtl_vset-vtype fun) tarray)
+      (tprint "VSET type=" (shape (rtl_vset-type fun)))
+      (load-field me (instantiate::jarray
+                        (id (gensym 'jarray))
+                        (init? #f)
+                        (item-type (rtl_vset-type fun)))
+         (rtl_vset-vtype fun) "elements"))
+   (call-next-method))
+   
 (define-method (gen-fun fun::rtl_vset me);
-   (let ( (type (compile-type me (rtl_vset-type fun))) )
+   (let ((ty (compile-type me (rtl_vset-type fun))))
       (code! me (case type
 		   ((boolean byte) '(bastore))
 		   ((char) '(castore))
@@ -554,19 +572,28 @@
 		   ((long) '(lastore))
 		   ((float) '(fastore))
 		   ((double) '(dastore))
-		   (else '(aastore)) ))
-      'no-value ))
+		   (else '(aastore))))
+      'no-value))
 
 (define-method (gen-fun fun::rtl_vlength me);
    (code! me '(arraylength)) )
 
+(define-method (gen-args-gen-fun fun::rtl_valloc me args);
+   (if (isa? (rtl_valloc-vtype fun) tarray)
+       (begin
+          (out-line me fun)
+          (newarray me (rtl_valloc-vtype fun)
+             (lambda () (for-each (lambda (a) (gen-expr me a)) args))
+             (newarray-constr me (rtl_valloc-vtype fun))))
+       (call-next-method)))
+
 (define-method (gen-fun fun::rtl_valloc me);
-   (let ((type (compile-type me (rtl_valloc-type fun))))
+   (let ((ty (compile-type me (rtl_valloc-type fun))))
       (code! me
-         `(,(case type
-               ((boolean byte char short int long float double) 'newarray )
-               (else 'anewarray) )
-           ,type ))))
+         `(,(if (memq ty '(boolean byte char short int long float double))
+                'newarray
+                'anewarray)
+           ,ty))))
 
 ;;
 ;; Objects

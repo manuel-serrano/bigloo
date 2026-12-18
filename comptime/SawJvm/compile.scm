@@ -3,7 +3,7 @@
 ;*    -------------------------------------------------------------    */
 ;*    Author      :  Bernard Serpette                                  */
 ;*    Creation    :  Mon Dec  8 10:40:16 2003                          */
-;*    Last change :                                                    */
+;*    Last change :  Fri Dec 18 08:31:14 2026 (serrano)                */
 ;*    Copyright   :  2026 Manuel Serrano                               */
 ;*    -------------------------------------------------------------    */
 ;*    Generating jas code                                              */
@@ -48,7 +48,7 @@
 	    saw_jvm_out
 	    saw_jvm_funcall
 	    saw_jvm_gen)
-   (export  (saw_jvm-compile ::jvm)) )
+   (export  (saw_jvm-compile ::jvm)))
 
 ;;
 ;; Main function
@@ -57,7 +57,7 @@
    (names-initialization me)
    (for-each (lambda (c) (compile-class me c)) (get-declared-classes))
    (for-each (lambda (a) (compile-array me a)) (get-declared-arrays))
-   (compile-module me) )
+   (compile-module me))
    
 ;;
 ;; Assembly of a class
@@ -66,7 +66,7 @@
    (open-class me c (get-its-super c))
    (for-each (lambda (f) (compile-slot me f)) (get-declared-fields c))
    (constructor me)
-   (close-class me c) ) 
+   (close-class me c)) 
 
 ;;
 ;; Assembly of an array
@@ -74,7 +74,7 @@
 (define (compile-array me a)
    (open-array me a)
    (constructor me)
-   (close-array me a) ) 
+   (close-array me a)) 
 
 ;;
 ;; Assembly of a module
@@ -82,7 +82,7 @@
 (define (compile-module me)
    (open-module me)
    (for-each (lambda (v) (compile-global me v))
-	     (get-declared-global-variables *module*) )
+      (get-declared-global-variables *module*))
    (when (>fx (get-cnst-offset) 0) (compile-global me (get-cnst-table)))
    (if (global? *main*) (module-main me))
    (constructor me)
@@ -91,7 +91,7 @@
    (module-dlopen me)
    (module-functions me)
    (module-light-funcall me)
-   (close-module me) )
+   (close-module me))
 
 ;;
 ;; the Main function

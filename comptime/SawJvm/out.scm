@@ -37,9 +37,10 @@
 	   (push-num me::jvm n type)
 	   (push-int me::jvm n)
 	   (push-string me::jvm s::bstring)
-	   
 	   (call-global me::jvm var::global)
 	   (newobj me::jvm type::type gen types)
+	   (newarray me::jvm type::type gen ctor)
+           (newarray-constr me::jvm type::type)
 	   (load-field me::jvm type::type owner::type name::bstring)
 	   (store-field me::jvm type::type owner::type name::bstring)
 	   (label me::jvm lab)
@@ -85,38 +86,64 @@
 
 (define (close-class me::jvm class::type);
    (define (unqualified name)
-      (let ( (u (suffix name)) )
+      (let ( (u (suffix name)))
 	 (if (string=? u "") 
 	     (string->symbol name)
-	     (string->symbol u) )))
+	     (string->symbol u))))
    (with-access::jvm me (classes declarations fields methods)
-      (let ( (file (car *src-files*)) (name (type-name class)) )
-	 (let ( (bfile (basename file)) )
-	    (set! classes (cons `((class ,(unqualified name)) me super ()
-					 (declare ,@(reverse! declarations))
-					 (fields ,@fields)
-					 (sourcefile ,bfile)
-					 (sde ,bfile ,file)
-					 ,@methods )
-				classes ))))))
+      (let* ((file (car *src-files*))
+             (name (type-name class))
+             (bfile (basename file)))
+         (set! classes
+            (cons `((class ,(unqualified name))
+                    me super ()
+                    (declare ,@(reverse! declarations))
+                    (fields ,@fields)
+                    (sourcefile ,bfile)
+                    (sde ,bfile ,file)
+                    ,@methods)
+               classes)))))
 
 (define (open-array me::jvm array::tarray);
    (with-access::jvm me (declarations fields methods)
-      (set! declarations
-         (reverse (cons*
-                     `(me (class (public) ,(type-name array)))
-                     `(super (class () "bigloo.array"))
-                     (declare-lib 'class) )))
-      (set! fields
-         (list
-            (declare-field me 'me '(public)
-               (with-access::tarray array (item)
+      (with-access::tarray array (item)
+         (set! declarations
+            (reverse (cons*
+                        `(me (class (public) ,(type-name array)))
+                        `(super (class () "bigloo.array"))
+                        '(init_elements (method me (public) void "<init>"
+                                           int array-type))
+                        (declare-lib 'class))))
+         (set! fields
+            (list
+               (declare-field me (compile-type me array) '(public final)
+                  (find-type 'array-type)
+                  "array_type")
+               (declare-field me (compile-type me array) '(public final)
                   (instantiate::jarray
                      (id (gensym 'jarray))
                      (init? #f)
-                     (item-type item)))
-               "elements")))
-      (set! methods '())))
+                     (item-type item))
+                  "elements")))
+         (let ((ty (compile-type me item)))
+            (set! methods
+               `((method
+                    init_elements
+                    (this p0 p1)
+                    ()
+                    l0
+                    (aload this)
+                    (invokespecial super-init)
+                    (aload this)
+                    (aload p1)
+                    (putfield f_me_array_type)
+                    (aload this)
+                    (iload p0)
+                    ,(if (memq ty '(boolean byte char short int long float double))
+                         `(newarray ,ty)
+                         `(anewarray ,ty))
+                    (putfield f_me_elements)
+                    (return))))))))
 
 (define (close-array me::jvm array::tarray);
    (define (unqualified name)
@@ -125,18 +152,18 @@
 	     (string->symbol name)
 	     (string->symbol u) )))
    (with-access::jvm me (classes declarations fields methods)
-      (let ( (file (car *src-files*)) (name (type-name array)) )
-	 (let ( (bfile (basename file)) )
-	    (set! classes
-               (cons
-                  `((class ,(unqualified name))
+      (let* ((file (car *src-files*))
+             (name (type-name array))
+             (bfile (basename file)))
+         (set! classes
+            (cons `((class ,(unqualified name))
                     me super ()
                     (declare ,@(reverse! declarations))
                     (fields ,@fields)
                     (sourcefile ,bfile)
                     (sde ,bfile ,file)
-                    ,@methods )
-                  classes ))))))
+                    ,@methods)
+               classes)))))
 
 (define (declare-module me::jvm module::symbol)
    (if (eq? module *module*)
@@ -146,25 +173,27 @@
 (define (open-module me::jvm);
    (with-access::jvm me (declarations fields methods qname)
       (set! declarations
-	    (reverse (cons*
-		      `(me (class (public) ,qname))
-		      `(super (class () ,(caddr (cadr bgl-module-root-class))))
-     		      (declare-lib 'module) )))
+         (reverse (cons*
+                     `(me (class (public) ,qname))
+                     `(super (class () ,(caddr (cadr bgl-module-root-class))))
+                     (append
+                        (declare-lib 'module)
+                        (declare-array-constructors (get-array-list))))))
       (set! fields '())
-      (set! methods '()) ))
+      (set! methods '())))
 
 (define (close-module me::jvm);
    (with-access::jvm me (classes declarations fields methods)
-      (let ( (file (car *src-files*)) )
-	 (let ( (bfile (if (string? file) (basename file) "-")) )
+      (let ( (file (car *src-files*)))
+	 (let ((bfile (if (string? file) (basename file) "-")))
 	    ;; CARE May be some cleanup of me (decl fields methods classes)
 	    `((module me ,(car bgl-module-root-class) ,bgl-module-implements
 		      (declare ,@(reverse! declarations))
 		      (fields myname ,@fields)
 		      (sourcefile ,bfile)
 		      (sde ,bfile ,file)
-		      ,@(reverse! methods) )
-	      ,@classes )))))
+		      ,@(reverse! methods))
+	      ,@classes)))))
 
 (define (dload-init-sym)
    (let ((sym (cond
@@ -368,13 +397,13 @@
    (cond
       ((jvmbasic? type) (type-name type))
       ((tvec? type)
-       `(vector ,(compile-type me (tvec-item-type type))) )
+       `(vector ,(compile-type me (tvec-item-type type))))
       ((jarray? type)
-       `(vector ,(compile-type me (jarray-item-type type))) )
-      (else (let ( (name (type-name type)) )
+       `(vector ,(compile-type me (jarray-item-type type))))
+      (else (let ( (name (type-name type)))
 	       (if (symbol? name)
 		   name
-		   (declare-class me (string->symbol name)) )))))
+		   (declare-class me (string->symbol name)))))))
 
 (define (compile-bad-type me::jvm type)
    (cond
@@ -473,6 +502,18 @@
       (set! methods (cons `(method ,current-method ,@(reverse! code))
 			  methods ))
       (set! code '()) ))
+
+;;
+;; Array constructors
+;;
+(define (declare-array-constructors arrays)
+   ;; see gen-fun ::rtl_valloc @ gen.scm
+   (map (lambda (arr)
+           (let ((name (string->symbol (type-name arr))))
+              `(,(symbol-append 'c_ name '_init)
+                (method ,(symbol-append 'c_ name)
+                   (public static) void "<init>" array-type int))))
+      arrays))
 
 ;;
 ;; Local variables
@@ -622,6 +663,20 @@
    (let ( (o (compile-type me owner)) )
       (code! me `(putfield ,(declare-field me o '() type name))) ))
 
+;;
+;; Instructions on arrays
+;;
+(define (newarray me::jvm type::type gen ctor);
+   (let ((ty (compile-type me type)))
+      (code! me `(new ,ty))
+      (code! me '(dup))
+      (gen)
+      (code! me ctor)))
+
+(define (newarray-constr me::jvm type::type)
+   (let* ((name (type-name type))
+          (init (symbol-append 'c_ (string->symbol name) '_init)))
+      `(invokespecial ,init)))
 ;;
 ;; Branch instructions
 ;;

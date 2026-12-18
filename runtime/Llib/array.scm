@@ -3,7 +3,7 @@
 ;*    -------------------------------------------------------------    */
 ;*    Author      :  Manuel Serrano                                    */
 ;*    Creation    :  Mon Mar 27 09:38:41 1995                          */
-;*    Last change :  Wed Dec 16 13:53:59 2026 (serrano)                */
+;*    Last change :  Fri Dec 18 10:35:23 2026 (serrano)                */
 ;*    -------------------------------------------------------------    */
 ;*    Typed Arrays (array replacement).                                */
 ;*=====================================================================*/
@@ -94,6 +94,7 @@
             (inline array-type?::bool ::obj)
             (inline array?::bool ::obj)
             (inline array-of?::bool ::array ::array-type)
+            (inline is-array-of?::bool ::obj ::array-type)
             (inline array-type::array-type ::array)
             (inline array-type-set!::obj ::array ::array-type)
 	    (inline array-length::long ::array)
@@ -132,6 +133,12 @@
 ;*---------------------------------------------------------------------*/
 (define-inline (array-of?::bool arr::array ty::array-type)
    (eq? (array-type arr) ty))
+
+;*---------------------------------------------------------------------*/
+;*    is-array-of? ...                                                 */
+;*---------------------------------------------------------------------*/
+(define-inline (is-array-of?::bool arr::obj ty::array-type)
+   (array-of? arr ty))
 
 ;*---------------------------------------------------------------------*/
 ;*    array-type-name ...                                              */
