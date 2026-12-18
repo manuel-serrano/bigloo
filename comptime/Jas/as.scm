@@ -284,7 +284,7 @@
 	     ((public)       (set! r (bit-or r #x0001)))
 	     ((final)        (set! r (bit-or r #x0010)))
 	     ((super)        (set! r (bit-or r #x0020)))
-     ((interface)    (set! r (bit-or r #x0200)))
+             ((interface)    (set! r (bit-or r #x0200)))
 	     ((abstract)     (set! r (bit-or r #x0400)))
 	     (else (error "as" "bad method modifier" name)) ))
        modifiers )

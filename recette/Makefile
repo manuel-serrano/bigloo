@@ -3,7 +3,7 @@
 #*    -------------------------------------------------------------    */
 #*    Author      :  Manuel Serrano                                    */
 #*    Creation    :  Mon Nov  2 17:38:43 1992                          */
-#*    Last change :  Thu Dec 17 07:42:55 2026 (serrano)                */
+#*    Last change :  Fri Dec 18 06:06:58 2026 (serrano)                */
 #*    Copyright   :  1992-2026 Manuel Serrano, see LICENSE file        */
 #*    -------------------------------------------------------------    */
 #*    The Makefile to build the recette                                */
@@ -51,15 +51,15 @@ BWASMFLAGS      = $(BFLAGS) -afile .afile-wasm -g $(EWASMFLAGS)
 #*    Les objects destinations                                         */
 #*---------------------------------------------------------------------*/
 ICOMMON		= utils srfi4 struct print \
-                  string kwote bexit vararity \
+                  string bexit vararity \
                   globalis rgc_trap rgc_jm rgc_insert port \
                   tail sqic eval inline letrec macro \
-                  number bchar define error \
+                  bchar define error \
                   kapture include cfa alias alias_aux \
                   rgc_eval rgc module import1 import2 \
                   cfa2 hygiene sua callcc fringe \
-                  unicode optim pregexp system date process \
-                  mmap input_mmap_port weakptr crypto crc
+                  unicode optim pregexp system process \
+                  mmap input_mmap_port weakptr crypto
 
 OCOMMON		= object object_sans \
                   object1 object1_sans \

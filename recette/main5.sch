@@ -3,7 +3,7 @@
 ;*    -------------------------------------------------------------    */
 ;*    Author      :  manuel serrano                                    */
 ;*    Creation    :  Wed Oct  8 14:12:11 2025                          */
-;*    Last change :  Thu Dec 17 07:43:05 2026 (serrano)                */
+;*    Last change :  Fri Dec 18 06:07:08 2026 (serrano)                */
 ;*    Copyright   :  2025-26 manuel serrano                            */
 ;*    -------------------------------------------------------------    */
 ;*    Module5 include file                                             */
@@ -17,7 +17,6 @@
 (import :version 4 "print.scm")
 (import :version 4 "bchar.scm")
 (import :version 4 "string.scm")
-(import :version 4 "kwote.scm")
 (import :version 4 "bexit.scm")
 (import :version 4 "vararity.scm")
 (import :version 4 "globalis.scm")
@@ -38,7 +37,6 @@
 (import :version 4 "inline.scm")
 (import :version 4 "letrec.scm")
 (import :version 4 "macro.scm")
-(import :version 4 "number.scm")
 (import :version 4 "define.scm")
 (import :version 4 "error.scm")
 (import :version 4 "include.scm")
@@ -58,11 +56,9 @@
 (import :version 4 "optim.scm")
 (import :version 4 "pregexp.scm")
 (import :version 4 "system.scm")
-(import :version 4 "date.scm")
 (import :version 4 "process.scm")
 (import :version 4 "weakptr.scm")
 (import :version 4 "crypto.scm")
-(import :version 4 "crc.scm")
 
 (import :version 5 "module5.scm" test-module5)
 

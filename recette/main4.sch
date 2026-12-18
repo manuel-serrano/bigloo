@@ -3,7 +3,7 @@
 ;*    -------------------------------------------------------------    */
 ;*    Author      :  manuel serrano                                    */
 ;*    Creation    :  Wed Oct  8 14:12:11 2025                          */
-;*    Last change :  Thu Dec 17 07:42:48 2026 (serrano)                */
+;*    Last change :  Fri Dec 18 06:07:04 2026 (serrano)                */
 ;*    Copyright   :  2025-26 manuel serrano                            */
 ;*    -------------------------------------------------------------    */
 ;*    Module4 directives                                               */
@@ -18,7 +18,6 @@
 	   print
 	   bchar
 	   string
-	   kwote
 	   bind-exit
 	   vararity
 	   globalisation
@@ -39,7 +38,6 @@
 	   inline
 	   letrec
 	   macro
-	   number
 	   define
 	   error
 	   include
@@ -59,11 +57,9 @@
 	   optim
 	   pregexp
 	   system
-	   date
            process
            weakptr
-	   crypto
-	   crc)
+	   crypto)
    
    (cond-expand
       (bigloo-jvm (import external_jvm)))

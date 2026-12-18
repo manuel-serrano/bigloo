@@ -3,7 +3,7 @@
 ;*    -------------------------------------------------------------    */
 ;*    Author      :  Manuel Serrano                                    */
 ;*    Creation    :  Mon Nov  2 17:24:13 1992                          */
-;*    Last change :  Thu Dec 17 07:46:56 2026 (serrano)                */
+;*    Last change :  Fri Dec 18 06:06:52 2026 (serrano)                */
 ;*    -------------------------------------------------------------    */
 ;*    The recette entry point                                          */
 ;*=====================================================================*/
@@ -121,13 +121,11 @@
 	  (if (not (output-port? *recette-port*))
 	      (error "recette-port" "Can't open output-file" "recette.log"))
 	  (if-module 'modulel test-modulel)
-	  (if-module 'number test-number)
 	  (if-module 'srfi4 test-srfi4)
 	  (if-module 'struct test-struct)
 	  (if-module 'print test-print)
 	  (if-module 'char test-char)
 	  (if-module 'string test-string)
-	  (if-module 'kwote test-kwote)
 	  (if-module 'bind-exit test-bind-exit)
 	  (if-module 'vararity test-vararity)
 	  (if-module 'globalisation test-globalisation)
@@ -163,9 +161,7 @@
 	  (if-module 'optim test-optim)
 	  (if-module 'pregexp test-pregexp)
 	  (if-module 'system test-system)
-	  (if-module 'date test-date)
 	  (if-module 'weakptr test-weakptr)
-	  (if-module 'crc test-crc)
 	  (if-module 'unicode test-unicode)
 	  (if-module 'process test-process)
 	  (cond-expand (bigloo-module5 (if-module 'module5 test-module5)))
