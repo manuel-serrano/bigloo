@@ -3,7 +3,7 @@
 ;*    -------------------------------------------------------------    */
 ;*    Author      :  Manuel Serrano                                    */
 ;*    Creation    :  Mon Mar 27 09:38:41 1995                          */
-;*    Last change :  Sat Dec 19 10:16:04 2026 (serrano)                */
+;*    Last change :  Sat Dec 19 14:42:33 2026 (serrano)                */
 ;*    -------------------------------------------------------------    */
 ;*    Typed Arrays (array replacement).                                */
 ;*=====================================================================*/
@@ -41,7 +41,7 @@
 	    __evenv
 	    __bit)
 
-   (extern ($make-array-type::array-type (::symbol ::procedure ::procedure ::procedure)
+   (extern ($make-array-type::array-type (::symbol ::procedure ::procedure ::procedure ::procedure)
               "bgl_make_array_type")
            (macro $array-type?::bool (::obj)
 		  "BGL_ARRAY_TYPEP")
@@ -55,6 +55,8 @@
                   "BGL_ARRAY_ATYPE")
             (macro $array-length::long (::array)
                   "BGL_ARRAY_LENGTH")
+           (macro $array-type-alloc::obj (::array-type)
+                  "BGL_ARRAY_TYPE_ALLOC")
            (macro $array-type-fill::obj (::array-type)
                   "BGL_ARRAY_TYPE_FILL")
            (macro $array-type-ref::obj (::array-type)
@@ -69,7 +71,7 @@
                  "BGL_ARRAY_TYPE_NAME")
 	      (method static $array?::bool (::obj)
                  "BGL_ARRAYP")
-              (method static $make-array-type::array-type (::symbol ::procedure ::procedure ::procedure)
+              (method static $make-array-type::array-type (::symbol ::procedure ::procedure ::procedure ::procedure)
                  "bgl_make_array_type")
               (method static $array-of?::bool (::array ::array-type)
                  "BGL_ARRAYOFP")
@@ -79,6 +81,8 @@
                  "BGL_ARRAY_ATYPE_SET")
 	      (method static static $array-length::int (::array)
                  "BGL_ARRAY_LENGTH")
+              (method static $array-type-alloc::obj (::array-type)
+                 "BGL_ARRAY_TYPE_ALLOC")
               (method static $array-type-fill::obj (::array-type)
                  "BGL_ARRAY_TYPE_FILL")
               (method static $array-type-ref::obj (::array-type)
@@ -120,7 +124,7 @@
            fill::procedure
            ref::procedure
            set::procedure)
-   ($make-array-type id fill ref set))
+   ($make-array-type id allocate fill ref set))
 
 ;*---------------------------------------------------------------------*/
 ;*    array? ...                                                       */
@@ -194,7 +198,7 @@
 ;*---------------------------------------------------------------------*/
 (define (vector->array::array vec::vector at::array-type)
    (let* ((len (vector-length vec))
-          (arr '(($array-type-alloc) len)))
+          (arr (($array-type-alloc at) len)))
       (let loop ((i 0))
          (if (=fx i len)
              arr

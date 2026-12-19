@@ -1,9 +1,9 @@
 ;*=====================================================================*/
-;*    serrano/prgm/project/bigloo/wasm/runtime/Ieee/equiv.scm          */
+;*    serrano/prgm/project/bigloo/5.0.x/runtime/Ieee/equiv.scm         */
 ;*    -------------------------------------------------------------    */
 ;*    Author      :  Manuel Serrano                                    */
 ;*    Creation    :  Fri Jan 20 09:57:55 1995                          */
-;*    Last change :  Thu Apr 24 13:47:34 2025 (serrano)                */
+;*    Last change :  Sat Dec 19 14:50:13 2026 (serrano)                */
 ;*    -------------------------------------------------------------    */
 ;*    6.2. Equivalence predicates (page 13, r4)                        */
 ;*=====================================================================*/
@@ -31,6 +31,7 @@
 	    __srfi4
 	    __bignum
 	    __bit
+            __array
 	    
 	    __r4_numbers_6_5
 	    __r4_numbers_6_5_fixnum
@@ -122,6 +123,16 @@
 		  (or (=fx i lobj1)
 		      (and (equal? (vector-ref-ur obj1 i)
 				   (vector-ref-ur obj2 i))
+			   (test (+fx i 1))))))))
+      ((array? obj1)
+       (let ((lobj1 (array-length obj1)))
+	  (and (array? obj2)
+               (eq? (array-type obj1) (array-type obj2))
+	       (=fx (array-length obj2) lobj1)
+	       (let test ((i 0))
+		  (or (=fx i lobj1)
+		      (and (equal? (array-ref obj1 i)
+				   (array-ref obj2 i))
 			   (test (+fx i 1))))))))
       ((eqv? obj1 obj2)
        #t)

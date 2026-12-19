@@ -3,7 +3,7 @@
 ;*    -------------------------------------------------------------    */
 ;*    Author      :  Manuel Serrano                                    */
 ;*    Creation    :  Tue Jul  2 09:57:04 1996                          */
-;*    Last change :  Fri Dec 18 17:19:38 2026 (serrano)                */
+;*    Last change :  Sat Dec 19 15:15:21 2026 (serrano)                */
 ;*    Copyright   :  1996-2026 Manuel Serrano, see LICENSE file        */
 ;*    -------------------------------------------------------------    */
 ;*    The emission of prototypes                                       */
@@ -691,7 +691,9 @@
          (fprint oport "typedef " (type-size ty) " {")
          (fprint oport "   header_t header;")
          (fprint oport "   struct bgl_array_type *atype;")
+         (fprint oport "#if BGL_VECTOR_LENGTH_FIELDP")
          (fprint oport "   unsigned long length;")
+         (fprint oport "#endif")
          (fprint oport "   " (cross-name item) " el0;")
          (fprint oport "} *" (type-name ty) ";\n")))
    

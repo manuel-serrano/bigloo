@@ -3,7 +3,7 @@
 ;*    -------------------------------------------------------------    */
 ;*    Author      :  manuel serrano                                    */
 ;*    Creation    :  Mon Apr 27 17:49:14 2026                          */
-;*    Last change :  Sat Dec 19 06:29:53 2026 (serrano)                */
+;*    Last change :  Sat Dec 19 14:42:43 2026 (serrano)                */
 ;*    Copyright   :  2026 manuel serrano                               */
 ;*    -------------------------------------------------------------    */
 ;*    Testing Arrays                                                   */
@@ -42,3 +42,33 @@
 (define-test array-length
    (array-length (new::doubles 2 0.0))
    :result 2)
+
+(define-test array-ref
+   (let ((a (new::doubles 1 2.2)))
+      (array-ref a 0))
+   :result 2.2)
+
+(define-test array-ref
+   (let ((a (new::doubles 1 2.2)))
+      (doubles-ref a 0))
+   :result 2.2)
+
+(define-test array-set!
+   (let ((a (new::doubles 1 0.0)))
+      (array-set! a 0 1.0)
+      (array-ref a 0))
+   :result 1.0)
+
+(define-test array-set!
+   (let ((a (new::doubles 1 0.0)))
+      (doubles-set! a 0 1.0)
+      (array-ref a 0))
+   :result 1.0)
+
+(define-test array->vector
+   (vector-map flonum->fixnum (array->vector (new::doubles 2 0.0)))
+   :result '#(0 0))
+
+(define-test vector->array
+   (doubles-ref (vector->array '#(0.0 0.0) doubles) 1)
+   :result 0.0)

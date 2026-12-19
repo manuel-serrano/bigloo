@@ -3,7 +3,7 @@
 /*    -------------------------------------------------------------    */
 /*    Author      :  Manuel Serrano                                    */
 /*    Creation    :  Fri Dec 11 11:34:47 2026                          */
-/*    Last change :  Wed Dec 16 16:45:30 2026 (serrano)                */
+/*    Last change :  Sat Dec 19 14:42:37 2026 (serrano)                */
 /*    Copyright   :  2026 Manuel Serrano                               */
 /*    -------------------------------------------------------------    */
 /*    Array implementation                                             */
@@ -16,14 +16,18 @@
 /*---------------------------------------------------------------------*/
 BGL_RUNTIME_DEF obj_t
 bgl_make_array_type(obj_t name,
+                    obj_t (*alloc)(obj_t),
                     obj_t (*fill)(obj_t, obj_t),
-                    obj_t (*ref)(obj_t, obj_t)) {
-   obj_t tarray = GC_MALLOC(sizeof(struct bgl_array_type));
+                    obj_t (*ref)(obj_t, obj_t),
+                    obj_t (*set)(obj_t, obj_t, obj_t)) {
+   obj_t tarray = GC_MALLOC(BGL_ARRAY_TYPE_SIZE);
    
    tarray->array_type.header = BGL_MAKE_HEADER(ARRAY_TYPE_TYPE, 0);
    tarray->array_type.name = name;
+   tarray->array_type.alloc = alloc;
    tarray->array_type.fill = fill;
    tarray->array_type.ref = ref;
+   tarray->array_type.set = set;
 
    return BOBJECT(tarray);
 }
@@ -34,8 +38,7 @@ bgl_make_array_type(obj_t name,
 /*---------------------------------------------------------------------*/
 BGL_RUNTIME_DEF obj_t
 bgl_make_array(obj_t atype, int sizeofel, int len) {
-   long byte_size = VECTOR_SIZE + ((len-1) * OBJ_SIZE);
-   obj_t array = GC_MALLOC(sizeof(struct bgl_array) + (len * sizeofel));
+   obj_t array = GC_MALLOC(100 + BGL_ARRAY_SIZE + (len * sizeofel));
 
    array->array.header = BGL_MAKE_VECTOR_HEADER(array, ARRAY_TYPE, len);
    

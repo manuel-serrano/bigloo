@@ -16,6 +16,7 @@
    ;; -----------------------------------------------------------------
    (type $array-type (struct
                         (field $name (ref $symbol))
+                        (field $alloc (ref $procedure))
                         (field $fill (ref $procedure))
                         (field $ref (ref $procedure))
                         (field $set (ref $procedure))))
@@ -42,6 +43,7 @@
          (global.get $symbol-default-value)
          (global.get $procedure-default-value)
          (global.get $procedure-default-value)
+         (global.get $procedure-default-value)
          (global.get $procedure-default-value)))
 
    (global $array-default-value
@@ -56,12 +58,14 @@
    
    (func $bgl_make_array_type (export "bgl_make_array_type")
       (param $name (ref $symbol))
+      (param $alloc (ref $procedure))
       (param $fill (ref $procedure))
       (param $ref (ref $procedure))
       (param $set (ref $procedure))
       (result (ref $array-type))
       (struct.new $array-type
          (local.get $name)
+         (local.get $alloc)
          (local.get $fill)
          (local.get $ref)
          (local.get $set)))
@@ -75,6 +79,11 @@
       (param $at (ref $array-type))
       (result (ref $symbol))
       (return (struct.get $array-type $name (local.get $at))))
+
+   (func $BGL_ARRAY_TYPE_ALLOC (export "BGL_ARRAY_TYPE_ALLOC")
+      (param $at (ref $array-type))
+      (result (ref $procedure))
+      (return (struct.get $array-type $alloc (local.get $at))))
 
    (func $BGL_ARRAY_TYPE_FILL (export "BGL_ARRAY_TYPE_FILL")
       (param $at (ref $array-type))

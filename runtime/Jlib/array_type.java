@@ -3,7 +3,7 @@
 /*    -------------------------------------------------------------    */
 /*    Author      :  Manuel Serrano                                    */
 /*    Creation    :  Fri Dec 11 10:54:09 2026                          */
-/*    Last change :  Sat Dec 19 10:16:55 2026 (serrano)                */
+/*    Last change :  Sat Dec 19 14:42:29 2026 (serrano)                */
 /*    Copyright   :  2026 Manuel Serrano                               */
 /*    -------------------------------------------------------------    */
 /*    Implementation of array types                                    */
@@ -22,13 +22,15 @@ import bigloo.symbol;
 /*---------------------------------------------------------------------*/
 public class array_type extends obj {
    public symbol name;
+   public procedure alloc;
    public procedure fill;
    public procedure ref;
    public procedure set;
    
    // constructor
-   public array_type(symbol _name, procedure _fill, procedure _ref, procedure _set) {
+   public array_type(symbol _name, procedure _alloc, procedure _fill, procedure _ref, procedure _set) {
       this.name = _name;
+      this.alloc = _alloc;
       this.fill = _fill;
       this.ref = _ref;
       this.set = _set;

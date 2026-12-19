@@ -3,7 +3,7 @@
 /*    -------------------------------------------------------------    */
 /*    Author      :  Manuel Serrano                                    */
 /*    Creation    :  Sat Mar  5 08:05:01 2016                          */
-/*    Last change :  Wed Dec 16 13:54:13 2026 (serrano)                */
+/*    Last change :  Sat Dec 19 14:47:47 2026 (serrano)                */
 /*    Copyright   :  2016-26 Manuel Serrano                            */
 /*    -------------------------------------------------------------    */
 /*    Bigloo VECTORs                                                   */
@@ -76,7 +76,7 @@ struct bgl_array {
 struct bgl_array_type {
    header_t header;
    union scmobj *name;
-   obj_t (*allocate)(obj_t);
+   obj_t (*alloc)(obj_t);
    obj_t (*copy)(obj_t, obj_t, obj_t);
    obj_t (*fill)(obj_t, obj_t);
    obj_t (*ref)(obj_t, obj_t);
@@ -86,8 +86,8 @@ struct bgl_array_type {
 #define VECTOR_SIZE (sizeof(struct bgl_vector))
 #define TVECTOR_SIZE (sizeof(struct bgl_tvector))
 #define HVECTOR_SIZE (sizeof(struct bgl_hvector))
-#define ARRAY_SIZE (sizeof(struct bgl_array))
-#define ARRAY_TYPE_SIZE (sizeof(struct bgl_array_type))
+#define BGL_ARRAY_SIZE (sizeof(struct bgl_array))
+#define BGL_ARRAY_TYPE_SIZE (sizeof(struct bgl_array_type))
 
 #define VECTOR(o) CVECTOR(o)->vector
 #define TVECTOR(tv) CREF(tv)->tvector
@@ -448,7 +448,7 @@ BGL_RUNTIME_DECL obj_t alloc_hvector(int, int, int);
 #endif
 
 #define BGL_ARRAY_TYPE_NAME(at) ((obj_t)(BGL_ARRAY_TYPE(at).name))
-#define BGL_ARRAY_TYPE_ALLOCATE(at) ((obj_t)(BGL_ARRAY_TYPE(at).allocate))
+#define BGL_ARRAY_TYPE_ALLOC(at) ((obj_t)(BGL_ARRAY_TYPE(at).alloc))
 #define BGL_ARRAY_TYPE_COPY(at) ((obj_t)(BGL_ARRAY_TYPE(at).copy))
 #define BGL_ARRAY_TYPE_FILL(at) ((obj_t)(BGL_ARRAY_TYPE(at).fill))
 #define BGL_ARRAY_TYPE_REF(at) ((obj_t)(BGL_ARRAY_TYPE(at).ref))
