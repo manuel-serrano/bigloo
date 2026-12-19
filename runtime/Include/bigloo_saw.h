@@ -1,9 +1,9 @@
 /*=====================================================================*/
-/*    .../prgm/project/bigloo/wasm/runtime/Include/bigloo_saw.h        */
+/*    .../prgm/project/bigloo/5.0.x/runtime/Include/bigloo_saw.h       */
 /*    -------------------------------------------------------------    */
 /*    Author      :  Manuel Serrano                                    */
 /*    Creation    :  Sat Mar  5 08:05:01 2016                          */
-/*    Last change :  Mon Feb  2 13:46:40 2026 (serrano)                */
+/*    Last change :  Sat Dec 19 15:30:37 2026 (serrano)                */
 /*    Copyright   :  2016-26 Manuel Serrano                            */
 /*    -------------------------------------------------------------    */
 /*    Bigloo SAW                                                       */
@@ -150,6 +150,10 @@ extern void bgl_saw_gc();
 #define BGL_RTL_MAKEBOX(v) MAKE_YOUNG_CELL(v)
 #define BGL_RTL_BOXREF(r) CELL_REF(r)
 #define BGL_RTL_BOXSET(r,v) CELL_SET(r,v)
+#define BGL_RTL_AALLOC(ty,ti,sz,at) BGL_MAKE_ARRAY(ty,ti,at,sz)
+#define BGL_RTL_ALENGTH(ar) 
+#define BGL_RTL_AREF(ty,o,i) BGL_ARRAY_REF(ty,o,i)
+#define BGL_RTL_ASET(ty,o,i,v) BGL_ARRAY_SET(ty,o,i,v)
 
 /* #define BGL_RTL_PUSH_ENV_EXIT(env, _xit, _ser) \                    */
 /*    exitd.exit  = _xit; \                                            */

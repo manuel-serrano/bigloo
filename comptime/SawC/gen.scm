@@ -425,6 +425,18 @@
 (define-method (gen-fun-name fun::rtl_vlength) ;()
    (vfun-name "VLENGTH" (rtl_vlength-type fun)) )
 
+(define-method (gen-fun-name fun::rtl_aalloc) ;()
+   (display "BGL_RTL_AALLOC"))
+
+(define-method (gen-fun-name fun::rtl_aref) ;()
+   (display "BGL_RTL_AREF"))
+
+(define-method (gen-fun-name fun::rtl_aset) ;()
+   (display "BGL_RTL_ASET"))
+
+(define-method (gen-fun-name fun::rtl_alength) ;()
+   (display "BGL_RTL_ALENGTH"))
+
 ; To add some readability on generated code
 (define (no-name fun::rtl_fun);()
    (if (not *inline-simple-macros*) (gen-upcase fun)) )
@@ -490,12 +502,28 @@
 (define-method (gen-prefix fun::rtl_vlength) ;()
    (vextra (rtl_vlength-type fun)) )
 
+(define (aextra type::type)
+   (display* (type-name type) ", "))
+   
+(define-method (gen-prefix fun::rtl_aalloc) ;()
+   (aextra (rtl_aalloc-vtype fun))
+   (aextra (rtl_aalloc-type fun)))
+
+(define-method (gen-prefix fun::rtl_aref) ;()
+   (aextra (rtl_aref-vtype fun)))
+
+(define-method (gen-prefix fun::rtl_aset) ;()
+   (aextra (rtl_aset-vtype fun)))
+
+(define-method (gen-prefix fun::rtl_alength) ;()
+   (aextra (rtl_alength-vtype fun)))
+
 (define-method (gen-prefix fun::rtl_cast) ;()
    (display (make-typed-declaration (rtl_cast-totype fun) ""))
-   (display ", ") )
+   (display ", "))
 
 (define-method (gen-prefix fun::rtl_cast_null) ;()
-   (display (make-typed-declaration (rtl_cast_null-type fun) "")) )
+   (display (make-typed-declaration (rtl_cast_null-type fun) "")))
 
 ;;
 ;; Type
