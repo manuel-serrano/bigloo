@@ -3,7 +3,7 @@
 ;*    -------------------------------------------------------------    */
 ;*    Author      :  Hubert Gruniaux                                   */
 ;*    Creation    :  Sat Sep 14 08:29:47 2024                          */
-;*    Last change :  Fri Dec 18 18:13:20 2026 (serrano)                */
+;*    Last change :  Sat Dec 19 06:50:54 2026 (serrano)                */
 ;*    Copyright   :  2024-26 Manuel Serrano                            */
 ;*    -------------------------------------------------------------    */
 ;*    Wasm code generation                                             */
@@ -18,6 +18,7 @@
 	    "Tools/location.sch")
    
    (import type_type
+           type_cache
 	   ast_var
 	   ast_node
 	   ast_env
@@ -50,6 +51,7 @@
    
    (export (wasm-gen b::wasm v::global)
 	   (wasm-type t::type #!key nullable)
+           (wasm-item-type-array-name t::type)
 	   (wasm-slot-type ::type)
 	   (wasm-default-value t::type)
 	   (wasm-vector-type t::type)
@@ -374,6 +376,12 @@
 		     `(ref ,(wasm-sym (symbol->string id)))))))))))
 
 ;*---------------------------------------------------------------------*/
+;*    wasm-item-type-array-name ...                                    */
+;*---------------------------------------------------------------------*/
+(define (wasm-item-type-array-name t::type)
+   (symbol-append '$ (wasm-type t) '*))
+
+;*---------------------------------------------------------------------*/
 ;*    wasm-slot-type ...                                               */
 ;*---------------------------------------------------------------------*/
 (define (wasm-slot-type t::type)
@@ -514,7 +522,11 @@
                     ((isa? ty tvec)
                      `(array.new_fixed ,(wasm-vector-type ty) 0))
                     ((isa? ty tarray)
-                     '(global.get $array-default-value))
+                     (with-access::tarray ty (item id module)
+                        `(struct.new ,(wasm-vector-type ty)
+                            (global.get ,(wasm-sym (global-name (find-global/module (get-genv) id module))))
+                            (array.new_fixed
+                               ,(wasm-item-type-array-name item) 0))))
                     ((foreign-type? ty)
                      '(global.get $externref-default-value))
                     (else
@@ -530,7 +542,7 @@
       ((tvec? vtype)
        (get-ref-tvector-type (tvec-item-type vtype)))
       ((isa? vtype tarray)
-       (with-access::tarray vtype (id) (symbol-append '$ id)))
+       (string->symbol (string-append "$" (type-name vtype))))
       (else
        (error "wwasm-vector-type" "Illegal vector type" (shape vtype)))))
 
@@ -1131,32 +1143,54 @@
 ;*    flat ...                                                         */
 ;*---------------------------------------------------------------------*/
 (define (flat al ldef)
-  (define (walk al i r)
-    (cond
-      ((null? al) (reverse! r))
-      ((=fx i (caar al)) (walk (cdr al) (+fx i 1) (cons (cdar al) r)))
-      ((>fx i (caar al)) (walk (cdr al) i r))
-      (else (walk al (+fx i 1) (cons ldef r)))))
-  (walk al (caar al) '()))
+   (define (walk al i r)
+      (cond
+         ((null? al) (reverse! r))
+         ((=fx i (caar al)) (walk (cdr al) (+fx i 1) (cons (cdar al) r)))
+         ((>fx i (caar al)) (walk (cdr al) i r))
+         (else (walk al (+fx i 1) (cons ldef r)))))
+   (walk al (caar al) '()))
 
+;*---------------------------------------------------------------------*/
+;*    gen-expr ::rtl_loadfun ...                                       */
+;*---------------------------------------------------------------------*/
 (define-method (gen-expr fun::rtl_loadfun args)
-  (with-fun-loc fun
-    `(ref.func ,(wasm-sym (global-name (rtl_loadfun-var fun))))))
+   (with-fun-loc fun
+      `(ref.func ,(wasm-sym (global-name (rtl_loadfun-var fun))))))
 
+;*---------------------------------------------------------------------*/
+;*    cast-to-i32-if-needed ...                                        */
+;*---------------------------------------------------------------------*/
 (define (cast-to-i32-if-needed reg)
-  (if (eq? (wasm-typeof-arg reg) 'i64)
-    `(i32.wrap_i64 ,(gen-reg reg))
-    (gen-reg reg)))
+   (if (eq? (wasm-typeof-arg reg) 'i64)
+       `(i32.wrap_i64 ,(gen-reg reg))
+       (gen-reg reg)))
 
+;*---------------------------------------------------------------------*/
+;*    gen-expr ::rtl_valloc ...                                        */
+;*---------------------------------------------------------------------*/
 (define-method (gen-expr fun::rtl_valloc args)
-  (with-access::rtl_valloc fun (type vtype)
-    (with-fun-loc fun
-      `(array.new ,(wasm-vector-type vtype)
-	,(if (isa? vtype tvec)
-	     (with-access::tvec vtype (item-type)
-		(wasm-default-value item-type))
-	     (wasm-default-value vtype))
-        ,(cast-to-i32-if-needed (car args))))))
+   (with-access::rtl_valloc fun (type vtype)
+      (with-fun-loc fun
+         `(array.new ,(wasm-vector-type vtype)
+             ,(if (isa? vtype tvec)
+                  (with-access::tvec vtype (item-type)
+                     (wasm-default-value item-type))
+                  (wasm-default-value vtype))
+             ,(cast-to-i32-if-needed (car args))))))
+
+;*---------------------------------------------------------------------*/
+;*    gen-expr ::rtl_aalloc ...                                        */
+;*---------------------------------------------------------------------*/
+(define-method (gen-expr fun::rtl_aalloc args)
+   (with-access::rtl_aalloc fun (type vtype)
+      (with-access::tarray vtype (id module)
+         (with-fun-loc fun
+            `(struct.new ,(wasm-vector-type vtype)
+                (global.get ,(wasm-sym (global-name (find-global/module (get-genv) id module))))
+                (array.new ,(wasm-item-type-array-name type)
+                   ,(wasm-default-value type)
+                   ,(cast-to-i32-if-needed (car args))))))))
 
 ;*---------------------------------------------------------------------*/
 ;*    as-vector ...                                                    */
@@ -1171,7 +1205,7 @@
 ;*    gen-expr ::rtl_vref ...                                          */
 ;*---------------------------------------------------------------------*/
 (define-method (gen-expr fun::rtl_vref args)
-   ; Bigloo generate 64-bit indices, but Wasm expect 32-bit indices,
+   ;; Bigloo generates 64-bit indices, but Wasm expects 32-bit indices,
    ;; thus the i32.wrap_i64.
    (with-access::rtl_vref fun (type vtype)
       (let ((vec-type (wasm-vector-type vtype)))
@@ -1189,19 +1223,71 @@
 		   `(ref.cast ,(wasm-type type) ,array-code))
 		(with-fun-loc fun array-code))))))
 
+;*---------------------------------------------------------------------*/
+;*    gen-expr ::rtl_vset ...                                          */
+;*---------------------------------------------------------------------*/
 (define-method (gen-expr fun::rtl_vset args)
-  ; Bigloo generate 64-bit indices, but Wasm expect 32-bit indices, thus the i32.wrap_i64.
-  (with-access::rtl_vset fun (type vtype)
-    (let ((vec-type (wasm-vector-type vtype)))
-      (with-fun-loc fun
-        `(array.set ,vec-type 
-          ,(as-vector (car args) vtype)
-          ,(cast-to-i32-if-needed (cadr args))
-          ,@(gen-args (cddr args)))))))
+   ;; Bigloo generates 64-bit indices, but Wasm expects 32-bit indices,
+   ;; thus the i32.wrap_i64.
+   (with-access::rtl_vset fun (type vtype)
+      (let ((vec-type (wasm-vector-type vtype)))
+         (with-fun-loc fun
+            `(array.set ,vec-type 
+                ,(as-vector (car args) vtype)
+                ,(cast-to-i32-if-needed (cadr args))
+                ,@(gen-args (cddr args)))))))
 
+;*---------------------------------------------------------------------*/
+;*    gen-expr ::rtl_vlength ...                                       */
+;*---------------------------------------------------------------------*/
 (define-method (gen-expr fun::rtl_vlength args)
-  (with-fun-loc fun
-    `(i64.extend_i32_u (array.len ,@(gen-args args)))))
+   (with-fun-loc fun
+      `(i64.extend_i32_u (array.len ,@(gen-args args)))))
+
+;*---------------------------------------------------------------------*/
+;*    as-array ...                                                     */
+;*---------------------------------------------------------------------*/
+(define (as-array arg vtype::type)
+   (gen-reg arg))
+;;;    (if (or (eq? (type-id vtype) 'vector) (isa? vtype tvec))
+;;;        (gen-reg arg)
+;;;        (let ((vec-type (wasm-vector-type vtype)))
+;;; 	  `(ref.cast (ref ,vec-type) ,(gen-reg arg)))))
+
+;*---------------------------------------------------------------------*/
+;*    gen-expr ::rtl_aref ...                                          */
+;*---------------------------------------------------------------------*/
+(define-method (gen-expr fun::rtl_aref args)
+   (with-access::rtl_aref fun (type vtype)
+      (let ((array-code 
+               `(array.get ,(wasm-item-type-array-name type)
+                   (struct.get ,(wasm-vector-type vtype) ,(wasm-sym "elements")
+                      ,(as-array (car args) vtype))
+                   ,(cast-to-i32-if-needed (cadr args)))))
+         (with-fun-loc fun array-code))))
+
+;*---------------------------------------------------------------------*/
+;*    gen-expr ::rtl_aset ...                                          */
+;*---------------------------------------------------------------------*/
+(define-method (gen-expr fun::rtl_aset args)
+   (with-access::rtl_aset fun (type vtype)
+      (let ((vec-type (wasm-vector-type vtype)))
+         (with-fun-loc fun
+            `(array.set ,(wasm-item-type-array-name type)
+                (struct.get ,(wasm-vector-type vtype) ,(wasm-sym "elements")
+                   ,(as-array (car args) vtype))
+                ,(cast-to-i32-if-needed (cadr args))
+                ,@(gen-args (cddr args)))))))
+
+;*---------------------------------------------------------------------*/
+;*    gen-expr ::rtl_alength ...                                       */
+;*---------------------------------------------------------------------*/
+(define-method (gen-expr fun::rtl_alength args)
+   (with-fun-loc fun
+      `(i64.extend_i32_u
+          (array.len
+             (struct.get ,(wasm-vector-type *array*) ,(wasm-sym "elements")
+                ,@(gen-args args))))))
 
 ;*---------------------------------------------------------------------*/
 ;*    emit-wasm-atom-value ...                                         */

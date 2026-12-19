@@ -3,7 +3,7 @@
 ;*    -------------------------------------------------------------    */
 ;*    Author      :  manuel serrano                                    */
 ;*    Creation    :  Mon Apr 27 17:49:14 2026                          */
-;*    Last change :  Sat Dec  5 19:35:40 2026 (serrano)                */
+;*    Last change :  Sat Dec 19 08:35:03 2026 (serrano)                */
 ;*    Copyright   :  2026 manuel serrano                               */
 ;*    -------------------------------------------------------------    */
 ;*    Testing Objects and Classes                                      */
@@ -84,6 +84,12 @@
    :result #f)
 
 (define-test class-nil (isa? (class-nil Point) Point)
+   :result #t)
+
+(define-test class-nil (isa? (class-nil Point3d) Point)
+   :result #t)
+
+(define-test class-nil (isa? (class-nil Point3d) Point3d)
    :result #t)
 
 (define-test with-access

@@ -531,18 +531,15 @@
    (code! me '(invokevirtual papply)) )
 
 ;;
-;; Vectors
+;; Vectors & Arrays
 ;;
-(define-method (gen-args-gen-fun fun::rtl_vref me args)
-   (if (isa? (rtl_vref-vtype fun) tarray)
-       (begin
-          (gen-expr me (car args))
-          (load-field me (tarray->jarray (rtl_vref-vtype fun))
-             (rtl_vref-vtype fun) "elements")
-          (gen-expr me (cadr args))
-          (out-line me fun)
-          (gen-fun-with-args fun me args))
-       (call-next-method)))
+(define-method (gen-args-gen-fun fun::rtl_aref me args)
+   (gen-expr me (car args))
+   (load-field me (tarray->jarray (rtl_aref-vtype fun))
+      (rtl_aref-vtype fun) "elements")
+   (gen-expr me (cadr args))
+   (out-line me fun)
+   (gen-fun-with-args fun me args))
    
 (define-method (gen-fun fun::rtl_vref me);
    (let ((ty (compile-type me (rtl_vref-type fun))))
@@ -556,17 +553,14 @@
                    ((double) '(daload))
                    (else '(aaload))))))
 
-(define-method (gen-args-gen-fun fun::rtl_vset me args)
-   (if (isa? (rtl_vset-vtype fun) tarray)
-       (begin
-          (gen-expr me (car args))
-          (load-field me (tarray->jarray (rtl_vset-vtype fun))
-             (rtl_vset-vtype fun) "elements")
-          (gen-expr me (cadr args))
-          (gen-expr me (caddr args))
-          (out-line me fun)
-          (gen-fun-with-args fun me args))
-       (call-next-method)))
+(define-method (gen-args-gen-fun fun::rtl_aset me args)
+   (gen-expr me (car args))
+   (load-field me (tarray->jarray (rtl_aset-vtype fun))
+      (rtl_aset-vtype fun) "elements")
+   (gen-expr me (cadr args))
+   (gen-expr me (caddr args))
+   (out-line me fun)
+   (gen-fun-with-args fun me args))
    
 (define-method (gen-fun fun::rtl_vset me);
    (let ((ty (compile-type me (rtl_vset-type fun))))
@@ -581,17 +575,20 @@
 		   (else '(aastore))))
       'no-value))
 
+(define-method (gen-args-gen-fun fun::rtl_alength me args);
+   (gen-expr me (car args))
+   (load-field me (tarray->jarray (rtl_alength-vtype fun))
+      (rtl_alength-vtype fun) "elements")
+   (code! me '(arraylength)))
+   
 (define-method (gen-fun fun::rtl_vlength me);
-   (code! me '(arraylength)) )
+   (code! me '(arraylength)))
 
-(define-method (gen-args-gen-fun fun::rtl_valloc me args);
-   (if (isa? (rtl_valloc-vtype fun) tarray)
-       (begin
-          (out-line me fun)
-          (newarray me (rtl_valloc-vtype fun)
-             (lambda () (for-each (lambda (a) (gen-expr me a)) args))
-             (newarray-constr me (rtl_valloc-vtype fun))))
-       (call-next-method)))
+(define-method (gen-args-gen-fun fun::rtl_aalloc me args);
+   (out-line me fun)
+   (newarray me (rtl_aalloc-vtype fun)
+      (lambda () (for-each (lambda (a) (gen-expr me a)) args))
+      (newarray-constr me (rtl_aalloc-vtype fun))))
 
 (define-method (gen-fun fun::rtl_valloc me);
    (let ((ty (compile-type me (rtl_valloc-type fun))))

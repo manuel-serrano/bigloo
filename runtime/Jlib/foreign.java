@@ -3,7 +3,7 @@
 /*    -------------------------------------------------------------    */
 /*    Author      :  Manuel Serrano                                    */
 /*    Creation    :  Mon Feb  2 13:01:18 2026                          */
-/*    Last change :  Fri Dec 18 16:19:36 2026 (serrano)                */
+/*    Last change :  Sat Dec 19 10:16:28 2026 (serrano)                */
 /*    Copyright   :  2026 Manuel Serrano                               */
 /*    -------------------------------------------------------------    */
 /*    Java global interface file                                       */
@@ -4124,8 +4124,9 @@ public final class foreign {
    //////
    public static array_type bgl_make_array_type(symbol name,
                                                 procedure fill,
-                                                procedure ref) {
-      return new array_type(name, fill, ref);
+                                                procedure ref,
+                                                procedure set) {
+      return new array_type(name, fill, ref, set);
    }
 
    public static symbol BGL_ARRAY_TYPE_NAME(array_type at) {
@@ -4138,6 +4139,10 @@ public final class foreign {
    
    public static Object BGL_ARRAY_TYPE_REF(array_type at) {
       return at.ref;
+   }
+   
+   public static Object BGL_ARRAY_TYPE_SET(array_type at) {
+      return at.set;
    }
    
    public static array_type BGL_ARRAY_ATYPE(array a) {

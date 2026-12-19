@@ -6,6 +6,7 @@
 	   type_env
 	   type_cache
            type_array
+           foreign_jtype
 	   tools_shape
 	   object_class
 	   object_slots

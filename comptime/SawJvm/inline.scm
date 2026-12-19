@@ -2,6 +2,7 @@
    (import type_type
            type_array        
 	   type_env
+           foreign_jtype
            ast_var
            ast_node
            engine_param

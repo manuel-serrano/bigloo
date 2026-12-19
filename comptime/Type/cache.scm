@@ -3,7 +3,7 @@
 ;*    -------------------------------------------------------------    */
 ;*    Author      :  Manuel Serrano                                    */
 ;*    Creation    :  Wed Jan 18 11:28:43 1995                          */
-;*    Last change :  Fri Dec 18 18:09:33 2026 (serrano)                */
+;*    Last change :  Sat Dec 19 09:21:27 2026 (serrano)                */
 ;*    Copyright   :  1995-2026 Manuel Serrano, see LICENSE file        */
 ;*    -------------------------------------------------------------    */
 ;*    A small type cache to avoid to many lookup in Tenv.              */
@@ -66,6 +66,7 @@
 	   *keyword*
 	   *vector*
            *array*
+           *array-type*
 	   *hvectors*
 	   *s8vector*
 	   *u8vector*

@@ -3,7 +3,7 @@
 ;*    -------------------------------------------------------------    */
 ;*    Author      :  Bernard Serpette                                  */
 ;*    Creation    :  Mon Dec  8 10:40:16 2003                          */
-;*    Last change :  Fri Dec 18 08:31:14 2026 (serrano)                */
+;*    Last change :  Sat Dec 19 06:56:12 2026 (serrano)                */
 ;*    Copyright   :  2026 Manuel Serrano                               */
 ;*    -------------------------------------------------------------    */
 ;*    Generating jas code                                              */
@@ -21,6 +21,7 @@
 	    type_cache
 	    type_env
             type_array
+            foreign_jtype
 	    ast_node
 	    ast_var
 	    ast_env

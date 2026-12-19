@@ -3,7 +3,7 @@
 ;*    -------------------------------------------------------------    */
 ;*    Author      :  Manuel Serrano                                    */
 ;*    Creation    :  Mon Mar 27 09:38:41 1995                          */
-;*    Last change :  Fri Dec 18 10:35:23 2026 (serrano)                */
+;*    Last change :  Sat Dec 19 10:16:04 2026 (serrano)                */
 ;*    -------------------------------------------------------------    */
 ;*    Typed Arrays (array replacement).                                */
 ;*=====================================================================*/
@@ -41,7 +41,7 @@
 	    __evenv
 	    __bit)
 
-   (extern ($make-array-type::array-type (::symbol ::procedure ::procedure)
+   (extern ($make-array-type::array-type (::symbol ::procedure ::procedure ::procedure)
               "bgl_make_array_type")
            (macro $array-type?::bool (::obj)
 		  "BGL_ARRAY_TYPEP")
@@ -53,9 +53,7 @@
                   "BGL_ARRAYOFP")
            (macro $array-atype::array-type (::array)
                   "BGL_ARRAY_ATYPE")
-           (macro $array-atype-set!::void (::array ::array-type)
-                  "BGL_ARRAY_ATYPE_SET")
-           (macro $array-length::long (::array)
+            (macro $array-length::long (::array)
                   "BGL_ARRAY_LENGTH")
            (macro $array-type-fill::obj (::array-type)
                   "BGL_ARRAY_TYPE_FILL")
@@ -71,7 +69,7 @@
                  "BGL_ARRAY_TYPE_NAME")
 	      (method static $array?::bool (::obj)
                  "BGL_ARRAYP")
-              (method static $make-array-type::array-type (::symbol ::procedure ::procedure)
+              (method static $make-array-type::array-type (::symbol ::procedure ::procedure ::procedure)
                  "bgl_make_array_type")
               (method static $array-of?::bool (::array ::array-type)
                  "BGL_ARRAYOFP")
@@ -96,11 +94,13 @@
             (inline array-of?::bool ::array ::array-type)
             (inline is-array-of?::bool ::obj ::array-type)
             (inline array-type::array-type ::array)
-            (inline array-type-set!::obj ::array ::array-type)
 	    (inline array-length::long ::array)
             (array-fill!::array ::array ::obj)
             (array-ref::obj ::array ::long)
-            (array-set!::obj ::array ::long ::obj))
+            (array-set!::obj ::array ::long ::obj)
+            (array->vector::vector ::array)
+            (vector->array::array ::vector ::array-type)
+            (quote-vector->array::array ::vector ::array-type))
 
    (pragma  ($array? (predicate-of array) no-cfa-top nesting)
 	    ($array-length side-effect-free no-cfa-top nesting args-safe)))
@@ -120,7 +120,7 @@
            fill::procedure
            ref::procedure
            set::procedure)
-   ($make-array-type id fill ref))
+   ($make-array-type id fill ref set))
 
 ;*---------------------------------------------------------------------*/
 ;*    array? ...                                                       */
@@ -153,12 +153,6 @@
    ($array-atype arr))
 
 ;*---------------------------------------------------------------------*/
-;*    array-type-set! ...                                              */
-;*---------------------------------------------------------------------*/
-(define-inline (array-type-set!::obj arr::array at::array-type)
-   ($array-atype-set! arr at))
-
-;*---------------------------------------------------------------------*/
 ;*    array-length ...                                                 */
 ;*---------------------------------------------------------------------*/
 (define-inline (array-length::long arr::array)
@@ -181,3 +175,41 @@
 ;*---------------------------------------------------------------------*/
 (define (array-set! arr::array index::long obj::obj)
    (($array-type-set ($array-atype arr)) arr index obj))
+
+;*---------------------------------------------------------------------*/
+;*    array->vector ...                                                */
+;*---------------------------------------------------------------------*/
+(define (array->vector::vector arr::array)
+   (let* ((len (array-length arr))
+          (v (make-vector len)))
+      (let loop ((i 0))
+         (if (=fx i len)
+             v
+             (begin
+                (vector-set! v i (array-ref arr i))
+                (loop (+fx i 1)))))))
+   
+;*---------------------------------------------------------------------*/
+;*    vector->array ...                                                */
+;*---------------------------------------------------------------------*/
+(define (vector->array::array vec::vector at::array-type)
+   (let* ((len (vector-length vec))
+          (arr '(($array-type-alloc) len)))
+      (let loop ((i 0))
+         (if (=fx i len)
+             arr
+             (begin
+                (array-set! arr i (vector-ref vec i))
+                (loop (+fx i 1)))))))
+
+;*---------------------------------------------------------------------*/
+;*    quote-vector->array ...                                          */
+;*---------------------------------------------------------------------*/
+(define (quote-vector->array::array v::vector at::array-type)
+   (vector->array v at))
+
+
+
+
+
+   

@@ -3,7 +3,7 @@
 ;*    -------------------------------------------------------------    */
 ;*    Author      :  Manuel Serrano                                    */
 ;*    Creation    :  Thu Apr 25 14:20:42 1996                          */
-;*    Last change :  Fri Sep 11 14:48:42 2026 (serrano)                */
+;*    Last change :  Sat Dec 19 07:27:32 2026 (serrano)                */
 ;*    -------------------------------------------------------------    */
 ;*    The `object' library                                             */
 ;*    -------------------------------------------------------------    */
@@ -805,12 +805,16 @@
 (define (class-nil-init! class)
    (let ((proc ($class-nil-fun class)))
       (if (class-wide? class)
-	  (let* ((super (class-super class))
-		 (o ((class-allocator super)))
-		 (wo ((class-allocator class))))
-	     ($class-nil-set! class wo)
-	     (proc wo)
-	     wo)
+          (let* ((super (class-super class))
+                 (alloc (class-allocator class)))
+             ;; see allocate-instance, the compiler is using an old
+             ;; object allocation schema with an allocator that takes
+             ;; one argument.
+             (let* ((o ((class-allocator super)))
+                    (wo (if (=fx (procedure-arity alloc) 0) (alloc) (alloc o))))
+                ($class-nil-set! class wo)
+                (proc wo)
+                wo))
 	  (let ((o ((class-allocator class))))
 	     ($class-nil-set! class o)
 	     (proc o)

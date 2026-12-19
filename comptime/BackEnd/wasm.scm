@@ -3,7 +3,7 @@
 ;*    -------------------------------------------------------------    */
 ;*    Author      :  Hubert Gruniaux                                   */
 ;*    Creation    :  Thu Aug 29 16:30:13 2024                          */
-;*    Last change :  Fri Dec 18 18:32:24 2026 (serrano)                */
+;*    Last change :  Sat Dec 19 07:22:41 2026 (serrano)                */
 ;*    Copyright   :  2024-26 Hubert Gruniaux and Manuel Serrano        */
 ;*    -------------------------------------------------------------    */
 ;*    Bigloo WASM backend driver                                       */
@@ -902,7 +902,7 @@ esac")
    (define (pp-args l depth)
       (for-each (lambda (n)
 		   (newline)
-		   (pp n (+fx depth 1)))
+                   (pp n (+fx depth 1)))
 	 l))
 
    (define (char-visible? c)
@@ -1255,21 +1255,18 @@ esac")
 ;*---------------------------------------------------------------------*/
 (define (emit-array-types array-list)
    
-   (define (item-type-array-name item)
-      (symbol-append '$ (wasm-type item) '*))
-   
    (define (emit-array-type array)
       (with-access::tarray array (item)
          (let ((name (type-name array)))
             (list
-               `(type ,(item-type-array-name item)
+               `(type ,(wasm-item-type-array-name item)
                    (array (mut ,(wasm-type item))))
                `(type ,(wasm-sym name)
                    (sub $array
                       (struct
                          (field $atype (ref $array-type))
                          ;;(field $elements (array (mut ,(wasm-type item))))
-                         (field $elements (ref ,(item-type-array-name item))))))))))
+                         (field $elements (ref ,(wasm-item-type-array-name item))))))))))
    
    (append-map emit-array-type array-list))
 
@@ -1282,7 +1279,8 @@ esac")
    (let ((init (find-global (get-genv) 'bigloo-initialized! '__param)))
       (when init (set-variable-name! init)))
    
-   (let ((globals '()))
+   (let ((globals '())
+         (tarray-globals '()))
       (let ((cnst-init (get-cnst-table)))
 	 (set! globals
 	    (cons 
@@ -1292,7 +1290,7 @@ esac")
 		      (global.get $BUNSPEC)
 		      (i32.const ,(get-cnst-offset))))
 	       globals)))
-      
+
       (for-each-global! (get-genv)
 	 (lambda (global)
 	    (when (and (require-prototype? global)
@@ -1300,9 +1298,11 @@ esac")
 		       (not (require-import? global)))
 	       (let ((prototype (emit-prototype (global-value global) global)))
 		  (when prototype
-		     (set! globals (cons prototype globals)))))))
+                     (if (eq? (global-type global) *array-type*)
+                         (set! tarray-globals (cons prototype tarray-globals))
+                         (set! globals (cons prototype globals))))))))
       
-      (append globals (emit-wasm-eval-accessors))))
+      (append tarray-globals globals (emit-wasm-eval-accessors))))
 
 ;*---------------------------------------------------------------------*/
 ;*    emit-elements ...                                                */
@@ -1355,13 +1355,21 @@ esac")
    (with-access::variable variable (type id name pragma)
       (set-variable-name! variable)
       ;; TODO: for now, all global variables are mutable...
-      `(global 
-	  ,(wasm-sym name)
-	  ,@(if (eq? (global-import variable) 'export)
-		`((export ,(global-name variable)))
-		'())
-	  (mut ,(wasm-type type))
-	  ,(wasm-default-value type))))
+      (if (isa? type tarray)
+          `(global 
+              ,(wasm-sym name)
+              ,@(if (eq? (global-import variable) 'export)
+                    `((export ,(global-name variable)))
+                    '())
+              (mut ,(wasm-type type :nullable #t))
+              (ref.null ,(wasm-vector-type type)))
+          `(global 
+              ,(wasm-sym name)
+              ,@(if (eq? (global-import variable) 'export)
+                    `((export ,(global-name variable)))
+                    '())
+              (mut ,(wasm-type type))
+              ,(wasm-default-value type)))))
 
 ;*---------------------------------------------------------------------*/
 ;*    emit-cnsts ...                                                   */

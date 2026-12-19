@@ -3,7 +3,7 @@
 ;*    -------------------------------------------------------------    */
 ;*    Author      :  Manuel Serrano                                    */
 ;*    Creation    :  Wed Jun  5 10:52:20 1996                          */
-;*    Last change :  Fri Dec  4 13:36:00 2026 (serrano)                */
+;*    Last change :  Sat Dec 19 13:08:10 2026 (serrano)                */
 ;*    Copyright   :  1996-2026 Manuel Serrano, see LICENSE file        */
 ;*    -------------------------------------------------------------    */
 ;*    The class clause handling                                        */
@@ -209,6 +209,14 @@
 				      (sholderid (global-id sholder))
 				      (sholdermodule (global-module sholder)))
 				  `(@ ,sholderid ,sholdermodule))))
+                    (allocator (cond
+                                  ((wide-class? class)
+                                   (classgen-widen-anonymous class))
+                                  (else
+                                   ;; generator an allocator even for
+                                   ;; abstract class in order to be able
+                                   ;; to build the nil instance
+                                   (classgen-allocate-anonymous class))))
 		    (decl `(define ,(global-id holder)
 			      ((@ register-class! __object)
 			       ;; class id
@@ -223,14 +231,7 @@
 			       ,(unless (tclass-abstract? class)
 				   (classgen-make-anonymous class))
 			       ;; allocator
-			       ,(cond
-				   ((wide-class? class)
-				    (classgen-widen-anonymous class))
-				   (else
-				    ;; generator an allocator even for
-				    ;; abstract class in order to be able
-				    ;; to build the nil instance
-				    (classgen-allocate-anonymous class)))
+			       ,allocator
 			       ;; constructor
 			       ,(find-class-constructor class)
 			       ;; nil

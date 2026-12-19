@@ -527,29 +527,43 @@
 ;;
 (define-method (node->rtl::area e::valloc) ; ()
    (with-access::valloc e (expr* ftype type)
-      (call* e (instantiate::rtl_valloc (type ftype) (vtype (get-type e #f)))
-	     expr* )))
+      (let ((x (if (isa? type tarray)
+                   (instantiate::rtl_aalloc
+                      (type ftype) (vtype (get-type e #f)))
+                   (instantiate::rtl_valloc
+                      (type ftype) (vtype (get-type e #f))))))
+         (call* e x expr*))))
 
 ;;
 (define-method (node->rtl::area e::vref) ; ()
    (with-access::vref e (expr* ftype vtype)
-      (if (and (eq? vtype *vector*) (not (eq? ftype *obj*)))
+      (cond
+         ((and (eq? vtype *vector*) (not (eq? ftype *obj*)))
           ;; requires an explicit cast
           (node->rtl (instantiate::cast
                         (type ftype)
-                        (arg (duplicate::vref e (ftype *obj*)))))
-          (call* e (instantiate::rtl_vref (type ftype) (vtype vtype)) expr*))))
+                        (arg (duplicate::vref e (ftype *obj*))))))
+         ((isa? vtype tarray)
+          (call* e (instantiate::rtl_aref (type ftype) (vtype vtype)) expr*))
+         (else
+          (call* e (instantiate::rtl_vref (type ftype) (vtype vtype)) expr*)))))
 
 ;;
 (define-method (node->rtl::area e::vset!) ; ()
    (with-access::vset! e (expr* ftype vtype)
-      (link (call* e (instantiate::rtl_vset (type ftype) (vtype vtype)) expr*)
-	    (single #f (instantiate::rtl_nop)) )))
+      (let ((x (if (isa? vtype tarray)
+                   (call* e (instantiate::rtl_aset
+                               (type ftype) (vtype vtype)) expr*)
+                   (call* e (instantiate::rtl_vset
+                               (type ftype) (vtype vtype)) expr*))))
+         (link x (single #f (instantiate::rtl_nop))))))
 
 ;;
 (define-method (node->rtl::area e::vlength) ; ()
    (with-access::vlength e (expr* ftype vtype)
-      (call* e (instantiate::rtl_vlength (type ftype) (vtype vtype)) expr*) ))
+      (if (isa? vtype tarray)
+          (call* e (instantiate::rtl_alength (type ftype) (vtype vtype)) expr*)
+          (call* e (instantiate::rtl_vlength (type ftype) (vtype vtype)) expr*))))
 
 ;;
 (define-method (node->rtl::area e::instanceof) ; ()
