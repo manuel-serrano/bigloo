@@ -3,7 +3,7 @@
 ;*    -------------------------------------------------------------    */
 ;*    Author      :  Manuel Serrano                                    */
 ;*    Creation    :  Mon Mar 27 09:38:41 1995                          */
-;*    Last change :  Sat Dec 19 14:42:33 2026 (serrano)                */
+;*    Last change :  Sun Dec 20 06:49:33 2026 (serrano)                */
 ;*    -------------------------------------------------------------    */
 ;*    Typed Arrays (array replacement).                                */
 ;*=====================================================================*/
@@ -47,6 +47,14 @@
 		  "BGL_ARRAY_TYPEP")
            (macro $array-atype-name::symbol (::array-type)
                   "BGL_ARRAY_TYPE_NAME")
+           ($make-array-literal::array-literal (::symbol ::obj)
+              "bgl_make_array_literal")
+           (macro $array-literal?::bool (::obj)
+                  "BGL_ARRAY_LITERALP")
+           (macro $array-literal-name::symbol (::obj)
+                  "BGL_ARRAY_LITERAL_NAME")
+           (macro $array-literal-value::obj (::obj)
+                  "BGL_ARRAY_LITERAL_VALUE")
            (macro $array?::bool (::obj)
 		  "BGL_ARRAYP")
            (macro $array-of?::bool (::array ::array-type)
@@ -69,6 +77,14 @@
 		  "BGL_ARRAY_TYPEP")
               (method static $array-atype-name::symbol (::array-type)
                  "BGL_ARRAY_TYPE_NAME")
+              (method static $make-array-literal::array-literal (::symbol ::obj)
+                 "bgl_make_array_literal")
+              (method static $array-literal?::bool (::obj)
+                 "BGL_ARRAY_LITERALP")
+              (method static $array-literal-name::symbol (::obj)
+                 "BGL_ARRAY_LITERAL_NAME")
+              (method static $array-literal-value::obj (::obj)
+                 "BGL_ARRAY_LITERAL_VALUE")
 	      (method static $array?::bool (::obj)
                  "BGL_ARRAYP")
               (method static $make-array-type::array-type (::symbol ::procedure ::procedure ::procedure ::procedure)
@@ -103,8 +119,7 @@
             (array-ref::obj ::array ::long)
             (array-set!::obj ::array ::long ::obj)
             (array->vector::vector ::array)
-            (vector->array::array ::vector ::array-type)
-            (quote-vector->array::array ::vector ::array-type))
+            (vector->array::array ::vector ::array-type))
 
    (pragma  ($array? (predicate-of array) no-cfa-top nesting)
 	    ($array-length side-effect-free no-cfa-top nesting args-safe)))
@@ -118,13 +133,37 @@
 ;*---------------------------------------------------------------------*/
 ;*    register-array-type! ...                                         */
 ;*---------------------------------------------------------------------*/
-(define (register-array-type!::array-type id::symbol
+(define (register-array-type!::array-type name::symbol
            allocate::procedure
            copy::procedure
            fill::procedure
            ref::procedure
            set::procedure)
-   ($make-array-type id allocate fill ref set))
+   ($make-array-type name allocate fill ref set))
+
+;*---------------------------------------------------------------------*/
+;*    array-literal? ...                                               */
+;*---------------------------------------------------------------------*/
+(define-inline (array-literal?::bool obj)
+   ($array-literal? obj))
+
+;*---------------------------------------------------------------------*/
+;*    make-array-literal ...                                           */
+;*---------------------------------------------------------------------*/
+(define-inline (make-array-literal name::symbol value)
+   ($make-array-literal name value))
+
+;*---------------------------------------------------------------------*/
+;*    array-literal-name ...                                           */
+;*---------------------------------------------------------------------*/
+(define-inline (array-literal-name::symbol al::array-literal)
+   ($array-literal-name al))
+
+;*---------------------------------------------------------------------*/
+;*    array-literal-value ...                                          */
+;*---------------------------------------------------------------------*/
+(define-inline (array-literal-value::symbol al::array-literal)
+   ($array-literal-value al))
 
 ;*---------------------------------------------------------------------*/
 ;*    array? ...                                                       */
@@ -205,15 +244,3 @@
              (begin
                 (array-set! arr i (vector-ref vec i))
                 (loop (+fx i 1)))))))
-
-;*---------------------------------------------------------------------*/
-;*    quote-vector->array ...                                          */
-;*---------------------------------------------------------------------*/
-(define (quote-vector->array::array v::vector at::array-type)
-   (vector->array v at))
-
-
-
-
-
-   

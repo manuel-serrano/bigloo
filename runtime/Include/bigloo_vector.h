@@ -3,7 +3,7 @@
 /*    -------------------------------------------------------------    */
 /*    Author      :  Manuel Serrano                                    */
 /*    Creation    :  Sat Mar  5 08:05:01 2016                          */
-/*    Last change :  Sat Dec 19 14:47:47 2026 (serrano)                */
+/*    Last change :  Sun Dec 20 06:51:58 2026 (serrano)                */
 /*    Copyright   :  2016-26 Manuel Serrano                            */
 /*    -------------------------------------------------------------    */
 /*    Bigloo VECTORs                                                   */
@@ -83,17 +83,25 @@ struct bgl_array_type {
    obj_t (*set)(obj_t, obj_t, obj_t);
 };
 
+struct bgl_array_literal {
+   header_t header;
+   union scmobj *name;
+   union scmobj *value;
+};
+
 #define VECTOR_SIZE (sizeof(struct bgl_vector))
 #define TVECTOR_SIZE (sizeof(struct bgl_tvector))
 #define HVECTOR_SIZE (sizeof(struct bgl_hvector))
 #define BGL_ARRAY_SIZE (sizeof(struct bgl_array))
 #define BGL_ARRAY_TYPE_SIZE (sizeof(struct bgl_array_type))
+#define BGL_ARRAY_LITERAL_SIZE (sizeof(struct bgl_array_literal))
 
 #define VECTOR(o) CVECTOR(o)->vector
 #define TVECTOR(tv) CREF(tv)->tvector
 #define HVECTOR(o) CREF(o)->hvector
 #define BGL_ARRAY(o) CREF(o)->array
 #define BGL_ARRAY_TYPE(o) CREF(o)->array_type
+#define BGL_ARRAY_LITERAL(o) CREF(o)->array_literal
 
 /*---------------------------------------------------------------------*/
 /*    tagging                                                          */
@@ -117,6 +125,7 @@ struct bgl_array_type {
      && (TYPE(v) <= F64VECTOR_TYPE))
 
 #define BGL_ARRAY_TYPEP(o) (POINTERP(o) && (TYPE(o) == ARRAY_TYPE_TYPE))
+#define BGL_ARRAY_LITERALP(o) (POINTERP(o) && (TYPE(o) == ARRAY_LITERAL_TYPE))
 #define BGL_ARRAYP(o) (POINTERP(o) && (TYPE(o) == ARRAY_TYPE))
 #define BGL_ARRAYOFP(o, at) (BGL_ARRAY(o)->type == at)
 
@@ -454,6 +463,9 @@ BGL_RUNTIME_DECL obj_t alloc_hvector(int, int, int);
 #define BGL_ARRAY_TYPE_REF(at) ((obj_t)(BGL_ARRAY_TYPE(at).ref))
 #define BGL_ARRAY_TYPE_SET(at) ((obj_t)(BGL_ARRAY_TYPE(at).set))
 
+#define BGL_ARRAY_LITERAL_NAME(al) ((obj_t)(BGL_ARRAY_TYPE(al).name))
+#define BGL_ARRAY_LITERAL_VALUE(al) ((obj_t)(BGL_ARRAY_TYPE(al).value))
+
 #define BGL_ARRAY_ATYPE(arr) \
    ((obj_t)BGL_ARRAY(arr).atype)
 #define BGL_ARRAY_ATYPE_SET(arr, at) \
@@ -468,6 +480,7 @@ BGL_RUNTIME_DECL obj_t alloc_hvector(int, int, int);
    (BGL_ARRAY_REF(ty, arr, idx) = (val), BUNSPEC)
 
 extern obj_t bgl_make_array(obj_t, int, int);
+extern obj_t bgl_make_array_literal(obj_t, obj_t);
 
 /*---------------------------------------------------------------------*/
 /*    C++                                                              */

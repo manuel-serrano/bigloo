@@ -3,7 +3,7 @@
 /*    -------------------------------------------------------------    */
 /*    Author      :  Manuel Serrano                                    */
 /*    Creation    :  Mon Feb  2 13:01:18 2026                          */
-/*    Last change :  Sat Dec 19 14:42:39 2026 (serrano)                */
+/*    Last change :  Sun Dec 20 06:58:35 2026 (serrano)                */
 /*    Copyright   :  2026 Manuel Serrano                               */
 /*    -------------------------------------------------------------    */
 /*    Java global interface file                                       */
@@ -3412,6 +3412,10 @@ public final class foreign {
       return (o instanceof array_type);
    }
    
+   public static boolean BGL_ARRAY_LITERALP(Object o) {
+      return (o instanceof array_literal);
+   }
+   
    public static boolean BGL_ARRAYP(Object o) {
       return (o instanceof array);
    }
@@ -4150,6 +4154,14 @@ public final class foreign {
       return at.set;
    }
    
+   public static array_literal bgl_make_array_literal(symbol id, Object value) {
+      return new array_literal(id, value);
+   }
+
+   public static symbol BGL_ARRAY_LITERAL_NAME(array_literal al) {
+      return al.name;
+   }
+
    public static array_type BGL_ARRAY_ATYPE(array a) {
       return a.atype;
    }

@@ -3,7 +3,7 @@
 ;*    -------------------------------------------------------------    */
 ;*    Author      :  Manuel Serrano                                    */
 ;*    Creation    :  Sun Jan  8 08:52:32 1995                          */
-;*    Last change :  Fri Dec 11 08:38:00 2026 (serrano)                */
+;*    Last change :  Sun Dec 20 06:44:50 2026 (serrano)                */
 ;*    -------------------------------------------------------------    */
 ;*    The type description                                             */
 ;*=====================================================================*/
@@ -131,6 +131,7 @@
 
       ;; array-type
       (subtype array-type "obj_t" (obj))
+      (subtype array-literal "obj_t" (obj))
       
       ;; we give now the foreign hierarchy
       (cobj "long" C)
@@ -240,6 +241,7 @@
       (coerce obj class ((@ class? __object)) ())
       (coerce obj class-field ((@ class-field? __object)) ())
       (coerce obj array-type ((@ array-type? __array)) ())
+      (coerce obj array-literal ((@ array-literal? __array)) ())
       (coerce obj opaque ($opaque?) ())
       (coerce obj foreign (foreign?) ())
       
@@ -389,6 +391,7 @@
       (coerce array-type obj () ())
       (coerce array-type vector () ())
       (coerce vector array-type () ())
+      (coerce array-literal obj () ())
       
       ;; bool
       (coerce bool bbool () ($bool->bbool))
@@ -851,6 +854,7 @@
       
       ;; array-type
       (coerce array-type bool () ((lambda (x) #t)))
+      (coerce array-literal bool () ((lambda (x) #t)))
       
       ;; opaque
       (coerce opaque bool () ((lambda (x) #t)))

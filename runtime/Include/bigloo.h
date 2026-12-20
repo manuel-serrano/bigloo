@@ -3,7 +3,7 @@
 /*    -------------------------------------------------------------    */
 /*    Author      :  Manuel Serrano                                    */
 /*    Creation    :  Thu Mar 16 18:48:21 1995                          */
-/*    Last change :  Wed Dec 16 16:51:18 2026 (serrano)                */
+/*    Last change :  Sun Dec 20 06:51:22 2026 (serrano)                */
 /*    -------------------------------------------------------------    */
 /*    Bigloo's stuff                                                   */
 /*=====================================================================*/
@@ -602,6 +602,7 @@ extern "C" {
 #define SEMAPHORE_TYPE 52
 #define ARRAY_TYPE 53
 #define ARRAY_TYPE_TYPE 54
+#define ARRAY_LITERAL_TYPE 55
        
 /* OBJECT must be the last defined type because new classes   */
 /* will be allocated TYPE number starting at OBJECT_TYPE + 1. */
@@ -686,6 +687,7 @@ union scmobj {
    
    struct bgl_array array;
    struct bgl_array_type array_type;
+   struct bgl_array_literal array_literal;
 
    /* procedure (closures) */
    struct procedure {

@@ -3,7 +3,7 @@
 ;*    -------------------------------------------------------------    */
 ;*    Author      :  Manuel Serrano                                    */
 ;*    Creation    :  Tue Dec 27 11:16:00 1994                          */
-;*    Last change :  Thu Nov 26 05:29:33 2026 (serrano)                */
+;*    Last change :  Sat Dec 19 16:02:57 2026 (serrano)                */
 ;*    -------------------------------------------------------------    */
 ;*    Bigloo's reader                                                  */
 ;*=====================================================================*/
@@ -822,7 +822,12 @@
 			       (else
 				(string-upcase! s)))))
 		     (l (reverse! (collect-up-to "vector" (the-port) posp))))
-		 (list->tvector id l))))))
+                 (if (tvector-exists? id)
+                     (list->tvector id l)
+                     (let ((s (make-struct 'array 2 #unspecified)))
+                        (struct-set! s 0 id)
+                        (struct-set! s 1 (list->vector l))
+                        s)))))))
       
       ;; tagged vectors (Camloo backward compatibility)
       ((: #\# digit digit digit #\()

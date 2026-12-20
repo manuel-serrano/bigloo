@@ -3,7 +3,7 @@
 ;*    -------------------------------------------------------------    */
 ;*    Author      :  Manuel Serrano                                    */
 ;*    Creation    :  Sun Dec 22 07:27:20 2024                          */
-;*    Last change :  Sat Dec 19 09:52:03 2026 (serrano)                */
+;*    Last change :  Sun Dec 20 07:01:42 2026 (serrano)                */
 ;*    Copyright   :  2024-26 Manuel Serrano                            */
 ;*    -------------------------------------------------------------    */
 ;*    WASM arrays                                                      */
@@ -20,6 +20,9 @@
                         (field $fill (ref $procedure))
                         (field $ref (ref $procedure))
                         (field $set (ref $procedure))))
+   (type $array-literal (struct
+                           (field $name (ref $symbol))
+                           (field $value (ref eq))))
    (type $array (sub (struct
                         (field $atype (ref $array-type))
                         (field $elements (ref null array)))))
@@ -45,6 +48,12 @@
          (global.get $procedure-default-value)
          (global.get $procedure-default-value)
          (global.get $procedure-default-value)))
+
+   (global $array-liberal-default-value
+      (export "BGL_ARRAY_LITERAL_DEFAULT_VALUE") (ref $array-literal)
+      (struct.new $array-literal
+         (global.get $symbol-default-value)
+         (global.get $BUNSPEC)))
 
    (global $array-default-value
       (export "BGL_ARRAY_DEFAULT_VALUE") (ref $array)
@@ -100,10 +109,33 @@
       (result (ref $procedure))
       (return (struct.get $array-type $set (local.get $at))))
 
-   (func $BGL_ARRAYP (export "BGL_ARRAYP")
-      (param $v (ref eq))
+   (func $bgl_make_array_literal (export "bgl_make_array_literal")
+      (param $name (ref $symbol))
+      (param $value (ref eq))
+      (result (ref $array-literal))
+      (return (struct.new $array-literal
+                 (local.get $name)
+                 (local.get $value))))
+
+   (func $BGL_ARRAY_LITERALP (export "BGL_ARRAY_LITERALP")
+      (param $obj (ref eq))
       (result i32)
-      (return (ref.test (ref $array) (local.get $v))))
+      (return (ref.test (ref $array-literal) (local.get $obj))))
+
+   (func $BGL_ARRAY_LITERAL_NAME (export "BGL_ARRAY_LITERAL_NAME")
+      (param $at (ref $array-literal))
+      (result (ref $symbol))
+      (return (struct.get $array-literal $name (local.get $at))))
+
+   (func $BGL_ARRAY_LITERAL_VALUE (export "BGL_ARRAY_LITERAL_VALUE")
+      (param $al (ref $array-literal))
+      (result (ref eq))
+      (return (struct.get $array-literal $value (local.get $al))))
+
+   (func $BGL_ARRAYP (export "BGL_ARRAYP")
+      (param $obj (ref eq))
+      (result i32)
+      (return (ref.test (ref $array) (local.get $obj))))
 
    (func $BGL_ARRAYOPP (export "BGL_ARRAYOPP")
       (param $v (ref $array))

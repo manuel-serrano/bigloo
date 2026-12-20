@@ -3,7 +3,7 @@
 /*    -------------------------------------------------------------    */
 /*    Author      :  Manuel Serrano                                    */
 /*    Creation    :  Fri Dec 11 11:34:47 2026                          */
-/*    Last change :  Sat Dec 19 14:42:37 2026 (serrano)                */
+/*    Last change :  Sun Dec 20 06:55:56 2026 (serrano)                */
 /*    Copyright   :  2026 Manuel Serrano                               */
 /*    -------------------------------------------------------------    */
 /*    Array implementation                                             */
@@ -32,6 +32,21 @@ bgl_make_array_type(obj_t name,
    return BOBJECT(tarray);
 }
 
+/*---------------------------------------------------------------------*/
+/*    obj_t                                                            */
+/*    bgl_make_array_literal ...                                       */
+/*---------------------------------------------------------------------*/
+BGL_RUNTIME_DEF obj_t
+bgl_make_array_literal(obj_t name, obj_t value) {
+   obj_t larray = GC_MALLOC(BGL_ARRAY_LITERAL_SIZE);
+   
+   larray->array_literal.header = BGL_MAKE_HEADER(ARRAY_LITERAL_TYPE, 0);
+   larray->array_literal.name = name;
+   larray->array_literal.value = value;
+
+   return BOBJECT(larray);
+}
+   
 /*---------------------------------------------------------------------*/
 /*    BGL_RUNTIME_DEF obj_t                                            */
 /*    bgl_make_array ...                                               */

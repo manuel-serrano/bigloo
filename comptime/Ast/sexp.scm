@@ -3,7 +3,7 @@
 ;*    -------------------------------------------------------------    */
 ;*    Author      :  Manuel Serrano                                    */
 ;*    Creation    :  Fri May 31 15:05:39 1996                          */
-;*    Last change :  Sat Dec  5 18:15:34 2026 (serrano)                */
+;*    Last change :  Sun Dec 20 06:40:50 2026 (serrano)                */
 ;*    -------------------------------------------------------------    */
 ;*    We build an `ast node' from a `sexp'                             */
 ;*---------------------------------------------------------------------*/
@@ -26,6 +26,7 @@
 	    type_env
 	    type_misc
 	    type_cache
+            type_array
 	    object_class
 	    type_typeof
 	    engine_param
@@ -271,6 +272,14 @@
                            (loc loc)
                            (type (get-type-kwote value))
                            (value '())))
+                       ((and (struct? value) (eq? (struct-key value) 'array))
+                        (let ((id (struct-ref value 0))
+                              (vec (struct-ref value 1)))
+                           (let ((t (find-type/location id loc)))
+                              (if (isa? t tarray)
+                                  (let ((nx `(vector->array ',vec ,id)))
+                                     (sexp->node (localize exp nx) stack loc site genv))
+                                  (error-sexp->node "Array not found" exp loc genv)))))
                        ((or (pair? value)
                             (vector? value)
                             (homogeneous-vector? value)

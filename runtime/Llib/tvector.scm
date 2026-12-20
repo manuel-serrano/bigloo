@@ -3,7 +3,7 @@
 ;*    -------------------------------------------------------------    */
 ;*    Author      :  Manuel Serrano                                    */
 ;*    Creation    :  Mon Mar 27 09:38:41 1995                          */
-;*    Last change :  Thu Oct 22 10:39:13 2026 (serrano)                */
+;*    Last change :  Sat Dec 19 16:01:27 2026 (serrano)                */
 ;*    -------------------------------------------------------------    */
 ;*    The typed vectors Scheme management.                             */
 ;*=====================================================================*/
@@ -72,6 +72,7 @@
 	    (declare-tvector! ::bytes  ::procedure ::obj ::obj)
 	    (tvector-ref ::tvector)
 	    (tvector-id ::tvector)
+            (tvector-exists?::bool ::symbol)
 	    (list->tvector ::symbol ::pair-nil)
 	    (vector->tvector ::symbol ::vector)
 	    (tvector->vector ::tvector))
@@ -160,7 +161,13 @@
 ;*---------------------------------------------------------------------*/
 (define (tvector-ref tvector)
    (tvect-descr-ref ($tvector-descr tvector)))
- 
+
+;*---------------------------------------------------------------------*/
+;*    tvector-exists? ...                                              */
+;*---------------------------------------------------------------------*/
+(define (tvector-exists?::bool id::symbol)
+   (get-tvector-descriptor id))
+   
 ;*---------------------------------------------------------------------*/
 ;*    list->tvector ...                                                */
 ;*---------------------------------------------------------------------*/
