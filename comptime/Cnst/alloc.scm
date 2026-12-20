@@ -3,7 +3,7 @@
 ;*    -------------------------------------------------------------    */
 ;*    Author      :  Manuel Serrano                                    */
 ;*    Creation    :  Mon Feb  6 13:51:36 1995                          */
-;*    Last change :  Fri Nov 27 05:25:45 2026 (serrano)                */
+;*    Last change :  Sun Dec 20 08:54:34 2026 (serrano)                */
 ;*    Copyright   :  1995-2026 Manuel Serrano, see LICENSE file        */
 ;*    -------------------------------------------------------------    */
 ;*    The constant allocations.                                        */
@@ -44,6 +44,7 @@
 	    (get-cnst-sexp)
 	    (get-cnst-sexp0)
 	    (get-cnst-sexp1)
+	    (get-cnst-sexp2)
 	    (get-cnst-table)
 	    (cnst-table-id)
 	    (cnst-alloc-string::node ::bstring <loc>)
@@ -66,6 +67,7 @@
 	    (cnst-alloc-vector::node ::vector <loc>)
 	    (cnst-alloc-homogenous-vector::node ::obj <loc>)
 	    (cnst-alloc-struct::node ::struct <loc>)
+            (cnst-alloc-array::node ::array-literal <loc>)
 	    (cnst-alloc-tvector::node <a-tvector> <loc>)))
 
 ;*---------------------------------------------------------------------*/
@@ -117,6 +119,12 @@
    (reverse *global-sexp1*))
 
 ;*---------------------------------------------------------------------*/
+;*    get-cnst-sexp2 ...                                               */
+;*---------------------------------------------------------------------*/
+(define (get-cnst-sexp2)
+   (reverse *global-sexp2*))
+
+;*---------------------------------------------------------------------*/
 ;*    add-cnst-sexp0! ...                                              */
 ;*---------------------------------------------------------------------*/
 (define (add-cnst-sexp0! sexp)
@@ -127,6 +135,12 @@
 ;*---------------------------------------------------------------------*/
 (define (add-cnst-sexp1! sexp)
    (set! *global-sexp1* (cons sexp *global-sexp1*)))
+
+;*---------------------------------------------------------------------*/
+;*    add-cnst-sexp2! ...                                              */
+;*---------------------------------------------------------------------*/
+(define (add-cnst-sexp2! sexp)
+   (set! *global-sexp2* (cons sexp *global-sexp2*)))
 
 ;*---------------------------------------------------------------------*/
 ;*    cnst-info-create ...                                             */
@@ -156,9 +170,11 @@
 (define *list-env*       '())
 (define *vector-env*     '())
 (define *struct-env*     '())
+(define *array-env*      '())
 (define *global-set*     '())
 (define *global-sexp0*   '())
 (define *global-sexp1*   '())
+(define *global-sexp2*   '())
 
 ;*---------------------------------------------------------------------*/
 ;*    *old-debug*                                                      */
@@ -219,6 +235,7 @@
    (set! *list-env*       #unspecified) 
    (set! *vector-env*     #unspecified)
    (set! *struct-env*     #unspecified)
+   (set! *array-env*      #unspecified)
    #t)
 
 ;*---------------------------------------------------------------------*/
@@ -1292,6 +1309,89 @@
 	  (read-alloc-struct)))))
 
 ;*---------------------------------------------------------------------*/
+;*    cnst-alloc-array ...                                             */
+;*---------------------------------------------------------------------*/
+(define (cnst-alloc-array array-literal loc)
+
+   (define (cnst-array-node ty::type)
+      (cnst!
+         (coerce!
+            (let ((var (make-local-svar 'var ty)))
+               (instantiate::let-var
+                  (loc loc)
+                  (type ty)
+                  (bindings
+                     (list (cons var
+                              (instantiate::cast
+                                 (checked #f)
+                                 (type ty)
+                                 (arg (instantiate::app
+                                         (loc loc)
+                                         (type *array*)
+                                         (fun (instantiate::ref
+                                                 (loc loc)
+                                                 (type (variable-type *vector->array*))
+                                                 (variable *vector->array*)))
+                                         (args (list
+                                                  (instantiate::kwote
+                                                     (loc loc)
+                                                     (type *vector*)
+                                                     (value (array-literal-value array-literal)))
+                                                  (instantiate::ref
+                                                     (loc loc)
+                                                     (type *array-type*)
+                                                     (variable (find-global (get-genv) (array-literal-name array-literal))))))))))))
+                  (body (instantiate::ref
+                           (loc loc)
+                           (type ty)
+                           (variable var)))))
+            #unspecified ty #f)))
+
+   (define (lib-alloc-array ty::type)
+      (let ((var (def-global-svar! (get-genv)
+                    (make-typed-ident (gensym 'array) (type-id ty))
+		    *module* 'cnst-array 'now)))
+	 (if *shared-cnst?*
+	     (set! *array-env* (cons (cnst-info array-literal var) *array-env*)))
+	 (add-cnst-sexp2!
+            `(set! (@ ,(global-id var) ,(global-module var))
+                ,(cnst-array-node ty)))
+         (with-access::backend (the-backend) (null-type-cast)
+            (if null-type-cast
+                (instantiate::cast
+                   (checked #f)
+                   (type ty)
+                   (arg (instantiate::ref
+                           (loc loc)
+                           (type *array*)
+                           (variable var))))
+                (instantiate::ref
+                   (loc loc)
+                   (type ty)
+                   (variable var))))))
+
+   (let ((old (and *shared-cnst?*
+		   (let loop ((env *array-env*))
+		      (cond
+			 ((null? env)
+			  #f)
+			 ((cnst-equal? (cnst-info-cnst (car env)) array-literal)
+			  (car env))
+			 (else
+			  (loop (cdr env)))))))
+         (ty (find-type (array-literal-name array-literal))))
+      (cond
+         (old
+          (if (eq? *init-mode* 'lib)
+              (instantiate::ref
+                 (loc loc)
+                 (type ty)
+                 (variable (cnst-info-offset old)))
+	      (make-cnst-table-ref (cnst-info-offset old) *array* loc)))
+         (else
+          (lib-alloc-array ty)))))
+
+;*---------------------------------------------------------------------*/
 ;*    cnst-equal? ...                                                  */
 ;*---------------------------------------------------------------------*/
 (define (cnst-equal? obj1 obj2)
@@ -1336,5 +1436,8 @@
        (and (ucs2? obj2) (ucs2=? obj1 obj2)))
       ((date? obj1)
        (equal? obj1 obj2))
+      ((array-literal? obj1)
+       (and (array-literal? obj2)
+            (equal? (array-literal-value obj1) (array-literal-value obj2))))
       (else
        #f)))

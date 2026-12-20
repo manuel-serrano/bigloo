@@ -3,7 +3,7 @@
 ;*    -------------------------------------------------------------    */
 ;*    Author      :  Hubert Gruniaux                                   */
 ;*    Creation    :  Thu Aug 29 16:30:13 2024                          */
-;*    Last change :  Sat Dec 19 07:22:41 2026 (serrano)                */
+;*    Last change :  Sun Dec 20 09:57:54 2026 (serrano)                */
 ;*    Copyright   :  2024-26 Hubert Gruniaux and Manuel Serrano        */
 ;*    -------------------------------------------------------------    */
 ;*    Bigloo WASM backend driver                                       */
@@ -83,6 +83,7 @@
       (srfi0 'bigloo-wasm)
       (foreign-clause-support '(wasm extern))
       (strict-type-cast #f)
+      (null-type-cast #t)
       (pragma-support #t)
       (require-tailc #t)
       (typed-eq #t)

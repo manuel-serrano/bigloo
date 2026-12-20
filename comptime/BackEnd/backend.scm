@@ -3,7 +3,7 @@
 ;*    -------------------------------------------------------------    */
 ;*    Author      :  Manuel Serrano                                    */
 ;*    Creation    :  Mon Aug  4 14:08:50 2003                          */
-;*    Last change :  Fri May 22 07:33:22 2026 (serrano)                */
+;*    Last change :  Sun Dec 20 09:58:05 2026 (serrano)                */
 ;*    Copyright   :  2003-26 Manuel Serrano                            */
 ;*    -------------------------------------------------------------    */
 ;*    The declaration of the backend structure.                        */
@@ -50,6 +50,7 @@
 	      (type-check::bool (default #t))
 	      (typed-funcall::bool (default #t))
 	      (strict-type-cast::bool (default #f))
+              (null-type-cast::bool (default #f))
 	      (force-register-gc-roots::bool (default #t))
 	      (string-literal-support::bool (default #t))
 	      (boxed-fixnums::bool (default #f))

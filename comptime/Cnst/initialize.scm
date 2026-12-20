@@ -3,7 +3,7 @@
 ;*    -------------------------------------------------------------    */
 ;*    Author      :  Manuel Serrano                                    */
 ;*    Creation    :  Mon Feb 20 15:50:19 1995                          */
-;*    Last change :  Sat Jun 13 08:24:38 2026 (serrano)                */
+;*    Last change :  Sun Dec 20 09:21:09 2026 (serrano)                */
 ;*    Copyright   :  1995-2026 Manuel Serrano, see LICENSE file        */
 ;*    -------------------------------------------------------------    */
 ;*    The initialize function definition.                              */
@@ -28,6 +28,7 @@
 	    ast_env
 	    ast_build
 	    ast_lvtype
+            ast_sexp
 	    coerce_coerce 
 	    cnst_alloc
 	    cnst_node)
@@ -41,16 +42,30 @@
 ;*---------------------------------------------------------------------*/
 (define (initialize-ast)
    (let ((body (case *init-mode*
-			((lib)
-			 (lib-initialize!))
-			((read)
-			 (read-initialize!))
-			((intern)
-			 (intern-initialize!))
-			(else
-			 (internal-error "intialize-stop!"
-					 "Illegal init-mode"
-					 *init-mode*)))))
+                  ((lib)
+                   (lib-initialize!))
+                  ((read)
+                   (read-initialize!))
+                  ((intern)
+                   (intern-initialize!))
+                  (else
+                   (internal-error "intialize-stop!"
+                      "Illegal init-mode" *init-mode*)))))
+      (let ((array-cnst-exps (get-cnst-sexp2)))
+         (when (pair? array-cnst-exps)
+            ;; delay the array constants initialization to the end of
+            ;; the array-init function, as these need the array-type 
+            ;; to be declared
+            (let ((g (find-global (get-genv) 'array-init))
+                  (cnsts (map (lambda (x)
+                                 (sexp->node x '() #f 'value (get-genv)))
+                            array-cnst-exps)))
+               (with-access::sfun (global-value g) (body)
+                  (set! body
+                     (instantiate::sequence
+                        (loc (node-loc body))
+                        (type (node-type body))
+                        (nodes (cons body cnsts))))))))
       (if (pair? body)
 	  (let ((unit (unit 'cnst 8 body #t (eq? *object-init-mode* 'staged))))
 	     (let ((ast (build-ast (list unit) (get-genv))))
@@ -58,7 +73,7 @@
 			     (let ((body (sfun-body (global-value global))))
 				(lvtype-node! body)
 				(coerce! body global (global-type global) #f)))
-			  ast)
+                   ast)
 		ast))
 	  '())))
 

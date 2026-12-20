@@ -3,7 +3,7 @@
 ;*    -------------------------------------------------------------    */
 ;*    Author      :  Manuel Serrano                                    */
 ;*    Creation    :  Mon Oct 20 15:11:28 2025                          */
-;*    Last change :  Wed Oct 14 13:39:00 2026 (serrano)                */
+;*    Last change :  Sun Dec 20 08:58:09 2026 (serrano)                */
 ;*    Copyright   :  2025-26 Manuel Serrano                            */
 ;*    -------------------------------------------------------------    */
 ;*    AST construction of the toplevel forms                           */
@@ -620,26 +620,6 @@
 (define (parse-fun-opt-args args src loc)
    (append (args->locals (dsssl-before-dsssl args) src loc)
       (args->locals (map car (dsssl-optionals args)) src loc)))
-   
-;* {*---------------------------------------------------------------------*} */
-;* {*    parse-fun-opt-args ...                                           *} */
-;* {*---------------------------------------------------------------------*} */
-;* (define (parse-fun-opt-args args src loc)                           */
-;*    (append (map (lambda (a)                                         */
-;* 		   (let* ((pid (check-id (parse-id a loc) src))        */
-;* 			  (id (car pid))                               */
-;* 			  (type (cdr pid)))                            */
-;* 		      (if (user-symbol? id)                            */
-;* 			  (make-user-local-svar id type)               */
-;* 			  (make-local-svar id type))))                 */
-;* 	      (dsssl-before-dsssl args))                               */
-;*       (map (lambda (o)                                              */
-;* 	      (let* ((a (car o))                                       */
-;* 		     (pid (check-id (parse-id a loc) src))             */
-;* 		     (id (car pid))                                    */
-;* 		     (type (cdr pid)))                                 */
-;* 		 (make-user-local-svar id type)))                      */
-;* 	 (dsssl-optionals args))))                                     */
    
 ;*---------------------------------------------------------------------*/
 ;*    make-sfun-noopt-definition ...                                   */

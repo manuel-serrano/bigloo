@@ -3,7 +3,7 @@
 ;*    -------------------------------------------------------------    */
 ;*    Author      :  Manuel Serrano                                    */
 ;*    Creation    :  Fri May 31 15:25:05 1996                          */
-;*    Last change :  Fri Nov 27 05:42:49 2026 (serrano)                */
+;*    Last change :  Sun Dec 20 08:49:38 2026 (serrano)                */
 ;*    Copyright   :  1996-2026 Manuel Serrano, see LICENSE file        */
 ;*    -------------------------------------------------------------    */
 ;*    The type of the things                                           */
@@ -18,6 +18,7 @@
 	    type_cache
 	    type_coercion
 	    type_misc
+            type_env
 	    engine_param
 	    ast_node
 	    ast_var
@@ -77,6 +78,7 @@
       ((f32vector? kwote) *f32vector*)
       ((f64vector? kwote) *f64vector*)
       ((a-tvector? kwote) (a-tvector-type kwote))
+      ((array-literal? kwote) (find-type (array-literal-name kwote)))
       (else *obj*)))
 
 ;*---------------------------------------------------------------------*/

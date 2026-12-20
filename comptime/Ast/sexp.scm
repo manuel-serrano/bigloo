@@ -3,7 +3,7 @@
 ;*    -------------------------------------------------------------    */
 ;*    Author      :  Manuel Serrano                                    */
 ;*    Creation    :  Fri May 31 15:05:39 1996                          */
-;*    Last change :  Sun Dec 20 07:21:16 2026 (serrano)                */
+;*    Last change :  Sun Dec 20 08:13:41 2026 (serrano)                */
 ;*    -------------------------------------------------------------    */
 ;*    We build an `ast node' from a `sexp'                             */
 ;*---------------------------------------------------------------------*/
@@ -137,7 +137,9 @@
 	     ((or (local? atom) (global? atom))
 	      (variable->node atom loc site genv))
 	     ((or (struct? atom)
-		  (vector? atom) (homogeneous-vector? atom)
+		  (vector? atom)
+                  (homogeneous-vector? atom)
+                  (array-literal? atom)
 		  (object? atom)
 		  (procedure? atom))
 	      (error-sexp->node "Illegal atom in s-expression" exp loc genv))
@@ -1067,13 +1069,11 @@
 ;*    array-literal->node ...                                          */
 ;*---------------------------------------------------------------------*/
 (define (array-literal->node exp stack loc site genv)
-   (let ((id (array-literal-name exp))
-         (vec (array-literal-value exp)))
+   (let ((id (array-literal-name exp)))
       (let ((t (find-type/location id loc)))
          (if (isa? t tarray)
-             (let* ((nx (localize exp `(vector->array ',vec ,id)))
-                   (id (gensym 'a))
-                   (node (sexp->node nx stack loc site genv))
-                   (g '(declare-global-svar! genv id id module 'static exp exp)))
-                node)
+             (instantiate::kwote
+                (loc loc)
+                (type t)
+                (value exp))
              (error-sexp->node "Array type not found" id loc genv)))))

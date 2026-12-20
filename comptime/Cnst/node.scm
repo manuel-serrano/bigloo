@@ -3,7 +3,7 @@
 ;*    -------------------------------------------------------------    */
 ;*    Author      :  Manuel Serrano                                    */
 ;*    Creation    :  Mon Feb  6 14:08:40 1995                          */
-;*    Last change :  Sun Dec 20 07:56:53 2026 (serrano)                */
+;*    Last change :  Sun Dec 20 08:53:38 2026 (serrano)                */
 ;*    Copyright   :  1995-2026 Manuel Serrano, see LICENSE file        */
 ;*    -------------------------------------------------------------    */
 ;*    The constant compilation (of the kwoted forms and                */
@@ -100,6 +100,8 @@
 		 (value value))))
 	 ((struct? value)
 	  (cnst-alloc-struct value loc))
+         ((array-literal? value)
+          (cnst-alloc-array value loc))
 	 (else
 	  (internal-error "cnst-quote" "Illegal expression" (shape node))))))
 

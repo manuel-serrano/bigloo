@@ -3,7 +3,7 @@
 ;*    -------------------------------------------------------------    */
 ;*    Author      :  Manuel Serrano                                    */
 ;*    Creation    :  Wed Feb 24 15:25:03 1999                          */
-;*    Last change :  Thu Oct 22 09:57:18 2026 (serrano)                */
+;*    Last change :  Sun Dec 20 08:58:26 2026 (serrano)                */
 ;*    Copyright   :  2001-26 Manuel Serrano                            */
 ;*    -------------------------------------------------------------    */
 ;*    The expander for srfi forms.                                     */
@@ -153,7 +153,8 @@
 		  srfi-22
 		  srfi-28
 		  srfi-30
-		  gc)))
+		  gc
+                  array)))
 	  (l (cond-expand
 		(C (if (bigloo-config 'have-rlimit) (cons 'rlimit l) l))
 		(else l)))
