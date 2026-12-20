@@ -3,7 +3,7 @@
 ;*    -------------------------------------------------------------    */
 ;*    Author      :  Manuel Serrano                                    */
 ;*    Creation    :  Tue Dec 27 11:16:00 1994                          */
-;*    Last change :  Sat Dec 19 16:02:57 2026 (serrano)                */
+;*    Last change :  Sun Dec 20 07:21:13 2026 (serrano)                */
 ;*    -------------------------------------------------------------    */
 ;*    Bigloo's reader                                                  */
 ;*=====================================================================*/
@@ -37,6 +37,7 @@
 	    __binary
 	    __srfi4
 	    __bit
+            __array
 
 	    __r4_numbers_6_5_fixnum
 	    __r4_numbers_6_5_flonum
@@ -824,10 +825,7 @@
 		     (l (reverse! (collect-up-to "vector" (the-port) posp))))
                  (if (tvector-exists? id)
                      (list->tvector id l)
-                     (let ((s (make-struct 'array 2 #unspecified)))
-                        (struct-set! s 0 id)
-                        (struct-set! s 1 (list->vector l))
-                        s)))))))
+                     (make-array-literal id (list->vector l))))))))
       
       ;; tagged vectors (Camloo backward compatibility)
       ((: #\# digit digit digit #\()

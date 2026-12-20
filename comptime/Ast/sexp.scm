@@ -3,7 +3,7 @@
 ;*    -------------------------------------------------------------    */
 ;*    Author      :  Manuel Serrano                                    */
 ;*    Creation    :  Fri May 31 15:05:39 1996                          */
-;*    Last change :  Sun Dec 20 06:40:50 2026 (serrano)                */
+;*    Last change :  Sun Dec 20 07:21:16 2026 (serrano)                */
 ;*    -------------------------------------------------------------    */
 ;*    We build an `ast node' from a `sexp'                             */
 ;*---------------------------------------------------------------------*/
@@ -272,14 +272,6 @@
                            (loc loc)
                            (type (get-type-kwote value))
                            (value '())))
-                       ((and (struct? value) (eq? (struct-key value) 'array))
-                        (let ((id (struct-ref value 0))
-                              (vec (struct-ref value 1)))
-                           (let ((t (find-type/location id loc)))
-                              (if (isa? t tarray)
-                                  (let ((nx `(vector->array ',vec ,id)))
-                                     (sexp->node (localize exp nx) stack loc site genv))
-                                  (error-sexp->node "Array not found" exp loc genv)))))
                        ((or (pair? value)
                             (vector? value)
                             (homogeneous-vector? value)
@@ -299,6 +291,8 @@
                             (char? value)
                             (boolean? value))
                         (sexp->node value stack loc site genv))
+                       ((array-literal? value)
+                        (array-literal->node value stack loc site genv))
                        (else
                         (error-sexp->node "Illegal `quote' expression" exp loc genv)))))
                 (else
@@ -1068,3 +1062,18 @@
 	     (when (global? var)
 		(and (memq 'nesting (global-pragma var))
 		     (memq 'args-safe (global-pragma var))))))))
+
+;*---------------------------------------------------------------------*/
+;*    array-literal->node ...                                          */
+;*---------------------------------------------------------------------*/
+(define (array-literal->node exp stack loc site genv)
+   (let ((id (array-literal-name exp))
+         (vec (array-literal-value exp)))
+      (let ((t (find-type/location id loc)))
+         (if (isa? t tarray)
+             (let* ((nx (localize exp `(vector->array ',vec ,id)))
+                   (id (gensym 'a))
+                   (node (sexp->node nx stack loc site genv))
+                   (g '(declare-global-svar! genv id id module 'static exp exp)))
+                node)
+             (error-sexp->node "Array type not found" id loc genv)))))

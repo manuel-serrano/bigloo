@@ -3,7 +3,7 @@
 ;*    -------------------------------------------------------------    */
 ;*    Author      :  Manuel Serrano                                    */
 ;*    Creation    :  Mon Mar 27 09:38:41 1995                          */
-;*    Last change :  Sun Dec 20 06:49:33 2026 (serrano)                */
+;*    Last change :  Sun Dec 20 07:22:49 2026 (serrano)                */
 ;*    -------------------------------------------------------------    */
 ;*    Typed Arrays (array replacement).                                */
 ;*=====================================================================*/
@@ -110,6 +110,10 @@
                ::procedure ::procedure ::procedure ::procedure ::procedure)
             (inline array-type-name::symbol ::array-type)
             (inline array-type?::bool ::obj)
+            (inline array-literal?::bool ::obj)
+            (inline make-array-literal::array-literal ::symbol ::obj)
+            (inline array-literal-name::symbol ::array-literal)
+            (inline array-literal-value::obj ::array-literal)
             (inline array?::bool ::obj)
             (inline array-of?::bool ::array ::array-type)
             (inline is-array-of?::bool ::obj ::array-type)
@@ -162,7 +166,7 @@
 ;*---------------------------------------------------------------------*/
 ;*    array-literal-value ...                                          */
 ;*---------------------------------------------------------------------*/
-(define-inline (array-literal-value::symbol al::array-literal)
+(define-inline (array-literal-value::obj al::array-literal)
    ($array-literal-value al))
 
 ;*---------------------------------------------------------------------*/

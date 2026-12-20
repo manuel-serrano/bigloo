@@ -3,7 +3,7 @@
 /*    -------------------------------------------------------------    */
 /*    Author      :  Manuel Serrano                                    */
 /*    Creation    :  Sat Mar  5 08:05:01 2016                          */
-/*    Last change :  Sun Dec 20 06:51:58 2026 (serrano)                */
+/*    Last change :  Sun Dec 20 07:25:10 2026 (serrano)                */
 /*    Copyright   :  2016-26 Manuel Serrano                            */
 /*    -------------------------------------------------------------    */
 /*    Bigloo VECTORs                                                   */
@@ -463,8 +463,8 @@ BGL_RUNTIME_DECL obj_t alloc_hvector(int, int, int);
 #define BGL_ARRAY_TYPE_REF(at) ((obj_t)(BGL_ARRAY_TYPE(at).ref))
 #define BGL_ARRAY_TYPE_SET(at) ((obj_t)(BGL_ARRAY_TYPE(at).set))
 
-#define BGL_ARRAY_LITERAL_NAME(al) ((obj_t)(BGL_ARRAY_TYPE(al).name))
-#define BGL_ARRAY_LITERAL_VALUE(al) ((obj_t)(BGL_ARRAY_TYPE(al).value))
+#define BGL_ARRAY_LITERAL_NAME(al) ((obj_t)(BGL_ARRAY_LITERAL(al).name))
+#define BGL_ARRAY_LITERAL_VALUE(al) ((obj_t)(BGL_ARRAY_LITERAL(al).value))
 
 #define BGL_ARRAY_ATYPE(arr) \
    ((obj_t)BGL_ARRAY(arr).atype)

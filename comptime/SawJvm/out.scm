@@ -346,6 +346,8 @@
      ;; arrays
      (array-type (class () "bigloo.array_type"))
      (c_bigloo.array-type (class () "bigloo.array_type"))
+     (array-literal (class () "bigloo.array_literal"))
+     (c_bigloo.array-literal (class () "bigloo.array_literal"))
      (array (class () "bigloo.array"))
      ;; homogeneous vectors
      (s8vector (class () "bigloo.s8vector"))

@@ -3,7 +3,7 @@
 /*    -------------------------------------------------------------    */
 /*    Author      :  Manuel Serrano                                    */
 /*    Creation    :  Mon Feb  2 13:01:18 2026                          */
-/*    Last change :  Sun Dec 20 06:58:35 2026 (serrano)                */
+/*    Last change :  Sun Dec 20 07:42:38 2026 (serrano)                */
 /*    Copyright   :  2026 Manuel Serrano                               */
 /*    -------------------------------------------------------------    */
 /*    Java global interface file                                       */
@@ -4154,8 +4154,8 @@ public final class foreign {
       return at.set;
    }
    
-   public static array_literal bgl_make_array_literal(symbol id, Object value) {
-      return new array_literal(id, value);
+   public static array_literal bgl_make_array_literal(symbol name, Object value) {
+      return new array_literal(name, value);
    }
 
    public static symbol BGL_ARRAY_LITERAL_NAME(array_literal al) {
