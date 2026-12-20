@@ -3,7 +3,7 @@
 ;*    -------------------------------------------------------------    */
 ;*    Author      :  Manuel Serrano                                    */
 ;*    Creation    :  Mon Feb  6 13:51:36 1995                          */
-;*    Last change :  Sun Dec 20 08:54:34 2026 (serrano)                */
+;*    Last change :  Sun Dec 20 15:07:37 2026 (serrano)                */
 ;*    Copyright   :  1995-2026 Manuel Serrano, see LICENSE file        */
 ;*    -------------------------------------------------------------    */
 ;*    The constant allocations.                                        */
@@ -1382,12 +1382,17 @@
          (ty (find-type (array-literal-name array-literal))))
       (cond
          (old
-          (if (eq? *init-mode* 'lib)
-              (instantiate::ref
-                 (loc loc)
-                 (type ty)
-                 (variable (cnst-info-offset old)))
-	      (make-cnst-table-ref (cnst-info-offset old) *array* loc)))
+          (with-access::backend (the-backend) (null-type-cast)
+             (let ((ref (instantiate::ref
+                           (loc loc)
+                           (type ty)
+                           (variable (cnst-info-offset old)))))
+                (if null-type-cast
+                    (instantiate::cast
+                       (checked #f)
+                       (type ty)
+                       (arg ref))
+                    ref))))
          (else
           (lib-alloc-array ty)))))
 

@@ -3,7 +3,7 @@
 ;*    -------------------------------------------------------------    */
 ;*    Author      :  manuel serrano                                    */
 ;*    Creation    :  Mon Apr 27 17:49:14 2026                          */
-;*    Last change :  Sun Dec 20 09:42:02 2026 (serrano)                */
+;*    Last change :  Sun Dec 20 14:57:18 2026 (serrano)                */
 ;*    Copyright   :  2026 manuel serrano                               */
 ;*    -------------------------------------------------------------    */
 ;*    Testing Arrays                                                   */
@@ -77,3 +77,12 @@
    (doubles-ref '#doubles(1.2 2.2 3.3) 1)
    :eq ~equal?
    :result 2.2)
+
+(define-test eq?
+   (let ((get (car (list (lambda () '#doubles(1.2 2.2 3.3))))))
+      (eq? (get) (get)))
+   :result #t)
+
+(define-test eq?
+   (eq? '#doubles(1.2) (new::doubles 1 1.2))
+   :result #f)
