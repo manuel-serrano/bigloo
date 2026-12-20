@@ -3,7 +3,7 @@
 ;*    -------------------------------------------------------------    */
 ;*    Author      :  Manuel Serrano                                    */
 ;*    Creation    :  Thu May 30 16:14:41 1996                          */
-;*    Last change :  Fri Dec 11 10:38:39 2026 (serrano)                */
+;*    Last change :  Sun Dec 20 07:56:49 2026 (serrano)                */
 ;*    -------------------------------------------------------------    */
 ;*    The ast's node class definition                                  */
 ;*=====================================================================*/
@@ -49,12 +49,6 @@
 
 	   ;; the literal node
 	   (final-class literal::atom)
-
-	   ;; the patch node (patchable literals)
-	   (final-class patch::atom
-	      (ref::var read-only)
-	      (index::long (default -1))
-	      (patchid::obj (default #unspecified)))
 
 	   ;; the variables node
 	   (abstract-class var::node
@@ -115,11 +109,6 @@
 	      (format::bstring read-only)
 	      (srfi0::symbol read-only (default 'bigloo-c)))
 
-	   ;; getpatchid node
-	   (final-class genpatchid::extern
-	      (index::long (default -1))
-	      (rindex::long (default -1)))
-	   
 	   ;; private extern expression
 	   (class private::extern
 	      (c-format::bstring read-only))

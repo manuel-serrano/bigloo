@@ -1,7 +1,7 @@
 ;; ==========================================================
 ;; Class accessors
 ;; Bigloo (5.0.0)
-;; Inria -- Sophia Antipolis     Thu Sep 10 11:20:08 AM CEST 2026 
+;; Inria -- Sophia Antipolis     Sun Dec 20 07:51:05 AM CET 2026 
 ;; (../bin/bigloo -classgen Ast/node.scm -o Ast/nodetype.sch)
 ;; ==========================================================
 
@@ -11,7 +11,7 @@
 ;; node
 (cond-expand ((and bigloo-class-sans (not bigloo-class-generate))
   (export
-    (inline make-node::node loc1746::obj type1747::type)
+    (inline make-node::node loc1729::obj type1730::type)
     (inline node?::bool ::obj)
     (node-nil::node)
     (inline node-type::type ::node)
@@ -21,7 +21,7 @@
 ;; node/effect
 (cond-expand ((and bigloo-class-sans (not bigloo-class-generate))
   (export
-    (inline make-node/effect::node/effect loc1741::obj type1742::type side-effect1743::obj key1744::obj)
+    (inline make-node/effect::node/effect loc1724::obj type1725::type side-effect1726::obj key1727::obj)
     (inline node/effect?::bool ::obj)
     (node/effect-nil::node/effect)
     (inline node/effect-key::obj ::node/effect)
@@ -46,7 +46,7 @@
 ;; literal
 (cond-expand ((and bigloo-class-sans (not bigloo-class-generate))
   (export
-    (inline make-literal::literal loc1736::obj type1737::type value1738::obj)
+    (inline make-literal::literal loc1719::obj type1720::type value1721::obj)
     (inline literal?::bool ::obj)
     (literal-nil::literal)
     (inline literal-value::obj ::literal)
@@ -54,23 +54,6 @@
     (inline literal-type::type ::literal)
     (inline literal-type-set! ::literal ::type)
     (inline literal-loc::obj ::literal))))
-
-;; patch
-(cond-expand ((and bigloo-class-sans (not bigloo-class-generate))
-  (export
-    (inline make-patch::patch loc1729::obj type1730::type value1731::obj ref1732::var index1733::long patchid1734::obj)
-    (inline patch?::bool ::obj)
-    (patch-nil::patch)
-    (inline patch-patchid::obj ::patch)
-    (inline patch-patchid-set! ::patch ::obj)
-    (inline patch-index::long ::patch)
-    (inline patch-index-set! ::patch ::long)
-    (inline patch-ref::var ::patch)
-    (inline patch-value::obj ::patch)
-    (inline patch-value-set! ::patch ::obj)
-    (inline patch-type::type ::patch)
-    (inline patch-type-set! ::patch ::type)
-    (inline patch-loc::obj ::patch))))
 
 ;; var
 (cond-expand ((and bigloo-class-sans (not bigloo-class-generate))
@@ -86,7 +69,7 @@
 ;; ref
 (cond-expand ((and bigloo-class-sans (not bigloo-class-generate))
   (export
-    (inline make-ref::ref loc1724::obj type1725::type variable1726::variable)
+    (inline make-ref::ref loc1714::obj type1715::type variable1716::variable)
     (inline ref?::bool ::obj)
     (ref-nil::ref)
     (inline ref-variable::variable ::ref)
@@ -98,7 +81,7 @@
 ;; closure
 (cond-expand ((and bigloo-class-sans (not bigloo-class-generate))
   (export
-    (inline make-closure::closure loc1720::obj type1721::type variable1722::variable)
+    (inline make-closure::closure loc1710::obj type1711::type variable1712::variable)
     (inline closure?::bool ::obj)
     (closure-nil::closure)
     (inline closure-variable::variable ::closure)
@@ -110,7 +93,7 @@
 ;; kwote
 (cond-expand ((and bigloo-class-sans (not bigloo-class-generate))
   (export
-    (inline make-kwote::kwote loc1716::obj type1717::type value1718::obj)
+    (inline make-kwote::kwote loc1705::obj type1706::type value1707::obj)
     (inline kwote?::bool ::obj)
     (kwote-nil::kwote)
     (inline kwote-value::obj ::kwote)
@@ -121,7 +104,7 @@
 ;; sequence
 (cond-expand ((and bigloo-class-sans (not bigloo-class-generate))
   (export
-    (inline make-sequence::sequence loc1708::obj type1709::type side-effect1710::obj key1711::obj nodes1712::pair-nil unsafe1713::bool meta1714::pair-nil)
+    (inline make-sequence::sequence loc1697::obj type1698::type side-effect1699::obj key1700::obj nodes1701::pair-nil unsafe1702::bool meta1703::pair-nil)
     (inline sequence?::bool ::obj)
     (sequence-nil::sequence)
     (inline sequence-meta::pair-nil ::sequence)
@@ -138,7 +121,7 @@
 ;; app
 (cond-expand ((and bigloo-class-sans (not bigloo-class-generate))
   (export
-    (inline make-app::app loc1700::obj type1701::type side-effect1702::obj key1703::obj fun1704::var args1705::obj stackable1706::obj)
+    (inline make-app::app loc1689::obj type1690::type side-effect1691::obj key1692::obj fun1693::var args1694::obj stackable1695::obj)
     (inline app?::bool ::obj)
     (app-nil::app)
     (inline app-stackable::obj ::app)
@@ -158,7 +141,7 @@
 ;; app-ly
 (cond-expand ((and bigloo-class-sans (not bigloo-class-generate))
   (export
-    (inline make-app-ly::app-ly loc1693::obj type1694::type fun1695::node arg1698::node)
+    (inline make-app-ly::app-ly loc1684::obj type1685::type fun1686::node arg1687::node)
     (inline app-ly?::bool ::obj)
     (app-ly-nil::app-ly)
     (inline app-ly-arg::node ::app-ly)
@@ -172,7 +155,7 @@
 ;; funcall
 (cond-expand ((and bigloo-class-sans (not bigloo-class-generate))
   (export
-    (inline make-funcall::funcall loc1686::obj type1687::type fun1688::node args1689::obj strength1690::symbol functions1691::obj)
+    (inline make-funcall::funcall loc1677::obj type1678::type fun1679::node args1680::obj strength1681::symbol functions1682::obj)
     (inline funcall?::bool ::obj)
     (funcall-nil::funcall)
     (inline funcall-functions::obj ::funcall)
@@ -190,7 +173,7 @@
 ;; extern
 (cond-expand ((and bigloo-class-sans (not bigloo-class-generate))
   (export
-    (inline make-extern::extern loc1679::obj type1680::type side-effect1681::obj key1682::obj expr*1683::pair-nil effect1684::obj)
+    (inline make-extern::extern loc1670::obj type1671::type side-effect1672::obj key1673::obj expr*1674::pair-nil effect1675::obj)
     (inline extern?::bool ::obj)
     (extern-nil::extern)
     (inline extern-effect::obj ::extern)
@@ -208,7 +191,7 @@
 ;; pragma
 (cond-expand ((and bigloo-class-sans (not bigloo-class-generate))
   (export
-    (inline make-pragma::pragma loc1670::obj type1671::type side-effect1672::obj key1673::obj expr*1674::pair-nil effect1675::obj format1676::bstring srfi01677::symbol)
+    (inline make-pragma::pragma loc1661::obj type1662::type side-effect1663::obj key1664::obj expr*1665::pair-nil effect1666::obj format1667::bstring srfi01668::symbol)
     (inline pragma?::bool ::obj)
     (pragma-nil::pragma)
     (inline pragma-srfi0::symbol ::pragma)
@@ -224,28 +207,6 @@
     (inline pragma-type::type ::pragma)
     (inline pragma-type-set! ::pragma ::type)
     (inline pragma-loc::obj ::pragma))))
-
-;; genpatchid
-(cond-expand ((and bigloo-class-sans (not bigloo-class-generate))
-  (export
-    (inline make-genpatchid::genpatchid loc1661::obj type1662::type side-effect1663::obj key1664::obj expr*1665::pair-nil effect1666::obj index1667::long rindex1668::long)
-    (inline genpatchid?::bool ::obj)
-    (genpatchid-nil::genpatchid)
-    (inline genpatchid-rindex::long ::genpatchid)
-    (inline genpatchid-rindex-set! ::genpatchid ::long)
-    (inline genpatchid-index::long ::genpatchid)
-    (inline genpatchid-index-set! ::genpatchid ::long)
-    (inline genpatchid-effect::obj ::genpatchid)
-    (inline genpatchid-effect-set! ::genpatchid ::obj)
-    (inline genpatchid-expr*::pair-nil ::genpatchid)
-    (inline genpatchid-expr*-set! ::genpatchid ::pair-nil)
-    (inline genpatchid-key::obj ::genpatchid)
-    (inline genpatchid-key-set! ::genpatchid ::obj)
-    (inline genpatchid-side-effect::obj ::genpatchid)
-    (inline genpatchid-side-effect-set! ::genpatchid ::obj)
-    (inline genpatchid-type::type ::genpatchid)
-    (inline genpatchid-type-set! ::genpatchid ::type)
-    (inline genpatchid-loc::obj ::genpatchid))))
 
 ;; private
 (cond-expand ((and bigloo-class-sans (not bigloo-class-generate))
@@ -495,10 +456,30 @@
     (inline cast-null-type-set! ::cast-null ::type)
     (inline cast-null-loc::obj ::cast-null))))
 
+;; arith-op
+(cond-expand ((and bigloo-class-sans (not bigloo-class-generate))
+  (export
+    (inline make-arith-op::arith-op loc1541::obj type1542::type side-effect1543::obj key1544::obj expr*1545::pair-nil effect1546::obj c-format1547::bstring op1548::symbol)
+    (inline arith-op?::bool ::obj)
+    (arith-op-nil::arith-op)
+    (inline arith-op-op::symbol ::arith-op)
+    (inline arith-op-c-format::bstring ::arith-op)
+    (inline arith-op-effect::obj ::arith-op)
+    (inline arith-op-effect-set! ::arith-op ::obj)
+    (inline arith-op-expr*::pair-nil ::arith-op)
+    (inline arith-op-expr*-set! ::arith-op ::pair-nil)
+    (inline arith-op-key::obj ::arith-op)
+    (inline arith-op-key-set! ::arith-op ::obj)
+    (inline arith-op-side-effect::obj ::arith-op)
+    (inline arith-op-side-effect-set! ::arith-op ::obj)
+    (inline arith-op-type::type ::arith-op)
+    (inline arith-op-type-set! ::arith-op ::type)
+    (inline arith-op-loc::obj ::arith-op))))
+
 ;; cast
 (cond-expand ((and bigloo-class-sans (not bigloo-class-generate))
   (export
-    (inline make-cast::cast loc1544::obj type1545::type checked1546::bool arg1548::node)
+    (inline make-cast::cast loc1535::obj type1536::type checked1537::bool arg1539::node)
     (inline cast?::bool ::obj)
     (cast-nil::cast)
     (inline cast-arg::node ::cast)
@@ -512,7 +493,7 @@
 ;; setq
 (cond-expand ((and bigloo-class-sans (not bigloo-class-generate))
   (export
-    (inline make-setq::setq loc1539::obj type1540::type var1541::var value1542::node)
+    (inline make-setq::setq loc1529::obj type1530::type var1531::var value1532::node)
     (inline setq?::bool ::obj)
     (setq-nil::setq)
     (inline setq-value::node ::setq)
@@ -526,7 +507,7 @@
 ;; conditional
 (cond-expand ((and bigloo-class-sans (not bigloo-class-generate))
   (export
-    (inline make-conditional::conditional loc1531::obj type1532::type side-effect1533::obj key1534::obj test1535::node true1536::node false1537::node)
+    (inline make-conditional::conditional loc1521::obj type1522::type side-effect1523::obj key1524::obj test1525::node true1526::node false1527::node)
     (inline conditional?::bool ::obj)
     (conditional-nil::conditional)
     (inline conditional-false::node ::conditional)
@@ -546,7 +527,7 @@
 ;; fail
 (cond-expand ((and bigloo-class-sans (not bigloo-class-generate))
   (export
-    (inline make-fail::fail loc1525::obj type1526::type proc1527::node msg1528::node obj1529::node)
+    (inline make-fail::fail loc1515::obj type1516::type proc1517::node msg1518::node obj1519::node)
     (inline fail?::bool ::obj)
     (fail-nil::fail)
     (inline fail-obj::node ::fail)
@@ -562,7 +543,7 @@
 ;; switch
 (cond-expand ((and bigloo-class-sans (not bigloo-class-generate))
   (export
-    (inline make-switch::switch loc1517::obj type1518::type side-effect1519::obj key1520::obj test1521::node clauses1522::obj item-type1523::type)
+    (inline make-switch::switch loc1507::obj type1508::type side-effect1509::obj key1510::obj test1511::node clauses1512::obj item-type1513::type)
     (inline switch?::bool ::obj)
     (switch-nil::switch)
     (inline switch-item-type::type ::switch)
@@ -581,7 +562,7 @@
 ;; let-fun
 (cond-expand ((and bigloo-class-sans (not bigloo-class-generate))
   (export
-    (inline make-let-fun::let-fun loc1510::obj type1511::type side-effect1512::obj key1513::obj locals1514::obj body1515::node)
+    (inline make-let-fun::let-fun loc1500::obj type1501::type side-effect1502::obj key1503::obj locals1504::obj body1505::node)
     (inline let-fun?::bool ::obj)
     (let-fun-nil::let-fun)
     (inline let-fun-body::node ::let-fun)
@@ -599,7 +580,7 @@
 ;; let-var
 (cond-expand ((and bigloo-class-sans (not bigloo-class-generate))
   (export
-    (inline make-let-var::let-var loc1502::obj type1503::type side-effect1504::obj key1505::obj bindings1506::obj body1507::node removable?1508::bool)
+    (inline make-let-var::let-var loc1491::obj type1492::type side-effect1493::obj key1494::obj bindings1495::obj body1497::node removable?1498::bool)
     (inline let-var?::bool ::obj)
     (let-var-nil::let-var)
     (inline let-var-removable?::bool ::let-var)
@@ -619,7 +600,7 @@
 ;; set-ex-it
 (cond-expand ((and bigloo-class-sans (not bigloo-class-generate))
   (export
-    (inline make-set-ex-it::set-ex-it loc1495::obj type1496::type var1497::var body1499::node onexit1500::node)
+    (inline make-set-ex-it::set-ex-it loc1485::obj type1486::type var1487::var body1488::node onexit1489::node)
     (inline set-ex-it?::bool ::obj)
     (set-ex-it-nil::set-ex-it)
     (inline set-ex-it-onexit::node ::set-ex-it)
@@ -635,7 +616,7 @@
 ;; jump-ex-it
 (cond-expand ((and bigloo-class-sans (not bigloo-class-generate))
   (export
-    (inline make-jump-ex-it::jump-ex-it loc1490::obj type1491::type exit1492::node value1493::node)
+    (inline make-jump-ex-it::jump-ex-it loc1480::obj type1481::type exit1482::node value1483::node)
     (inline jump-ex-it?::bool ::obj)
     (jump-ex-it-nil::jump-ex-it)
     (inline jump-ex-it-value::node ::jump-ex-it)
@@ -649,7 +630,7 @@
 ;; retblock
 (cond-expand ((and bigloo-class-sans (not bigloo-class-generate))
   (export
-    (inline make-retblock::retblock loc1486::obj type1487::type body1488::node)
+    (inline make-retblock::retblock loc1476::obj type1477::type body1478::node)
     (inline retblock?::bool ::obj)
     (retblock-nil::retblock)
     (inline retblock-body::node ::retblock)
@@ -661,7 +642,7 @@
 ;; return
 (cond-expand ((and bigloo-class-sans (not bigloo-class-generate))
   (export
-    (inline make-return::return loc1480::obj type1481::type block1482::retblock value1483::node)
+    (inline make-return::return loc1471::obj type1472::type block1473::retblock value1474::node)
     (inline return?::bool ::obj)
     (return-nil::return)
     (inline return-value::node ::return)
@@ -675,7 +656,7 @@
 ;; make-box
 (cond-expand ((and bigloo-class-sans (not bigloo-class-generate))
   (export
-    (inline make-make-box::make-box loc1472::obj type1473::type side-effect1474::obj key1475::obj value1476::node vtype1477::type stackable1478::obj)
+    (inline make-make-box::make-box loc1463::obj type1464::type side-effect1465::obj key1466::obj value1467::node vtype1468::type stackable1469::obj)
     (inline make-box?::bool ::obj)
     (make-box-nil::make-box)
     (inline make-box-stackable::obj ::make-box)
@@ -695,7 +676,7 @@
 ;; box-ref
 (cond-expand ((and bigloo-class-sans (not bigloo-class-generate))
   (export
-    (inline make-box-ref::box-ref loc1465::obj type1466::type side-effect1467::obj key1468::obj var1469::var vtype1470::type)
+    (inline make-box-ref::box-ref loc1456::obj type1457::type side-effect1458::obj key1459::obj var1460::var vtype1461::type)
     (inline box-ref?::bool ::obj)
     (box-ref-nil::box-ref)
     (inline box-ref-vtype::type ::box-ref)
@@ -713,7 +694,7 @@
 ;; box-set!
 (cond-expand ((and bigloo-class-sans (not bigloo-class-generate))
   (export
-    (inline make-box-set!::box-set! loc1457::obj type1458::type var1459::var value1461::node vtype1462::type)
+    (inline make-box-set!::box-set! loc1450::obj type1451::type var1452::var value1453::node vtype1454::type)
     (inline box-set!?::bool ::obj)
     (box-set!-nil::box-set!)
     (inline box-set!-vtype::type ::box-set!)
@@ -729,7 +710,7 @@
 ;; sync
 (cond-expand ((and bigloo-class-sans (not bigloo-class-generate))
   (export
-    (inline make-sync::sync loc1451::obj type1452::type mutex1453::node prelock1454::node body1455::node)
+    (inline make-sync::sync loc1444::obj type1445::type mutex1446::node prelock1447::node body1448::node)
     (inline sync?::bool ::obj)
     (sync-nil::sync)
     (inline sync-body::node ::sync)
@@ -745,7 +726,7 @@
 ;; The definitions
 (cond-expand (bigloo-class-sans
 ;; node
-(define-inline (make-node::node loc1746::obj type1747::type) (instantiate::node (loc loc1746) (type type1747)))
+(define-inline (make-node::node loc1729::obj type1730::type) (instantiate::node (loc loc1729) (type type1730)))
 (define-inline (node?::bool obj::obj) ((@ isa? __object) obj (@ node ast_node)))
 (define (node-nil::node) (class-nil (@ node ast_node)))
 (define-inline (node-type::type o::node) (-> |#!bigloo_wallow| o type))
@@ -754,7 +735,7 @@
 (define-inline (node-loc-set! o::node v::obj) (set! (-> |#!bigloo_wallow| o loc) v))
 
 ;; node/effect
-(define-inline (make-node/effect::node/effect loc1741::obj type1742::type side-effect1743::obj key1744::obj) (instantiate::node/effect (loc loc1741) (type type1742) (side-effect side-effect1743) (key key1744)))
+(define-inline (make-node/effect::node/effect loc1724::obj type1725::type side-effect1726::obj key1727::obj) (instantiate::node/effect (loc loc1724) (type type1725) (side-effect side-effect1726) (key key1727)))
 (define-inline (node/effect?::bool obj::obj) ((@ isa? __object) obj (@ node/effect ast_node)))
 (define (node/effect-nil::node/effect) (class-nil (@ node/effect ast_node)))
 (define-inline (node/effect-key::obj o::node/effect) (-> |#!bigloo_wallow| o key))
@@ -777,7 +758,7 @@
 (define-inline (atom-loc-set! o::atom v::obj) (set! (-> |#!bigloo_wallow| o loc) v))
 
 ;; literal
-(define-inline (make-literal::literal loc1736::obj type1737::type value1738::obj) (instantiate::literal (loc loc1736) (type type1737) (value value1738)))
+(define-inline (make-literal::literal loc1719::obj type1720::type value1721::obj) (instantiate::literal (loc loc1719) (type type1720) (value value1721)))
 (define-inline (literal?::bool obj::obj) ((@ isa? __object) obj (@ literal ast_node)))
 (define (literal-nil::literal) (class-nil (@ literal ast_node)))
 (define-inline (literal-value::obj o::literal) (-> |#!bigloo_wallow| o value))
@@ -786,23 +767,6 @@
 (define-inline (literal-type-set! o::literal v::type) (set! (-> |#!bigloo_wallow| o type) v))
 (define-inline (literal-loc::obj o::literal) (-> |#!bigloo_wallow| o loc))
 (define-inline (literal-loc-set! o::literal v::obj) (set! (-> |#!bigloo_wallow| o loc) v))
-
-;; patch
-(define-inline (make-patch::patch loc1729::obj type1730::type value1731::obj ref1732::var index1733::long patchid1734::obj) (instantiate::patch (loc loc1729) (type type1730) (value value1731) (ref ref1732) (index index1733) (patchid patchid1734)))
-(define-inline (patch?::bool obj::obj) ((@ isa? __object) obj (@ patch ast_node)))
-(define (patch-nil::patch) (class-nil (@ patch ast_node)))
-(define-inline (patch-patchid::obj o::patch) (-> |#!bigloo_wallow| o patchid))
-(define-inline (patch-patchid-set! o::patch v::obj) (set! (-> |#!bigloo_wallow| o patchid) v))
-(define-inline (patch-index::long o::patch) (-> |#!bigloo_wallow| o index))
-(define-inline (patch-index-set! o::patch v::long) (set! (-> |#!bigloo_wallow| o index) v))
-(define-inline (patch-ref::var o::patch) (-> |#!bigloo_wallow| o ref))
-(define-inline (patch-ref-set! o::patch v::var) (set! (-> |#!bigloo_wallow| o ref) v))
-(define-inline (patch-value::obj o::patch) (-> |#!bigloo_wallow| o value))
-(define-inline (patch-value-set! o::patch v::obj) (set! (-> |#!bigloo_wallow| o value) v))
-(define-inline (patch-type::type o::patch) (-> |#!bigloo_wallow| o type))
-(define-inline (patch-type-set! o::patch v::type) (set! (-> |#!bigloo_wallow| o type) v))
-(define-inline (patch-loc::obj o::patch) (-> |#!bigloo_wallow| o loc))
-(define-inline (patch-loc-set! o::patch v::obj) (set! (-> |#!bigloo_wallow| o loc) v))
 
 ;; var
 (define-inline (var?::bool obj::obj) ((@ isa? __object) obj (@ var ast_node)))
@@ -815,7 +779,7 @@
 (define-inline (var-loc-set! o::var v::obj) (set! (-> |#!bigloo_wallow| o loc) v))
 
 ;; ref
-(define-inline (make-ref::ref loc1724::obj type1725::type variable1726::variable) (instantiate::ref (loc loc1724) (type type1725) (variable variable1726)))
+(define-inline (make-ref::ref loc1714::obj type1715::type variable1716::variable) (instantiate::ref (loc loc1714) (type type1715) (variable variable1716)))
 (define-inline (ref?::bool obj::obj) ((@ isa? __object) obj (@ ref ast_node)))
 (define (ref-nil::ref) (class-nil (@ ref ast_node)))
 (define-inline (ref-variable::variable o::ref) (-> |#!bigloo_wallow| o variable))
@@ -826,7 +790,7 @@
 (define-inline (ref-loc-set! o::ref v::obj) (set! (-> |#!bigloo_wallow| o loc) v))
 
 ;; closure
-(define-inline (make-closure::closure loc1720::obj type1721::type variable1722::variable) (instantiate::closure (loc loc1720) (type type1721) (variable variable1722)))
+(define-inline (make-closure::closure loc1710::obj type1711::type variable1712::variable) (instantiate::closure (loc loc1710) (type type1711) (variable variable1712)))
 (define-inline (closure?::bool obj::obj) ((@ isa? __object) obj (@ closure ast_node)))
 (define (closure-nil::closure) (class-nil (@ closure ast_node)))
 (define-inline (closure-variable::variable o::closure) (-> |#!bigloo_wallow| o variable))
@@ -837,7 +801,7 @@
 (define-inline (closure-loc-set! o::closure v::obj) (set! (-> |#!bigloo_wallow| o loc) v))
 
 ;; kwote
-(define-inline (make-kwote::kwote loc1716::obj type1717::type value1718::obj) (instantiate::kwote (loc loc1716) (type type1717) (value value1718)))
+(define-inline (make-kwote::kwote loc1705::obj type1706::type value1707::obj) (instantiate::kwote (loc loc1705) (type type1706) (value value1707)))
 (define-inline (kwote?::bool obj::obj) ((@ isa? __object) obj (@ kwote ast_node)))
 (define (kwote-nil::kwote) (class-nil (@ kwote ast_node)))
 (define-inline (kwote-value::obj o::kwote) (-> |#!bigloo_wallow| o value))
@@ -848,7 +812,7 @@
 (define-inline (kwote-loc-set! o::kwote v::obj) (set! (-> |#!bigloo_wallow| o loc) v))
 
 ;; sequence
-(define-inline (make-sequence::sequence loc1708::obj type1709::type side-effect1710::obj key1711::obj nodes1712::pair-nil unsafe1713::bool meta1714::pair-nil) (instantiate::sequence (loc loc1708) (type type1709) (side-effect side-effect1710) (key key1711) (nodes nodes1712) (unsafe unsafe1713) (meta meta1714)))
+(define-inline (make-sequence::sequence loc1697::obj type1698::type side-effect1699::obj key1700::obj nodes1701::pair-nil unsafe1702::bool meta1703::pair-nil) (instantiate::sequence (loc loc1697) (type type1698) (side-effect side-effect1699) (key key1700) (nodes nodes1701) (unsafe unsafe1702) (meta meta1703)))
 (define-inline (sequence?::bool obj::obj) ((@ isa? __object) obj (@ sequence ast_node)))
 (define (sequence-nil::sequence) (class-nil (@ sequence ast_node)))
 (define-inline (sequence-meta::pair-nil o::sequence) (-> |#!bigloo_wallow| o meta))
@@ -867,7 +831,7 @@
 (define-inline (sequence-loc-set! o::sequence v::obj) (set! (-> |#!bigloo_wallow| o loc) v))
 
 ;; app
-(define-inline (make-app::app loc1700::obj type1701::type side-effect1702::obj key1703::obj fun1704::var args1705::obj stackable1706::obj) (instantiate::app (loc loc1700) (type type1701) (side-effect side-effect1702) (key key1703) (fun fun1704) (args args1705) (stackable stackable1706)))
+(define-inline (make-app::app loc1689::obj type1690::type side-effect1691::obj key1692::obj fun1693::var args1694::obj stackable1695::obj) (instantiate::app (loc loc1689) (type type1690) (side-effect side-effect1691) (key key1692) (fun fun1693) (args args1694) (stackable stackable1695)))
 (define-inline (app?::bool obj::obj) ((@ isa? __object) obj (@ app ast_node)))
 (define (app-nil::app) (class-nil (@ app ast_node)))
 (define-inline (app-stackable::obj o::app) (-> |#!bigloo_wallow| o stackable))
@@ -886,7 +850,7 @@
 (define-inline (app-loc-set! o::app v::obj) (set! (-> |#!bigloo_wallow| o loc) v))
 
 ;; app-ly
-(define-inline (make-app-ly::app-ly loc1693::obj type1694::type fun1695::node arg1698::node) (instantiate::app-ly (loc loc1693) (type type1694) (fun fun1695) (arg arg1698)))
+(define-inline (make-app-ly::app-ly loc1684::obj type1685::type fun1686::node arg1687::node) (instantiate::app-ly (loc loc1684) (type type1685) (fun fun1686) (arg arg1687)))
 (define-inline (app-ly?::bool obj::obj) ((@ isa? __object) obj (@ app-ly ast_node)))
 (define (app-ly-nil::app-ly) (class-nil (@ app-ly ast_node)))
 (define-inline (app-ly-arg::node o::app-ly) (-> |#!bigloo_wallow| o arg))
@@ -899,7 +863,7 @@
 (define-inline (app-ly-loc-set! o::app-ly v::obj) (set! (-> |#!bigloo_wallow| o loc) v))
 
 ;; funcall
-(define-inline (make-funcall::funcall loc1686::obj type1687::type fun1688::node args1689::obj strength1690::symbol functions1691::obj) (instantiate::funcall (loc loc1686) (type type1687) (fun fun1688) (args args1689) (strength strength1690) (functions functions1691)))
+(define-inline (make-funcall::funcall loc1677::obj type1678::type fun1679::node args1680::obj strength1681::symbol functions1682::obj) (instantiate::funcall (loc loc1677) (type type1678) (fun fun1679) (args args1680) (strength strength1681) (functions functions1682)))
 (define-inline (funcall?::bool obj::obj) ((@ isa? __object) obj (@ funcall ast_node)))
 (define (funcall-nil::funcall) (class-nil (@ funcall ast_node)))
 (define-inline (funcall-functions::obj o::funcall) (-> |#!bigloo_wallow| o functions))
@@ -916,7 +880,7 @@
 (define-inline (funcall-loc-set! o::funcall v::obj) (set! (-> |#!bigloo_wallow| o loc) v))
 
 ;; extern
-(define-inline (make-extern::extern loc1679::obj type1680::type side-effect1681::obj key1682::obj expr*1683::pair-nil effect1684::obj) (instantiate::extern (loc loc1679) (type type1680) (side-effect side-effect1681) (key key1682) (expr* expr*1683) (effect effect1684)))
+(define-inline (make-extern::extern loc1670::obj type1671::type side-effect1672::obj key1673::obj expr*1674::pair-nil effect1675::obj) (instantiate::extern (loc loc1670) (type type1671) (side-effect side-effect1672) (key key1673) (expr* expr*1674) (effect effect1675)))
 (define-inline (extern?::bool obj::obj) ((@ isa? __object) obj (@ extern ast_node)))
 (define (extern-nil::extern) (class-nil (@ extern ast_node)))
 (define-inline (extern-effect::obj o::extern) (-> |#!bigloo_wallow| o effect))
@@ -933,7 +897,7 @@
 (define-inline (extern-loc-set! o::extern v::obj) (set! (-> |#!bigloo_wallow| o loc) v))
 
 ;; pragma
-(define-inline (make-pragma::pragma loc1670::obj type1671::type side-effect1672::obj key1673::obj expr*1674::pair-nil effect1675::obj format1676::bstring srfi01677::symbol) (instantiate::pragma (loc loc1670) (type type1671) (side-effect side-effect1672) (key key1673) (expr* expr*1674) (effect effect1675) (format format1676) (srfi0 srfi01677)))
+(define-inline (make-pragma::pragma loc1661::obj type1662::type side-effect1663::obj key1664::obj expr*1665::pair-nil effect1666::obj format1667::bstring srfi01668::symbol) (instantiate::pragma (loc loc1661) (type type1662) (side-effect side-effect1663) (key key1664) (expr* expr*1665) (effect effect1666) (format format1667) (srfi0 srfi01668)))
 (define-inline (pragma?::bool obj::obj) ((@ isa? __object) obj (@ pragma ast_node)))
 (define (pragma-nil::pragma) (class-nil (@ pragma ast_node)))
 (define-inline (pragma-srfi0::symbol o::pragma) (-> |#!bigloo_wallow| o srfi0))
@@ -952,27 +916,6 @@
 (define-inline (pragma-type-set! o::pragma v::type) (set! (-> |#!bigloo_wallow| o type) v))
 (define-inline (pragma-loc::obj o::pragma) (-> |#!bigloo_wallow| o loc))
 (define-inline (pragma-loc-set! o::pragma v::obj) (set! (-> |#!bigloo_wallow| o loc) v))
-
-;; genpatchid
-(define-inline (make-genpatchid::genpatchid loc1661::obj type1662::type side-effect1663::obj key1664::obj expr*1665::pair-nil effect1666::obj index1667::long rindex1668::long) (instantiate::genpatchid (loc loc1661) (type type1662) (side-effect side-effect1663) (key key1664) (expr* expr*1665) (effect effect1666) (index index1667) (rindex rindex1668)))
-(define-inline (genpatchid?::bool obj::obj) ((@ isa? __object) obj (@ genpatchid ast_node)))
-(define (genpatchid-nil::genpatchid) (class-nil (@ genpatchid ast_node)))
-(define-inline (genpatchid-rindex::long o::genpatchid) (-> |#!bigloo_wallow| o rindex))
-(define-inline (genpatchid-rindex-set! o::genpatchid v::long) (set! (-> |#!bigloo_wallow| o rindex) v))
-(define-inline (genpatchid-index::long o::genpatchid) (-> |#!bigloo_wallow| o index))
-(define-inline (genpatchid-index-set! o::genpatchid v::long) (set! (-> |#!bigloo_wallow| o index) v))
-(define-inline (genpatchid-effect::obj o::genpatchid) (-> |#!bigloo_wallow| o effect))
-(define-inline (genpatchid-effect-set! o::genpatchid v::obj) (set! (-> |#!bigloo_wallow| o effect) v))
-(define-inline (genpatchid-expr*::pair-nil o::genpatchid) (-> |#!bigloo_wallow| o expr*))
-(define-inline (genpatchid-expr*-set! o::genpatchid v::pair-nil) (set! (-> |#!bigloo_wallow| o expr*) v))
-(define-inline (genpatchid-key::obj o::genpatchid) (-> |#!bigloo_wallow| o key))
-(define-inline (genpatchid-key-set! o::genpatchid v::obj) (set! (-> |#!bigloo_wallow| o key) v))
-(define-inline (genpatchid-side-effect::obj o::genpatchid) (-> |#!bigloo_wallow| o side-effect))
-(define-inline (genpatchid-side-effect-set! o::genpatchid v::obj) (set! (-> |#!bigloo_wallow| o side-effect) v))
-(define-inline (genpatchid-type::type o::genpatchid) (-> |#!bigloo_wallow| o type))
-(define-inline (genpatchid-type-set! o::genpatchid v::type) (set! (-> |#!bigloo_wallow| o type) v))
-(define-inline (genpatchid-loc::obj o::genpatchid) (-> |#!bigloo_wallow| o loc))
-(define-inline (genpatchid-loc-set! o::genpatchid v::obj) (set! (-> |#!bigloo_wallow| o loc) v))
 
 ;; private
 (define-inline (make-private::private loc1653::obj type1654::type side-effect1655::obj key1656::obj expr*1657::pair-nil effect1658::obj c-format1659::bstring) (instantiate::private (loc loc1653) (type type1654) (side-effect side-effect1655) (key key1656) (expr* expr*1657) (effect effect1658) (c-format c-format1659)))
@@ -1229,8 +1172,29 @@
 (define-inline (cast-null-loc::obj o::cast-null) (-> |#!bigloo_wallow| o loc))
 (define-inline (cast-null-loc-set! o::cast-null v::obj) (set! (-> |#!bigloo_wallow| o loc) v))
 
+;; arith-op
+(define-inline (make-arith-op::arith-op loc1541::obj type1542::type side-effect1543::obj key1544::obj expr*1545::pair-nil effect1546::obj c-format1547::bstring op1548::symbol) (instantiate::arith-op (loc loc1541) (type type1542) (side-effect side-effect1543) (key key1544) (expr* expr*1545) (effect effect1546) (c-format c-format1547) (op op1548)))
+(define-inline (arith-op?::bool obj::obj) ((@ isa? __object) obj (@ arith-op ast_node)))
+(define (arith-op-nil::arith-op) (class-nil (@ arith-op ast_node)))
+(define-inline (arith-op-op::symbol o::arith-op) (-> |#!bigloo_wallow| o op))
+(define-inline (arith-op-op-set! o::arith-op v::symbol) (set! (-> |#!bigloo_wallow| o op) v))
+(define-inline (arith-op-c-format::bstring o::arith-op) (-> |#!bigloo_wallow| o c-format))
+(define-inline (arith-op-c-format-set! o::arith-op v::bstring) (set! (-> |#!bigloo_wallow| o c-format) v))
+(define-inline (arith-op-effect::obj o::arith-op) (-> |#!bigloo_wallow| o effect))
+(define-inline (arith-op-effect-set! o::arith-op v::obj) (set! (-> |#!bigloo_wallow| o effect) v))
+(define-inline (arith-op-expr*::pair-nil o::arith-op) (-> |#!bigloo_wallow| o expr*))
+(define-inline (arith-op-expr*-set! o::arith-op v::pair-nil) (set! (-> |#!bigloo_wallow| o expr*) v))
+(define-inline (arith-op-key::obj o::arith-op) (-> |#!bigloo_wallow| o key))
+(define-inline (arith-op-key-set! o::arith-op v::obj) (set! (-> |#!bigloo_wallow| o key) v))
+(define-inline (arith-op-side-effect::obj o::arith-op) (-> |#!bigloo_wallow| o side-effect))
+(define-inline (arith-op-side-effect-set! o::arith-op v::obj) (set! (-> |#!bigloo_wallow| o side-effect) v))
+(define-inline (arith-op-type::type o::arith-op) (-> |#!bigloo_wallow| o type))
+(define-inline (arith-op-type-set! o::arith-op v::type) (set! (-> |#!bigloo_wallow| o type) v))
+(define-inline (arith-op-loc::obj o::arith-op) (-> |#!bigloo_wallow| o loc))
+(define-inline (arith-op-loc-set! o::arith-op v::obj) (set! (-> |#!bigloo_wallow| o loc) v))
+
 ;; cast
-(define-inline (make-cast::cast loc1544::obj type1545::type checked1546::bool arg1548::node) (instantiate::cast (loc loc1544) (type type1545) (checked checked1546) (arg arg1548)))
+(define-inline (make-cast::cast loc1535::obj type1536::type checked1537::bool arg1539::node) (instantiate::cast (loc loc1535) (type type1536) (checked checked1537) (arg arg1539)))
 (define-inline (cast?::bool obj::obj) ((@ isa? __object) obj (@ cast ast_node)))
 (define (cast-nil::cast) (class-nil (@ cast ast_node)))
 (define-inline (cast-arg::node o::cast) (-> |#!bigloo_wallow| o arg))
@@ -1243,7 +1207,7 @@
 (define-inline (cast-loc-set! o::cast v::obj) (set! (-> |#!bigloo_wallow| o loc) v))
 
 ;; setq
-(define-inline (make-setq::setq loc1539::obj type1540::type var1541::var value1542::node) (instantiate::setq (loc loc1539) (type type1540) (var var1541) (value value1542)))
+(define-inline (make-setq::setq loc1529::obj type1530::type var1531::var value1532::node) (instantiate::setq (loc loc1529) (type type1530) (var var1531) (value value1532)))
 (define-inline (setq?::bool obj::obj) ((@ isa? __object) obj (@ setq ast_node)))
 (define (setq-nil::setq) (class-nil (@ setq ast_node)))
 (define-inline (setq-value::node o::setq) (-> |#!bigloo_wallow| o value))
@@ -1256,7 +1220,7 @@
 (define-inline (setq-loc-set! o::setq v::obj) (set! (-> |#!bigloo_wallow| o loc) v))
 
 ;; conditional
-(define-inline (make-conditional::conditional loc1531::obj type1532::type side-effect1533::obj key1534::obj test1535::node true1536::node false1537::node) (instantiate::conditional (loc loc1531) (type type1532) (side-effect side-effect1533) (key key1534) (test test1535) (true true1536) (false false1537)))
+(define-inline (make-conditional::conditional loc1521::obj type1522::type side-effect1523::obj key1524::obj test1525::node true1526::node false1527::node) (instantiate::conditional (loc loc1521) (type type1522) (side-effect side-effect1523) (key key1524) (test test1525) (true true1526) (false false1527)))
 (define-inline (conditional?::bool obj::obj) ((@ isa? __object) obj (@ conditional ast_node)))
 (define (conditional-nil::conditional) (class-nil (@ conditional ast_node)))
 (define-inline (conditional-false::node o::conditional) (-> |#!bigloo_wallow| o false))
@@ -1275,7 +1239,7 @@
 (define-inline (conditional-loc-set! o::conditional v::obj) (set! (-> |#!bigloo_wallow| o loc) v))
 
 ;; fail
-(define-inline (make-fail::fail loc1525::obj type1526::type proc1527::node msg1528::node obj1529::node) (instantiate::fail (loc loc1525) (type type1526) (proc proc1527) (msg msg1528) (obj obj1529)))
+(define-inline (make-fail::fail loc1515::obj type1516::type proc1517::node msg1518::node obj1519::node) (instantiate::fail (loc loc1515) (type type1516) (proc proc1517) (msg msg1518) (obj obj1519)))
 (define-inline (fail?::bool obj::obj) ((@ isa? __object) obj (@ fail ast_node)))
 (define (fail-nil::fail) (class-nil (@ fail ast_node)))
 (define-inline (fail-obj::node o::fail) (-> |#!bigloo_wallow| o obj))
@@ -1290,7 +1254,7 @@
 (define-inline (fail-loc-set! o::fail v::obj) (set! (-> |#!bigloo_wallow| o loc) v))
 
 ;; switch
-(define-inline (make-switch::switch loc1517::obj type1518::type side-effect1519::obj key1520::obj test1521::node clauses1522::obj item-type1523::type) (instantiate::switch (loc loc1517) (type type1518) (side-effect side-effect1519) (key key1520) (test test1521) (clauses clauses1522) (item-type item-type1523)))
+(define-inline (make-switch::switch loc1507::obj type1508::type side-effect1509::obj key1510::obj test1511::node clauses1512::obj item-type1513::type) (instantiate::switch (loc loc1507) (type type1508) (side-effect side-effect1509) (key key1510) (test test1511) (clauses clauses1512) (item-type item-type1513)))
 (define-inline (switch?::bool obj::obj) ((@ isa? __object) obj (@ switch ast_node)))
 (define (switch-nil::switch) (class-nil (@ switch ast_node)))
 (define-inline (switch-item-type::type o::switch) (-> |#!bigloo_wallow| o item-type))
@@ -1309,7 +1273,7 @@
 (define-inline (switch-loc-set! o::switch v::obj) (set! (-> |#!bigloo_wallow| o loc) v))
 
 ;; let-fun
-(define-inline (make-let-fun::let-fun loc1510::obj type1511::type side-effect1512::obj key1513::obj locals1514::obj body1515::node) (instantiate::let-fun (loc loc1510) (type type1511) (side-effect side-effect1512) (key key1513) (locals locals1514) (body body1515)))
+(define-inline (make-let-fun::let-fun loc1500::obj type1501::type side-effect1502::obj key1503::obj locals1504::obj body1505::node) (instantiate::let-fun (loc loc1500) (type type1501) (side-effect side-effect1502) (key key1503) (locals locals1504) (body body1505)))
 (define-inline (let-fun?::bool obj::obj) ((@ isa? __object) obj (@ let-fun ast_node)))
 (define (let-fun-nil::let-fun) (class-nil (@ let-fun ast_node)))
 (define-inline (let-fun-body::node o::let-fun) (-> |#!bigloo_wallow| o body))
@@ -1326,7 +1290,7 @@
 (define-inline (let-fun-loc-set! o::let-fun v::obj) (set! (-> |#!bigloo_wallow| o loc) v))
 
 ;; let-var
-(define-inline (make-let-var::let-var loc1502::obj type1503::type side-effect1504::obj key1505::obj bindings1506::obj body1507::node removable?1508::bool) (instantiate::let-var (loc loc1502) (type type1503) (side-effect side-effect1504) (key key1505) (bindings bindings1506) (body body1507) (removable? removable?1508)))
+(define-inline (make-let-var::let-var loc1491::obj type1492::type side-effect1493::obj key1494::obj bindings1495::obj body1497::node removable?1498::bool) (instantiate::let-var (loc loc1491) (type type1492) (side-effect side-effect1493) (key key1494) (bindings bindings1495) (body body1497) (removable? removable?1498)))
 (define-inline (let-var?::bool obj::obj) ((@ isa? __object) obj (@ let-var ast_node)))
 (define (let-var-nil::let-var) (class-nil (@ let-var ast_node)))
 (define-inline (let-var-removable?::bool o::let-var) (-> |#!bigloo_wallow| o removable?))
@@ -1345,7 +1309,7 @@
 (define-inline (let-var-loc-set! o::let-var v::obj) (set! (-> |#!bigloo_wallow| o loc) v))
 
 ;; set-ex-it
-(define-inline (make-set-ex-it::set-ex-it loc1495::obj type1496::type var1497::var body1499::node onexit1500::node) (instantiate::set-ex-it (loc loc1495) (type type1496) (var var1497) (body body1499) (onexit onexit1500)))
+(define-inline (make-set-ex-it::set-ex-it loc1485::obj type1486::type var1487::var body1488::node onexit1489::node) (instantiate::set-ex-it (loc loc1485) (type type1486) (var var1487) (body body1488) (onexit onexit1489)))
 (define-inline (set-ex-it?::bool obj::obj) ((@ isa? __object) obj (@ set-ex-it ast_node)))
 (define (set-ex-it-nil::set-ex-it) (class-nil (@ set-ex-it ast_node)))
 (define-inline (set-ex-it-onexit::node o::set-ex-it) (-> |#!bigloo_wallow| o onexit))
@@ -1360,7 +1324,7 @@
 (define-inline (set-ex-it-loc-set! o::set-ex-it v::obj) (set! (-> |#!bigloo_wallow| o loc) v))
 
 ;; jump-ex-it
-(define-inline (make-jump-ex-it::jump-ex-it loc1490::obj type1491::type exit1492::node value1493::node) (instantiate::jump-ex-it (loc loc1490) (type type1491) (exit exit1492) (value value1493)))
+(define-inline (make-jump-ex-it::jump-ex-it loc1480::obj type1481::type exit1482::node value1483::node) (instantiate::jump-ex-it (loc loc1480) (type type1481) (exit exit1482) (value value1483)))
 (define-inline (jump-ex-it?::bool obj::obj) ((@ isa? __object) obj (@ jump-ex-it ast_node)))
 (define (jump-ex-it-nil::jump-ex-it) (class-nil (@ jump-ex-it ast_node)))
 (define-inline (jump-ex-it-value::node o::jump-ex-it) (-> |#!bigloo_wallow| o value))
@@ -1373,7 +1337,7 @@
 (define-inline (jump-ex-it-loc-set! o::jump-ex-it v::obj) (set! (-> |#!bigloo_wallow| o loc) v))
 
 ;; retblock
-(define-inline (make-retblock::retblock loc1486::obj type1487::type body1488::node) (instantiate::retblock (loc loc1486) (type type1487) (body body1488)))
+(define-inline (make-retblock::retblock loc1476::obj type1477::type body1478::node) (instantiate::retblock (loc loc1476) (type type1477) (body body1478)))
 (define-inline (retblock?::bool obj::obj) ((@ isa? __object) obj (@ retblock ast_node)))
 (define (retblock-nil::retblock) (class-nil (@ retblock ast_node)))
 (define-inline (retblock-body::node o::retblock) (-> |#!bigloo_wallow| o body))
@@ -1384,7 +1348,7 @@
 (define-inline (retblock-loc-set! o::retblock v::obj) (set! (-> |#!bigloo_wallow| o loc) v))
 
 ;; return
-(define-inline (make-return::return loc1480::obj type1481::type block1482::retblock value1483::node) (instantiate::return (loc loc1480) (type type1481) (block block1482) (value value1483)))
+(define-inline (make-return::return loc1471::obj type1472::type block1473::retblock value1474::node) (instantiate::return (loc loc1471) (type type1472) (block block1473) (value value1474)))
 (define-inline (return?::bool obj::obj) ((@ isa? __object) obj (@ return ast_node)))
 (define (return-nil::return) (class-nil (@ return ast_node)))
 (define-inline (return-value::node o::return) (-> |#!bigloo_wallow| o value))
@@ -1397,7 +1361,7 @@
 (define-inline (return-loc-set! o::return v::obj) (set! (-> |#!bigloo_wallow| o loc) v))
 
 ;; make-box
-(define-inline (make-make-box::make-box loc1472::obj type1473::type side-effect1474::obj key1475::obj value1476::node vtype1477::type stackable1478::obj) (instantiate::make-box (loc loc1472) (type type1473) (side-effect side-effect1474) (key key1475) (value value1476) (vtype vtype1477) (stackable stackable1478)))
+(define-inline (make-make-box::make-box loc1463::obj type1464::type side-effect1465::obj key1466::obj value1467::node vtype1468::type stackable1469::obj) (instantiate::make-box (loc loc1463) (type type1464) (side-effect side-effect1465) (key key1466) (value value1467) (vtype vtype1468) (stackable stackable1469)))
 (define-inline (make-box?::bool obj::obj) ((@ isa? __object) obj (@ make-box ast_node)))
 (define (make-box-nil::make-box) (class-nil (@ make-box ast_node)))
 (define-inline (make-box-stackable::obj o::make-box) (-> |#!bigloo_wallow| o stackable))
@@ -1416,7 +1380,7 @@
 (define-inline (make-box-loc-set! o::make-box v::obj) (set! (-> |#!bigloo_wallow| o loc) v))
 
 ;; box-ref
-(define-inline (make-box-ref::box-ref loc1465::obj type1466::type side-effect1467::obj key1468::obj var1469::var vtype1470::type) (instantiate::box-ref (loc loc1465) (type type1466) (side-effect side-effect1467) (key key1468) (var var1469) (vtype vtype1470)))
+(define-inline (make-box-ref::box-ref loc1456::obj type1457::type side-effect1458::obj key1459::obj var1460::var vtype1461::type) (instantiate::box-ref (loc loc1456) (type type1457) (side-effect side-effect1458) (key key1459) (var var1460) (vtype vtype1461)))
 (define-inline (box-ref?::bool obj::obj) ((@ isa? __object) obj (@ box-ref ast_node)))
 (define (box-ref-nil::box-ref) (class-nil (@ box-ref ast_node)))
 (define-inline (box-ref-vtype::type o::box-ref) (-> |#!bigloo_wallow| o vtype))
@@ -1433,7 +1397,7 @@
 (define-inline (box-ref-loc-set! o::box-ref v::obj) (set! (-> |#!bigloo_wallow| o loc) v))
 
 ;; box-set!
-(define-inline (make-box-set!::box-set! loc1457::obj type1458::type var1459::var value1461::node vtype1462::type) (instantiate::box-set! (loc loc1457) (type type1458) (var var1459) (value value1461) (vtype vtype1462)))
+(define-inline (make-box-set!::box-set! loc1450::obj type1451::type var1452::var value1453::node vtype1454::type) (instantiate::box-set! (loc loc1450) (type type1451) (var var1452) (value value1453) (vtype vtype1454)))
 (define-inline (box-set!?::bool obj::obj) ((@ isa? __object) obj (@ box-set! ast_node)))
 (define (box-set!-nil::box-set!) (class-nil (@ box-set! ast_node)))
 (define-inline (box-set!-vtype::type o::box-set!) (-> |#!bigloo_wallow| o vtype))
@@ -1448,7 +1412,7 @@
 (define-inline (box-set!-loc-set! o::box-set! v::obj) (set! (-> |#!bigloo_wallow| o loc) v))
 
 ;; sync
-(define-inline (make-sync::sync loc1451::obj type1452::type mutex1453::node prelock1454::node body1455::node) (instantiate::sync (loc loc1451) (type type1452) (mutex mutex1453) (prelock prelock1454) (body body1455)))
+(define-inline (make-sync::sync loc1444::obj type1445::type mutex1446::node prelock1447::node body1448::node) (instantiate::sync (loc loc1444) (type type1445) (mutex mutex1446) (prelock prelock1447) (body body1448)))
 (define-inline (sync?::bool obj::obj) ((@ isa? __object) obj (@ sync ast_node)))
 (define (sync-nil::sync) (class-nil (@ sync ast_node)))
 (define-inline (sync-body::node o::sync) (-> |#!bigloo_wallow| o body))

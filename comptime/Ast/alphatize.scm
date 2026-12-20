@@ -3,7 +3,7 @@
 ;*    -------------------------------------------------------------    */
 ;*    Author      :  Manuel Serrano                                    */
 ;*    Creation    :  Fri Jan  6 11:09:14 1995                          */
-;*    Last change :  Fri Nov 27 08:10:45 2026 (serrano)                */
+;*    Last change :  Sun Dec 20 07:59:17 2026 (serrano)                */
 ;*    -------------------------------------------------------------    */
 ;*    The substitution tools module                                    */
 ;*=====================================================================*/
@@ -108,16 +108,6 @@
       (loc (get-location node loc))))
 
 ;*---------------------------------------------------------------------*/
-;*    do-alphatize ::patch ...                                         */
-;*---------------------------------------------------------------------*/
-(define-method (do-alphatize node::patch loc)
-   (with-access::patch node (ref value)
-      (duplicate::patch node
-	 (ref (do-alphatize ref loc))
-	 (value (do-alphatize value loc))
-	 (loc (get-location node loc)))))
-
-;*---------------------------------------------------------------------*/
 ;*    do-alphatize ::var ...                                           */
 ;*---------------------------------------------------------------------*/
 (define-method (do-alphatize node::var loc)
@@ -139,10 +129,6 @@
 		 (variable alpha))))
 	 ((literal? alpha)
 	  (duplicate::literal alpha))
-	 ((patch? alpha)
-	  (with-access::patch alpha (ref)
-	     (duplicate::patch alpha
-		(ref (do-alphatize ref loc)))))
 	 ((kwote? alpha)
 	  (duplicate::kwote alpha))
 	 (else

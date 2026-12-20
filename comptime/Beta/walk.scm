@@ -3,7 +3,7 @@
 ;*    -------------------------------------------------------------    */
 ;*    Author      :  Manuel Serrano                                    */
 ;*    Creation    :  Mon Jun  3 08:46:28 1996                          */
-;*    Last change :  Fri Nov 27 05:18:57 2026 (serrano)                */
+;*    Last change :  Sun Dec 20 07:59:48 2026 (serrano)                */
 ;*    -------------------------------------------------------------    */
 ;*    This module implements a very simple beta reduction. It reduces  */
 ;*    read-only local variables bound to atoms (e.g., bools, numbers)  */
@@ -96,8 +96,6 @@
 			     (if (and (var? m) (local? (var-variable m)))
 				 (loop (duplicate::ref (cdr red)))
 				 (duplicate::ref (cdr red)))))
-			 ((patch? (cdr red))
-			  (duplicate::patch (cdr red)))
 			 (else
 			  (error "node-beta!" "wrong node" (typeof (cdr red)))))))
 		(node-beta! n stack)))

@@ -3,7 +3,7 @@
 ;*    -------------------------------------------------------------    */
 ;*    Author      :  Manuel Serrano                                    */
 ;*    Creation    :  Tue Jun 25 14:08:53 1996                          */
-;*    Last change :  Sat Jun 20 09:27:56 2026 (serrano)                */
+;*    Last change :  Sun Dec 20 08:03:13 2026 (serrano)                */
 ;*    Copyright   :  1996-2026 Manuel Serrano, see LICENSE file        */
 ;*    -------------------------------------------------------------    */
 ;*    We setup the ast for the Cfa.                                    */
@@ -62,15 +62,6 @@
    (with-access::literal node (value)
       (widen!::literal/Cinfo node
 	 (approx (make-type-approx (get-type-atom value))))))
-
-;*---------------------------------------------------------------------*/
-;*    node-setup! ::patch ...                                          */
-;*---------------------------------------------------------------------*/
-(define-method (node-setup! node::patch)
-   (with-access::patch node (value type)
-      (node-setup! value)
-      (widen!::patch/Cinfo node
-	 (approx (make-type-approx type)))))
 
 ;*---------------------------------------------------------------------*/
 ;*    node-setup! ::kwote ...                                          */
@@ -308,15 +299,6 @@
       (widen!::pragma/Cinfo node
 	 (approx (make-type-approx type)))
       (approx-set-top! (pragma/Cinfo-approx node))))
-
-;*---------------------------------------------------------------------*/
-;*    node-setup! ::genpatchid ...                                     */
-;*---------------------------------------------------------------------*/
-(define-method (node-setup! node::genpatchid)
-   (with-access::genpatchid node (expr*)
-      (node-setup*! expr*)
-      (widen!::genpatchid/Cinfo node 
-	 (approx (make-type-approx *long*)))))
 
 ;*---------------------------------------------------------------------*/
 ;*    node-setup! ::getfield ...                                       */

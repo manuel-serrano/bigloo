@@ -3,7 +3,7 @@
 ;*    -------------------------------------------------------------    */
 ;*    Author      :  Manuel Serrano                                    */
 ;*    Creation    :  Sat Dec 31 07:26:21 1994                          */
-;*    Last change :  Fri Nov 27 07:50:22 2026 (serrano)                */
+;*    Last change :  Sun Dec 20 07:58:04 2026 (serrano)                */
 ;*    -------------------------------------------------------------    */
 ;*    The ast->sexp translator                                         */
 ;*=====================================================================*/
@@ -457,17 +457,3 @@
    (if *typenode-shape?*
        (string->symbol (string-append (symbol->string id) "::" (shape type)))
        id))
-
-;*---------------------------------------------------------------------*/
-;*    node->sexp ::patch ...                                           */
-;*---------------------------------------------------------------------*/
-(define-method (node->sexp node::patch)
-   (with-access::patch node (ref value type)
-      `(,(shape-typed-node 'patch type) ,(node->sexp ref) ,(node->sexp value))))
-
-;*---------------------------------------------------------------------*/
-;*    node->sexp ::genpatchid ...                                      */
-;*---------------------------------------------------------------------*/
-(define-method (node->sexp node::genpatchid)
-   (with-access::genpatchid node (index)
-      `(genpatchid ,index)))

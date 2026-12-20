@@ -1,10 +1,10 @@
 ;*=====================================================================*/
-;*    serrano/prgm/project/bigloo/comptime/Effect/effect.scm           */
+;*    serrano/prgm/project/bigloo/5.0.x/comptime/Effect/effect.scm     */
 ;*    -------------------------------------------------------------    */
 ;*    Author      :  Manuel Serrano                                    */
 ;*    Creation    :  Thu Jul 13 13:46:44 1995                          */
-;*    Last change :  Wed Jun  7 05:41:25 2017 (serrano)                */
-;*    Copyright   :  1995-2017 Manuel Serrano, see LICENSE file        */
+;*    Last change :  Sun Dec 20 08:02:02 2026 (serrano)                */
+;*    Copyright   :  1995-2026 Manuel Serrano, see LICENSE file        */
 ;*    -------------------------------------------------------------    */
 ;*    The effect property                                              */
 ;*    -------------------------------------------------------------    */
@@ -30,12 +30,6 @@
 ;*---------------------------------------------------------------------*/
 (define-method (side-effect? node::node)
    #f)
-
-;*---------------------------------------------------------------------*/
-;*    side-effect? ::patch ...                                         */
-;*---------------------------------------------------------------------*/
-(define-method (side-effect? node::patch)
-   #t)
 
 ;*---------------------------------------------------------------------*/
 ;*    side-effect? ...                                                 */

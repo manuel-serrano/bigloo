@@ -1,10 +1,10 @@
 ;*=====================================================================*/
-;*    serrano/prgm/project/bigloo/bigloo/comptime/Cfa/cinfo.scm        */
+;*    serrano/prgm/project/bigloo/5.0.x/comptime/Cfa/cinfo.scm         */
 ;*    -------------------------------------------------------------    */
 ;*    Author      :  Manuel Serrano                                    */
 ;*    Creation    :  Mon Jun 24 15:46:49 1996                          */
-;*    Last change :  Fri Nov  4 15:02:39 2022 (serrano)                */
-;*    Copyright   :  1996-2022 Manuel Serrano, see LICENSE file        */
+;*    Last change :  Sun Dec 20 08:00:32 2026 (serrano)                */
+;*    Copyright   :  1996-2026 Manuel Serrano, see LICENSE file        */
 ;*    -------------------------------------------------------------    */
 ;*    The cfa's information structures                                 */
 ;*=====================================================================*/
@@ -81,10 +81,6 @@
     
     ;; node extension
     (wide-class literal/Cinfo::literal
-       (approx::approx read-only))
-    (wide-class genpatchid/Cinfo::genpatchid
-       (approx::approx read-only))
-    (wide-class patch/Cinfo::patch
        (approx::approx read-only))
     (wide-class kwote/node::kwote
        (node::node read-only))

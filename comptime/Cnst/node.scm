@@ -3,7 +3,7 @@
 ;*    -------------------------------------------------------------    */
 ;*    Author      :  Manuel Serrano                                    */
 ;*    Creation    :  Mon Feb  6 14:08:40 1995                          */
-;*    Last change :  Fri Nov 27 05:26:46 2026 (serrano)                */
+;*    Last change :  Sun Dec 20 07:56:53 2026 (serrano)                */
 ;*    Copyright   :  1995-2026 Manuel Serrano, see LICENSE file        */
 ;*    -------------------------------------------------------------    */
 ;*    The constant compilation (of the kwoted forms and                */
@@ -50,14 +50,6 @@
 	 ((string? value) (cnst-alloc-string value loc))
 	 ((bignum? value) (or (cnst-alloc-bignum value loc) node))
 	 (else node))))
-
-;*---------------------------------------------------------------------*/
-;*    cnst! ::patch ...                                                */
-;*---------------------------------------------------------------------*/
-(define-method (cnst! node::patch)
-   (with-access::patch node (value)
-      (cnst! value)
-      node))
 
 ;*---------------------------------------------------------------------*/
 ;*    cnst! ...                                                        */

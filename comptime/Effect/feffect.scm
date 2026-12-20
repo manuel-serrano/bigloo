@@ -3,7 +3,7 @@
 ;*    -------------------------------------------------------------    */
 ;*    Author      :  Manuel Serrano                                    */
 ;*    Creation    :  Fri Sep 26 08:48:52 2003                          */
-;*    Last change :  Wed May 20 08:27:50 2026 (serrano)                */
+;*    Last change :  Sun Dec 20 08:02:44 2026 (serrano)                */
 ;*    Copyright   :  2003-26 Manuel Serrano                            */
 ;*    -------------------------------------------------------------    */
 ;*    The effect of the functions (i.e. does a function read a pair,   */
@@ -207,14 +207,6 @@
 ;*---------------------------------------------------------------------*/
 (define-method (body-effect! node::atom effect)
    effect)
-
-;*---------------------------------------------------------------------*/
-;*    body-effect! ::patch ...                                         */
-;*---------------------------------------------------------------------*/
-(define-method (body-effect! node::patch effect::feffect)
-   (with-access::patch node (value)
-      (merge-effects! effect *effect-write-mem*)
-      (body-effect! value effect)))
 
 ;*---------------------------------------------------------------------*/
 ;*    body-effect! ::kwote ...                                         */

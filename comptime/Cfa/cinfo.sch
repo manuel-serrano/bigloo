@@ -1,8 +1,8 @@
 ;; ==========================================================
 ;; Class accessors
-;; Bigloo (4.6a)
-;; Inria -- Sophia Antipolis     Tue Sep 3 07:55:05 AM CEST 2024 
-;; (bigloo -classgen Cfa/cinfo.scm)
+;; Bigloo (5.0.0)
+;; Inria -- Sophia Antipolis     Sun Dec 20 07:51:05 AM CET 2026 
+;; (../bin/bigloo -classgen Cfa/cinfo.scm)
 ;; ==========================================================
 
 ;; The directives
@@ -11,7 +11,7 @@
 ;; approx
 (cond-expand ((and bigloo-class-sans (not bigloo-class-generate))
   (export
-    (inline make-approx::approx type1841::type type-locked?1842::bool allocs1843::obj top?1844::bool lost-stamp1845::long dup1846::obj has-procedure?1847::bool)
+    (inline make-approx::approx type1787::type type-locked?1788::bool allocs1789::obj top?1790::bool lost-stamp1791::long dup1792::obj has-procedure?1793::bool)
     (inline approx?::bool ::obj)
     (approx-nil::approx)
     (inline approx-has-procedure?::bool ::approx)
@@ -30,7 +30,7 @@
 ;; cfun/Cinfo
 (cond-expand ((and bigloo-class-sans (not bigloo-class-generate))
   (export
-    (inline make-cfun/Cinfo::cfun/Cinfo arity1825::long side-effect1826::obj predicate-of1827::obj stack-allocator1828::obj top?1829::bool the-closure1830::obj effect1831::obj failsafe1832::obj args-noescape1833::obj args-retescape1834::obj args-type1835::obj macro?1836::bool infix?1837::bool method1838::pair-nil approx1839::approx)
+    (inline make-cfun/Cinfo::cfun/Cinfo arity1771::long side-effect1772::obj predicate-of1773::obj stack-allocator1774::obj top?1775::bool the-closure1776::obj effect1777::obj failsafe1778::obj args-noescape1779::obj args-retescape1780::obj args-type1781::obj macro?1782::bool infix?1783::bool method1784::pair-nil approx1785::approx)
     (inline cfun/Cinfo?::bool ::obj)
     (cfun/Cinfo-nil::cfun/Cinfo)
     (inline cfun/Cinfo-approx::approx ::cfun/Cinfo)
@@ -63,7 +63,7 @@
 ;; extern-sfun/Cinfo
 (cond-expand ((and bigloo-class-sans (not bigloo-class-generate))
   (export
-    (inline make-extern-sfun/Cinfo::extern-sfun/Cinfo arity1800::long side-effect1801::obj predicate-of1802::obj stack-allocator1803::obj top?1804::bool the-closure1805::obj effect1806::obj failsafe1807::obj args-noescape1808::obj args-retescape1809::obj property1810::obj args1811::obj args-name1812::obj body1813::obj class1814::obj dsssl-keywords1815::obj loc1816::obj optionals1817::obj keys1818::obj the-closure-global1819::obj strength1820::symbol stackable1821::obj polymorphic?1822::bool approx1823::approx)
+    (inline make-extern-sfun/Cinfo::extern-sfun/Cinfo arity1745::long side-effect1746::obj predicate-of1747::obj stack-allocator1748::obj top?1749::bool the-closure1750::obj effect1751::obj failsafe1752::obj args-noescape1753::obj args-retescape1754::obj property1755::obj args1756::obj args-name1757::obj body1758::obj class1759::obj dsssl-keywords1760::obj loc1762::obj optionals1763::obj keys1764::obj the-closure-global1765::obj strength1766::symbol stackable1767::obj polymorphic?1768::bool approx1769::approx)
     (inline extern-sfun/Cinfo?::bool ::obj)
     (extern-sfun/Cinfo-nil::extern-sfun/Cinfo)
     (inline extern-sfun/Cinfo-approx::approx ::extern-sfun/Cinfo)
@@ -113,7 +113,7 @@
 ;; intern-sfun/Cinfo
 (cond-expand ((and bigloo-class-sans (not bigloo-class-generate))
   (export
-    (inline make-intern-sfun/Cinfo::intern-sfun/Cinfo arity1774::long side-effect1775::obj predicate-of1776::obj stack-allocator1777::obj top?1778::bool the-closure1779::obj effect1780::obj failsafe1781::obj args-noescape1782::obj args-retescape1783::obj property1784::obj args1785::obj args-name1786::obj body1787::obj class1788::obj dsssl-keywords1789::obj loc1790::obj optionals1791::obj keys1792::obj the-closure-global1793::obj strength1794::symbol stackable1795::obj polymorphic?1796::bool approx1797::approx stamp1798::long)
+    (inline make-intern-sfun/Cinfo::intern-sfun/Cinfo arity1719::long side-effect1720::obj predicate-of1721::obj stack-allocator1722::obj top?1723::bool the-closure1724::obj effect1725::obj failsafe1726::obj args-noescape1727::obj args-retescape1728::obj property1729::obj args1730::obj args-name1731::obj body1732::obj class1733::obj dsssl-keywords1734::obj loc1735::obj optionals1736::obj keys1737::obj the-closure-global1738::obj strength1739::symbol stackable1740::obj polymorphic?1741::bool approx1742::approx stamp1743::long)
     (inline intern-sfun/Cinfo?::bool ::obj)
     (intern-sfun/Cinfo-nil::intern-sfun/Cinfo)
     (inline intern-sfun/Cinfo-stamp::long ::intern-sfun/Cinfo)
@@ -165,7 +165,7 @@
 ;; scnst/Cinfo
 (cond-expand ((and bigloo-class-sans (not bigloo-class-generate))
   (export
-    (inline make-scnst/Cinfo::scnst/Cinfo node1768::obj class1769::obj loc1771::obj approx1772::approx)
+    (inline make-scnst/Cinfo::scnst/Cinfo node1713::obj class1714::obj loc1715::obj approx1717::approx)
     (inline scnst/Cinfo?::bool ::obj)
     (scnst/Cinfo-nil::scnst/Cinfo)
     (inline scnst/Cinfo-approx::approx ::scnst/Cinfo)
@@ -178,7 +178,7 @@
 ;; pre-clo-env
 (cond-expand ((and bigloo-class-sans (not bigloo-class-generate))
   (export
-    (inline make-pre-clo-env::pre-clo-env loc1766::obj)
+    (inline make-pre-clo-env::pre-clo-env loc1711::obj)
     (inline pre-clo-env?::bool ::obj)
     (pre-clo-env-nil::pre-clo-env)
     (inline pre-clo-env-loc::obj ::pre-clo-env)
@@ -187,7 +187,7 @@
 ;; svar/Cinfo
 (cond-expand ((and bigloo-class-sans (not bigloo-class-generate))
   (export
-    (inline make-svar/Cinfo::svar/Cinfo loc1761::obj approx1762::approx clo-env?1763::bool stamp1764::long)
+    (inline make-svar/Cinfo::svar/Cinfo loc1706::obj approx1707::approx clo-env?1708::bool stamp1709::long)
     (inline svar/Cinfo?::bool ::obj)
     (svar/Cinfo-nil::svar/Cinfo)
     (inline svar/Cinfo-stamp::long ::svar/Cinfo)
@@ -201,7 +201,7 @@
 ;; cvar/Cinfo
 (cond-expand ((and bigloo-class-sans (not bigloo-class-generate))
   (export
-    (inline make-cvar/Cinfo::cvar/Cinfo macro?1758::bool approx1759::approx)
+    (inline make-cvar/Cinfo::cvar/Cinfo macro?1703::bool approx1704::approx)
     (inline cvar/Cinfo?::bool ::obj)
     (cvar/Cinfo-nil::cvar/Cinfo)
     (inline cvar/Cinfo-approx::approx ::cvar/Cinfo)
@@ -210,7 +210,7 @@
 ;; sexit/Cinfo
 (cond-expand ((and bigloo-class-sans (not bigloo-class-generate))
   (export
-    (inline make-sexit/Cinfo::sexit/Cinfo handler1754::obj detached?1755::bool approx1756::approx)
+    (inline make-sexit/Cinfo::sexit/Cinfo handler1699::obj detached?1700::bool approx1701::approx)
     (inline sexit/Cinfo?::bool ::obj)
     (sexit/Cinfo-nil::sexit/Cinfo)
     (inline sexit/Cinfo-approx::approx ::sexit/Cinfo)
@@ -222,7 +222,7 @@
 ;; reshaped-local
 (cond-expand ((and bigloo-class-sans (not bigloo-class-generate))
   (export
-    (inline make-reshaped-local::reshaped-local id1739::symbol name1740::obj type1741::type value1742::value access1743::obj fast-alpha1744::obj removable1745::obj occurrence1746::long occurrencew1747::long user?1748::bool key1749::long val-noescape1750::obj volatile1751::bool binding-value1752::obj)
+    (inline make-reshaped-local::reshaped-local id1683::symbol name1684::obj type1686::type value1687::value access1688::obj fast-alpha1689::obj removable1690::obj occurrence1691::long occurrencew1692::long user?1693::bool key1694::long val-noescape1695::obj volatile1696::bool binding-value1697::obj)
     (inline reshaped-local?::bool ::obj)
     (reshaped-local-nil::reshaped-local)
     (inline reshaped-local-binding-value::obj ::reshaped-local)
@@ -254,13 +254,15 @@
 ;; reshaped-global
 (cond-expand ((and bigloo-class-sans (not bigloo-class-generate))
   (export
-    (inline make-reshaped-global::reshaped-global id1718::symbol name1719::obj type1720::type value1721::value access1722::obj fast-alpha1723::obj removable1724::obj occurrence1725::long occurrencew1726::long user?1727::bool module1728::symbol import1729::obj evaluable?1730::bool eval?1731::bool library1732::obj pragma1733::obj src1734::obj qualified-type-name1735::bstring init1736::obj alias1737::obj)
+    (inline make-reshaped-global::reshaped-global id1660::symbol name1661::obj type1663::type value1664::value access1665::obj fast-alpha1666::obj removable1667::obj occurrence1668::long occurrencew1669::long user?1670::bool module1671::symbol import1672::obj evaluable?1673::bool eval?1674::bool library1675::obj pragma1676::obj src1677::obj qualified-type-name1678::bstring macro-code1679::obj init1680::obj alias1681::obj)
     (inline reshaped-global?::bool ::obj)
     (reshaped-global-nil::reshaped-global)
     (inline reshaped-global-alias::obj ::reshaped-global)
     (inline reshaped-global-alias-set! ::reshaped-global ::obj)
     (inline reshaped-global-init::obj ::reshaped-global)
     (inline reshaped-global-init-set! ::reshaped-global ::obj)
+    (inline reshaped-global-macro-code::obj ::reshaped-global)
+    (inline reshaped-global-macro-code-set! ::reshaped-global ::obj)
     (inline reshaped-global-qualified-type-name::bstring ::reshaped-global)
     (inline reshaped-global-qualified-type-name-set! ::reshaped-global ::bstring)
     (inline reshaped-global-src::obj ::reshaped-global)
@@ -300,7 +302,7 @@
 ;; literal/Cinfo
 (cond-expand ((and bigloo-class-sans (not bigloo-class-generate))
   (export
-    (inline make-literal/Cinfo::literal/Cinfo loc1713::obj type1714::type value1715::obj approx1716::approx)
+    (inline make-literal/Cinfo::literal/Cinfo loc1655::obj type1656::type value1657::obj approx1658::approx)
     (inline literal/Cinfo?::bool ::obj)
     (literal/Cinfo-nil::literal/Cinfo)
     (inline literal/Cinfo-approx::approx ::literal/Cinfo)
@@ -310,51 +312,10 @@
     (inline literal/Cinfo-type-set! ::literal/Cinfo ::type)
     (inline literal/Cinfo-loc::obj ::literal/Cinfo))))
 
-;; genpatchid/Cinfo
-(cond-expand ((and bigloo-class-sans (not bigloo-class-generate))
-  (export
-    (inline make-genpatchid/Cinfo::genpatchid/Cinfo loc1702::obj type1703::type side-effect1704::obj key1705::obj expr*1706::pair-nil effect1707::obj index1708::long rindex1709::long approx1710::approx)
-    (inline genpatchid/Cinfo?::bool ::obj)
-    (genpatchid/Cinfo-nil::genpatchid/Cinfo)
-    (inline genpatchid/Cinfo-approx::approx ::genpatchid/Cinfo)
-    (inline genpatchid/Cinfo-rindex::long ::genpatchid/Cinfo)
-    (inline genpatchid/Cinfo-rindex-set! ::genpatchid/Cinfo ::long)
-    (inline genpatchid/Cinfo-index::long ::genpatchid/Cinfo)
-    (inline genpatchid/Cinfo-index-set! ::genpatchid/Cinfo ::long)
-    (inline genpatchid/Cinfo-effect::obj ::genpatchid/Cinfo)
-    (inline genpatchid/Cinfo-effect-set! ::genpatchid/Cinfo ::obj)
-    (inline genpatchid/Cinfo-expr*::pair-nil ::genpatchid/Cinfo)
-    (inline genpatchid/Cinfo-expr*-set! ::genpatchid/Cinfo ::pair-nil)
-    (inline genpatchid/Cinfo-key::obj ::genpatchid/Cinfo)
-    (inline genpatchid/Cinfo-key-set! ::genpatchid/Cinfo ::obj)
-    (inline genpatchid/Cinfo-side-effect::obj ::genpatchid/Cinfo)
-    (inline genpatchid/Cinfo-side-effect-set! ::genpatchid/Cinfo ::obj)
-    (inline genpatchid/Cinfo-type::type ::genpatchid/Cinfo)
-    (inline genpatchid/Cinfo-type-set! ::genpatchid/Cinfo ::type)
-    (inline genpatchid/Cinfo-loc::obj ::genpatchid/Cinfo))))
-
-;; patch/Cinfo
-(cond-expand ((and bigloo-class-sans (not bigloo-class-generate))
-  (export
-    (inline make-patch/Cinfo::patch/Cinfo loc1694::obj type1695::type value1696::obj ref1697::var index1698::long patchid1699::obj approx1700::approx)
-    (inline patch/Cinfo?::bool ::obj)
-    (patch/Cinfo-nil::patch/Cinfo)
-    (inline patch/Cinfo-approx::approx ::patch/Cinfo)
-    (inline patch/Cinfo-patchid::obj ::patch/Cinfo)
-    (inline patch/Cinfo-patchid-set! ::patch/Cinfo ::obj)
-    (inline patch/Cinfo-index::long ::patch/Cinfo)
-    (inline patch/Cinfo-index-set! ::patch/Cinfo ::long)
-    (inline patch/Cinfo-ref::var ::patch/Cinfo)
-    (inline patch/Cinfo-value::obj ::patch/Cinfo)
-    (inline patch/Cinfo-value-set! ::patch/Cinfo ::obj)
-    (inline patch/Cinfo-type::type ::patch/Cinfo)
-    (inline patch/Cinfo-type-set! ::patch/Cinfo ::type)
-    (inline patch/Cinfo-loc::obj ::patch/Cinfo))))
-
 ;; kwote/node
 (cond-expand ((and bigloo-class-sans (not bigloo-class-generate))
   (export
-    (inline make-kwote/node::kwote/node loc1689::obj type1690::type value1691::obj node1692::node)
+    (inline make-kwote/node::kwote/node loc1649::obj type1650::type value1652::obj node1653::node)
     (inline kwote/node?::bool ::obj)
     (kwote/node-nil::kwote/node)
     (inline kwote/node-node::node ::kwote/node)
@@ -366,7 +327,7 @@
 ;; kwote/Cinfo
 (cond-expand ((and bigloo-class-sans (not bigloo-class-generate))
   (export
-    (inline make-kwote/Cinfo::kwote/Cinfo loc1684::obj type1685::type value1686::obj approx1687::approx)
+    (inline make-kwote/Cinfo::kwote/Cinfo loc1644::obj type1645::type value1646::obj approx1647::approx)
     (inline kwote/Cinfo?::bool ::obj)
     (kwote/Cinfo-nil::kwote/Cinfo)
     (inline kwote/Cinfo-approx::approx ::kwote/Cinfo)
@@ -378,7 +339,7 @@
 ;; app-ly/Cinfo
 (cond-expand ((and bigloo-class-sans (not bigloo-class-generate))
   (export
-    (inline make-app-ly/Cinfo::app-ly/Cinfo loc1666::obj type1667::type fun1668::node arg1681::node approx1682::approx)
+    (inline make-app-ly/Cinfo::app-ly/Cinfo loc1635::obj type1636::type fun1637::node arg1641::node approx1642::approx)
     (inline app-ly/Cinfo?::bool ::obj)
     (app-ly/Cinfo-nil::app-ly/Cinfo)
     (inline app-ly/Cinfo-approx::approx ::app-ly/Cinfo)
@@ -393,7 +354,7 @@
 ;; funcall/Cinfo
 (cond-expand ((and bigloo-class-sans (not bigloo-class-generate))
   (export
-    (inline make-funcall/Cinfo::funcall/Cinfo loc1654::obj type1655::type fun1656::node args1657::obj strength1658::symbol functions1659::obj approx1660::approx va-approx1661::approx arity-error-noticed?1662::bool type-error-noticed?1663::bool)
+    (inline make-funcall/Cinfo::funcall/Cinfo loc1624::obj type1625::type fun1626::node args1627::obj strength1628::symbol functions1629::obj approx1630::approx va-approx1631::approx arity-error-noticed?1632::bool type-error-noticed?1633::bool)
     (inline funcall/Cinfo?::bool ::obj)
     (funcall/Cinfo-nil::funcall/Cinfo)
     (inline funcall/Cinfo-type-error-noticed?::bool ::funcall/Cinfo)
@@ -417,7 +378,7 @@
 ;; setq/Cinfo
 (cond-expand ((and bigloo-class-sans (not bigloo-class-generate))
   (export
-    (inline make-setq/Cinfo::setq/Cinfo loc1648::obj type1649::type var1650::var value1651::node approx1652::approx)
+    (inline make-setq/Cinfo::setq/Cinfo loc1618::obj type1619::type var1620::var value1621::node approx1622::approx)
     (inline setq/Cinfo?::bool ::obj)
     (setq/Cinfo-nil::setq/Cinfo)
     (inline setq/Cinfo-approx::approx ::setq/Cinfo)
@@ -432,7 +393,7 @@
 ;; conditional/Cinfo
 (cond-expand ((and bigloo-class-sans (not bigloo-class-generate))
   (export
-    (inline make-conditional/Cinfo::conditional/Cinfo loc1639::obj type1640::type side-effect1641::obj key1642::obj test1643::node true1644::node false1645::node approx1646::approx)
+    (inline make-conditional/Cinfo::conditional/Cinfo loc1609::obj type1610::type side-effect1611::obj key1612::obj test1613::node true1614::node false1615::node approx1616::approx)
     (inline conditional/Cinfo?::bool ::obj)
     (conditional/Cinfo-nil::conditional/Cinfo)
     (inline conditional/Cinfo-approx::approx ::conditional/Cinfo)
@@ -453,7 +414,7 @@
 ;; fail/Cinfo
 (cond-expand ((and bigloo-class-sans (not bigloo-class-generate))
   (export
-    (inline make-fail/Cinfo::fail/Cinfo loc1630::obj type1631::type proc1632::node msg1633::node obj1634::node approx1636::approx)
+    (inline make-fail/Cinfo::fail/Cinfo loc1602::obj type1603::type proc1604::node msg1605::node obj1606::node approx1607::approx)
     (inline fail/Cinfo?::bool ::obj)
     (fail/Cinfo-nil::fail/Cinfo)
     (inline fail/Cinfo-approx::approx ::fail/Cinfo)
@@ -470,7 +431,7 @@
 ;; switch/Cinfo
 (cond-expand ((and bigloo-class-sans (not bigloo-class-generate))
   (export
-    (inline make-switch/Cinfo::switch/Cinfo loc1621::obj type1622::type side-effect1623::obj key1624::obj test1625::node clauses1626::obj item-type1627::type approx1628::approx)
+    (inline make-switch/Cinfo::switch/Cinfo loc1590::obj type1591::type side-effect1592::obj key1593::obj test1597::node clauses1598::obj item-type1599::type approx1600::approx)
     (inline switch/Cinfo?::bool ::obj)
     (switch/Cinfo-nil::switch/Cinfo)
     (inline switch/Cinfo-approx::approx ::switch/Cinfo)
@@ -490,7 +451,7 @@
 ;; set-ex-it/Cinfo
 (cond-expand ((and bigloo-class-sans (not bigloo-class-generate))
   (export
-    (inline make-set-ex-it/Cinfo::set-ex-it/Cinfo loc1614::obj type1615::type var1616::var body1617::node onexit1618::node approx1619::approx)
+    (inline make-set-ex-it/Cinfo::set-ex-it/Cinfo loc1582::obj type1583::type var1584::var body1585::node onexit1586::node approx1587::approx)
     (inline set-ex-it/Cinfo?::bool ::obj)
     (set-ex-it/Cinfo-nil::set-ex-it/Cinfo)
     (inline set-ex-it/Cinfo-approx::approx ::set-ex-it/Cinfo)
@@ -507,7 +468,7 @@
 ;; jump-ex-it/Cinfo
 (cond-expand ((and bigloo-class-sans (not bigloo-class-generate))
   (export
-    (inline make-jump-ex-it/Cinfo::jump-ex-it/Cinfo loc1608::obj type1609::type exit1610::node value1611::node approx1612::approx)
+    (inline make-jump-ex-it/Cinfo::jump-ex-it/Cinfo loc1576::obj type1577::type exit1578::node value1579::node approx1580::approx)
     (inline jump-ex-it/Cinfo?::bool ::obj)
     (jump-ex-it/Cinfo-nil::jump-ex-it/Cinfo)
     (inline jump-ex-it/Cinfo-approx::approx ::jump-ex-it/Cinfo)
@@ -522,7 +483,7 @@
 ;; pre-make-box
 (cond-expand ((and bigloo-class-sans (not bigloo-class-generate))
   (export
-    (inline make-pre-make-box::pre-make-box loc1600::obj type1601::type side-effect1602::obj key1603::obj value1604::node vtype1605::type stackable1606::obj)
+    (inline make-pre-make-box::pre-make-box loc1568::obj type1569::type side-effect1570::obj key1571::obj value1572::node vtype1573::type stackable1574::obj)
     (inline pre-make-box?::bool ::obj)
     (pre-make-box-nil::pre-make-box)
     (inline pre-make-box-stackable::obj ::pre-make-box)
@@ -542,7 +503,7 @@
 ;; make-box/Cinfo
 (cond-expand ((and bigloo-class-sans (not bigloo-class-generate))
   (export
-    (inline make-make-box/Cinfo::make-box/Cinfo loc1591::obj type1592::type side-effect1593::obj key1594::obj value1595::node vtype1596::type stackable1597::obj approx1598::approx)
+    (inline make-make-box/Cinfo::make-box/Cinfo loc1559::obj type1560::type side-effect1561::obj key1562::obj value1563::node vtype1564::type stackable1565::obj approx1566::approx)
     (inline make-box/Cinfo?::bool ::obj)
     (make-box/Cinfo-nil::make-box/Cinfo)
     (inline make-box/Cinfo-approx::approx ::make-box/Cinfo)
@@ -563,7 +524,7 @@
 ;; make-box/O-Cinfo
 (cond-expand ((and bigloo-class-sans (not bigloo-class-generate))
   (export
-    (inline make-make-box/O-Cinfo::make-box/O-Cinfo loc1580::obj type1581::type side-effect1582::obj key1583::obj value1584::node vtype1586::type stackable1587::obj approx1588::approx value-approx1589::approx)
+    (inline make-make-box/O-Cinfo::make-box/O-Cinfo loc1549::obj type1550::type side-effect1551::obj key1552::obj value1553::node vtype1554::type stackable1555::obj approx1556::approx value-approx1557::approx)
     (inline make-box/O-Cinfo?::bool ::obj)
     (make-box/O-Cinfo-nil::make-box/O-Cinfo)
     (inline make-box/O-Cinfo-value-approx::approx ::make-box/O-Cinfo)
@@ -586,7 +547,7 @@
 ;; box-set!/Cinfo
 (cond-expand ((and bigloo-class-sans (not bigloo-class-generate))
   (export
-    (inline make-box-set!/Cinfo::box-set!/Cinfo loc1571::obj type1572::type var1573::var value1574::node vtype1575::type approx1577::approx)
+    (inline make-box-set!/Cinfo::box-set!/Cinfo loc1542::obj type1543::type var1544::var value1545::node vtype1546::type approx1547::approx)
     (inline box-set!/Cinfo?::bool ::obj)
     (box-set!/Cinfo-nil::box-set!/Cinfo)
     (inline box-set!/Cinfo-approx::approx ::box-set!/Cinfo)
@@ -603,7 +564,7 @@
 ;; box-ref/Cinfo
 (cond-expand ((and bigloo-class-sans (not bigloo-class-generate))
   (export
-    (inline make-box-ref/Cinfo::box-ref/Cinfo loc1563::obj type1564::type side-effect1565::obj key1566::obj var1567::var vtype1568::type approx1569::approx)
+    (inline make-box-ref/Cinfo::box-ref/Cinfo loc1534::obj type1535::type side-effect1536::obj key1537::obj var1538::var vtype1539::type approx1540::approx)
     (inline box-ref/Cinfo?::bool ::obj)
     (box-ref/Cinfo-nil::box-ref/Cinfo)
     (inline box-ref/Cinfo-approx::approx ::box-ref/Cinfo)
@@ -622,7 +583,7 @@
 ;; box-set!/O-Cinfo
 (cond-expand ((and bigloo-class-sans (not bigloo-class-generate))
   (export
-    (inline make-box-set!/O-Cinfo::box-set!/O-Cinfo loc1556::obj type1557::type var1558::var value1559::node vtype1560::type approx1561::approx)
+    (inline make-box-set!/O-Cinfo::box-set!/O-Cinfo loc1527::obj type1528::type var1529::var value1530::node vtype1531::type approx1532::approx)
     (inline box-set!/O-Cinfo?::bool ::obj)
     (box-set!/O-Cinfo-nil::box-set!/O-Cinfo)
     (inline box-set!/O-Cinfo-approx::approx ::box-set!/O-Cinfo)
@@ -639,7 +600,7 @@
 ;; box-ref/O-Cinfo
 (cond-expand ((and bigloo-class-sans (not bigloo-class-generate))
   (export
-    (inline make-box-ref/O-Cinfo::box-ref/O-Cinfo loc1548::obj type1549::type side-effect1550::obj key1551::obj var1552::var vtype1553::type approx1554::approx)
+    (inline make-box-ref/O-Cinfo::box-ref/O-Cinfo loc1519::obj type1520::type side-effect1521::obj key1522::obj var1523::var vtype1524::type approx1525::approx)
     (inline box-ref/O-Cinfo?::bool ::obj)
     (box-ref/O-Cinfo-nil::box-ref/O-Cinfo)
     (inline box-ref/O-Cinfo-approx::approx ::box-ref/O-Cinfo)
@@ -658,7 +619,7 @@
 ;; The definitions
 (cond-expand (bigloo-class-sans
 ;; approx
-(define-inline (make-approx::approx type1841::type type-locked?1842::bool allocs1843::obj top?1844::bool lost-stamp1845::long dup1846::obj has-procedure?1847::bool) (instantiate::approx (type type1841) (type-locked? type-locked?1842) (allocs allocs1843) (top? top?1844) (lost-stamp lost-stamp1845) (dup dup1846) (has-procedure? has-procedure?1847)))
+(define-inline (make-approx::approx type1787::type type-locked?1788::bool allocs1789::obj top?1790::bool lost-stamp1791::long dup1792::obj has-procedure?1793::bool) (instantiate::approx (type type1787) (type-locked? type-locked?1788) (allocs allocs1789) (top? top?1790) (lost-stamp lost-stamp1791) (dup dup1792) (has-procedure? has-procedure?1793)))
 (define-inline (approx?::bool obj::obj) ((@ isa? __object) obj (@ approx cfa_info)))
 (define (approx-nil::approx) (class-nil (@ approx cfa_info)))
 (define-inline (approx-has-procedure?::bool o::approx) (-> |#!bigloo_wallow| o has-procedure?))
@@ -677,7 +638,7 @@
 (define-inline (approx-type-set! o::approx v::type) (set! (-> |#!bigloo_wallow| o type) v))
 
 ;; cfun/Cinfo
-(define-inline (make-cfun/Cinfo::cfun/Cinfo arity1825::long side-effect1826::obj predicate-of1827::obj stack-allocator1828::obj top?1829::bool the-closure1830::obj effect1831::obj failsafe1832::obj args-noescape1833::obj args-retescape1834::obj args-type1835::obj macro?1836::bool infix?1837::bool method1838::pair-nil approx1839::approx) (instantiate::cfun/Cinfo (arity arity1825) (side-effect side-effect1826) (predicate-of predicate-of1827) (stack-allocator stack-allocator1828) (top? top?1829) (the-closure the-closure1830) (effect effect1831) (failsafe failsafe1832) (args-noescape args-noescape1833) (args-retescape args-retescape1834) (args-type args-type1835) (macro? macro?1836) (infix? infix?1837) (method method1838) (approx approx1839)))
+(define-inline (make-cfun/Cinfo::cfun/Cinfo arity1771::long side-effect1772::obj predicate-of1773::obj stack-allocator1774::obj top?1775::bool the-closure1776::obj effect1777::obj failsafe1778::obj args-noescape1779::obj args-retescape1780::obj args-type1781::obj macro?1782::bool infix?1783::bool method1784::pair-nil approx1785::approx) (instantiate::cfun/Cinfo (arity arity1771) (side-effect side-effect1772) (predicate-of predicate-of1773) (stack-allocator stack-allocator1774) (top? top?1775) (the-closure the-closure1776) (effect effect1777) (failsafe failsafe1778) (args-noescape args-noescape1779) (args-retescape args-retescape1780) (args-type args-type1781) (macro? macro?1782) (infix? infix?1783) (method method1784) (approx approx1785)))
 (define-inline (cfun/Cinfo?::bool obj::obj) ((@ isa? __object) obj (@ cfun/Cinfo cfa_info)))
 (define (cfun/Cinfo-nil::cfun/Cinfo) (class-nil (@ cfun/Cinfo cfa_info)))
 (define-inline (cfun/Cinfo-approx::approx o::cfun/Cinfo) (-> |#!bigloo_wallow| o approx))
@@ -712,7 +673,7 @@
 (define-inline (cfun/Cinfo-arity-set! o::cfun/Cinfo v::long) (set! (-> |#!bigloo_wallow| o arity) v))
 
 ;; extern-sfun/Cinfo
-(define-inline (make-extern-sfun/Cinfo::extern-sfun/Cinfo arity1800::long side-effect1801::obj predicate-of1802::obj stack-allocator1803::obj top?1804::bool the-closure1805::obj effect1806::obj failsafe1807::obj args-noescape1808::obj args-retescape1809::obj property1810::obj args1811::obj args-name1812::obj body1813::obj class1814::obj dsssl-keywords1815::obj loc1816::obj optionals1817::obj keys1818::obj the-closure-global1819::obj strength1820::symbol stackable1821::obj polymorphic?1822::bool approx1823::approx) (instantiate::extern-sfun/Cinfo (arity arity1800) (side-effect side-effect1801) (predicate-of predicate-of1802) (stack-allocator stack-allocator1803) (top? top?1804) (the-closure the-closure1805) (effect effect1806) (failsafe failsafe1807) (args-noescape args-noescape1808) (args-retescape args-retescape1809) (property property1810) (args args1811) (args-name args-name1812) (body body1813) (class class1814) (dsssl-keywords dsssl-keywords1815) (loc loc1816) (optionals optionals1817) (keys keys1818) (the-closure-global the-closure-global1819) (strength strength1820) (stackable stackable1821) (polymorphic? polymorphic?1822) (approx approx1823)))
+(define-inline (make-extern-sfun/Cinfo::extern-sfun/Cinfo arity1745::long side-effect1746::obj predicate-of1747::obj stack-allocator1748::obj top?1749::bool the-closure1750::obj effect1751::obj failsafe1752::obj args-noescape1753::obj args-retescape1754::obj property1755::obj args1756::obj args-name1757::obj body1758::obj class1759::obj dsssl-keywords1760::obj loc1762::obj optionals1763::obj keys1764::obj the-closure-global1765::obj strength1766::symbol stackable1767::obj polymorphic?1768::bool approx1769::approx) (instantiate::extern-sfun/Cinfo (arity arity1745) (side-effect side-effect1746) (predicate-of predicate-of1747) (stack-allocator stack-allocator1748) (top? top?1749) (the-closure the-closure1750) (effect effect1751) (failsafe failsafe1752) (args-noescape args-noescape1753) (args-retescape args-retescape1754) (property property1755) (args args1756) (args-name args-name1757) (body body1758) (class class1759) (dsssl-keywords dsssl-keywords1760) (loc loc1762) (optionals optionals1763) (keys keys1764) (the-closure-global the-closure-global1765) (strength strength1766) (stackable stackable1767) (polymorphic? polymorphic?1768) (approx approx1769)))
 (define-inline (extern-sfun/Cinfo?::bool obj::obj) ((@ isa? __object) obj (@ extern-sfun/Cinfo cfa_info)))
 (define (extern-sfun/Cinfo-nil::extern-sfun/Cinfo) (class-nil (@ extern-sfun/Cinfo cfa_info)))
 (define-inline (extern-sfun/Cinfo-approx::approx o::extern-sfun/Cinfo) (-> |#!bigloo_wallow| o approx))
@@ -765,7 +726,7 @@
 (define-inline (extern-sfun/Cinfo-arity-set! o::extern-sfun/Cinfo v::long) (set! (-> |#!bigloo_wallow| o arity) v))
 
 ;; intern-sfun/Cinfo
-(define-inline (make-intern-sfun/Cinfo::intern-sfun/Cinfo arity1774::long side-effect1775::obj predicate-of1776::obj stack-allocator1777::obj top?1778::bool the-closure1779::obj effect1780::obj failsafe1781::obj args-noescape1782::obj args-retescape1783::obj property1784::obj args1785::obj args-name1786::obj body1787::obj class1788::obj dsssl-keywords1789::obj loc1790::obj optionals1791::obj keys1792::obj the-closure-global1793::obj strength1794::symbol stackable1795::obj polymorphic?1796::bool approx1797::approx stamp1798::long) (instantiate::intern-sfun/Cinfo (arity arity1774) (side-effect side-effect1775) (predicate-of predicate-of1776) (stack-allocator stack-allocator1777) (top? top?1778) (the-closure the-closure1779) (effect effect1780) (failsafe failsafe1781) (args-noescape args-noescape1782) (args-retescape args-retescape1783) (property property1784) (args args1785) (args-name args-name1786) (body body1787) (class class1788) (dsssl-keywords dsssl-keywords1789) (loc loc1790) (optionals optionals1791) (keys keys1792) (the-closure-global the-closure-global1793) (strength strength1794) (stackable stackable1795) (polymorphic? polymorphic?1796) (approx approx1797) (stamp stamp1798)))
+(define-inline (make-intern-sfun/Cinfo::intern-sfun/Cinfo arity1719::long side-effect1720::obj predicate-of1721::obj stack-allocator1722::obj top?1723::bool the-closure1724::obj effect1725::obj failsafe1726::obj args-noescape1727::obj args-retescape1728::obj property1729::obj args1730::obj args-name1731::obj body1732::obj class1733::obj dsssl-keywords1734::obj loc1735::obj optionals1736::obj keys1737::obj the-closure-global1738::obj strength1739::symbol stackable1740::obj polymorphic?1741::bool approx1742::approx stamp1743::long) (instantiate::intern-sfun/Cinfo (arity arity1719) (side-effect side-effect1720) (predicate-of predicate-of1721) (stack-allocator stack-allocator1722) (top? top?1723) (the-closure the-closure1724) (effect effect1725) (failsafe failsafe1726) (args-noescape args-noescape1727) (args-retescape args-retescape1728) (property property1729) (args args1730) (args-name args-name1731) (body body1732) (class class1733) (dsssl-keywords dsssl-keywords1734) (loc loc1735) (optionals optionals1736) (keys keys1737) (the-closure-global the-closure-global1738) (strength strength1739) (stackable stackable1740) (polymorphic? polymorphic?1741) (approx approx1742) (stamp stamp1743)))
 (define-inline (intern-sfun/Cinfo?::bool obj::obj) ((@ isa? __object) obj (@ intern-sfun/Cinfo cfa_info)))
 (define (intern-sfun/Cinfo-nil::intern-sfun/Cinfo) (class-nil (@ intern-sfun/Cinfo cfa_info)))
 (define-inline (intern-sfun/Cinfo-stamp::long o::intern-sfun/Cinfo) (-> |#!bigloo_wallow| o stamp))
@@ -820,7 +781,7 @@
 (define-inline (intern-sfun/Cinfo-arity-set! o::intern-sfun/Cinfo v::long) (set! (-> |#!bigloo_wallow| o arity) v))
 
 ;; scnst/Cinfo
-(define-inline (make-scnst/Cinfo::scnst/Cinfo node1768::obj class1769::obj loc1771::obj approx1772::approx) (instantiate::scnst/Cinfo (node node1768) (class class1769) (loc loc1771) (approx approx1772)))
+(define-inline (make-scnst/Cinfo::scnst/Cinfo node1713::obj class1714::obj loc1715::obj approx1717::approx) (instantiate::scnst/Cinfo (node node1713) (class class1714) (loc loc1715) (approx approx1717)))
 (define-inline (scnst/Cinfo?::bool obj::obj) ((@ isa? __object) obj (@ scnst/Cinfo cfa_info)))
 (define (scnst/Cinfo-nil::scnst/Cinfo) (class-nil (@ scnst/Cinfo cfa_info)))
 (define-inline (scnst/Cinfo-approx::approx o::scnst/Cinfo) (-> |#!bigloo_wallow| o approx))
@@ -833,14 +794,14 @@
 (define-inline (scnst/Cinfo-node-set! o::scnst/Cinfo v::obj) (set! (-> |#!bigloo_wallow| o node) v))
 
 ;; pre-clo-env
-(define-inline (make-pre-clo-env::pre-clo-env loc1766::obj) (instantiate::pre-clo-env (loc loc1766)))
+(define-inline (make-pre-clo-env::pre-clo-env loc1711::obj) (instantiate::pre-clo-env (loc loc1711)))
 (define-inline (pre-clo-env?::bool obj::obj) ((@ isa? __object) obj (@ pre-clo-env cfa_info)))
 (define (pre-clo-env-nil::pre-clo-env) (class-nil (@ pre-clo-env cfa_info)))
 (define-inline (pre-clo-env-loc::obj o::pre-clo-env) (-> |#!bigloo_wallow| o loc))
 (define-inline (pre-clo-env-loc-set! o::pre-clo-env v::obj) (set! (-> |#!bigloo_wallow| o loc) v))
 
 ;; svar/Cinfo
-(define-inline (make-svar/Cinfo::svar/Cinfo loc1761::obj approx1762::approx clo-env?1763::bool stamp1764::long) (instantiate::svar/Cinfo (loc loc1761) (approx approx1762) (clo-env? clo-env?1763) (stamp stamp1764)))
+(define-inline (make-svar/Cinfo::svar/Cinfo loc1706::obj approx1707::approx clo-env?1708::bool stamp1709::long) (instantiate::svar/Cinfo (loc loc1706) (approx approx1707) (clo-env? clo-env?1708) (stamp stamp1709)))
 (define-inline (svar/Cinfo?::bool obj::obj) ((@ isa? __object) obj (@ svar/Cinfo cfa_info)))
 (define (svar/Cinfo-nil::svar/Cinfo) (class-nil (@ svar/Cinfo cfa_info)))
 (define-inline (svar/Cinfo-stamp::long o::svar/Cinfo) (-> |#!bigloo_wallow| o stamp))
@@ -853,7 +814,7 @@
 (define-inline (svar/Cinfo-loc-set! o::svar/Cinfo v::obj) (set! (-> |#!bigloo_wallow| o loc) v))
 
 ;; cvar/Cinfo
-(define-inline (make-cvar/Cinfo::cvar/Cinfo macro?1758::bool approx1759::approx) (instantiate::cvar/Cinfo (macro? macro?1758) (approx approx1759)))
+(define-inline (make-cvar/Cinfo::cvar/Cinfo macro?1703::bool approx1704::approx) (instantiate::cvar/Cinfo (macro? macro?1703) (approx approx1704)))
 (define-inline (cvar/Cinfo?::bool obj::obj) ((@ isa? __object) obj (@ cvar/Cinfo cfa_info)))
 (define (cvar/Cinfo-nil::cvar/Cinfo) (class-nil (@ cvar/Cinfo cfa_info)))
 (define-inline (cvar/Cinfo-approx::approx o::cvar/Cinfo) (-> |#!bigloo_wallow| o approx))
@@ -862,7 +823,7 @@
 (define-inline (cvar/Cinfo-macro?-set! o::cvar/Cinfo v::bool) (set! (-> |#!bigloo_wallow| o macro?) v))
 
 ;; sexit/Cinfo
-(define-inline (make-sexit/Cinfo::sexit/Cinfo handler1754::obj detached?1755::bool approx1756::approx) (instantiate::sexit/Cinfo (handler handler1754) (detached? detached?1755) (approx approx1756)))
+(define-inline (make-sexit/Cinfo::sexit/Cinfo handler1699::obj detached?1700::bool approx1701::approx) (instantiate::sexit/Cinfo (handler handler1699) (detached? detached?1700) (approx approx1701)))
 (define-inline (sexit/Cinfo?::bool obj::obj) ((@ isa? __object) obj (@ sexit/Cinfo cfa_info)))
 (define (sexit/Cinfo-nil::sexit/Cinfo) (class-nil (@ sexit/Cinfo cfa_info)))
 (define-inline (sexit/Cinfo-approx::approx o::sexit/Cinfo) (-> |#!bigloo_wallow| o approx))
@@ -873,7 +834,7 @@
 (define-inline (sexit/Cinfo-handler-set! o::sexit/Cinfo v::obj) (set! (-> |#!bigloo_wallow| o handler) v))
 
 ;; reshaped-local
-(define-inline (make-reshaped-local::reshaped-local id1739::symbol name1740::obj type1741::type value1742::value access1743::obj fast-alpha1744::obj removable1745::obj occurrence1746::long occurrencew1747::long user?1748::bool key1749::long val-noescape1750::obj volatile1751::bool binding-value1752::obj) (instantiate::reshaped-local (id id1739) (name name1740) (type type1741) (value value1742) (access access1743) (fast-alpha fast-alpha1744) (removable removable1745) (occurrence occurrence1746) (occurrencew occurrencew1747) (user? user?1748) (key key1749) (val-noescape val-noescape1750) (volatile volatile1751) (binding-value binding-value1752)))
+(define-inline (make-reshaped-local::reshaped-local id1683::symbol name1684::obj type1686::type value1687::value access1688::obj fast-alpha1689::obj removable1690::obj occurrence1691::long occurrencew1692::long user?1693::bool key1694::long val-noescape1695::obj volatile1696::bool binding-value1697::obj) (instantiate::reshaped-local (id id1683) (name name1684) (type type1686) (value value1687) (access access1688) (fast-alpha fast-alpha1689) (removable removable1690) (occurrence occurrence1691) (occurrencew occurrencew1692) (user? user?1693) (key key1694) (val-noescape val-noescape1695) (volatile volatile1696) (binding-value binding-value1697)))
 (define-inline (reshaped-local?::bool obj::obj) ((@ isa? __object) obj (@ reshaped-local cfa_info)))
 (define (reshaped-local-nil::reshaped-local) (class-nil (@ reshaped-local cfa_info)))
 (define-inline (reshaped-local-binding-value::obj o::reshaped-local) (-> |#!bigloo_wallow| o binding-value))
@@ -906,13 +867,15 @@
 (define-inline (reshaped-local-id-set! o::reshaped-local v::symbol) (set! (-> |#!bigloo_wallow| o id) v))
 
 ;; reshaped-global
-(define-inline (make-reshaped-global::reshaped-global id1718::symbol name1719::obj type1720::type value1721::value access1722::obj fast-alpha1723::obj removable1724::obj occurrence1725::long occurrencew1726::long user?1727::bool module1728::symbol import1729::obj evaluable?1730::bool eval?1731::bool library1732::obj pragma1733::obj src1734::obj qualified-type-name1735::bstring init1736::obj alias1737::obj) (instantiate::reshaped-global (id id1718) (name name1719) (type type1720) (value value1721) (access access1722) (fast-alpha fast-alpha1723) (removable removable1724) (occurrence occurrence1725) (occurrencew occurrencew1726) (user? user?1727) (module module1728) (import import1729) (evaluable? evaluable?1730) (eval? eval?1731) (library library1732) (pragma pragma1733) (src src1734) (qualified-type-name qualified-type-name1735) (init init1736) (alias alias1737)))
+(define-inline (make-reshaped-global::reshaped-global id1660::symbol name1661::obj type1663::type value1664::value access1665::obj fast-alpha1666::obj removable1667::obj occurrence1668::long occurrencew1669::long user?1670::bool module1671::symbol import1672::obj evaluable?1673::bool eval?1674::bool library1675::obj pragma1676::obj src1677::obj qualified-type-name1678::bstring macro-code1679::obj init1680::obj alias1681::obj) (instantiate::reshaped-global (id id1660) (name name1661) (type type1663) (value value1664) (access access1665) (fast-alpha fast-alpha1666) (removable removable1667) (occurrence occurrence1668) (occurrencew occurrencew1669) (user? user?1670) (module module1671) (import import1672) (evaluable? evaluable?1673) (eval? eval?1674) (library library1675) (pragma pragma1676) (src src1677) (qualified-type-name qualified-type-name1678) (macro-code macro-code1679) (init init1680) (alias alias1681)))
 (define-inline (reshaped-global?::bool obj::obj) ((@ isa? __object) obj (@ reshaped-global cfa_info)))
 (define (reshaped-global-nil::reshaped-global) (class-nil (@ reshaped-global cfa_info)))
 (define-inline (reshaped-global-alias::obj o::reshaped-global) (-> |#!bigloo_wallow| o alias))
 (define-inline (reshaped-global-alias-set! o::reshaped-global v::obj) (set! (-> |#!bigloo_wallow| o alias) v))
 (define-inline (reshaped-global-init::obj o::reshaped-global) (-> |#!bigloo_wallow| o init))
 (define-inline (reshaped-global-init-set! o::reshaped-global v::obj) (set! (-> |#!bigloo_wallow| o init) v))
+(define-inline (reshaped-global-macro-code::obj o::reshaped-global) (-> |#!bigloo_wallow| o macro-code))
+(define-inline (reshaped-global-macro-code-set! o::reshaped-global v::obj) (set! (-> |#!bigloo_wallow| o macro-code) v))
 (define-inline (reshaped-global-qualified-type-name::bstring o::reshaped-global) (-> |#!bigloo_wallow| o qualified-type-name))
 (define-inline (reshaped-global-qualified-type-name-set! o::reshaped-global v::bstring) (set! (-> |#!bigloo_wallow| o qualified-type-name) v))
 (define-inline (reshaped-global-src::obj o::reshaped-global) (-> |#!bigloo_wallow| o src))
@@ -951,7 +914,7 @@
 (define-inline (reshaped-global-id-set! o::reshaped-global v::symbol) (set! (-> |#!bigloo_wallow| o id) v))
 
 ;; literal/Cinfo
-(define-inline (make-literal/Cinfo::literal/Cinfo loc1713::obj type1714::type value1715::obj approx1716::approx) (instantiate::literal/Cinfo (loc loc1713) (type type1714) (value value1715) (approx approx1716)))
+(define-inline (make-literal/Cinfo::literal/Cinfo loc1655::obj type1656::type value1657::obj approx1658::approx) (instantiate::literal/Cinfo (loc loc1655) (type type1656) (value value1657) (approx approx1658)))
 (define-inline (literal/Cinfo?::bool obj::obj) ((@ isa? __object) obj (@ literal/Cinfo cfa_info)))
 (define (literal/Cinfo-nil::literal/Cinfo) (class-nil (@ literal/Cinfo cfa_info)))
 (define-inline (literal/Cinfo-approx::approx o::literal/Cinfo) (-> |#!bigloo_wallow| o approx))
@@ -963,50 +926,8 @@
 (define-inline (literal/Cinfo-loc::obj o::literal/Cinfo) (-> |#!bigloo_wallow| o loc))
 (define-inline (literal/Cinfo-loc-set! o::literal/Cinfo v::obj) (set! (-> |#!bigloo_wallow| o loc) v))
 
-;; genpatchid/Cinfo
-(define-inline (make-genpatchid/Cinfo::genpatchid/Cinfo loc1702::obj type1703::type side-effect1704::obj key1705::obj expr*1706::pair-nil effect1707::obj index1708::long rindex1709::long approx1710::approx) (instantiate::genpatchid/Cinfo (loc loc1702) (type type1703) (side-effect side-effect1704) (key key1705) (expr* expr*1706) (effect effect1707) (index index1708) (rindex rindex1709) (approx approx1710)))
-(define-inline (genpatchid/Cinfo?::bool obj::obj) ((@ isa? __object) obj (@ genpatchid/Cinfo cfa_info)))
-(define (genpatchid/Cinfo-nil::genpatchid/Cinfo) (class-nil (@ genpatchid/Cinfo cfa_info)))
-(define-inline (genpatchid/Cinfo-approx::approx o::genpatchid/Cinfo) (-> |#!bigloo_wallow| o approx))
-(define-inline (genpatchid/Cinfo-approx-set! o::genpatchid/Cinfo v::approx) (set! (-> |#!bigloo_wallow| o approx) v))
-(define-inline (genpatchid/Cinfo-rindex::long o::genpatchid/Cinfo) (-> |#!bigloo_wallow| o rindex))
-(define-inline (genpatchid/Cinfo-rindex-set! o::genpatchid/Cinfo v::long) (set! (-> |#!bigloo_wallow| o rindex) v))
-(define-inline (genpatchid/Cinfo-index::long o::genpatchid/Cinfo) (-> |#!bigloo_wallow| o index))
-(define-inline (genpatchid/Cinfo-index-set! o::genpatchid/Cinfo v::long) (set! (-> |#!bigloo_wallow| o index) v))
-(define-inline (genpatchid/Cinfo-effect::obj o::genpatchid/Cinfo) (-> |#!bigloo_wallow| o effect))
-(define-inline (genpatchid/Cinfo-effect-set! o::genpatchid/Cinfo v::obj) (set! (-> |#!bigloo_wallow| o effect) v))
-(define-inline (genpatchid/Cinfo-expr*::pair-nil o::genpatchid/Cinfo) (-> |#!bigloo_wallow| o expr*))
-(define-inline (genpatchid/Cinfo-expr*-set! o::genpatchid/Cinfo v::pair-nil) (set! (-> |#!bigloo_wallow| o expr*) v))
-(define-inline (genpatchid/Cinfo-key::obj o::genpatchid/Cinfo) (-> |#!bigloo_wallow| o key))
-(define-inline (genpatchid/Cinfo-key-set! o::genpatchid/Cinfo v::obj) (set! (-> |#!bigloo_wallow| o key) v))
-(define-inline (genpatchid/Cinfo-side-effect::obj o::genpatchid/Cinfo) (-> |#!bigloo_wallow| o side-effect))
-(define-inline (genpatchid/Cinfo-side-effect-set! o::genpatchid/Cinfo v::obj) (set! (-> |#!bigloo_wallow| o side-effect) v))
-(define-inline (genpatchid/Cinfo-type::type o::genpatchid/Cinfo) (-> |#!bigloo_wallow| o type))
-(define-inline (genpatchid/Cinfo-type-set! o::genpatchid/Cinfo v::type) (set! (-> |#!bigloo_wallow| o type) v))
-(define-inline (genpatchid/Cinfo-loc::obj o::genpatchid/Cinfo) (-> |#!bigloo_wallow| o loc))
-(define-inline (genpatchid/Cinfo-loc-set! o::genpatchid/Cinfo v::obj) (set! (-> |#!bigloo_wallow| o loc) v))
-
-;; patch/Cinfo
-(define-inline (make-patch/Cinfo::patch/Cinfo loc1694::obj type1695::type value1696::obj ref1697::var index1698::long patchid1699::obj approx1700::approx) (instantiate::patch/Cinfo (loc loc1694) (type type1695) (value value1696) (ref ref1697) (index index1698) (patchid patchid1699) (approx approx1700)))
-(define-inline (patch/Cinfo?::bool obj::obj) ((@ isa? __object) obj (@ patch/Cinfo cfa_info)))
-(define (patch/Cinfo-nil::patch/Cinfo) (class-nil (@ patch/Cinfo cfa_info)))
-(define-inline (patch/Cinfo-approx::approx o::patch/Cinfo) (-> |#!bigloo_wallow| o approx))
-(define-inline (patch/Cinfo-approx-set! o::patch/Cinfo v::approx) (set! (-> |#!bigloo_wallow| o approx) v))
-(define-inline (patch/Cinfo-patchid::obj o::patch/Cinfo) (-> |#!bigloo_wallow| o patchid))
-(define-inline (patch/Cinfo-patchid-set! o::patch/Cinfo v::obj) (set! (-> |#!bigloo_wallow| o patchid) v))
-(define-inline (patch/Cinfo-index::long o::patch/Cinfo) (-> |#!bigloo_wallow| o index))
-(define-inline (patch/Cinfo-index-set! o::patch/Cinfo v::long) (set! (-> |#!bigloo_wallow| o index) v))
-(define-inline (patch/Cinfo-ref::var o::patch/Cinfo) (-> |#!bigloo_wallow| o ref))
-(define-inline (patch/Cinfo-ref-set! o::patch/Cinfo v::var) (set! (-> |#!bigloo_wallow| o ref) v))
-(define-inline (patch/Cinfo-value::obj o::patch/Cinfo) (-> |#!bigloo_wallow| o value))
-(define-inline (patch/Cinfo-value-set! o::patch/Cinfo v::obj) (set! (-> |#!bigloo_wallow| o value) v))
-(define-inline (patch/Cinfo-type::type o::patch/Cinfo) (-> |#!bigloo_wallow| o type))
-(define-inline (patch/Cinfo-type-set! o::patch/Cinfo v::type) (set! (-> |#!bigloo_wallow| o type) v))
-(define-inline (patch/Cinfo-loc::obj o::patch/Cinfo) (-> |#!bigloo_wallow| o loc))
-(define-inline (patch/Cinfo-loc-set! o::patch/Cinfo v::obj) (set! (-> |#!bigloo_wallow| o loc) v))
-
 ;; kwote/node
-(define-inline (make-kwote/node::kwote/node loc1689::obj type1690::type value1691::obj node1692::node) (instantiate::kwote/node (loc loc1689) (type type1690) (value value1691) (node node1692)))
+(define-inline (make-kwote/node::kwote/node loc1649::obj type1650::type value1652::obj node1653::node) (instantiate::kwote/node (loc loc1649) (type type1650) (value value1652) (node node1653)))
 (define-inline (kwote/node?::bool obj::obj) ((@ isa? __object) obj (@ kwote/node cfa_info)))
 (define (kwote/node-nil::kwote/node) (class-nil (@ kwote/node cfa_info)))
 (define-inline (kwote/node-node::node o::kwote/node) (-> |#!bigloo_wallow| o node))
@@ -1019,7 +940,7 @@
 (define-inline (kwote/node-loc-set! o::kwote/node v::obj) (set! (-> |#!bigloo_wallow| o loc) v))
 
 ;; kwote/Cinfo
-(define-inline (make-kwote/Cinfo::kwote/Cinfo loc1684::obj type1685::type value1686::obj approx1687::approx) (instantiate::kwote/Cinfo (loc loc1684) (type type1685) (value value1686) (approx approx1687)))
+(define-inline (make-kwote/Cinfo::kwote/Cinfo loc1644::obj type1645::type value1646::obj approx1647::approx) (instantiate::kwote/Cinfo (loc loc1644) (type type1645) (value value1646) (approx approx1647)))
 (define-inline (kwote/Cinfo?::bool obj::obj) ((@ isa? __object) obj (@ kwote/Cinfo cfa_info)))
 (define (kwote/Cinfo-nil::kwote/Cinfo) (class-nil (@ kwote/Cinfo cfa_info)))
 (define-inline (kwote/Cinfo-approx::approx o::kwote/Cinfo) (-> |#!bigloo_wallow| o approx))
@@ -1032,7 +953,7 @@
 (define-inline (kwote/Cinfo-loc-set! o::kwote/Cinfo v::obj) (set! (-> |#!bigloo_wallow| o loc) v))
 
 ;; app-ly/Cinfo
-(define-inline (make-app-ly/Cinfo::app-ly/Cinfo loc1666::obj type1667::type fun1668::node arg1681::node approx1682::approx) (instantiate::app-ly/Cinfo (loc loc1666) (type type1667) (fun fun1668) (arg arg1681) (approx approx1682)))
+(define-inline (make-app-ly/Cinfo::app-ly/Cinfo loc1635::obj type1636::type fun1637::node arg1641::node approx1642::approx) (instantiate::app-ly/Cinfo (loc loc1635) (type type1636) (fun fun1637) (arg arg1641) (approx approx1642)))
 (define-inline (app-ly/Cinfo?::bool obj::obj) ((@ isa? __object) obj (@ app-ly/Cinfo cfa_info)))
 (define (app-ly/Cinfo-nil::app-ly/Cinfo) (class-nil (@ app-ly/Cinfo cfa_info)))
 (define-inline (app-ly/Cinfo-approx::approx o::app-ly/Cinfo) (-> |#!bigloo_wallow| o approx))
@@ -1047,7 +968,7 @@
 (define-inline (app-ly/Cinfo-loc-set! o::app-ly/Cinfo v::obj) (set! (-> |#!bigloo_wallow| o loc) v))
 
 ;; funcall/Cinfo
-(define-inline (make-funcall/Cinfo::funcall/Cinfo loc1654::obj type1655::type fun1656::node args1657::obj strength1658::symbol functions1659::obj approx1660::approx va-approx1661::approx arity-error-noticed?1662::bool type-error-noticed?1663::bool) (instantiate::funcall/Cinfo (loc loc1654) (type type1655) (fun fun1656) (args args1657) (strength strength1658) (functions functions1659) (approx approx1660) (va-approx va-approx1661) (arity-error-noticed? arity-error-noticed?1662) (type-error-noticed? type-error-noticed?1663)))
+(define-inline (make-funcall/Cinfo::funcall/Cinfo loc1624::obj type1625::type fun1626::node args1627::obj strength1628::symbol functions1629::obj approx1630::approx va-approx1631::approx arity-error-noticed?1632::bool type-error-noticed?1633::bool) (instantiate::funcall/Cinfo (loc loc1624) (type type1625) (fun fun1626) (args args1627) (strength strength1628) (functions functions1629) (approx approx1630) (va-approx va-approx1631) (arity-error-noticed? arity-error-noticed?1632) (type-error-noticed? type-error-noticed?1633)))
 (define-inline (funcall/Cinfo?::bool obj::obj) ((@ isa? __object) obj (@ funcall/Cinfo cfa_info)))
 (define (funcall/Cinfo-nil::funcall/Cinfo) (class-nil (@ funcall/Cinfo cfa_info)))
 (define-inline (funcall/Cinfo-type-error-noticed?::bool o::funcall/Cinfo) (-> |#!bigloo_wallow| o type-error-noticed?))
@@ -1072,7 +993,7 @@
 (define-inline (funcall/Cinfo-loc-set! o::funcall/Cinfo v::obj) (set! (-> |#!bigloo_wallow| o loc) v))
 
 ;; setq/Cinfo
-(define-inline (make-setq/Cinfo::setq/Cinfo loc1648::obj type1649::type var1650::var value1651::node approx1652::approx) (instantiate::setq/Cinfo (loc loc1648) (type type1649) (var var1650) (value value1651) (approx approx1652)))
+(define-inline (make-setq/Cinfo::setq/Cinfo loc1618::obj type1619::type var1620::var value1621::node approx1622::approx) (instantiate::setq/Cinfo (loc loc1618) (type type1619) (var var1620) (value value1621) (approx approx1622)))
 (define-inline (setq/Cinfo?::bool obj::obj) ((@ isa? __object) obj (@ setq/Cinfo cfa_info)))
 (define (setq/Cinfo-nil::setq/Cinfo) (class-nil (@ setq/Cinfo cfa_info)))
 (define-inline (setq/Cinfo-approx::approx o::setq/Cinfo) (-> |#!bigloo_wallow| o approx))
@@ -1087,7 +1008,7 @@
 (define-inline (setq/Cinfo-loc-set! o::setq/Cinfo v::obj) (set! (-> |#!bigloo_wallow| o loc) v))
 
 ;; conditional/Cinfo
-(define-inline (make-conditional/Cinfo::conditional/Cinfo loc1639::obj type1640::type side-effect1641::obj key1642::obj test1643::node true1644::node false1645::node approx1646::approx) (instantiate::conditional/Cinfo (loc loc1639) (type type1640) (side-effect side-effect1641) (key key1642) (test test1643) (true true1644) (false false1645) (approx approx1646)))
+(define-inline (make-conditional/Cinfo::conditional/Cinfo loc1609::obj type1610::type side-effect1611::obj key1612::obj test1613::node true1614::node false1615::node approx1616::approx) (instantiate::conditional/Cinfo (loc loc1609) (type type1610) (side-effect side-effect1611) (key key1612) (test test1613) (true true1614) (false false1615) (approx approx1616)))
 (define-inline (conditional/Cinfo?::bool obj::obj) ((@ isa? __object) obj (@ conditional/Cinfo cfa_info)))
 (define (conditional/Cinfo-nil::conditional/Cinfo) (class-nil (@ conditional/Cinfo cfa_info)))
 (define-inline (conditional/Cinfo-approx::approx o::conditional/Cinfo) (-> |#!bigloo_wallow| o approx))
@@ -1108,7 +1029,7 @@
 (define-inline (conditional/Cinfo-loc-set! o::conditional/Cinfo v::obj) (set! (-> |#!bigloo_wallow| o loc) v))
 
 ;; fail/Cinfo
-(define-inline (make-fail/Cinfo::fail/Cinfo loc1630::obj type1631::type proc1632::node msg1633::node obj1634::node approx1636::approx) (instantiate::fail/Cinfo (loc loc1630) (type type1631) (proc proc1632) (msg msg1633) (obj obj1634) (approx approx1636)))
+(define-inline (make-fail/Cinfo::fail/Cinfo loc1602::obj type1603::type proc1604::node msg1605::node obj1606::node approx1607::approx) (instantiate::fail/Cinfo (loc loc1602) (type type1603) (proc proc1604) (msg msg1605) (obj obj1606) (approx approx1607)))
 (define-inline (fail/Cinfo?::bool obj::obj) ((@ isa? __object) obj (@ fail/Cinfo cfa_info)))
 (define (fail/Cinfo-nil::fail/Cinfo) (class-nil (@ fail/Cinfo cfa_info)))
 (define-inline (fail/Cinfo-approx::approx o::fail/Cinfo) (-> |#!bigloo_wallow| o approx))
@@ -1125,7 +1046,7 @@
 (define-inline (fail/Cinfo-loc-set! o::fail/Cinfo v::obj) (set! (-> |#!bigloo_wallow| o loc) v))
 
 ;; switch/Cinfo
-(define-inline (make-switch/Cinfo::switch/Cinfo loc1621::obj type1622::type side-effect1623::obj key1624::obj test1625::node clauses1626::obj item-type1627::type approx1628::approx) (instantiate::switch/Cinfo (loc loc1621) (type type1622) (side-effect side-effect1623) (key key1624) (test test1625) (clauses clauses1626) (item-type item-type1627) (approx approx1628)))
+(define-inline (make-switch/Cinfo::switch/Cinfo loc1590::obj type1591::type side-effect1592::obj key1593::obj test1597::node clauses1598::obj item-type1599::type approx1600::approx) (instantiate::switch/Cinfo (loc loc1590) (type type1591) (side-effect side-effect1592) (key key1593) (test test1597) (clauses clauses1598) (item-type item-type1599) (approx approx1600)))
 (define-inline (switch/Cinfo?::bool obj::obj) ((@ isa? __object) obj (@ switch/Cinfo cfa_info)))
 (define (switch/Cinfo-nil::switch/Cinfo) (class-nil (@ switch/Cinfo cfa_info)))
 (define-inline (switch/Cinfo-approx::approx o::switch/Cinfo) (-> |#!bigloo_wallow| o approx))
@@ -1146,7 +1067,7 @@
 (define-inline (switch/Cinfo-loc-set! o::switch/Cinfo v::obj) (set! (-> |#!bigloo_wallow| o loc) v))
 
 ;; set-ex-it/Cinfo
-(define-inline (make-set-ex-it/Cinfo::set-ex-it/Cinfo loc1614::obj type1615::type var1616::var body1617::node onexit1618::node approx1619::approx) (instantiate::set-ex-it/Cinfo (loc loc1614) (type type1615) (var var1616) (body body1617) (onexit onexit1618) (approx approx1619)))
+(define-inline (make-set-ex-it/Cinfo::set-ex-it/Cinfo loc1582::obj type1583::type var1584::var body1585::node onexit1586::node approx1587::approx) (instantiate::set-ex-it/Cinfo (loc loc1582) (type type1583) (var var1584) (body body1585) (onexit onexit1586) (approx approx1587)))
 (define-inline (set-ex-it/Cinfo?::bool obj::obj) ((@ isa? __object) obj (@ set-ex-it/Cinfo cfa_info)))
 (define (set-ex-it/Cinfo-nil::set-ex-it/Cinfo) (class-nil (@ set-ex-it/Cinfo cfa_info)))
 (define-inline (set-ex-it/Cinfo-approx::approx o::set-ex-it/Cinfo) (-> |#!bigloo_wallow| o approx))
@@ -1163,7 +1084,7 @@
 (define-inline (set-ex-it/Cinfo-loc-set! o::set-ex-it/Cinfo v::obj) (set! (-> |#!bigloo_wallow| o loc) v))
 
 ;; jump-ex-it/Cinfo
-(define-inline (make-jump-ex-it/Cinfo::jump-ex-it/Cinfo loc1608::obj type1609::type exit1610::node value1611::node approx1612::approx) (instantiate::jump-ex-it/Cinfo (loc loc1608) (type type1609) (exit exit1610) (value value1611) (approx approx1612)))
+(define-inline (make-jump-ex-it/Cinfo::jump-ex-it/Cinfo loc1576::obj type1577::type exit1578::node value1579::node approx1580::approx) (instantiate::jump-ex-it/Cinfo (loc loc1576) (type type1577) (exit exit1578) (value value1579) (approx approx1580)))
 (define-inline (jump-ex-it/Cinfo?::bool obj::obj) ((@ isa? __object) obj (@ jump-ex-it/Cinfo cfa_info)))
 (define (jump-ex-it/Cinfo-nil::jump-ex-it/Cinfo) (class-nil (@ jump-ex-it/Cinfo cfa_info)))
 (define-inline (jump-ex-it/Cinfo-approx::approx o::jump-ex-it/Cinfo) (-> |#!bigloo_wallow| o approx))
@@ -1178,7 +1099,7 @@
 (define-inline (jump-ex-it/Cinfo-loc-set! o::jump-ex-it/Cinfo v::obj) (set! (-> |#!bigloo_wallow| o loc) v))
 
 ;; pre-make-box
-(define-inline (make-pre-make-box::pre-make-box loc1600::obj type1601::type side-effect1602::obj key1603::obj value1604::node vtype1605::type stackable1606::obj) (instantiate::pre-make-box (loc loc1600) (type type1601) (side-effect side-effect1602) (key key1603) (value value1604) (vtype vtype1605) (stackable stackable1606)))
+(define-inline (make-pre-make-box::pre-make-box loc1568::obj type1569::type side-effect1570::obj key1571::obj value1572::node vtype1573::type stackable1574::obj) (instantiate::pre-make-box (loc loc1568) (type type1569) (side-effect side-effect1570) (key key1571) (value value1572) (vtype vtype1573) (stackable stackable1574)))
 (define-inline (pre-make-box?::bool obj::obj) ((@ isa? __object) obj (@ pre-make-box cfa_info)))
 (define (pre-make-box-nil::pre-make-box) (class-nil (@ pre-make-box cfa_info)))
 (define-inline (pre-make-box-stackable::obj o::pre-make-box) (-> |#!bigloo_wallow| o stackable))
@@ -1197,7 +1118,7 @@
 (define-inline (pre-make-box-loc-set! o::pre-make-box v::obj) (set! (-> |#!bigloo_wallow| o loc) v))
 
 ;; make-box/Cinfo
-(define-inline (make-make-box/Cinfo::make-box/Cinfo loc1591::obj type1592::type side-effect1593::obj key1594::obj value1595::node vtype1596::type stackable1597::obj approx1598::approx) (instantiate::make-box/Cinfo (loc loc1591) (type type1592) (side-effect side-effect1593) (key key1594) (value value1595) (vtype vtype1596) (stackable stackable1597) (approx approx1598)))
+(define-inline (make-make-box/Cinfo::make-box/Cinfo loc1559::obj type1560::type side-effect1561::obj key1562::obj value1563::node vtype1564::type stackable1565::obj approx1566::approx) (instantiate::make-box/Cinfo (loc loc1559) (type type1560) (side-effect side-effect1561) (key key1562) (value value1563) (vtype vtype1564) (stackable stackable1565) (approx approx1566)))
 (define-inline (make-box/Cinfo?::bool obj::obj) ((@ isa? __object) obj (@ make-box/Cinfo cfa_info)))
 (define (make-box/Cinfo-nil::make-box/Cinfo) (class-nil (@ make-box/Cinfo cfa_info)))
 (define-inline (make-box/Cinfo-approx::approx o::make-box/Cinfo) (-> |#!bigloo_wallow| o approx))
@@ -1218,7 +1139,7 @@
 (define-inline (make-box/Cinfo-loc-set! o::make-box/Cinfo v::obj) (set! (-> |#!bigloo_wallow| o loc) v))
 
 ;; make-box/O-Cinfo
-(define-inline (make-make-box/O-Cinfo::make-box/O-Cinfo loc1580::obj type1581::type side-effect1582::obj key1583::obj value1584::node vtype1586::type stackable1587::obj approx1588::approx value-approx1589::approx) (instantiate::make-box/O-Cinfo (loc loc1580) (type type1581) (side-effect side-effect1582) (key key1583) (value value1584) (vtype vtype1586) (stackable stackable1587) (approx approx1588) (value-approx value-approx1589)))
+(define-inline (make-make-box/O-Cinfo::make-box/O-Cinfo loc1549::obj type1550::type side-effect1551::obj key1552::obj value1553::node vtype1554::type stackable1555::obj approx1556::approx value-approx1557::approx) (instantiate::make-box/O-Cinfo (loc loc1549) (type type1550) (side-effect side-effect1551) (key key1552) (value value1553) (vtype vtype1554) (stackable stackable1555) (approx approx1556) (value-approx value-approx1557)))
 (define-inline (make-box/O-Cinfo?::bool obj::obj) ((@ isa? __object) obj (@ make-box/O-Cinfo cfa_info)))
 (define (make-box/O-Cinfo-nil::make-box/O-Cinfo) (class-nil (@ make-box/O-Cinfo cfa_info)))
 (define-inline (make-box/O-Cinfo-value-approx::approx o::make-box/O-Cinfo) (-> |#!bigloo_wallow| o value-approx))
@@ -1241,7 +1162,7 @@
 (define-inline (make-box/O-Cinfo-loc-set! o::make-box/O-Cinfo v::obj) (set! (-> |#!bigloo_wallow| o loc) v))
 
 ;; box-set!/Cinfo
-(define-inline (make-box-set!/Cinfo::box-set!/Cinfo loc1571::obj type1572::type var1573::var value1574::node vtype1575::type approx1577::approx) (instantiate::box-set!/Cinfo (loc loc1571) (type type1572) (var var1573) (value value1574) (vtype vtype1575) (approx approx1577)))
+(define-inline (make-box-set!/Cinfo::box-set!/Cinfo loc1542::obj type1543::type var1544::var value1545::node vtype1546::type approx1547::approx) (instantiate::box-set!/Cinfo (loc loc1542) (type type1543) (var var1544) (value value1545) (vtype vtype1546) (approx approx1547)))
 (define-inline (box-set!/Cinfo?::bool obj::obj) ((@ isa? __object) obj (@ box-set!/Cinfo cfa_info)))
 (define (box-set!/Cinfo-nil::box-set!/Cinfo) (class-nil (@ box-set!/Cinfo cfa_info)))
 (define-inline (box-set!/Cinfo-approx::approx o::box-set!/Cinfo) (-> |#!bigloo_wallow| o approx))
@@ -1258,7 +1179,7 @@
 (define-inline (box-set!/Cinfo-loc-set! o::box-set!/Cinfo v::obj) (set! (-> |#!bigloo_wallow| o loc) v))
 
 ;; box-ref/Cinfo
-(define-inline (make-box-ref/Cinfo::box-ref/Cinfo loc1563::obj type1564::type side-effect1565::obj key1566::obj var1567::var vtype1568::type approx1569::approx) (instantiate::box-ref/Cinfo (loc loc1563) (type type1564) (side-effect side-effect1565) (key key1566) (var var1567) (vtype vtype1568) (approx approx1569)))
+(define-inline (make-box-ref/Cinfo::box-ref/Cinfo loc1534::obj type1535::type side-effect1536::obj key1537::obj var1538::var vtype1539::type approx1540::approx) (instantiate::box-ref/Cinfo (loc loc1534) (type type1535) (side-effect side-effect1536) (key key1537) (var var1538) (vtype vtype1539) (approx approx1540)))
 (define-inline (box-ref/Cinfo?::bool obj::obj) ((@ isa? __object) obj (@ box-ref/Cinfo cfa_info)))
 (define (box-ref/Cinfo-nil::box-ref/Cinfo) (class-nil (@ box-ref/Cinfo cfa_info)))
 (define-inline (box-ref/Cinfo-approx::approx o::box-ref/Cinfo) (-> |#!bigloo_wallow| o approx))
@@ -1277,7 +1198,7 @@
 (define-inline (box-ref/Cinfo-loc-set! o::box-ref/Cinfo v::obj) (set! (-> |#!bigloo_wallow| o loc) v))
 
 ;; box-set!/O-Cinfo
-(define-inline (make-box-set!/O-Cinfo::box-set!/O-Cinfo loc1556::obj type1557::type var1558::var value1559::node vtype1560::type approx1561::approx) (instantiate::box-set!/O-Cinfo (loc loc1556) (type type1557) (var var1558) (value value1559) (vtype vtype1560) (approx approx1561)))
+(define-inline (make-box-set!/O-Cinfo::box-set!/O-Cinfo loc1527::obj type1528::type var1529::var value1530::node vtype1531::type approx1532::approx) (instantiate::box-set!/O-Cinfo (loc loc1527) (type type1528) (var var1529) (value value1530) (vtype vtype1531) (approx approx1532)))
 (define-inline (box-set!/O-Cinfo?::bool obj::obj) ((@ isa? __object) obj (@ box-set!/O-Cinfo cfa_info)))
 (define (box-set!/O-Cinfo-nil::box-set!/O-Cinfo) (class-nil (@ box-set!/O-Cinfo cfa_info)))
 (define-inline (box-set!/O-Cinfo-approx::approx o::box-set!/O-Cinfo) (-> |#!bigloo_wallow| o approx))
@@ -1294,7 +1215,7 @@
 (define-inline (box-set!/O-Cinfo-loc-set! o::box-set!/O-Cinfo v::obj) (set! (-> |#!bigloo_wallow| o loc) v))
 
 ;; box-ref/O-Cinfo
-(define-inline (make-box-ref/O-Cinfo::box-ref/O-Cinfo loc1548::obj type1549::type side-effect1550::obj key1551::obj var1552::var vtype1553::type approx1554::approx) (instantiate::box-ref/O-Cinfo (loc loc1548) (type type1549) (side-effect side-effect1550) (key key1551) (var var1552) (vtype vtype1553) (approx approx1554)))
+(define-inline (make-box-ref/O-Cinfo::box-ref/O-Cinfo loc1519::obj type1520::type side-effect1521::obj key1522::obj var1523::var vtype1524::type approx1525::approx) (instantiate::box-ref/O-Cinfo (loc loc1519) (type type1520) (side-effect side-effect1521) (key key1522) (var var1523) (vtype vtype1524) (approx approx1525)))
 (define-inline (box-ref/O-Cinfo?::bool obj::obj) ((@ isa? __object) obj (@ box-ref/O-Cinfo cfa_info)))
 (define (box-ref/O-Cinfo-nil::box-ref/O-Cinfo) (class-nil (@ box-ref/O-Cinfo cfa_info)))
 (define-inline (box-ref/O-Cinfo-approx::approx o::box-ref/O-Cinfo) (-> |#!bigloo_wallow| o approx))

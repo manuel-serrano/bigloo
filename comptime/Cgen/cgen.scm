@@ -3,7 +3,7 @@
 ;*    -------------------------------------------------------------    */
 ;*    Author      :  Manuel Serrano                                    */
 ;*    Creation    :  Tue Jul  2 13:17:04 1996                          */
-;*    Last change :  Thu Dec 17 08:51:56 2026 (serrano)                */
+;*    Last change :  Sun Dec 20 08:01:47 2026 (serrano)                */
 ;*    Copyright   :  1996-2026 Manuel Serrano, see LICENSE file        */
 ;*    -------------------------------------------------------------    */
 ;*    The C production code.                                           */
@@ -353,56 +353,6 @@
 	       (type type)
 	       (value value)
 	       (loc   loc)))))
-
-;*---------------------------------------------------------------------*/
-;*    node->cop ...                                                    */
-;*    -------------------------------------------------------------    */
-;*    No longer used.                                                  */
-;*---------------------------------------------------------------------*/
-(define-method (node->cop node::patch kont inpushexit)
-   (trace (cgen 3)
-      "(node->cop node::patch kont): " (shape node) #\Newline
-      "  kont: " kont #\Newline)
-   (with-access::patch node (index loc type patchid value)
-      (with-access::genpatchid patchid ((gindex index))
-	 (with-access::var value (variable)
-	    (instantiate::csequence
-	       (type *obj*)
-	       (loc loc)
-	       (cops (list (instantiate::cpragma
-			      (type *obj*)
-			      (loc loc)
-			      (format (format "BGL_PATCHABLE_CONSTANT_~a($1, $2, $3)"
-					 (if (eq? type *obj*)
-					     (bigloo-config 'elong-size)
-					     32)))
-			      (args (list (instantiate::catom
-					     (type *long*)
-					     (value index)
-					     (loc loc))
-				       (instantiate::catom
-					  (type *long*)
-					  (value gindex)
-					  (loc loc))
-				       (instantiate::varc
-					  (type (variable-type variable))
-					  (variable variable)
-					  (loc loc)))))
-			(node->cop value kont inpushexit))))))))
-
-;*---------------------------------------------------------------------*/
-;*    node->cop ...                                                    */
-;*---------------------------------------------------------------------*/
-(define-method (node->cop node::genpatchid kont inpushexit)
-   (trace (cgen 3)
-      "(node->cop node::getnpatchid kont): " (shape node) #\Newline
-      "  kont: " kont #\Newline)
-   (with-access::genpatchid node (index loc)
-      (kont
-	 (instantiate::catom
-	    (type *long*)
-	    (value index)
-	    (loc loc)))))
 
 ;*---------------------------------------------------------------------*/
 ;*    node->cop ...                                                    */

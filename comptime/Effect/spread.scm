@@ -1,10 +1,10 @@
 ;*=====================================================================*/
-;*    .../prgm/project/bigloo/bigloo/comptime/Effect/spread.scm        */
+;*    serrano/prgm/project/bigloo/5.0.x/comptime/Effect/spread.scm     */
 ;*    -------------------------------------------------------------    */
 ;*    Author      :  Manuel Serrano                                    */
 ;*    Creation    :  Thu Jun 20 11:36:01 1996                          */
-;*    Last change :  Wed Jun 16 16:00:31 2021 (serrano)                */
-;*    Copyright   :  1996-2021 Manuel Serrano, see LICENSE file        */
+;*    Last change :  Sun Dec 20 08:02:56 2026 (serrano)                */
+;*    Copyright   :  1996-2026 Manuel Serrano, see LICENSE file        */
 ;*    -------------------------------------------------------------    */
 ;*    We spread the computed side-effect properties                    */
 ;*=====================================================================*/
@@ -28,13 +28,6 @@
 ;*---------------------------------------------------------------------*/
 (define-method (spread-side-effect! node::var)
    (not (eq? (variable-access (var-variable node)) 'read)))
-
-;*---------------------------------------------------------------------*/
-;*    spread-side-effect! ::patch ...                                  */
-;*---------------------------------------------------------------------*/
-(define-method (spread-side-effect! node::patch)
-   (spread-side-effect! (patch-value node))
-   #t)
 
 ;*---------------------------------------------------------------------*/
 ;*    spread-side-effect! ::sequence ...                               */

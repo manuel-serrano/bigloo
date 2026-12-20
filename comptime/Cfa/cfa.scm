@@ -1,9 +1,9 @@
 ;*=====================================================================*/
-;*    serrano/prgm/project/bigloo/5.0a/comptime/Cfa/cfa.scm            */
+;*    serrano/prgm/project/bigloo/5.0.x/comptime/Cfa/cfa.scm           */
 ;*    -------------------------------------------------------------    */
 ;*    Author      :  Manuel Serrano                                    */
 ;*    Creation    :  Thu Feb 23 14:21:20 1995                          */
-;*    Last change :  Thu Jan 29 17:04:45 2026 (serrano)                */
+;*    Last change :  Sun Dec 20 08:01:11 2026 (serrano)                */
 ;*    Copyright   :  1995-2026 Manuel Serrano, see LICENSE file        */
 ;*    -------------------------------------------------------------    */
 ;*    The `control flow analysis': the walk down the ast               */
@@ -43,13 +43,6 @@
 ;*---------------------------------------------------------------------*/
 (define-method (cfa! node::literal/Cinfo)
    (with-access::literal/Cinfo node (approx)
-      approx))
-
-;*---------------------------------------------------------------------*/
-;*    cfa! ::patch/Cinfo ...                                           */
-;*---------------------------------------------------------------------*/
-(define-method (cfa! node::patch/Cinfo)
-   (with-access::patch/Cinfo node (approx)
       approx))
 
 ;*---------------------------------------------------------------------*/
@@ -165,14 +158,6 @@
 ;*---------------------------------------------------------------------*/
 (define-method (cfa! node::pragma/Cinfo)
    (with-access::pragma/Cinfo node (approx expr*)
-      (for-each (lambda (a) (loose! (cfa! a))) expr*)
-      approx))
-
-;*---------------------------------------------------------------------*/
-;*    cfa! ::genpatchid/Cinfo ...                                      */
-;*---------------------------------------------------------------------*/
-(define-method (cfa! node::genpatchid/Cinfo)
-   (with-access::genpatchid/Cinfo node (approx expr*)
       (for-each (lambda (a) (loose! (cfa! a))) expr*)
       approx))
 
