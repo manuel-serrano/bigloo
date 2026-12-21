@@ -3,7 +3,7 @@
 ;*    -------------------------------------------------------------    */
 ;*    Author      :  Manuel Serrano                                    */
 ;*    Creation    :  Mon Mar 27 09:38:41 1995                          */
-;*    Last change :  Sun Dec 20 07:22:49 2026 (serrano)                */
+;*    Last change :  Sun Dec 20 20:11:57 2026 (serrano)                */
 ;*    -------------------------------------------------------------    */
 ;*    Typed Arrays (array replacement).                                */
 ;*=====================================================================*/
@@ -41,7 +41,7 @@
 	    __evenv
 	    __bit)
 
-   (extern ($make-array-type::array-type (::symbol ::procedure ::procedure ::procedure ::procedure)
+   (extern ($make-array-type::array-type (::symbol ::procedure ::procedure ::procedure ::procedure ::procedure)
               "bgl_make_array_type")
            (macro $array-type?::bool (::obj)
 		  "BGL_ARRAY_TYPEP")
@@ -67,6 +67,8 @@
                   "BGL_ARRAY_TYPE_ALLOC")
            (macro $array-type-fill::obj (::array-type)
                   "BGL_ARRAY_TYPE_FILL")
+           (macro $array-type-copy::obj (::array-type)
+                  "BGL_ARRAY_TYPE_COPY")
            (macro $array-type-ref::obj (::array-type)
                   "BGL_ARRAY_TYPE_REF")
            (macro $array-type-set::obj (::array-type)
@@ -87,7 +89,7 @@
                  "BGL_ARRAY_LITERAL_VALUE")
 	      (method static $array?::bool (::obj)
                  "BGL_ARRAYP")
-              (method static $make-array-type::array-type (::symbol ::procedure ::procedure ::procedure ::procedure)
+              (method static $make-array-type::array-type (::symbol ::procedure ::procedure ::procedure ::procedure ::procedure)
                  "bgl_make_array_type")
               (method static $array-of?::bool (::array ::array-type)
                  "BGL_ARRAYOFP")
@@ -101,6 +103,8 @@
                  "BGL_ARRAY_TYPE_ALLOC")
               (method static $array-type-fill::obj (::array-type)
                  "BGL_ARRAY_TYPE_FILL")
+              (method static $array-type-copy::obj (::array-type)
+                  "BGL_ARRAY_TYPE_COPY")
               (method static $array-type-ref::obj (::array-type)
                  "BGL_ARRAY_TYPE_REF")
               (method static $array-type-set::obj (::array-type)
@@ -123,7 +127,9 @@
             (array-ref::obj ::array ::long)
             (array-set!::obj ::array ::long ::obj)
             (array->vector::vector ::array)
-            (vector->array::array ::vector ::array-type))
+            (vector->array::array ::vector ::array-type)
+            (array-copy! ::array ::long source::array
+	       #!optional (sstart::long 0) (send::long (array-length source))))
 
    (pragma  ($array? (predicate-of array) no-cfa-top nesting)
 	    ($array-length side-effect-free no-cfa-top nesting args-safe)))
@@ -143,7 +149,7 @@
            fill::procedure
            ref::procedure
            set::procedure)
-   ($make-array-type name allocate fill ref set))
+   ($make-array-type name allocate copy fill ref set))
 
 ;*---------------------------------------------------------------------*/
 ;*    array-literal? ...                                               */
@@ -248,3 +254,24 @@
              (begin
                 (array-set! arr i (vector-ref vec i))
                 (loop (+fx i 1)))))))
+
+;*---------------------------------------------------------------------*/
+;*    array-copy! ...                                                  */
+;*---------------------------------------------------------------------*/
+(define (array-copy! target::array tstart::long source::array
+	   #!optional (sstart::long 0) (send::long (array-length source)))
+   (cond-expand
+      ((not unsafe-type)
+       (unless (eq? ($array-atype target) ($array-atype source))
+          (error "array-copy!" "target and source have different types"
+             (cons target source)))))
+   (cond-expand
+      ((not unsafe-range)
+       (unless (and (>fx tstart 0) (<fx tstart (array-length target)))
+          (error "array-copy!" "tstart index out of range" tstart))
+       (unless (and (>fx sstart 0) (<fx sstart (array-length source)))
+          (error "array-copy!" "sstart index out of range" sstart))
+       (unless (and (>=fx send sstart) (<fx send (array-length source)))
+          (error "array-copy!" "sned index out of range" send))))
+      (($array-type-copy ($array-atype target))
+       target tstart source sstart send))

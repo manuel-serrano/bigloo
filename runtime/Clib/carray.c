@@ -3,7 +3,7 @@
 /*    -------------------------------------------------------------    */
 /*    Author      :  Manuel Serrano                                    */
 /*    Creation    :  Fri Dec 11 11:34:47 2026                          */
-/*    Last change :  Sun Dec 20 06:55:56 2026 (serrano)                */
+/*    Last change :  Mon Dec 21 08:37:51 2026 (serrano)                */
 /*    Copyright   :  2026 Manuel Serrano                               */
 /*    -------------------------------------------------------------    */
 /*    Array implementation                                             */
@@ -16,15 +16,17 @@
 /*---------------------------------------------------------------------*/
 BGL_RUNTIME_DEF obj_t
 bgl_make_array_type(obj_t name,
-                    obj_t (*alloc)(obj_t),
-                    obj_t (*fill)(obj_t, obj_t),
-                    obj_t (*ref)(obj_t, obj_t),
-                    obj_t (*set)(obj_t, obj_t, obj_t)) {
+                    obj_t (*alloc)(obj_t, obj_t),
+                    obj_t (*copy)(obj_t, obj_t, obj_t, obj_t, obj_t, obj_t),
+                    obj_t (*fill)(obj_t, obj_t, obj_t),
+                    obj_t (*ref)(obj_t, obj_t, obj_t),
+                    obj_t (*set)(obj_t, obj_t, obj_t, obj_t)) {
    obj_t tarray = GC_MALLOC(BGL_ARRAY_TYPE_SIZE);
    
    tarray->array_type.header = BGL_MAKE_HEADER(ARRAY_TYPE_TYPE, 0);
    tarray->array_type.name = name;
    tarray->array_type.alloc = alloc;
+   tarray->array_type.copy = copy;
    tarray->array_type.fill = fill;
    tarray->array_type.ref = ref;
    tarray->array_type.set = set;

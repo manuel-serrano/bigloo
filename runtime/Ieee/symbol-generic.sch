@@ -1,9 +1,9 @@
 ;*=====================================================================*/
-;*    .../prgm/project/bigloo/5.0a/runtime/Ieee/symbol-generic.sch     */
+;*    .../project/bigloo/5.0.x/runtime/Ieee/symbol-generic.sch         */
 ;*    -------------------------------------------------------------    */
 ;*    Author      :  Manuel Serrano                                    */
 ;*    Creation    :  Tue Jul  9 13:46:43 2024                          */
-;*    Last change :  Mon Apr 27 17:12:05 2026 (serrano)                */
+;*    Last change :  Mon Dec 21 09:17:57 2026 (serrano)                */
 ;*    Copyright   :  2024-26 Manuel Serrano                            */
 ;*    -------------------------------------------------------------    */
 ;*    Symbol generic implementation                                    */
@@ -37,8 +37,9 @@
       (let ((old (string-hashtable-get *symbol-table* string)))
 	 (if (symbol? old)
 	     old
-	     (let ((sym ($make-symbol (string-copy string))))
-		(string-hashtable-put! *symbol-table* string sym)
+	     (let* ((str (string-copy string))
+                    (sym ($make-symbol str)))
+		(string-hashtable-put! *symbol-table* str sym)
 		sym)))))
 
 ;*---------------------------------------------------------------------*/

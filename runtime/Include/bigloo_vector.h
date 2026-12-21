@@ -3,7 +3,7 @@
 /*    -------------------------------------------------------------    */
 /*    Author      :  Manuel Serrano                                    */
 /*    Creation    :  Sat Mar  5 08:05:01 2016                          */
-/*    Last change :  Sun Dec 20 07:25:10 2026 (serrano)                */
+/*    Last change :  Mon Dec 21 08:39:33 2026 (serrano)                */
 /*    Copyright   :  2016-26 Manuel Serrano                            */
 /*    -------------------------------------------------------------    */
 /*    Bigloo VECTORs                                                   */
@@ -76,11 +76,11 @@ struct bgl_array {
 struct bgl_array_type {
    header_t header;
    union scmobj *name;
-   obj_t (*alloc)(obj_t);
-   obj_t (*copy)(obj_t, obj_t, obj_t);
-   obj_t (*fill)(obj_t, obj_t);
-   obj_t (*ref)(obj_t, obj_t);
-   obj_t (*set)(obj_t, obj_t, obj_t);
+   obj_t (*alloc)(obj_t, obj_t);
+   obj_t (*copy)(obj_t, obj_t, obj_t, obj_t, obj_t, obj_t);
+   obj_t (*fill)(obj_t, obj_t, obj_t);
+   obj_t (*ref)(obj_t, obj_t, obj_t);
+   obj_t (*set)(obj_t, obj_t, obj_t, obj_t);
 };
 
 struct bgl_array_literal {

@@ -3,7 +3,7 @@
 ;*    -------------------------------------------------------------    */
 ;*    Author      :  manuel serrano                                    */
 ;*    Creation    :  Mon Apr 13 12:18:58 2026                          */
-;*    Last change :  Fri Oct 23 08:45:48 2026 (serrano)                */
+;*    Last change :  Mon Dec 21 08:54:56 2026 (serrano)                */
 ;*    Copyright   :  2026 manuel serrano                               */
 ;*    -------------------------------------------------------------    */
 ;*    Testing symbols and keywords                                     */
@@ -249,3 +249,10 @@
 (define-test genuuid
    (genuuid)
    :result string?)
+
+(define-test bug-intern-ba04663cd
+   (let* ((s (string-copy "ACGTAG"))
+          (a (string->symbol s)))
+      (string-set! s 0 #\T)
+      a)
+   :result (string->symbol "ACGTAG"))

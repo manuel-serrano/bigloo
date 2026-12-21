@@ -3,7 +3,7 @@
 ;*    -------------------------------------------------------------    */
 ;*    Author      :  Manuel Serrano                                    */
 ;*    Creation    :  Sun Dec 22 07:27:20 2024                          */
-;*    Last change :  Sun Dec 20 07:01:42 2026 (serrano)                */
+;*    Last change :  Sun Dec 20 20:15:51 2026 (serrano)                */
 ;*    Copyright   :  2024-26 Manuel Serrano                            */
 ;*    -------------------------------------------------------------    */
 ;*    WASM arrays                                                      */
@@ -17,6 +17,7 @@
    (type $array-type (struct
                         (field $name (ref $symbol))
                         (field $alloc (ref $procedure))
+                        (field $copy (ref $procedure))
                         (field $fill (ref $procedure))
                         (field $ref (ref $procedure))
                         (field $set (ref $procedure))))
@@ -47,6 +48,7 @@
          (global.get $procedure-default-value)
          (global.get $procedure-default-value)
          (global.get $procedure-default-value)
+         (global.get $procedure-default-value)
          (global.get $procedure-default-value)))
 
    (global $array-liberal-default-value
@@ -68,6 +70,7 @@
    (func $bgl_make_array_type (export "bgl_make_array_type")
       (param $name (ref $symbol))
       (param $alloc (ref $procedure))
+      (param $copy (ref $procedure))
       (param $fill (ref $procedure))
       (param $ref (ref $procedure))
       (param $set (ref $procedure))
@@ -75,6 +78,7 @@
       (struct.new $array-type
          (local.get $name)
          (local.get $alloc)
+         (local.get $copy)
          (local.get $fill)
          (local.get $ref)
          (local.get $set)))
@@ -93,6 +97,11 @@
       (param $at (ref $array-type))
       (result (ref $procedure))
       (return (struct.get $array-type $alloc (local.get $at))))
+
+   (func $BGL_ARRAY_TYPE_COPY (export "BGL_ARRAY_TYPE_COPY")
+      (param $at (ref $array-type))
+      (result (ref $procedure))
+      (return (struct.get $array-type $copy (local.get $at))))
 
    (func $BGL_ARRAY_TYPE_FILL (export "BGL_ARRAY_TYPE_FILL")
       (param $at (ref $array-type))

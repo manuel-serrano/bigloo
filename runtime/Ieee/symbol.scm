@@ -3,7 +3,7 @@
 ;*    -------------------------------------------------------------    */
 ;*    Author      :  Manuel Serrano                                    */
 ;*    Creation    :  Sat Jul  4 15:05:26 1992                          */
-;*    Last change :  Thu Oct 22 10:05:10 2026 (serrano)                */
+;*    Last change :  Mon Dec 21 08:58:17 2026 (serrano)                */
 ;*    -------------------------------------------------------------    */
 ;*    6.4. Symbols (page 18, r4)                                       */
 ;*=====================================================================*/
@@ -45,7 +45,6 @@
 
    (extern  (macro $symbol?::bool (::obj) "SYMBOLP")
 	    (macro $make-symbol::symbol (::bstring) "")
-	    (c-string->symbol::symbol (::bytes) "string_to_symbol")
 	    ($string->symbol::symbol (::bytes) "string_to_symbol")
 	    ($bstring->symbol::symbol (::bstring) "bstring_to_symbol")
 	    ($gensym::symbol (::obj) "bgl_gensym")
@@ -91,14 +90,12 @@
    (java    (class foreign
 	       (method static $symbol?::bool (::obj)
 		       "SYMBOLP")
-	       (method static c-string->symbol::symbol (::bytes)
-		       "string_to_symbol")
 	       (method static $string->symbol::symbol (::bytes)
 		       "string_to_symbol")
 	       (method static $symbol->string::bstring (::symbol)
 		       "SYMBOL_TO_STRING")
 	       (method static $bstring->symbol::symbol (::bstring)
-		       "string_to_symbol")
+		       "bgl_string_to_symbol")
 	       (method static c-symbol->string::bstring (::symbol)
 		       "SYMBOL_TO_STRING")
 	       (method static $symbol->string::bstring (::symbol)

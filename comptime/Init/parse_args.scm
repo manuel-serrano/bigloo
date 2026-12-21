@@ -3,7 +3,7 @@
 ;*    -------------------------------------------------------------    */
 ;*    Author      :  Manuel Serrano                                    */
 ;*    Creation    :  Sun Aug  7 11:47:46 1994                          */
-;*    Last change :  Thu Dec  3 20:15:36 2026 (serrano)                */
+;*    Last change :  Sun Dec 20 19:37:23 2026 (serrano)                */
 ;*    Copyright   :  1992-2026 Manuel Serrano, see LICENSE file        */
 ;*    -------------------------------------------------------------    */
 ;*    The command line arguments parsing                               */
@@ -597,7 +597,7 @@
       (("-fno-uncell" (help "Disable cell removal"))
        (set! *optim-uncell?* #f))
       (("-funsafe-cell" (help "Enable unsafe-cell generation (enable from -O2)"))
-       (set! *optim-unsafe-cell?* #t))
+o       (set! *optim-unsafe-cell?* #t))
       (("-fno-unsafe-cell" (help "Disable unsafe-cell generation"))
        (set! *optim-unsafe-cell?* #f))
       (("-fnums" (help "Enable fx/fl double predicates optimization"))
@@ -1313,6 +1313,16 @@
    (let ((len (string-length string)))
       (if (=fx len 0)
 	  (begin
+             (when val
+                (register-srfi! 'unsafe)
+                (register-srfi! 'unsafe-rgc)
+                (register-srfi! 'unsafe-library)
+                (register-srfi! 'unsafe-arity)
+                (register-srfi! 'unsafe-type)
+                (register-srfi! 'unsafe-struct)
+                (register-srfi! 'unsafe-range)
+                (register-srfi! 'unsafe-version)
+                (register-srfi! 'unsafe-eval))
 	     (set! *unsafe-rgc* val)
 	     (set! *unsafe-library* val)
 	     (set! *unsafe-arity* val)
@@ -1323,7 +1333,16 @@
 	     (set! *unsafe-eval* val))
 	  (let liip ((i 0))
 	     (if (=fx i len)
-		 'done
+                 (begin
+                    (when *unsafe-range* (register-srfi! 'unsafe-range))
+                    (when *unsafe-arity* (register-srfi! 'unsafe-arity))
+                    (when *unsafe-rgc* (register-srfi! 'unsafe-rgc))
+                    (when *unsafe-type* (register-srfi! 'unsafe-type))
+                    (when *unsafe-struct* (register-srfi! 'unsafe-struct))
+                    (when *unsafe-version* (register-srfi! 'unsafe-version))
+                    (when *unsafe-library* (register-srfi! 'unsafe-library))
+                    (when *unsafe-eval* (register-srfi! 'unsafe-eval))
+                    'done)
 		 (begin
 		    (case (string-ref string i)
 		       ((#\r)
