@@ -3,7 +3,7 @@
 ;*    -------------------------------------------------------------    */
 ;*    Author      :  Manuel Serrano                                    */
 ;*    Creation    :  Fri Dec  4 13:44:16 2026                          */
-;*    Last change :  Fri Dec 18 10:36:42 2026 (serrano)                */
+;*    Last change :  Tue Dec 22 12:20:05 2026 (serrano)                */
 ;*    Copyright   :  2026 Manuel Serrano                               */
 ;*    -------------------------------------------------------------    */
 ;*    Array type                                                       */
@@ -129,13 +129,29 @@
 ;*    generate-type-array-copy ...                                     */
 ;*---------------------------------------------------------------------*/
 (define (generate-type-array-copy id item expr)
-   (let ((copy (string->symbol (format "~a-copy" id)))
-         (ts (string->symbol (format "src::~a" id)))
-         (tt (string->symbol (format "tgt::~a" id))))
+   (let ((copy (string->symbol (format "~a-copy!" id)))
+         (ref (string->symbol (format "~a-ref" id)))
+         (set (string->symbol (format "~a-set!" id)))
+         (ts (string->symbol (format "source::~a" id)))
+         (tt (string->symbol (format "target::~a" id))))
       (localize expr
          `(define (,copy ,tt tstart::int ,ts sstart::int send::int)
-             'todo
-             tgt))))
+             (let* ((end (minfx send (array-length source)))
+                    (count (-fx end sstart))
+                    (tend (minfx (+fx tstart count) (array-length target))))
+                (if (and (eq? target source)
+                         (<fx sstart tstart)
+                         (<fx tstart (+fx sstart (-fx send sstart))))
+                    (let loop ((i (-fx end 1))
+                               (j (-fx tend 1)))
+                       (when (and (>=fx i sstart) (>=fx j tstart))
+                          (,set target j (,ref source i))
+                          (loop (-fx i 1) (-fx j 1))))
+                    (let loop ((i sstart)
+                               (j tstart))
+                       (when (and (<fx i end) (<fx j tend))
+                          (,set target j (,ref source i))
+                          (loop (+fx i 1) (+fx j 1))))))))))
 
 ;*---------------------------------------------------------------------*/
 ;*    generate-type-array-ref ...                                      */
@@ -173,7 +189,7 @@
           ((@ register-array-type! __array)
            ',id
            ,(string->symbol (format "~a-allocate" id))
-           ,(string->symbol (format "~a-copy" id))
+           ,(string->symbol (format "~a-copy!" id))
            ,(string->symbol (format "~a-fill!" id))
            ,(string->symbol (format "~a-ref" id))
            ,(string->symbol (format "~a-set!" id))))))

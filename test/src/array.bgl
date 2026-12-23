@@ -3,7 +3,7 @@
 ;*    -------------------------------------------------------------    */
 ;*    Author      :  manuel serrano                                    */
 ;*    Creation    :  Mon Apr 27 17:49:14 2026                          */
-;*    Last change :  Sun Dec 20 14:57:18 2026 (serrano)                */
+;*    Last change :  Tue Dec 22 12:22:38 2026 (serrano)                */
 ;*    Copyright   :  2026 manuel serrano                               */
 ;*    -------------------------------------------------------------    */
 ;*    Testing Arrays                                                   */
@@ -24,6 +24,7 @@
 ;*    array definitions                                                */
 ;*---------------------------------------------------------------------*/
 (define-array doubles ::double)
+(define-array longs ::long)
 
 ;*---------------------------------------------------------------------*/
 ;*    test ...                                                         */
@@ -86,3 +87,27 @@
 (define-test eq?
    (eq? '#doubles(1.2) (new::doubles 1 1.2))
    :result #f)
+
+(define-test array-copy!
+   (let* ((v '#longs(1 2 3))
+	  (v2 (new::longs 1 0)))
+      (array-copy! v2 0 v 1 2)
+      v2)
+   :result '#longs(2))
+(define-test array-copy!
+   (let ((v '#longs(1 2 3 4 5 6 7 8)))
+      (array-copy! v 4 v 0 4)
+      v)
+   :result '#longs(1 2 3 4 1 2 3 4))
+(define-test array-copy!
+   (let ((v '#longs(1 2 3 4 5 6 7 8)))
+      (array-copy! v 4 v 0 4)
+      (array-copy! v 2 v 0 6)
+      v)
+   :result '#longs(1 2 1 2 3 4 1 2))
+
+(define-test array-copy (array-copy '#longs(1 2 3 4) 0 4)
+   :result '#longs(1 2 3 4))
+(define-test array-copy (array-copy '#longs(1 2 3 4) 1 3)
+   :result '#longs(2 3))
+

@@ -3,7 +3,7 @@
 ;*    -------------------------------------------------------------    */
 ;*    Author      :  Manuel Serrano                                    */
 ;*    Creation    :  Mon Mar 27 09:38:41 1995                          */
-;*    Last change :  Sun Dec 20 20:11:57 2026 (serrano)                */
+;*    Last change :  Tue Dec 22 12:24:19 2026 (serrano)                */
 ;*    -------------------------------------------------------------    */
 ;*    Typed Arrays (array replacement).                                */
 ;*=====================================================================*/
@@ -129,6 +129,8 @@
             (array->vector::vector ::array)
             (vector->array::array ::vector ::array-type)
             (array-copy! ::array ::long source::array
+	       #!optional (sstart::long 0) (send::long (array-length source)))
+            (array-copy source::array
 	       #!optional (sstart::long 0) (send::long (array-length source))))
 
    (pragma  ($array? (predicate-of array) no-cfa-top nesting)
@@ -260,18 +262,14 @@
 ;*---------------------------------------------------------------------*/
 (define (array-copy! target::array tstart::long source::array
 	   #!optional (sstart::long 0) (send::long (array-length source)))
-   (cond-expand
-      ((not unsafe-type)
-       (unless (eq? ($array-atype target) ($array-atype source))
-          (error "array-copy!" "target and source have different types"
-             (cons target source)))))
-   (cond-expand
-      ((not unsafe-range)
-       (unless (and (>fx tstart 0) (<fx tstart (array-length target)))
-          (error "array-copy!" "tstart index out of range" tstart))
-       (unless (and (>fx sstart 0) (<fx sstart (array-length source)))
-          (error "array-copy!" "sstart index out of range" sstart))
-       (unless (and (>=fx send sstart) (<fx send (array-length source)))
-          (error "array-copy!" "sned index out of range" send))))
-      (($array-type-copy ($array-atype target))
-       target tstart source sstart send))
+   (($array-type-copy ($array-atype target))
+    target tstart source sstart send))
+
+;*---------------------------------------------------------------------*/
+;*    array-copy ...                                                   */
+;*---------------------------------------------------------------------*/
+(define (array-copy source::array #!optional (sstart::long 0) (send::long (array-length source)))
+   (let ((tgt (($array-type-alloc (array-type source))
+               (-fx send sstart))))
+      (array-copy! tgt 0 source sstart send)
+      tgt))
