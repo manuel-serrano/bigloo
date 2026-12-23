@@ -1,4 +1,4 @@
-;;;; Copyright(c) 2011, 2012 Joseph Donaldson(donaldsonjw@yahoo.com) 
+;;;; Copyright(c) 2011, 2012, 2026 Joseph Donaldson(donaldsonjw@yahoo.com) 
 ;;;; This file is part of bigloo-csv.
 ;;;;
 ;;;;     bigloo-csv is free software: you can redistribute it and/or modify
@@ -381,5 +381,48 @@
 		  '("dog" "" "" "cat")
 		  (csv-record=? v '("dog" "" ""  "cat")))))
 
+(define-test leading-empty-field
+   (let* ((test-string ",dog,cat")
+	  (in (open-input-string test-string)))
+      (unwind-protect
+	 (read-csv-record in)
+	 (close-input-port in)))
+   :result (lambda (v)
+	      (if (eq? v 'result)
+		  '("" "dog" "cat")
+		  (csv-record=? v '("" "dog" "cat")))))
+
+(define-test trailing-empty-field
+   (let* ((test-string "dog,cat,")
+	  (in (open-input-string test-string)))
+      (unwind-protect
+	 (read-csv-record in)
+	 (close-input-port in)))
+   :result (lambda (v)
+	      (if (eq? v 'result)
+		  '("dog" "cat" "")
+		  (csv-record=? v '("dog" "cat" "")))))
+
+(define-test trailing-empty-field-newline
+   (let* ((test-string "dog,cat,\n")
+	  (in (open-input-string test-string)))
+      (unwind-protect
+	 (read-csv-record in)
+	 (close-input-port in)))
+   :result (lambda (v)
+	      (if (eq? v 'result)
+		  '("dog" "cat" "")
+		  (csv-record=? v '("dog" "cat" "")))))
+
+(define-test only-separators
+   (let* ((test-string ",,")
+	  (in (open-input-string test-string)))
+      (unwind-protect
+	 (read-csv-record in)
+	 (close-input-port in)))
+   :result (lambda (v)
+	      (if (eq? v 'result)
+		  '("" "" "")
+		  (csv-record=? v '("" "" "")))))
 
 

@@ -3,7 +3,7 @@
 ;*    -------------------------------------------------------------    */
 ;*    Author      :  Joseph Donaldson (donaldsonjw@yahoo.com)          */
 ;*    Creation    :  Fri Feb 24 07:12:29 2012                          */
-;*    Last change :  Mon Jul 17 08:05:36 2017 (serrano)                */
+;*    Last change :  Wed Dec 23 12:54:17 2026 (donaldsonjw)            */
 ;*    Copyright   :  2011-17 Joseph Donaldson                          */
 ;*    -------------------------------------------------------------    */
 ;*    This file is part of bigloo-csv.                                 */
@@ -16,26 +16,20 @@
    (if (and (char? sep) (char? quot))
        `(regular-grammar ((quote ,quot)
 			  (separator ,sep))
+           ;; A quoted field as a single token: opening quote, then any
+	   ;; number of (non-quote chars or doubled quotes), then a
+	   ;; closing quote.  The action only unescapes the doubled quotes.
+	   ((: quote (* (or (out quote) (: quote quote))) quote)
+	    (cons 'text (csv-unescape-quoted (the-string) ,quot)))
+	   ;; A lone quote that does not start a well-formed quoted field
+	   ;; (i.e., the full-field pattern above failed to match, e.g. an
+	   ;; unterminated field): raise a parse error the old.
 	   (quote
-	    (let loop ((curr (read-char (the-port)))
-		       (res ""))
-	       (cond ((eof-object? curr)
-		      (raise (instantiate::&io-parse-error
-				(proc "csv lexer")
-				(msg "failed to parse")
-				(obj curr))))
-		     ((and (char=? curr ,quot)
-			   (not (eof-object? (peek-char (the-port))))
-			   (char=? (peek-char (the-port)) ,quot))
-		      (read-char (the-port))
-		      (loop (read-char (the-port))
-			 (string-append res (string ,quot))))
-		     ((char=? curr ,quot)
-		      (cons 'text res))
-		     (else
-		      (loop (read-char (the-port))
-			 (string-append res (string curr)))))))
-	   (separator
+            (raise (instantiate::&io-parse-error
+                      (proc "csv lexer")
+                      (msg "failed to parse")
+                      (obj (the-failure)))))
+           (separator
 	    'separator)
 	   ((or (: #\return #\newline) #\newline)
 	    'newline)
