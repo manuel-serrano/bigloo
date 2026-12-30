@@ -302,7 +302,42 @@ bgl_bignum_to_uint64(obj_t x) {
 /*---------------------------------------------------------------------*/
 BGL_RUNTIME_DEF double
 bgl_bignum_to_flonum(obj_t x) {
-   return mpz_get_d(&(BIGNUM(x).mpz));
+   /* The nearest double, as R5RS and R7RS 6.2.6 require of          */
+   /* exact->inexact; mpz_get_d truncates toward zero.  The standards */
+   /* do not say how to break a tie: ties go to even, as in IEEE 754, */
+   /* strtod and Java's BigInteger.doubleValue().                     */
+   mpz_srcptr z = &(BIGNUM(x).mpz);
+   size_t bits = mpz_sizeinbase(z, 2);
+
+   if (bits <= 53) {
+      /* exact */
+      return mpz_get_d(z);
+   } else {
+      /* the top 54 bits of |z|: 53 for the result and a rounding bit */
+      unsigned long shift = bits - 54;
+      mpz_t top;
+      uint64_t m;
+      int sticky;
+      double d;
+
+      mpz_init(top);
+      mpz_abs(top, z);
+      mpz_tdiv_q_2exp(top, top, shift);
+      m = (uint64_t)mpz_get_ui(top);
+      mpz_clear(top);
+
+      /* is any bit below the rounding bit set?  The lowest 1 bit of */
+      /* -z is the one of z, so the sign does not matter.            */
+      sticky = mpz_scan1(z, 0) < shift;
+
+      /* round up above half, and at a tie when that makes m even */
+      if ((m & 1) && (sticky || (m & 2))) m += 2;
+      m >>= 1;
+
+      /* ldexp gives +inf past the largest double */
+      d = ldexp((double)m, (int)(shift + 1));
+      return mpz_sgn(z) < 0 ? -d : d;
+   }
 }
 
 /*---------------------------------------------------------------------*/
@@ -313,6 +348,10 @@ BGL_RUNTIME_DEF obj_t
 bgl_string_to_bignum(char *str, int radix) {
    obj_t bignum;
    mpz_t z;
+
+   /* mpz_set_str accepts a leading - but not a leading +, which    */
+   /* R7RS 7.1.1 allows: "+12345678901234567890" read as 0.          */
+   if (*str == '+') str++;
 
    mpz_init_set_str(z, str, radix);
    bignum = mpz_to_bignum(z);

@@ -133,6 +133,51 @@
       #t)
    (test "bignum.41" (let ((n 9999999999999))
 			(bignum? (eval `(2* (string->number "9999999999999") ,n))))
-      #t))
+      #t)
+   ;; exact->inexact returns the nearest double (R5RS and R7RS 6.2.6),
+   ;; ties to even; it used to truncate (GMP) or round at each digit
+   ;; (generic), and gave the double below or above
+   (test "exact->inexact.1"
+      (=fl (exact->inexact #z9223372036854775807) 9223372036854775808.0) #t)
+   (test "exact->inexact.2"
+      (=fl (exact->inexact #z-9223372036854775807) -9223372036854775808.0) #t)
+   (test "exact->inexact.3"
+      (=fl (exact->inexact #z1153282882803111895) 1153282882803111936.0) #t)
+   (test "exact->inexact.4"
+      (=fl (exact->inexact #z1000000000000000000000000000000) 1e30) #t)
+   ;; a tie between 2^54+4 and 2^54+8 rounds to even, up
+   (test "exact->inexact.5"
+      (=fl (exact->inexact #z18014398509481990) 18014398509481992.0) #t)
+   ;; halfway between the largest double and 2^1024 rounds to even: +inf
+   (test "exact->inexact.6"
+      (=fl (exact->inexact (- (expt #z2 1024) (expt #z2 970))) +inf.0) #t)
+   (test "exact->inexact.7"
+      (=fl (exact->inexact (- (expt #z2 1024) (expt #z2 970) 1))
+	 1.7976931348623157e308)
+      #t)
+   ;; a leading + on an integer too large for a fixnum (R5RS and R7RS
+   ;; 7.1.1); it used to read as 0
+   (test "string->number.+1"
+      (string->number "+12345678901234567890") #z12345678901234567890)
+   (test "string->number.+2"
+      (string->number "+000883700451766423203476") #z883700451766423203476)
+   ;; the reader stops at the end of a big integer followed by white
+   ;; space; it used to read on into the next tokens
+   (test "read.big.1"
+      (with-input-from-string "12345678901234567890 5"
+	 (lambda () (let* ((a (read)) (b (read))) (list a b))))
+      (list #z12345678901234567890 5))
+   (test "read.big.2"
+      (with-input-from-string "12345678901234567890\n42"
+	 (lambda () (let* ((a (read)) (b (read))) (list a b))))
+      (list #z12345678901234567890 42))
+   (test "read.big.3"
+      (with-input-from-string "12345678901234567890 x"
+	 (lambda () (let* ((a (read)) (b (read))) (list a b))))
+      (list #z12345678901234567890 'x))
+   (test "read.big.4"
+      (with-input-from-string "+12345678901234567890 7"
+	 (lambda () (let* ((a (read)) (b (read))) (list a b))))
+      (list #z12345678901234567890 7)))
 			
  

@@ -740,17 +740,17 @@ rgc_buffer_bignum(obj_t ip) {
    long start = INPUT_PORT(ip).matchstart;
    long stop = INPUT_PORT(ip).matchstop;
    char *buf = (char *)&RGC_BUFFER_REF(ip, 0);
-   
-   if ((stop < INPUT_PORT(ip).bufpos) && isspace(buf[ stop ])) {
-      return bgl_string_to_bignum((char *)&RGC_BUFFER_REF(ip, start), 10);
-   } else {
-      long sz = stop - start;
-      char *tmp = alloca(sz +1);
-      memcpy(tmp, &buf[ start ], sz);
-      tmp[ sz ] = 0;
+   long sz = stop - start;
+   char *tmp = alloca(sz +1);
+
+   /* Always copy the token and end it with a NUL.  mpz_set_str     */
+   /* reads to the NUL and skips white space, so passing the buffer */
+   /* when a space follows the token read the next tokens as well:  */
+   /* "12345678901234567890 5" read as 123456789012345678905.       */
+   memcpy(tmp, &buf[ start ], sz);
+   tmp[ sz ] = 0;
       
-      return bgl_string_to_bignum(tmp, 10);
-   }
+   return bgl_string_to_bignum(tmp, 10);
 }
    
 /*---------------------------------------------------------------------*/
