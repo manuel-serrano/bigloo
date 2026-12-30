@@ -1212,12 +1212,37 @@
    (fixnum->bignum ($flonum->fixnum n)))
 
 (define ($bignum->flonum n)
-   (let loop ((r 0.0)
-	      (l (reverse! (bignum->fixnum-list n 9))))
-      (if (null? l)
-	  r
-	  (loop (+fl (*fl r 10.) ($fixnum->flonum (car l)))
-	     (cdr l)))))
+   ;; The nearest double, as R5RS and R7RS 6.2.6 require of
+   ;; exact->inexact.  Summing the decimal digits in doubles rounded at
+   ;; nearly every step.  Ties go to even, as in IEEE 754 and strtod.
+   (define (small->flonum a)
+      ;; a <= 2^53, so every partial sum is exact
+      (let loop ((r 0.0)
+		 (l (reverse! (bignum->fixnum-list a 9))))
+	 (if (null? l)
+	     r
+	     (loop (+fl (*fl r 10.) ($fixnum->flonum (car l)))
+		(cdr l)))))
+   (let* ((a ($absbx n))
+	  (bits (bignum-integer-length a))
+	  (d (if (<=fx bits 53)
+		 (small->flonum a)
+		 ;; the top 54 bits: 53 for the result and a rounding bit
+		 (let* ((shift (-fx bits 54))
+			(qr (bignum-div a ($exptbx ($fixnum->bignum 2)
+					     ($fixnum->bignum shift))))
+			(top (car qr))
+			;; is any bit below the rounding bit set?
+			(sticky (not ($zerobx? (cdr qr))))
+			(m ($quotientbx top ($fixnum->bignum 2)))
+			;; round up above half, and at a tie to make m even
+			(m (if (and ($oddbx? top) (or sticky ($oddbx? m)))
+			       ($+bx m ($fixnum->bignum 1))
+			       m)))
+		    ;; exact, or +inf past the largest double
+		    (*fl (small->flonum m)
+		       (exptfl 2.0 ($fixnum->flonum (+fx shift 1))))))))
+      (if ($negativebx? n) (negfl d) d)))
 
 ;*---------------------------------------------------------------------*/
 ;*    bitwise operations                                               */
